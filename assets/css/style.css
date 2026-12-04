@@ -596,3 +596,28 @@ textarea.todo { background: #fff3b0; border-color: #e0b100; }
 .nb-kp { margin-bottom: 10px; display: grid; gap: 4px; font-size: .92rem; }
 .nb-kp .nb-dot { width: 10px; height: 10px; vertical-align: -1px; }
 
+
+/* ---------- Pha 8: Soát câu (trang quản trị) + báo lỗi câu (trang học sinh) ---------- */
+.rv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.rv-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.rv-chip b { margin-left: 4px; color: var(--primary); }
+.rv-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.rv-chip.active b { color: #fff; }
+.rv-filter { padding: 10px 12px; margin-bottom: 12px; }
+.rv-filter select { max-width: 280px; }
+.rv-reason { margin-bottom: 6px; overflow-wrap: anywhere; }
+.rv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rv-pair .rv-q { border: 1px dashed var(--border); border-radius: 10px; padding: 8px; }
+.rv-btns { margin-top: 6px; gap: 6px; }
+.rv-actions { margin-top: 8px; gap: 6px; border-top: 1px solid var(--border); padding-top: 8px; }
+.rv-note, .rv-notes { margin-top: 6px; overflow-wrap: anywhere; }
+.rv-notes div { color: var(--muted); }
+.bank-item.bank-bad { border-color: var(--bad); }
+.report-q { margin-top: 8px; text-align: right; }
+.report-link { background: none; border: 0; padding: 0; font: inherit; font-size: .82rem; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.report-link:hover { color: var(--primary); }
+.report-done { font-size: .82rem; color: var(--good); }
+@media (max-width: 640px) {
+  .rv-pair { grid-template-columns: 1fr; }
+  .rv-filter select { max-width: 100%; flex: 1 1 100%; }
+}

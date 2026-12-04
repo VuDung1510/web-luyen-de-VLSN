@@ -55,7 +55,7 @@
     studentsCache = null;
     // R-13 (Pha 2): thống kê kho, giỏ câu và bộ lọc Ngân hàng thuộc phiên đăng nhập cũ
     bankMeta = null; draftFromBank = null;
-    try { sessionStorage.removeItem(CART_KEY); sessionStorage.removeItem(BF_KEY); sessionStorage.removeItem('ld_bank_so'); } catch (e) { /* bỏ qua */ }
+    try { [CART_KEY, BF_KEY, 'ld_bank_so', RV_KEY, RV_DEM_KEY].forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* bỏ qua */ }
     me = null;
     if (!silent) toast('Đã đăng xuất');
     route();
@@ -66,6 +66,7 @@
     const box = document.getElementById('userBox');
     if (!me) { nav.classList.add('hidden'); box.innerHTML = ''; return; }
     nav.classList.remove('hidden');
+    reviewNavLabel();
     box.innerHTML = `<a class="btn btn-sm" href="./" target="_blank" rel="noopener">Trang học sinh ↗</a><button class="btn btn-sm" id="btnOut">Đăng xuất</button>`;
     document.getElementById('btnOut').onclick = () => logout();
   }
@@ -91,6 +92,7 @@
         if (parts[1] === 'thong-ke') return viewExamStats(parts[2]);
         return viewExams();
       case 'ngan-hang': nav('bank'); return parts[1] === 'pool' ? viewPool() : viewBank();
+      case 'soat-cau': nav('review'); return viewReview();
       case 'hoc-sinh': nav('students'); return viewStudents();
       case 'ket-qua': nav('results'); return parts[1] === 'xem' ? viewResult(parts[2]) : viewResults();
       case 'bang-diem': nav('gradebook'); return viewGradebook();
@@ -793,8 +795,10 @@
     const view = App.currentView();
     const here = () => App.viewIs(view);
     const LIMIT = m.gioiHan || 500;
-    const f = Object.assign({ lop: '', chuong: [], bai: [], loai: [], mucDo: [], nguon: '', q: '' }, sess.get(BF_KEY, {}));
+    const f = Object.assign({ lop: '', chuong: [], bai: [], loai: [], mucDo: [], nguon: '', q: '', caLoi: false }, sess.get(BF_KEY, {}));
     if (f.lop && m.lop.indexOf(f.lop) < 0) f.lop = '';
+    const coSoat = App.has('review'); // Pha 8: máy chủ có Soát câu → tìm được cả câu bị web loại
+    if (!coSoat) f.caLoi = false;
     const so = sess.get('ld_bank_so', { TN: 18, DS: 4, TL: 6 });
     const chk = (name, val, label, on) => `<label class="chk"><input type="checkbox" data-f="${name}" value="${esc(val)}" ${on ? 'checked' : ''}> ${label}</label>`;
     $app.innerHTML = `${bankTabsHtml('kho')}<div class="card-title"><h1 style="margin:0">Ngân hàng câu hỏi</h1>
@@ -809,7 +813,8 @@
           <div class="field"><label>Dạng câu</label><div class="chk-row">${chk('loai', 'TN', 'Phần I', f.loai.includes('TN'))}${chk('loai', 'DS', 'Phần II', f.loai.includes('DS'))}${chk('loai', 'TL', 'Phần III', f.loai.includes('TL'))}</div></div>
           <div class="field"><label>Mức độ</label><div class="chk-row">${Object.keys(App.LEVELS).map((k) => chk('mucDo', k, App.LEVELS[k], f.mucDo.includes(k))).join('')}</div></div>
           <div class="field"><label for="bkNguon">Nguồn (đề gốc)</label><select id="bkNguon"><option value="">Tất cả</option>${m.nguon.filter((s) => s.dungDuoc).map((s) => `<option value="${esc(s.ma)}" ${s.ma === f.nguon ? 'selected' : ''}>${esc(s.ten)} (${s.dungDuoc}/${s.soCau})</option>`).join('')}</select></div>
-          <div class="field"><label for="bkQ">Tìm chữ</label><input id="bkQ" value="${esc(f.q)}" placeholder="Nội dung hoặc mã câu…"></div>
+          <div class="field"><label for="bkQ">Tìm chữ</label><input id="bkQ" value="${esc(f.q)}" placeholder="Nội dung hoặc mã câu…">
+            ${coSoat ? `<label class="chk small" style="margin-top:6px" title="Tìm mọi mã câu trong kho, kể cả câu đang lỗi (không thêm vào giỏ được)"><input type="checkbox" id="bkCaLoi" ${f.caLoi ? 'checked' : ''}> Tìm cả câu bị loại</label>` : ''}</div>
           <div class="field"><label>Chương → Bài</label><div class="bank-tree" id="bkTree"></div></div>
           <button class="btn btn-sm" id="bkClear">Bỏ lọc</button>
         </aside>
@@ -846,9 +851,10 @@
     let page = 1;
     const readFilter = () => {
       const vals = (name) => [...document.querySelectorAll(`#bkFilter input[data-f="${name}"]:checked`)].map((x) => x.value);
+      const cl = document.getElementById('bkCaLoi');
       Object.assign(f, {
         lop: document.getElementById('bkLop').value, nguon: document.getElementById('bkNguon').value, q: document.getElementById('bkQ').value.trim(),
-        loai: vals('loai'), mucDo: vals('mucDo'), chuong: vals('chuong'), bai: vals('bai')
+        loai: vals('loai'), mucDo: vals('mucDo'), chuong: vals('chuong'), bai: vals('bai'), caLoi: !!(cl && cl.checked)
       });
       sess.set(BF_KEY, f);
       const src = document.getElementById('bkSource');
@@ -861,18 +867,20 @@
       const box = document.getElementById('bkList');
       box.innerHTML = loadingHtml();
       try {
-        const r = await api('adminBankList', { filter: f, page, size: 20 });
+        const r = await api('adminBankList', f.caLoi ? { filter: f, page, size: 20, caLoi: true } : { filter: f, page, size: 20 });
         if (my !== seq || !here() || !document.getElementById('bkList')) return;
         const pages = Math.max(1, Math.ceil(r.tong / r.size));
         const inCart = new Set(cartGet().items.map((x) => x.maKho));
         box.innerHTML = `<div class="muted small" style="margin:4px 0 8px">${r.tong} câu phù hợp</div>
-          ${r.items.length ? r.items.map((x) => `<div class="bank-item" data-ma="${esc(x.maKho)}">
-            <div class="bank-item-head"><span class="badge badge-primary">${PART_SHORT[x.phan]} · ${App.TYPES[x.loai]}</span>
+          ${r.items.length ? r.items.map((x) => `<div class="bank-item ${x.loi ? 'bank-bad' : ''}" data-ma="${esc(x.maKho)}">
+            <div class="bank-item-head">${x.phan && PART_SHORT[x.phan] ? `<span class="badge badge-primary">${PART_SHORT[x.phan]} · ${App.TYPES[x.loai]}</span>` : ''}
+              ${x.loi ? `<span class="badge badge-exam" data-loi="${esc(x.loi)}">Bị loại: ${esc(x.lyDo || x.loi)}</span>` : ''}
               ${x.mucDo ? `<span class="badge">${App.LEVELS[x.mucDo]}</span>` : ''}${x.coHinh ? '<span class="badge">có hình</span>' : ''}
               ${x.daDung ? `<span class="badge badge-warn">đã dùng ${x.daDung} lần</span>` : ''}
               <span class="spacer"></span>
-              <button class="btn btn-sm" data-view="${esc(x.maKho)}">Xem đầy đủ</button>
-              <button class="btn btn-sm ${inCart.has(x.maKho) ? 'in-cart' : 'btn-primary'}" data-cart="${esc(x.maKho)}" data-loai="${x.loai}" data-phan="${x.phan}">${inCart.has(x.maKho) ? '✓ Trong giỏ' : '+ Giỏ'}</button></div>
+              <button class="btn btn-sm" data-view="${esc(x.maKho)}" ${x.loi ? 'data-bad="1"' : ''}>Xem đầy đủ</button>
+              ${x.loi ? (sheetLink(m.link, x.hang) ? `<a class="btn btn-sm" target="_blank" rel="noopener" href="${esc(sheetLink(m.link, x.hang))}">Mở trong Sheet kho ↗</a>` : '')
+                : `<button class="btn btn-sm ${inCart.has(x.maKho) ? 'in-cart' : 'btn-primary'}" data-cart="${esc(x.maKho)}" data-loai="${x.loai}" data-phan="${x.phan}">${inCart.has(x.maKho) ? '✓ Trong giỏ' : '+ Giỏ'}</button>`}</div>
             <div class="bank-tom">${rich(x.tom)}${x.tom.length >= 160 ? ' …' : ''}</div>
             <div class="muted small">${esc(x.maKho)} · ${esc(x.bai)} · ${esc(x.nguon)} · ${esc(x.viTri)}</div></div>`).join('')
             : '<div class="card empty">Không có câu phù hợp bộ lọc.</div>'}
@@ -908,6 +916,7 @@
     let qTimer;
     document.getElementById('bkQ').oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(refresh, 400); };
     document.getElementById('bkFilter').addEventListener('change', (e) => { if (e.target.matches('input[type=checkbox]')) refresh(); });
+    // (Pha 8) ô "Tìm cả câu bị loại" nằm trong khung lọc nên cũng đi qua trình nghe ở trên
     document.getElementById('bkClear').onclick = () => { sess.set(BF_KEY, {}); renderBank(); };
     document.getElementById('bkReload').onclick = (e) => withBusy(e.currentTarget, async () => {
       try {
@@ -977,18 +986,7 @@
         return;
       }
       const v = ev.target.closest('[data-view]');
-      if (v) withBusy(v, async () => {
-        try {
-          const r = await api('adminBankToQuestions', { maKho: [v.dataset.view] });
-          if (!here()) return;
-          const q = r.questions[0];
-          if (!q) { toast((r.canhBao || [])[0] || 'Không đọc được câu này.', 'err'); return; }
-          modal(`<h2>${esc(q.maKho)}</h2><div class="muted small" style="margin-bottom:8px">${esc(q.chuong)} · ${esc(q.bai)} · ${App.LEVELS[q.mucDo] || ''}${q.mucDoY ? ' · ' + esc(q.mucDoY) : ''}</div>
-            <div class="preview" id="bkPreview">${bankPreviewHtml(q)}</div>
-            ${(r.canhBao || []).map((c) => `<div class="notice warn small">${esc(c)}</div>`).join('')}
-            <div class="modal-actions"><button class="btn" data-close="">Đóng</button></div>`, { wide: true, onOpen(mm) { math(mm); } });
-        } catch (err) { if (here()) toast(err.message, 'err'); }
-      });
+      if (v) withBusy(v, () => bankViewFull(v.dataset.view, { link: m.link, bad: !!v.dataset.bad, here }));
     };
     drawCart();
     readFilter();
@@ -1117,6 +1115,216 @@
         try { await api('adminPracticeToggle', { maKho: [tg.dataset.toggle], bat: tg.dataset.to }); if (here()) load(); } catch (err) { toast(err.message, 'err'); }
       });
     };
+    load();
+  }
+
+  /** Liên kết mở đúng hàng của Sheet kho (Pha 8): link của máy chủ + "&range=A<hàng>". */
+  function sheetLink(link, hang) {
+    if (!link || !hang) return '';
+    return link + (link.indexOf('#') >= 0 ? '&' : '#') + 'range=A' + hang;
+  }
+
+  /**
+   * Khung "Xem đầy đủ" một câu kho (Ngân hàng, Soát câu). Câu bị web loại (máy chủ có Soát câu) đọc nguyên hàng kho.
+   * Có dòng "Hàng N trong Sheet kho" và nút "Mở trong Sheet kho" khi máy chủ trả số hàng và đường dẫn kho.
+   */
+  async function bankViewFull(ma, o) {
+    o = o || {};
+    const here = o.here || (() => true);
+    try {
+      const body = { maKho: [ma] };
+      if (App.has('review')) body.caLoi = true;
+      const r = await api('adminBankToQuestions', body);
+      if (!here()) return;
+      const q = r.questions[0];
+      const bad = (r.caLoi || [])[0];
+      const x = q || bad;
+      if (!x) { toast((r.canhBao || [])[0] || 'Không đọc được câu này.', 'err'); return; }
+      const hang = (r.hang || {})[ma] || (bad && bad.hang) || 0;
+      const lk = sheetLink(o.link, hang);
+      const rowLine = hang ? `<div class="small" id="bkRow" style="margin-bottom:8px">Hàng <b>${hang}</b> trong Sheet kho${lk ? ` · <a class="btn btn-sm" id="bkOpenSheet" target="_blank" rel="noopener" href="${esc(lk)}">Mở trong Sheet kho ↗</a>` : ''}</div>` : '';
+      const pv = q ? bankPreviewHtml(q) : bankBadPreviewHtml(bad);
+      modal(`<h2>${esc(ma)}</h2><div class="muted small" style="margin-bottom:6px">${esc(x.chuong)} · ${esc(x.bai)} · ${App.LEVELS[x.mucDo] || ''}${q && q.mucDoY ? ' · ' + esc(q.mucDoY) : ''}</div>
+        ${rowLine}
+        ${bad ? `<div class="notice warn small" style="margin-bottom:8px">Câu bị web loại: <b>${esc(bad.lyDo)}</b>. Sửa trong Sheet kho rồi bấm "↻ Đọc lại kho".</div>` : ''}
+        <div class="preview" id="bkPreview">${pv}</div>
+        ${(r.canhBao || []).map((c) => `<div class="notice warn small">${esc(c)}</div>`).join('')}
+        <div class="modal-actions"><button class="btn" data-close="">Đóng</button></div>`, { wide: true, onOpen(mm) { math(mm); } });
+    } catch (err) { if (here()) toast(err.message, 'err'); }
+  }
+
+  /** Xem trước nguyên hàng kho của câu bị loại (đáp án gốc như ô trong kho). */
+  function bankBadPreviewHtml(b) {
+    const ds = b.phan === 2;
+    let h = `<div>${rich(b.noiDung) || '<i class="muted">(nội dung trống)</i>'}</div>`;
+    if (b.phan !== 3) h += ['A', 'B', 'C', 'D'].map((k, j) => `<div><b>${ds ? 'abcd'[j] + ')' : k + '.'}</b> ${b[k] ? rich(b[k]) : '<i class="muted">(trống)</i>'}</div>`).join('');
+    h += `<div style="margin-top:8px"><b>Đáp án trong kho:</b> ${b.dapAnGoc ? esc(b.dapAnGoc) : '<i class="muted">(trống)</i>'}</div>`;
+    if (b.hinhVe) h += `<div class="small muted">Hình vẽ: ${esc(b.hinhVe)}</div>`;
+    if (b.ghiChuPL) h += `<div class="small"><b>Ghi chú phân loại:</b> ${esc(b.ghiChuPL)}</div>`;
+    if (b.loiGiai) h += `<div class="solution">${rich(b.loiGiai)}</div>`;
+    return h;
+  }
+
+  /* ================= SOÁT CÂU (Pha 8) — docs/spec/pha-8-soat-cau.md ================= */
+  const RV_KEY = 'ld_review_filter', RV_DEM_KEY = 'ld_review_dem';
+  const RV_NHOM = [
+    ['LOAI', 'Bị web loại'], ['TRUNG', 'Nghi trùng'], ['KQ', 'Kết quả bất thường'], ['GHI_CHU', 'Ghi chú cần kiểm tra'], ['BAO_LOI', 'Học sinh báo lỗi']
+  ];
+  const RV_TEN = Object.fromEntries(RV_NHOM);
+  const RV_TT = { DA_SOAT: ['Đã soát', 'badge-good'], CAN_SUA: ['Cần sửa', 'badge-warn'], DOI_SAU_SOAT: ['Đã đổi sau khi soát', 'badge-exam'] };
+
+  /** Nhãn tab "Soát câu (N)": ẩn khi máy chủ chưa có tính năng; số lấy từ lần mở tab gần nhất trong phiên. */
+  function reviewNavLabel(dem) {
+    const a = document.getElementById('navReview');
+    if (!a) return;
+    a.classList.toggle('hidden', !App.has('review'));
+    if (dem) sess.set(RV_DEM_KEY, dem);
+    const d = dem || sess.get(RV_DEM_KEY, null);
+    const n = d ? Object.keys(d).reduce((s, k) => s + (typeof d[k] === 'number' ? d[k] : 0), 0) : null;
+    a.textContent = n == null ? 'Soát câu' : `Soát câu (${n})`;
+  }
+
+  async function viewReview() {
+    $app.onclick = null;
+    const view = App.currentView();
+    const here = () => App.viewIs(view);
+    if (!App.has('review')) {
+      const p = store.get('ld_pub', null);
+      $app.innerHTML = `<h1>Soát câu</h1><div class="notice warn" id="reviewNeedUpdate">Soát câu cần máy chủ mới (Code.gs 1.9.0). Máy chủ đang chạy phiên bản ${esc((p && p.version) || 'cũ')}. <b>Cần cập nhật máy chủ (bước phát hành).</b> Các mục khác vẫn dùng bình thường.</div>`;
+      return;
+    }
+    const f = Object.assign({ nhom: 'LOAI', lop: '', chuong: '', hienDaSoat: false }, sess.get(RV_KEY, {}));
+    if (!RV_TEN[f.nhom]) f.nhom = 'LOAI';
+    let trang = 1, last = null, seq = 0;
+    $app.innerHTML = `<div class="card-title"><h1 style="margin:0">Soát câu</h1>
+        <div class="row"><button class="btn" id="rvReload" title="Đọc lại file kho (sau khi sửa kho)">↻ Đọc lại kho</button></div></div>
+      <div class="muted small" style="margin-bottom:10px">Danh sách câu nên xem lại, lập tự động từ kho và kết quả làm bài. Sửa câu trong Sheet kho (nút "Mở trong Sheet kho"), rồi bấm "↻ Đọc lại kho".
+        Đánh dấu <b>Đã soát</b> thì câu ẩn đi; nội dung câu trong kho đổi sau khi soát thì câu hiện lại.</div>
+      <div class="rv-chips" id="rvChips" role="tablist"></div>
+      <div class="card rv-filter"><div class="row">
+        <select id="rvLop" aria-label="Lớp"><option value="">Mọi lớp</option></select>
+        <select id="rvChuong" aria-label="Chương"><option value="">Mọi chương</option></select>
+        <label class="chk"><input type="checkbox" id="rvAll" ${f.hienDaSoat ? 'checked' : ''}> Hiện cả câu đã soát</label></div></div>
+      <div id="rvBody">${loadingHtml('Đang lập danh sách…')}</div>`;
+    const drawChips = (dem) => {
+      document.getElementById('rvChips').innerHTML = RV_NHOM.map(([k, ten]) => `<button class="rv-chip ${k === f.nhom ? 'active' : ''}" role="tab" data-nhom="${k}" aria-selected="${k === f.nhom}">${esc(ten)} <b>${dem && typeof dem[k] === 'number' ? dem[k] : (k === 'GHI_CHU' ? '?' : '…')}</b></button>`).join('');
+    };
+    const drawFilters = (cay) => {
+      const lops = [...new Set(cay.map((x) => x.lop).filter(String))];
+      const chs = [...new Set(cay.filter((x) => !f.lop || x.lop === f.lop).map((x) => x.chuong).filter(String))];
+      if (f.chuong && chs.indexOf(f.chuong) < 0) f.chuong = '';
+      document.getElementById('rvLop').innerHTML = '<option value="">Mọi lớp</option>' + lops.map((l) => `<option ${l === f.lop ? 'selected' : ''}>${esc(l)}</option>`).join('');
+      document.getElementById('rvChuong').innerHTML = '<option value="">Mọi chương</option>' + chs.map((c) => `<option ${c === f.chuong ? 'selected' : ''}>${esc(c)}</option>`).join('');
+    };
+    drawChips(sess.get(RV_DEM_KEY, null));
+    const load = async () => {
+      const my = ++seq;
+      sess.set(RV_KEY, f);
+      const box = document.getElementById('rvBody');
+      if (!box) return;
+      box.innerHTML = loadingHtml(f.nhom === 'GHI_CHU' ? 'Đang đọc lời giải và ghi chú trong kho…' : 'Đang lập danh sách…');
+      try {
+        let r, cursor;
+        for (let lot = 0; lot < 100; lot++) {
+          r = await api('adminReviewList', { nhom: f.nhom, lop: f.lop, chuong: f.chuong, hienDaSoat: f.hienDaSoat, trang, cursor });
+          if (my !== seq || !here()) return;
+          if (r.tiepTuc == null) break;
+          cursor = r.tiepTuc;
+          const t = r.tienDo || { xong: 0, tong: 0 };
+          box.innerHTML = `<div class="card"><p id="rvProg">Đang đọc lời giải và ghi chú trong kho: ${t.xong}/${t.tong} hàng…</p><div class="progress"><i style="width:${t.tong ? Math.max(5, Math.round(t.xong / t.tong * 100)) : 5}%"></i></div></div>`;
+        }
+        last = r;
+        drawChips(r.dem);
+        reviewNavLabel(r.dem);
+        drawFilters(r.cay || []);
+        renderList(r);
+      } catch (e) { if (my === seq && here() && document.getElementById('rvBody')) box.innerHTML = errorBox(e); }
+    };
+    const stBadge = (tt, it) => (RV_TT[tt] ? `<span class="badge ${RV_TT[tt][1]}" data-tt="${tt}" title="${esc([it && it.nguoi, it && it.capNhat].filter(Boolean).join(' · '))}">${RV_TT[tt][0]}</span>` : '');
+    const qLine = (ma, hang, tom, tt, it) => `<div class="rv-q"><div class="small"><b>${esc(ma)}</b>${hang ? ` · Hàng ${hang}` : ''} ${stBadge(tt, it)}</div>
+      <div class="bank-tom">${tom ? rich(tom) + (tom.length >= 160 ? ' …' : '') : '<i class="muted">(không có nội dung)</i>'}</div>
+      <div class="row rv-btns">${it && it.examId ? `<a class="btn btn-sm" href="#/de-thi/sua/${encodeURIComponent(it.examId)}">Mở đề ${esc(it.tieuDe || '')}</a>` : (hang ? `<button class="btn btn-sm" data-rvview="${esc(ma)}">Xem đầy đủ</button>` : '')}
+        ${sheetLink(last && last.link, hang) ? `<a class="btn btn-sm" target="_blank" rel="noopener" data-rvsheet="${esc(ma)}" href="${esc(sheetLink(last.link, hang))}">Mở trong Sheet kho ↗</a>` : ''}</div></div>`;
+    const renderList = (r) => {
+      const box = document.getElementById('rvBody');
+      if (!box) return;
+      const note = (it) => (it.trangThai === 'CAN_SUA' && it.ghiChu ? `<div class="notice small rv-note">Ghi chú: ${esc(it.ghiChu)}</div>` : '');
+      const card = (it) => {
+        const mas = it.nhom === 'TRUNG' ? [it.ma, it.chiTiet.ma2] : [it.ma];
+        const data = esc(JSON.stringify(mas));
+        let extra = '';
+        if (it.nhom === 'BAO_LOI' && (it.chiTiet.ghiChu || []).length) {
+          extra = `<div class="small rv-notes">${it.chiTiet.ghiChu.map((g) => `<div>“${esc(g)}”</div>`).join('')}</div>`;
+        }
+        const body = it.nhom === 'TRUNG'
+          ? `<div class="rv-pair">${qLine(it.ma, it.hang, it.tom, it.chiTiet.trangThai1, it)}${qLine(it.chiTiet.ma2, it.chiTiet.hang2, it.chiTiet.tom2, it.chiTiet.trangThai2)}</div>`
+          : qLine(it.ma, it.hang, it.tom, '', it);
+        return `<div class="bank-item rv-card" data-ma="${esc(it.ma)}" data-nhom="${it.nhom}">
+          <div class="bank-item-head"><span class="badge badge-primary">${esc(RV_TEN[it.nhom])}</span>${stBadge(it.trangThai, it)}
+            ${it.phan && PART_SHORT[it.phan] ? `<span class="badge">${PART_SHORT[it.phan]}</span>` : ''}${it.bai ? `<span class="muted small">${esc(it.bai)}</span>` : ''}</div>
+          <div class="rv-reason"><b>${esc(it.lyDo)}</b></div>
+          ${body}${extra}${note(it)}
+          <div class="row rv-actions">
+            <button class="btn btn-sm btn-primary" data-rvmark="DA_SOAT" data-mas="${data}">${mas.length > 1 ? 'Đã soát cả hai' : 'Đã soát'}</button>
+            <button class="btn btn-sm" data-rvmark="CAN_SUA" data-mas="${data}">Cần sửa…</button>
+            ${it.trangThai && it.trangThai !== 'DOI_SAU_SOAT' ? `<button class="btn btn-sm" data-rvmark="" data-mas="${data}">Bỏ dấu</button>` : ''}</div></div>`;
+      };
+      const pages = r.soTrang || 1;
+      box.innerHTML = `${r.canhBao ? `<div class="notice warn small" style="margin-bottom:8px">${esc(r.canhBao)}</div>` : ''}
+        ${r.nhom === 'TRUNG' && r.trungDu ? `<div class="notice small" style="margin-bottom:8px">Kho có rất nhiều cặp giống nhau: chỉ hiện ${r.trungDu} cặp đầu tiên.</div>` : ''}
+        ${r.nhom === 'GHI_CHU' && r.tuKhoa ? `<div class="muted small" style="margin-bottom:8px">Cụm đang tìm: ${r.tuKhoa.map((k) => `<code>${esc(k)}</code>`).join(' · ')} (sửa ở trang tính CaiDat → TU_KHOA_CAN_SOAT, rồi bấm "↻ Đọc lại kho").</div>` : ''}
+        <div class="muted small" id="rvCount" style="margin:4px 0 8px">${r.tong} ${r.nhom === 'TRUNG' ? 'cặp' : 'câu'} · ${esc(RV_TEN[r.nhom])} · kho đọc lúc ${esc(r.docLuc || '')}</div>
+        ${r.items.length ? r.items.map(card).join('') : `<div class="card empty" id="rvEmpty">Không có câu cần soát trong nhóm này${f.hienDaSoat ? '' : ' (câu đã soát đang ẩn)'}.</div>`}
+        ${pages > 1 ? `<div class="row pager" style="justify-content:center;margin:12px 0"><button class="btn btn-sm" data-rvpage="${trang - 1}" ${trang <= 1 ? 'disabled' : ''}>← Trước</button>
+          <span class="small">Trang ${trang}/${pages}</span><button class="btn btn-sm" data-rvpage="${trang + 1}" ${trang >= pages ? 'disabled' : ''}>Sau →</button></div>` : ''}`;
+      math(box);
+    };
+    const mark = async (btn) => {
+      const mas = JSON.parse(btn.dataset.mas || '[]');
+      const tt = btn.dataset.rvmark;
+      let ghiChu = '';
+      if (tt === 'CAN_SUA') {
+        const v = await modal(`<h2>Cần sửa: ${esc(mas.join(' và '))}</h2>
+          <div class="field"><label for="rvNote">Ghi chú (sửa gì, tối đa 500 ký tự)</label><textarea id="rvNote" rows="3" maxlength="500"></textarea></div>
+          <div class="modal-actions"><button class="btn" data-close="">Hủy</button><button class="btn btn-primary" id="rvNoteOk">Lưu</button></div>`, {
+          onOpen(mm, close) {
+            const t = mm.querySelector('#rvNote'); t.focus();
+            mm.querySelector('#rvNoteOk').onclick = () => close({ note: t.value });
+          }
+        });
+        if (!v || !here()) return;
+        ghiChu = v.note;
+      }
+      await withBusy(btn, async () => {
+        try {
+          await api('adminReviewMark', { ma: mas, trangThai: tt, ghiChu });
+          if (!here()) return;
+          toast(tt === 'DA_SOAT' ? 'Đã đánh dấu đã soát' : tt === 'CAN_SUA' ? 'Đã ghi "Cần sửa"' : 'Đã bỏ dấu', 'ok');
+        } catch (err) { if (here()) toast(err.message, 'err'); }
+      });
+      if (here()) load();
+    };
+    $app.onclick = (ev) => {
+      const ch = ev.target.closest('[data-nhom]');
+      if (ch && ch.classList.contains('rv-chip')) { f.nhom = ch.dataset.nhom; trang = 1; drawChips(last && last.dem); load(); return; }
+      const pg = ev.target.closest('[data-rvpage]');
+      if (pg && !pg.disabled) { trang = +pg.dataset.rvpage; load(); window.scrollTo(0, 0); return; }
+      const v = ev.target.closest('[data-rvview]');
+      if (v) { withBusy(v, () => bankViewFull(v.dataset.rvview, { link: last && last.link, here })); return; }
+      const mk = ev.target.closest('[data-rvmark]');
+      if (mk) mark(mk);
+    };
+    document.getElementById('rvLop').onchange = (e) => { f.lop = e.target.value; f.chuong = ''; trang = 1; load(); };
+    document.getElementById('rvChuong').onchange = (e) => { f.chuong = e.target.value; trang = 1; load(); };
+    document.getElementById('rvAll').onchange = (e) => { f.hienDaSoat = e.target.checked; trang = 1; load(); };
+    document.getElementById('rvReload').onclick = (e) => withBusy(e.currentTarget, async () => {
+      try {
+        bankMeta = await api('adminBankMeta', { refresh: true });
+        if (!here()) return;
+        toast('Đã đọc lại kho', 'ok');
+        load();
+      } catch (err) { if (here()) toast(err.message, 'err'); }
+    });
     load();
   }
 

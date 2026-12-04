@@ -599,6 +599,7 @@
       setNav('practice');
       $app.innerHTML = App.resultHtml(v, { actions: acts });
       math($app);
+      addReportLinks(v);
       nbAfterResult(v);
       return;
     }
@@ -608,8 +609,50 @@
       <button class="btn" onclick="window.print()">In / Lưu PDF</button></div>`;
     $app.innerHTML = App.resultHtml(v, { actions });
     math($app);
+    addReportLinks(v);
     nbAfterResult(v);
   }
+
+  /* ---------- báo lỗi câu (Pha 8, Q1) — chỉ câu đã được xem đáp án; máy chủ kiểm lại mọi điều kiện ---------- */
+  const REPORT_LY_DO = [['DAP_AN', 'Đáp án có vẻ sai'], ['THIEU_DU_KIEN', 'Đề thiếu dữ kiện'], ['HINH', 'Hình lỗi / thiếu hình'], ['KHAC', 'Lỗi khác']];
+  function reportAllowed() { return App.has('reportQ') && !!(pub && pub.baoLoi); }
+  /** Thêm liên kết nhỏ "Báo lỗi câu này" vào từng câu của phần xem đáp án (không có ở câu bị ẩn đáp án / câu đã gỡ). */
+  function addReportLinks(v) {
+    if (!v || !v.reveal || !v.id || !reportAllowed()) return;
+    (v.items || []).forEach((it) => {
+      if (it.go || it.an) return;
+      const el = document.getElementById('rv-' + it.stt);
+      if (!el || el.querySelector('.report-q')) return;
+      el.insertAdjacentHTML('beforeend', `<div class="report-q no-print"><button class="report-link" data-report="${it.stt}" data-rid="${esc(v.id)}">Báo lỗi câu này</button></div>`);
+    });
+  }
+  async function reportDialog(btn) {
+    const stt = +btn.dataset.report, rid = btn.dataset.rid;
+    const v = await modal(`<h2>Báo lỗi câu ${stt}</h2>
+      <p class="muted small">Em thấy câu này có lỗi? Chọn lý do để thầy xem lại.</p>
+      <div class="field" id="rpReasons">${REPORT_LY_DO.map(([k, t], i) => `<label class="chk" style="display:flex;margin:4px 0"><input type="radio" name="rpLyDo" value="${k}" ${i ? '' : 'checked'}> ${esc(t)}</label>`).join('')}</div>
+      <div class="field"><label for="rpNote">Ghi chú (không bắt buộc, tối đa 300 ký tự)</label><textarea id="rpNote" rows="3" maxlength="300" placeholder="Ví dụ: em nghĩ đáp án đúng là B vì…"></textarea></div>
+      <div class="modal-actions"><button class="btn" data-close="">Hủy</button><button class="btn btn-primary" id="rpSend">Gửi báo lỗi</button></div>`, {
+      onOpen(mm, close) {
+        mm.querySelector('#rpSend').onclick = () => close({
+          lyDo: (mm.querySelector('input[name=rpLyDo]:checked') || {}).value || 'KHAC', ghiChu: mm.querySelector('#rpNote').value
+        });
+      }
+    });
+    if (!v) return;
+    await withBusy(btn, async () => {
+      try {
+        await api('reportQuestion', { resultId: rid, stt, lyDo: v.lyDo, ghiChu: v.ghiChu });
+        const box = btn.parentElement;
+        if (box) box.innerHTML = '<span class="report-done">✓ Đã báo lỗi câu này</span>';
+        modal('<h2>Cảm ơn em!</h2><p id="rpThanks">Cảm ơn em, thầy sẽ xem lại câu này.</p><div class="modal-actions"><button class="btn btn-primary" data-close="">Đóng</button></div>');
+      } catch (e) { toast(e.message, 'err'); }
+    });
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-report]');
+    if (b && !b.disabled) reportDialog(b);
+  });
 
   /* ---------- sổ tay cá nhân (Pha 7a, 7b) — docs/spec/pha-7-so-tay.md, mẫu docs/spec/mau-so-tay.html ---------- */
   const NB_LOAI = {
