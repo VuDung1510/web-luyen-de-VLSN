@@ -45,6 +45,16 @@ for (const bad of [0.72, 0.1]) {
       out.push(`${ten}: ${b} byte (${mb(b)})`);
     }
   }
+  // vòng 2 (R-2): "nền" danh sách soát (đệm rvb_<thế hệ>), cũng phải dưới 2 MB để đệm được
+  {
+    const g = createContext({ quiet: true });
+    g.setup();
+    K.install(g, { rows });
+    g.__MEMO();
+    const base = g.reviewBase_();
+    const n = Buffer.byteLength(JSON.stringify(Object.assign({}, base, { gen: undefined })), 'utf8');
+    out.push(`nền Soát câu ${n} byte (${mb(n)})`);
+  }
   console.log(`13 000 hàng, ${Math.round(bad * 100)} % hàng chưa có đáp án — ` + out.join(' · '));
 }
 fs.unlinkSync(old);

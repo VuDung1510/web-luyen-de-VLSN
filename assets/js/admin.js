@@ -161,6 +161,7 @@
     // Máy chủ chưa có tính năng mới (bản 1.0.0 đang chạy thật): báo cho giáo viên biết vì sao học sinh không thấy nút
     const p = store.get('ld_pub', null);
     const oldServer = p && !(App.has('changePin') && App.has('goal'));
+    if (d.soatDem) reviewNavLabel(d.soatDem); // Pha 8 vòng 2 (G-1): "Soát câu (N)" ngay khi vào trang quản trị
     $app.innerHTML = `<div class="card-title"><h1 style="margin:0">Tổng quan</h1>
         <div class="row"><a class="btn btn-primary" href="#/de-thi/moi">+ Tạo đề mới</a><a class="btn" href="${esc(d.sheetUrl)}" target="_blank" rel="noopener">Mở Google Sheet ↗</a></div></div>
       ${oldServer ? `<div class="notice warn" id="needUpdate" style="margin-bottom:16px">Máy chủ đang chạy phiên bản ${esc(p.version || d.version || 'cũ')}: nút <b>Đổi PIN</b> của học sinh và ô <b>Mục tiêu điểm</b> đang tạm ẩn. Cần cập nhật máy chủ (bước phát hành).</div>` : ''}
@@ -1241,9 +1242,13 @@
       } catch (e) { if (my === seq && here() && document.getElementById('rvBody')) box.innerHTML = errorBox(e); }
     };
     const stBadge = (tt, it) => (RV_TT[tt] ? `<span class="badge ${RV_TT[tt][1]}" data-tt="${tt}" title="${esc([it && it.nguoi, it && it.capNhat].filter(Boolean).join(' · '))}">${RV_TT[tt][0]}</span>` : '');
-    const qLine = (ma, hang, tom, tt, it) => `<div class="rv-q"><div class="small"><b>${esc(ma)}</b>${hang ? ` · Hàng ${hang}` : ''} ${stBadge(tt, it)}</div>
-      <div class="bank-tom">${tom ? rich(tom) + (tom.length >= 160 ? ' …' : '') : '<i class="muted">(không có nội dung)</i>'}</div>
-      <div class="row rv-btns">${it && it.examId ? `<a class="btn btn-sm" href="#/de-thi/sua/${encodeURIComponent(it.examId)}">Mở đề ${esc(it.tieuDe || '')}</a>` : (hang ? `<button class="btn btn-sm" data-rvview="${esc(ma)}">Xem đầy đủ</button>` : '')}
+    // Vòng 2: câu đã bị xóa (R-1), hàng thiếu mã (R-3), mã trùng (R-4) — không có "Xem đầy đủ"
+    const daXoa = (it) => (it && it.go ? 'Câu đã bị xóa khỏi đề (hoặc đề đã xóa)' : it && it.khongCo ? 'Câu đã bị xóa khỏi kho (mã không còn)' : '');
+    const khongXem = (it) => !!(it && (it.go || it.khongCo || (it.chiTiet && (it.chiTiet.thieuMa || it.chiTiet.trungMa))));
+    const qLine = (ma, hang, tom, tt, it) => `<div class="rv-q"><div class="small"><b>${ma ? esc(ma) : '<span class="muted">(chưa có mã câu)</span>'}</b>${hang ? ` · Hàng ${hang}` : ''} ${stBadge(tt, it)}
+        ${daXoa(it) ? `<span class="badge badge-warn" data-daxoa="1">${daXoa(it)}</span>` : ''}</div>
+      <div class="bank-tom">${tom ? rich(tom) + (tom.length >= 160 ? ' …' : '') : `<i class="muted">${daXoa(it) ? '(không còn nội dung để xem)' : '(không có nội dung)'}</i>`}</div>
+      <div class="row rv-btns">${it && it.examId ? `<a class="btn btn-sm" href="#/de-thi/sua/${encodeURIComponent(it.examId)}">Mở đề ${esc(it.tieuDe || '')}</a>` : (hang && !khongXem(it) ? `<button class="btn btn-sm" data-rvview="${esc(ma)}">Xem đầy đủ</button>` : '')}
         ${sheetLink(last && last.link, hang) ? `<a class="btn btn-sm" target="_blank" rel="noopener" data-rvsheet="${esc(ma)}" href="${esc(sheetLink(last.link, hang))}">Mở trong Sheet kho ↗</a>` : ''}</div></div>`;
     const renderList = (r) => {
       const box = document.getElementById('rvBody');
@@ -1264,14 +1269,14 @@
             ${it.phan && PART_SHORT[it.phan] ? `<span class="badge">${PART_SHORT[it.phan]}</span>` : ''}${it.bai ? `<span class="muted small">${esc(it.bai)}</span>` : ''}</div>
           <div class="rv-reason"><b>${esc(it.lyDo)}</b></div>
           ${body}${extra}${note(it)}
-          <div class="row rv-actions">
+          ${it.chiTiet && (it.chiTiet.thieuMa || it.chiTiet.trungMa) ? `<div class="muted small rv-actions" data-suakho="1">${it.chiTiet.thieuMa ? 'Điền Mã câu' : 'Sửa cho mỗi hàng một Mã câu riêng'} trong Sheet kho, rồi bấm "↻ Đọc lại kho".</div>` : `<div class="row rv-actions">
             <button class="btn btn-sm btn-primary" data-rvmark="DA_SOAT" data-mas="${data}">${mas.length > 1 ? 'Đã soát cả hai' : 'Đã soát'}</button>
             <button class="btn btn-sm" data-rvmark="CAN_SUA" data-mas="${data}">Cần sửa…</button>
-            ${it.trangThai && it.trangThai !== 'DOI_SAU_SOAT' ? `<button class="btn btn-sm" data-rvmark="" data-mas="${data}">Bỏ dấu</button>` : ''}</div></div>`;
+            ${it.trangThai && it.trangThai !== 'DOI_SAU_SOAT' ? `<button class="btn btn-sm" data-rvmark="" data-mas="${data}">Bỏ dấu</button>` : ''}</div>`}</div>`;
       };
       const pages = r.soTrang || 1;
       box.innerHTML = `${r.canhBao ? `<div class="notice warn small" style="margin-bottom:8px">${esc(r.canhBao)}</div>` : ''}
-        ${r.nhom === 'TRUNG' && r.trungDu ? `<div class="notice small" style="margin-bottom:8px">Kho có rất nhiều cặp giống nhau: chỉ hiện ${r.trungDu} cặp đầu tiên.</div>` : ''}
+        ${r.nhom === 'TRUNG' && r.trungDu ? `<div class="notice small" style="margin-bottom:8px">Kho có rất nhiều cặp giống nhau: chỉ hiện ${r.trungDu} cặp giống nhất trong số các cặp tìm được.</div>` : ''}
         ${r.nhom === 'GHI_CHU' && r.tuKhoa ? `<div class="muted small" style="margin-bottom:8px">Cụm đang tìm: ${r.tuKhoa.map((k) => `<code>${esc(k)}</code>`).join(' · ')} (sửa ở trang tính CaiDat → TU_KHOA_CAN_SOAT, rồi bấm "↻ Đọc lại kho").</div>` : ''}
         <div class="muted small" id="rvCount" style="margin:4px 0 8px">${r.tong} ${r.nhom === 'TRUNG' ? 'cặp' : 'câu'} · ${esc(RV_TEN[r.nhom])} · kho đọc lúc ${esc(r.docLuc || '')}</div>
         ${r.items.length ? r.items.map(card).join('') : `<div class="card empty" id="rvEmpty">Không có câu cần soát trong nhóm này${f.hienDaSoat ? '' : ' (câu đã soát đang ẩn)'}.</div>`}
@@ -1580,7 +1585,10 @@
     CHO_LUYEN_TAP: { label: 'Mục Luyện tập cho học sinh', yesno: ['Bật', 'Tắt'], feat: 'practice', hint: 'Học sinh chỉ luyện các câu trong "Pool luyện tập" (tab Ngân hàng).' },
     LUYEN_NHANH: { label: 'Đề nhanh theo bài (P1, P2, P3, phút)', feat: 'practice', hint: 'Mặc định 7,1,2,10: 7 câu Phần I, 1 câu Phần II, 2 câu Phần III, 10 phút.' },
     BAT_SO_TAY: { label: 'Mục Sổ tay cho học sinh', yesno: ['Bật', 'Tắt'], feat: 'notebook', hint: 'Học sinh xem lại mọi câu đã làm sai và các loại lỗi hay mắc.' },
-    TU_KHOA_DOC_SAI: { label: 'Sổ tay: từ khóa dễ đọc sai', feat: 'notebook', wide: true, hint: 'Cách nhau dấu ; (ví dụ: không;sai;ít nhất;làm tròn). Dùng cho công cụ "Tập gạch từ khóa".' }
+    TU_KHOA_DOC_SAI: { label: 'Sổ tay: từ khóa dễ đọc sai', feat: 'notebook', wide: true, hint: 'Cách nhau dấu ; (ví dụ: không;sai;ít nhất;làm tròn). Dùng cho công cụ "Tập gạch từ khóa".' },
+    // Pha 8 vòng 2 (K-2); def = giá trị máy chủ dùng khi Sheet chưa có dòng (chưa chạy setup)
+    CHO_BAO_LOI: { label: 'Học sinh được bấm "Báo lỗi câu này"', yesno: ['Bật', 'Tắt'], feat: 'reportQ', def: 'CO', hint: 'Ở trang xem đáp án, tối đa 10 lần một ngày mỗi em. Báo lỗi hiện ở tab Soát câu.' },
+    TU_KHOA_CAN_SOAT: { label: 'Soát câu: cụm chữ cần giáo viên kiểm tra', feat: 'review', wide: true, def: 'CẦN GV KIỂM TRA; thầy kiểm tra giúp; Chưa tách được phương án', hint: 'Cách nhau dấu ;. Câu có cụm này trong Lời giải hoặc cột "Ghi chú phân loại" của kho vào nhóm "Ghi chú cần kiểm tra".' }
   };
 
   async function viewSettings() {
@@ -1596,8 +1604,9 @@
         <div class="card"><h2>Chung</h2><div class="form-grid">
           ${Object.keys(SETTING_UI).filter((k) => (!SETTING_UI[k].bank || k in val || App.has('bank')) && (!SETTING_UI[k].feat || k in val || App.has(SETTING_UI[k].feat))).map((k) => {
             const u = SETTING_UI[k];
-            const input = u.yesno ? `<select data-k="${k}"><option value="CO">${u.yesno[0]}</option><option value="KHONG" ${yes(val[k]) ? '' : 'selected'}>${u.yesno[1]}</option></select>`
-              : `<input data-k="${k}" value="${esc(val[k] || '')}">`;
+            const v = k in val ? val[k] : (u.def || '');
+            const input = u.yesno ? `<select data-k="${k}"><option value="CO">${u.yesno[0]}</option><option value="KHONG" ${yes(v) ? '' : 'selected'}>${u.yesno[1]}</option></select>`
+              : `<input data-k="${k}" value="${esc(v || '')}">`;
             return `<div class="field" ${k === 'GOOGLE_CLIENT_ID' || k === 'EMAIL_GIAO_VIEN' || u.wide ? 'style="grid-column:1/-1"' : ''}><label>${u.label}</label>${input}${u.hint ? `<span class="hint">${u.hint}</span>` : ''}</div>`;
           }).join('')}</div>
           <button class="btn btn-primary" id="btnSaveSet">Lưu cài đặt</button></div>
@@ -1611,6 +1620,7 @@
         $app.querySelectorAll('[data-k]').forEach((el) => { settings[el.dataset.k] = el.value; });
         try {
           await api('adminSaveSettings', { settings }); bankMeta = null;
+          try { sessionStorage.removeItem(RV_DEM_KEY); } catch (e2) { /* bỏ qua */ }
           // K-3 (Pha 6): tải lại cấu hình ngay (không chỉ xóa bản lưu) để tab Ngân hàng giữ "Đưa vào luyện tập" / "Pool luyện tập"
           store.del('ld_pub_t');
           if (!(await refreshPub())) { store.del('ld_pub'); }

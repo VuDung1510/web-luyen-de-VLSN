@@ -1109,7 +1109,8 @@ function apiAdminOverview_(req) {
     avg: rs.length ? round2_(avg_(rs.map(function (r) { return num_(r.diem); }))) : null,
     recent: rs.slice(-15).reverse().map(resultSummary_),
     passwordIsDefault: false,
-    googleReady: !!getSetting_('GOOGLE_CLIENT_ID')
+    googleReady: !!getSetting_('GOOGLE_CLIENT_ID'),
+    soatDem: reviewDemSaved_() // Pha 8 vòng 2 (G-1): số câu cần soát lần lập gần nhất (null nếu chưa có)
   };
 }
 
@@ -1373,7 +1374,8 @@ function imageFolder_() {
 }
 
 var EDITABLE_SETTINGS = ['TEN_UNG_DUNG', 'TEN_GIAO_VIEN', 'GOOGLE_CLIENT_ID', 'EMAIL_GIAO_VIEN', 'HIEN_BANG_XEP_HANG', 'BXH_AN_TEN', 'GUI_EMAIL_KHI_NOP', 'CHO_LIEN_KET_GOOGLE',
-  'KHO_CAU_HOI_ID', 'THU_MUC_HINH_KHO_ID', 'CHO_LUYEN_TAP', 'LUYEN_NHANH', 'BAT_SO_TAY', 'TU_KHOA_DOC_SAI'];
+  'KHO_CAU_HOI_ID', 'THU_MUC_HINH_KHO_ID', 'CHO_LUYEN_TAP', 'LUYEN_NHANH', 'BAT_SO_TAY', 'TU_KHOA_DOC_SAI',
+  'TU_KHOA_CAN_SOAT', 'CHO_BAO_LOI']; // Pha 8 vòng 2 (K-2)
 
 function apiAdminGetSettings_(req) {
   requireTeacher_(req);
@@ -1827,7 +1829,12 @@ function bankLink_(b) {
 
 function apiAdminBankMeta_(req) {
   requireTeacher_(req);
-  if (req.refresh) bankForgetImageMap_();
+  if (req.refresh) {
+    bankForgetImageMap_();
+    // Pha 8 vòng 2 (K-2): "Đọc lại kho" đọc lại cả CaiDat (giáo viên vừa sửa TU_KHOA_CAN_SOAT / CHO_BAO_LOI trong Sheet)
+    bumpGen_('CaiDat');
+    delete MEMO_.CaiDat;
+  }
   var b = bankIndex_({ refresh: !!req.refresh });
   var ok = b.rows.filter(function (x) { return !x.loi; });
   var theoDang = { TN: 0, DS: 0, TL: 0 }, theoMucDo = { NB: 0, TH: 0, VD: 0, VDC: 0 }, boQua = {};
@@ -2151,7 +2158,8 @@ function bankImageMap_(folderId) {
 var REVIEW_NHOM = ['LOAI', 'TRUNG', 'KQ', 'GHI_CHU', 'BAO_LOI'];
 var REVIEW_PAGE = 50;                    // 50 câu mỗi trang
 var REVIEW_TRUNG_MIN = 0.7;              // Jaccard tập từ của tóm tắt ≥ 0,7 (Q3)
-var REVIEW_TRUNG_MAX = 1000;             // tối đa 1 000 cặp nghi trùng (tránh bùng nổ khi kho có nhiều câu mẫu giống nhau)
+var REVIEW_TRUNG_MAX = 1000;             // hiện tối đa 1 000 cặp nghi trùng (giống nhất trước)
+var REVIEW_TRUNG_GOM = 5000;             // vòng 2 (K-1): gom tối đa 5 000 cặp rồi dừng (kho có rất nhiều câu mẫu gần y hệt)
 var REVIEW_KQ_MIN_LUOT = 10;             // kết quả bất thường: ≥ 10 lượt làm (Q2)
 var REVIEW_KQ_MAX_DUNG = 0.15;           // … và tỉ lệ đúng ≤ 15 %
 var REVIEW_KQ_SAI_CUNG = 0.5;            // … hoặc (Phần I) ≥ 50 % lượt chọn cùng một phương án sai
@@ -2212,20 +2220,20 @@ function jaccard_(a, b) {
 
 /**
  * Cặp nghi trùng [maA, maB, %]: cùng bài, cùng phần, cùng đáp án đã chuẩn hóa (khác rỗng), Jaccard ≥ 0,7.
- * Chỉ so trong từng nhóm (bài, phần, đáp án). Đệm 10 phút theo thế hệ chỉ mục kho.
+ * Chỉ so trong từng nhóm (bài, phần, đáp án). Mã câu trùng (R-4) không tham gia.
+ * Vòng 2 (K-1, R-8): gom tối đa REVIEW_TRUNG_GOM cặp (mỗi nhóm tối đa REVIEW_TRUNG_MAX) rồi giữ REVIEW_TRUNG_MAX cặp
+ * giống nhất — kho có hàng nghìn câu gần như y hệt thì dừng sớm, không so hết mọi cặp.
  */
-function reviewPairs_(b) {
-  var cache = b.gen ? scriptCache_() : null, key = cache ? 'rvtr_' + b.gen : null;
-  if (key) { try { var c = parseJson_(cacheGetChunked_(cache, key), null); if (c && Array.isArray(c.p)) return c; } catch (e) { /* tính lại */ } }
+function reviewPairs_(rows, dup) {
   var groups = {}, order = [];
-  b.rows.forEach(function (x) {
-    if (!x.da || !x.phan || !x.maKho) return;
+  rows.forEach(function (x) {
+    if (!x.da || !x.phan || !x.maKho || dup[x.maKho]) return;
     var k = x.bai + '\u0001' + x.phan + '\u0001' + x.da;
     if (!groups[k]) { groups[k] = []; order.push(k); }
     groups[k].push(x);
   });
   var pairs = [], du = false;
-  for (var g = 0; g < order.length && !du; g++) {
+  for (var g = 0; g < order.length && pairs.length < REVIEW_TRUNG_GOM; g++) {
     var xs = groups[order[g]];
     if (xs.length < 2) continue;
     var tk = xs.map(function (x) { return reviewTokens_(x.tom); });
@@ -2233,8 +2241,8 @@ function reviewPairs_(b) {
     // ít nhất một từ trong |x| − ⌈0,7·|x|⌉ + 1 từ hiếm nhất của mỗi câu → chỉ so các cặp như vậy (nhanh hơn so mọi cặp).
     var freq = {};
     tk.forEach(function (a) { a.forEach(function (w) { freq[w] = (freq[w] || 0) + 1; }); });
-    var inv = {};
-    for (var i = 0; i < xs.length && !du; i++) {
+    var inv = {}, trongNhom = 0, het = false;
+    for (var i = 0; i < xs.length && !het; i++) {
       var a = tk[i];
       if (!a.length) continue;
       var ord = a.slice().sort(function (u, v) { return (freq[u] - freq[v]) || (u < v ? -1 : u > v ? 1 : 0); });
@@ -2248,51 +2256,167 @@ function reviewPairs_(b) {
         var s = jaccard_(tk[j], a);
         if (s >= REVIEW_TRUNG_MIN && xs[i].maKho !== xs[j].maKho) {
           pairs.push([xs[j].maKho, xs[i].maKho, Math.round(s * 100)]);
-          if (pairs.length >= REVIEW_TRUNG_MAX) { du = true; break; }
+          if (++trongNhom >= REVIEW_TRUNG_MAX || pairs.length >= REVIEW_TRUNG_GOM) { het = true; du = true; break; }
         }
       }
       for (var t2 = 0; t2 < pre; t2++) (inv[ord[t2]] = inv[ord[t2]] || []).push(i);
     }
   }
+  if (pairs.length >= REVIEW_TRUNG_GOM) du = true;
   pairs.sort(function (p, q) { return q[2] - p[2]; });
-  var out = { p: pairs, du: du };
-  if (key) { try { cachePutChunked_(cache, key, JSON.stringify(out), REVIEW_CACHE_SECONDS, BANK_INDEX_MAX_BYTES); } catch (e) { /* không đệm */ } }
-  return out;
+  if (pairs.length > REVIEW_TRUNG_MAX) { pairs = pairs.slice(0, REVIEW_TRUNG_MAX); du = true; }
+  return { p: pairs, du: du };
+}
+
+/* ---------- "nền" danh sách soát (vòng 2, R-2): tính một lần cho mỗi thế hệ chỉ mục kho, đệm 10 phút ----------
+ * { v, id, gid, docLuc, cay, rows: { mã: bản ghi }, loai: [hàng LOAI], pairs, du, dup: { mã: [hàng…] }, gen }
+ * Bản ghi câu (mảng gọn): [hàng, lớp, chương, bài, phần, loại, tóm tắt, chữ ký]. Bấm chip / đổi trang / đánh dấu
+ * chỉ đọc nền này (không đọc lại chỉ mục kho), kể cả khi chỉ mục quá lớn để đệm (khi đó nền vẫn sống tới "Đọc lại kho").
+ */
+var REVIEW_BASE_V = 1;
+
+var REVIEW_LOAI_CAU = ['', 'TN', 'DS', 'TL', 'TU'];
+/** Bản ghi gọn của một câu; put (nếu có) đổi lớp/chương/bài thành số thứ tự trong từ điển của nền. */
+function reviewRec_(x, put) {
+  return [x.hang, put ? put('lop', x.lop) : x.lop, put ? put('chuong', x.chuong) : x.chuong, put ? put('bai', x.bai) : x.bai, x.phan, x.tom, x.ky];
+}
+function reviewObj_(ma, r, d) {
+  if (!r) return null;
+  var v = function (k, i) { return d ? d[k][r[i]] : r[i]; };
+  return { maKho: ma, hang: r[0], lop: v('lop', 1), chuong: v('chuong', 2), bai: v('bai', 3), phan: r[4], loai: REVIEW_LOAI_CAU[r[4]] || '', tom: r[5], ky: r[6] };
+}
+
+function reviewBase_() {
+  if (MEMO_.__rvb) return MEMO_.__rvb;
+  var cache = scriptCache_(), gen = null, id = bankId_();
+  if (cache) { try { gen = cache.get('bankgen'); } catch (e) { gen = null; } }
+  if (gen) {
+    try {
+      var c = parseJson_(cacheGetChunked_(cache, 'rvb_' + gen), null);
+      if (c && c.v === REVIEW_BASE_V && c.id === id) { c.gen = gen; return (MEMO_.__rvb = c); }
+    } catch (e) { /* dựng lại */ }
+  }
+  var b = bankIndex_();
+  if (cache) { try { gen = cache.get('bankgen'); } catch (e) { gen = null; } }
+  var cnt = {};
+  b.rows.forEach(function (x) { if (x.maKho) (cnt[x.maKho] = cnt[x.maKho] || []).push(x.hang); });
+  var dup = {};
+  Object.keys(cnt).forEach(function (k) { if (cnt[k].length > 1) dup[k] = cnt[k]; });
+  var base = { v: REVIEW_BASE_V, id: b.id, gid: b.gid, docLuc: b.docLuc, cay: [], rows: {}, loai: [], dup: dup, d: { lop: [], chuong: [], bai: [] } };
+  var pos = { lop: {}, chuong: {}, bai: {} };
+  var put = function (k, v) { if (!pos[k].hasOwnProperty(v)) { pos[k][v] = base.d[k].length; base.d[k].push(v); } return pos[k][v]; };
+  var loc = {};
+  b.rows.forEach(function (x) {
+    var k = x.lop + '\u0001' + x.chuong;
+    if (!loc[k]) { loc[k] = 1; base.cay.push({ lop: x.lop, chuong: x.chuong }); }
+    var bad = x.loi && x.loi !== 'tuLuan';
+    if (!bad && x.maKho && !dup[x.maKho]) return;
+    // LOAI: câu web loại; hàng thiếu Mã câu (R-3); mọi hàng của mã câu trùng (R-4)
+    base.loai.push(reviewRec_(x, put).concat([x.maKho, bad ? x.loi : '', x.da]));
+  });
+  var pr = reviewPairs_(b.rows, dup);
+  base.pairs = pr.p; base.du = pr.du;
+  var need = {};
+  base.loai.forEach(function (a) { if (a[0]) need[a[0]] = 1; });
+  pr.p.forEach(function (p) { need[p[0]] = 1; need[p[1]] = 1; });
+  b.rows.forEach(function (x) { if (need[x.maKho] && !base.rows[x.maKho]) base.rows[x.maKho] = reviewRec_(x, put); });
+  if (gen) { try { cachePutChunked_(cache, 'rvb_' + gen, JSON.stringify(base), REVIEW_CACHE_SECONDS, BANK_INDEX_MAX_BYTES); } catch (e) { /* không đệm */ } }
+  base.gen = gen;
+  MEMO_.__rvb = base;
+  return base;
 }
 
 /**
- * Thống kê làm bài theo mã câu kho: KetQua (mã kho lấy từ trường k, hoặc qua CauHoi theo đề + stt) và KetQuaLuyenTap (k / q).
- * → { maKho: { n, dung, tn, sai: { A: số lượt } } }
+ * Tra bản ghi các mã câu không có sẵn trong nền (câu của nhóm KQ / GHI_CHU / BAO_LOI, dấu soát): đọc chỉ mục kho
+ * MỘT lần cho mọi mã thiếu, cất vào đệm phụ "rvbr_<thế hệ>" (cả mã không còn trong kho = 0) để lần sau khỏi đọc lại.
+ * → { mã: đối tượng câu | null }
  */
-function reviewStats_() {
+function reviewLookup_(base, mas) {
+  var out = {}, miss = [];
+  var cache = base.gen ? scriptCache_() : null, key = cache ? 'rvbr_' + base.gen : null;
+  var extra = MEMO_.__rvbr;
+  if (!extra) {
+    extra = {};
+    if (key) { try { extra = parseJson_(cacheGetChunked_(cache, key), {}) || {}; } catch (e) { extra = {}; } }
+    MEMO_.__rvbr = extra;
+  }
+  mas.forEach(function (ma) {
+    if (!ma || out.hasOwnProperty(ma)) return;
+    if (base.rows[ma]) out[ma] = reviewObj_(ma, base.rows[ma], base.d);
+    else if (extra.hasOwnProperty(ma)) out[ma] = reviewObj_(ma, extra[ma] || null);
+    else { out[ma] = null; miss.push(ma); }
+  });
+  if (miss.length) {
+    var m = {};
+    miss.forEach(function (ma) { m[ma] = 1; extra[ma] = 0; });
+    bankIndex_().rows.forEach(function (x) { if (m[x.maKho] && !extra[x.maKho]) extra[x.maKho] = reviewRec_(x); });
+    miss.forEach(function (ma) { out[ma] = reviewObj_(ma, extra[ma] || null); });
+    if (key) { try { cachePutChunked_(cache, key, JSON.stringify(extra), REVIEW_CACHE_SECONDS, BANK_INDEX_MAX_BYTES); } catch (e) { /* không đệm */ } }
+  }
+  return out;
+}
+
+/** Lượt bỏ trống (R-5): không có câu trả lời, hoặc chỉ toàn "_" (Phần II chưa chọn ý nào). */
+function reviewBlank_(a) { return a == null || String(a).replace(/[_\s]/g, '') === ''; }
+
+/**
+ * Nhóm KQ — câu đạt ngưỡng (chưa lọc lớp/chương, chưa áp dấu soát): [[mã, lượt, đúng, tn, phương án sai phổ biến, số lượt]].
+ * Đếm từ KetQua (mã kho trong trường k, hoặc qua CauHoi theo đề + stt) và KetQuaLuyenTap (k / q).
+ * Vòng 2 (R-5): bỏ lượt bỏ trống; mỗi học sinh chỉ tính LƯỢT ĐẦU TIÊN với mỗi câu (theo giờ nộp).
+ * Vòng 2 (R-2): đệm theo thế hệ đệm của KetQua, KetQuaLuyenTap, CauHoi (có bài nộp mới / sửa đề → tính lại).
+ */
+function reviewKqCands_() {
+  if (MEMO_.__rvkq) return MEMO_.__rvkq;
+  var cache = scriptCache_(), key = null;
+  if (cache) {
+    var g1 = readGen_(cache, 'KetQua'), g2 = readGen_(cache, 'KetQuaLuyenTap'), g3 = readGen_(cache, 'CauHoi');
+    if (g1 && g2 && g3) key = 'rvkq_' + hashStr_(g1 + '|' + g2 + '|' + g3);
+  }
+  if (key) {
+    try { var c = parseJson_(cacheGetChunked_(cache, key), null); if (Array.isArray(c)) return (MEMO_.__rvkq = c); } catch (e) { /* tính lại */ }
+  }
   var cq = {};
   readTable_('CauHoi').forEach(function (q) { if (str_(q.maKho)) cq[str_(q.examId) + '#' + num_(q.stt)] = str_(q.maKho); });
-  var st = {};
-  var add = function (k, d) {
-    var o = st[k] || (st[k] = { n: 0, dung: 0, tn: false, sai: {} });
-    o.n++;
-    if (d.c) o.dung++;
-    if (d.l === 'TN') {
-      o.tn = true;
-      var a = str_(d.a).toUpperCase();
-      if (!d.c && /^[ABCD]$/.test(a)) o.sai[a] = (o.sai[a] || 0) + 1;
-    }
-  };
-  readTable_('KetQua').forEach(function (r) {
+  var ev = [];
+  readTable_('KetQua').forEach(function (r, i) { ev.push({ r: r, lt: false, t: timeOf_(r.nopLuc), i: i }); });
+  readTable_('KetQuaLuyenTap').forEach(function (r, i) { ev.push({ r: r, lt: true, t: timeOf_(r.nopLuc), i: 1e7 + i }); });
+  ev.sort(function (p, q) { return (p.t - q.t) || (p.i - q.i); });
+  var st = {}, seen = {};
+  ev.forEach(function (e) {
+    var r = e.r, sid = str_(r.studentId);
     parseJson_(r.chiTiet, []).forEach(function (d) {
-      var k = str_(d.k) || cq[str_(r.examId) + '#' + num_(d.s)];
-      if (k) add(k, d);
+      var k;
+      if (e.lt) {
+        if (d.gone) return;
+        var q = str_(d.q);
+        k = str_(d.k);
+        if (!k && q) k = q.lastIndexOf('#') > 0 ? cq[q.slice(0, q.lastIndexOf('#')) + '#' + num_(q.slice(q.lastIndexOf('#') + 1))] : q;
+      } else k = str_(d.k) || cq[str_(r.examId) + '#' + num_(d.s)];
+      if (!k || reviewBlank_(d.a)) return;
+      var sk = k + '\u0001' + sid;
+      if (sid && seen[sk]) return;
+      seen[sk] = 1;
+      var o = st[k] || (st[k] = { n: 0, dung: 0, tn: false, sai: {} });
+      o.n++;
+      if (d.c) o.dung++;
+      if (d.l === 'TN') {
+        o.tn = true;
+        var a = str_(d.a).toUpperCase();
+        if (!d.c && /^[ABCD]$/.test(a)) o.sai[a] = (o.sai[a] || 0) + 1;
+      }
     });
   });
-  readTable_('KetQuaLuyenTap').forEach(function (r) {
-    parseJson_(r.chiTiet, []).forEach(function (d) {
-      if (d.gone) return;
-      var q = str_(d.q), k = str_(d.k);
-      if (!k && q) k = q.lastIndexOf('#') > 0 ? cq[q.slice(0, q.lastIndexOf('#')) + '#' + num_(q.slice(q.lastIndexOf('#') + 1))] : q;
-      if (k) add(k, d);
-    });
+  var out = [];
+  Object.keys(st).forEach(function (k) {
+    var s = st[k];
+    if (s.n < REVIEW_KQ_MIN_LUOT) return;
+    var pho = '', nPho = 0;
+    Object.keys(s.sai).forEach(function (a) { if (s.sai[a] > nPho) { nPho = s.sai[a]; pho = a; } });
+    var cung = s.tn && nPho / s.n >= REVIEW_KQ_SAI_CUNG;
+    if (s.dung / s.n <= REVIEW_KQ_MAX_DUNG + 1e-9 || cung) out.push([k, s.n, s.dung, s.tn ? 1 : 0, pho, nPho]);
   });
-  return st;
+  if (key) { try { cachePutChunked_(cache, key, JSON.stringify(out), REVIEW_CACHE_SECONDS, BANK_INDEX_MAX_BYTES); } catch (e) { /* không đệm */ } }
+  return (MEMO_.__rvkq = out);
 }
 
 /**
@@ -2300,11 +2424,11 @@ function reviewStats_() {
  * Trạng thái giữa các lần gọi nằm trong đệm 10 phút (khóa theo thế hệ chỉ mục + danh sách cụm).
  * → { hits: [[maKho, hàng, chỉ số cụm, 'LG'|'PL']], done, next, tong, kw }
  */
-function reviewNotes_(b, cursorIn, t0, onlyCached) {
+function reviewNotes_(base, cursorIn, t0, onlyCached) {
   var kws = reviewKeywords_();
   if (!kws.length) return { hits: [], done: true, next: 0, tong: 0, kw: [] };
-  var cache = b.gen ? scriptCache_() : null;
-  var key = cache ? 'rvgc_' + b.gen + '_' + hashStr_(kws.map(function (k) { return k.f; }).join(';')) : null;
+  var cache = base.gen ? scriptCache_() : null;
+  var key = cache ? 'rvgc_' + base.gen + '_' + hashStr_(kws.map(function (k) { return k.f; }).join(';')) : null;
   var st = null;
   if (key) { try { st = parseJson_(cacheGetChunked_(cache, key), null); } catch (e) { st = null; } }
   if (st && st.done) { st.kw = kws; return st; }
@@ -2337,19 +2461,19 @@ function reviewNotes_(b, cursorIn, t0, onlyCached) {
   return st;
 }
 
-/** Báo lỗi chưa xử lý, gộp theo khóa câu. */
+/** Báo lỗi chưa xử lý, gộp theo khóa câu. Lần báo mới nhất so theo thời gian thật (vòng 2, R-7). */
 function reviewReports_() {
   var m = {}, order = [];
   readTable_('BaoLoiCau').forEach(function (r) {
     var k = str_(r.khoa);
     if (!k || str_(r.xuLy)) return;
-    var o = m[k];
-    if (!o) { o = m[k] = { khoa: k, maKho: str_(r.maKho), em: {}, lyDo: {}, ghiChu: [], luc: str_(r.luc) }; order.push(k); }
+    var o = m[k], t = timeOf_(r.luc);
+    if (!o) { o = m[k] = { khoa: k, maKho: str_(r.maKho), em: {}, lyDo: {}, ghiChu: [], luc: str_(r.luc), t: t }; order.push(k); }
     o.em[str_(r.studentId)] = 1;
     var ld = str_(r.lyDo) || 'KHAC';
     o.lyDo[ld] = (o.lyDo[ld] || 0) + 1;
     if (str_(r.ghiChu) && o.ghiChu.length < 5) o.ghiChu.push(String(r.ghiChu).slice(0, REPORT_NOTE_MAX));
-    if (str_(r.luc) > o.luc) o.luc = str_(r.luc);
+    if (t > o.t) { o.t = t; o.luc = str_(r.luc); }
   });
   return order.map(function (k) { return m[k]; });
 }
@@ -2369,32 +2493,37 @@ function reviewManualQ_(key) {
   return examQuestions_(eid).filter(function (q) { return q.stt === stt; })[0] || null;
 }
 
-/** Chữ ký hiện tại của một mã câu (câu kho: ky của chỉ mục; câu gõ tay: contentHash_). null = không có câu. */
-function reviewSigOf_(ma, byCode) {
-  if (byCode[ma]) return byCode[ma].ky;
-  var q = reviewManualQ_(ma);
-  return q ? contentHash_(q) : null;
+/** Số câu cần soát lần lập gần nhất (G-1): đệm 6 giờ, trang Tổng quan đọc để hiện "Soát câu (N)" ngay khi vào. */
+var REVIEW_DEM_SECONDS = 21600;
+function reviewDemSaved_() {
+  var cache = scriptCache_();
+  if (!cache) return null;
+  try {
+    var d = parseJson_(cache.get('rvdem'), null);
+    if (!d) return null;
+    d.BAO_LOI = reviewReports_().length; // báo lỗi đếm thật (trang tính nhỏ)
+    return d;
+  } catch (e) { return null; }
 }
 
 function apiAdminReviewList_(req) {
   requireTeacher_(req);
   var t0 = nowMs_();
   var nhom = REVIEW_NHOM.indexOf(str_(req.nhom)) >= 0 ? str_(req.nhom) : 'LOAI';
-  var b = bankIndex_();
-  var byCode = {};
-  b.rows.forEach(function (x) { if (x.maKho && !byCode[x.maKho]) byCode[x.maKho] = x; });
+  var base = reviewBase_();
   var marks = reviewMarks_();
   var lop = str_(req.lop), chuong = str_(req.chuong), hien = !!req.hienDaSoat;
   var pass = function (x) { return x ? (!lop || x.lop === lop) && (!chuong || x.chuong === chuong) : !lop && !chuong; };
+  // ky: chữ ký câu hiện có; '' = câu không còn (đã xóa) — dấu soát ghi khi câu đã xóa cũng có ky ''
   var stateOf = function (ma, ky) {
     var mk = marks[ma];
-    if (!mk || !REVIEW_TRANG_THAI[str_(mk.trangThai)]) return '';
+    if (!mk || !REVIEW_TRANG_THAI[str_(mk.trangThai)] || base.dup[ma]) return '';
     return str_(mk.ky) !== str_(ky) ? 'DOI_SAU_SOAT' : str_(mk.trangThai);
   };
-  var base = function (nh, x, ma) {
-    var o = { nhom: nh, ma: ma || x.maKho, hang: x ? x.hang : 0, tom: x ? x.tom : '', lyDo: '', chiTiet: {}, trangThai: '' };
+  var base1 = function (nh, x, ma) {
+    var o = { nhom: nh, ma: ma != null ? ma : x.maKho, hang: x ? x.hang : 0, tom: x ? x.tom : '', lyDo: '', chiTiet: {}, trangThai: '' };
     if (x) { o.lop = x.lop; o.chuong = x.chuong; o.bai = x.bai; o.phan = x.phan; o.loai = x.loai; }
-    var st = stateOf(o.ma, x ? x.ky : null);
+    var st = o.ma ? stateOf(o.ma, x ? x.ky : '') : '';
     o.trangThai = st;
     if (st && marks[o.ma]) { o.ghiChu = str_(marks[o.ma].ghiChu); o.nguoi = str_(marks[o.ma].nguoi); o.capNhat = str_(marks[o.ma].capNhat); }
     return o;
@@ -2402,20 +2531,27 @@ function apiAdminReviewList_(req) {
   var shown = function (o) { return o.trangThai !== 'DA_SOAT' || hien; };
   var build = {};
   build.LOAI = function () {
-    return b.rows.filter(function (x) { return x.loi && x.loi !== 'tuLuan' && pass(x); }).map(function (x) {
-      var o = base('LOAI', x);
-      o.lyDo = (BANK_LOI[x.loi] || x.loi) + (x.loi === 'dapAnSai' && x.da ? ': ' + x.da : '');
-      o.chiTiet = { loi: x.loi };
+    return base.loai.map(function (a) {
+      var ma = a[7], loi = a[8], da = a[9];
+      var x = reviewObj_(ma, a, base.d);
+      if (!pass(x)) return null;
+      var o = base1('LOAI', x), lyDo = [];
+      if (!ma) { lyDo.push('thiếu mã câu'); o.chiTiet.thieuMa = true; }
+      if (ma && base.dup[ma]) {
+        lyDo.push('mã câu trùng ở hàng ' + base.dup[ma].join(', '));
+        o.chiTiet.trungMa = base.dup[ma];
+      }
+      if (loi) { lyDo.push((BANK_LOI[loi] || loi) + (loi === 'dapAnSai' && da ? ': ' + da : '')); o.chiTiet.loi = loi; }
+      o.lyDo = lyDo.join('; ');
       return o;
-    }).filter(shown);
+    }).filter(function (o) { return o && shown(o); });
   };
   build.TRUNG = function () {
-    var r = reviewPairs_(b);
     var out = [];
-    r.p.forEach(function (p) {
-      var x = byCode[p[0]], y = byCode[p[1]];
+    base.pairs.forEach(function (p) {
+      var x = reviewObj_(p[0], base.rows[p[0]], base.d), y = reviewObj_(p[1], base.rows[p[1]], base.d);
       if (!x || !y || !(pass(x) || pass(y))) return;
-      var o = base('TRUNG', x), s2 = stateOf(y.maKho, y.ky);
+      var o = base1('TRUNG', x), s2 = stateOf(y.maKho, y.ky);
       // cặp ẩn khi CẢ HAI câu "Đã soát" (chữ ký còn khớp); "Cần sửa" / "Đã đổi" của một câu thì cặp vẫn hiện
       var st = [o.trangThai, s2];
       o.trangThai = st[0] === 'DA_SOAT' && st[1] === 'DA_SOAT' ? 'DA_SOAT' : st.indexOf('CAN_SUA') >= 0 ? 'CAN_SUA' : st.indexOf('DOI_SAU_SOAT') >= 0 ? 'DOI_SAU_SOAT' : '';
@@ -2423,46 +2559,50 @@ function apiAdminReviewList_(req) {
       o.chiTiet = { ma2: y.maKho, hang2: y.hang, tom2: y.tom, giong: p[2], trangThai1: st[0], trangThai2: st[1] };
       if (shown(o)) out.push(o);
     });
-    if (r.du) out.du = true;
+    if (base.du) out.du = true;
     return out;
   };
   build.KQ = function () {
-    var st = reviewStats_();
+    var cands = reviewKqCands_();
+    var byCode = reviewLookup_(base, cands.map(function (c) { return c[0]; }));
     var out = [];
-    Object.keys(st).forEach(function (k) {
-      var s = st[k], x = byCode[k];
-      if (s.n < REVIEW_KQ_MIN_LUOT || !x || !pass(x)) return;
-      var dung = s.dung / s.n;
-      var pho = '', nPho = 0;
-      Object.keys(s.sai).forEach(function (a) { if (s.sai[a] > nPho) { nPho = s.sai[a]; pho = a; } });
-      var cung = s.tn && nPho / s.n >= REVIEW_KQ_SAI_CUNG;
-      if (!(dung <= REVIEW_KQ_MAX_DUNG + 1e-9 || cung)) return;
-      var o = base('KQ', x);
-      var pct = Math.round(dung * 100), ps = Math.round(nPho / s.n * 100);
-      o.lyDo = s.n + ' lượt, ' + pct + ' % đúng' + (s.tn && pho ? ', ' + ps + ' % chọn ' + pho : '');
-      o.chiTiet = { luot: s.n, dung: s.dung, pctDung: pct, saiPho: s.tn ? pho : '', pctSai: s.tn ? ps : 0 };
+    cands.forEach(function (c) {
+      var x = byCode[c[0]];
+      if (!x || base.dup[c[0]] || !pass(x)) return;
+      var n = c[1], dung = c[2] / n, tn = !!c[3], pho = c[4], nPho = c[5];
+      var o = base1('KQ', x);
+      var pct = Math.round(dung * 100), ps = Math.round(nPho / n * 100);
+      o.lyDo = n + ' lượt, ' + pct + ' % đúng' + (tn && pho ? ', ' + ps + ' % chọn ' + pho : '');
+      o.chiTiet = { luot: n, dung: c[2], pctDung: pct, saiPho: tn ? pho : '', pctSai: tn ? ps : 0 };
       if (shown(o)) out.push(o);
     });
     return out.sort(function (p, q) { return (p.chiTiet.pctDung - q.chiTiet.pctDung) || (q.chiTiet.luot - p.chiTiet.luot); });
   };
   build.BAO_LOI = function () {
     var out = [];
-    reviewReports_().forEach(function (r) {
+    var reps = reviewReports_();
+    var byCode = reviewLookup_(base, reps.filter(function (r) { return r.khoa.indexOf('#') < 0; }).map(function (r) { return r.khoa; }));
+    reps.forEach(function (r) {
       var x = byCode[r.khoa] || null;
       var o;
-      if (x) { if (!pass(x)) return; o = base('BAO_LOI', x); }
+      if (x) { if (!pass(x)) return; o = base1('BAO_LOI', x); }
       else {
         if (!pass(null)) return;
         var q = r.khoa.indexOf('#') > 0 ? reviewManualQ_(r.khoa) : null;
-        o = base('BAO_LOI', null, r.khoa);
+        o = base1('BAO_LOI', null, r.khoa);
         if (q) {
           o.tom = String(q.noiDung || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\s+/g, ' ').trim().slice(0, BANK_TOM_CHARS);
           o.trangThai = stateOf(r.khoa, contentHash_(q));
           o.examId = q.examId; o.stt = q.stt;
           var e = findExam_(q.examId);
           o.tieuDe = e ? e.tieuDe : '';
-        } else if (r.khoa.indexOf('#') < 0) o.khongCo = true; // mã kho không còn trong kho
-        else o.go = true;
+        } else {
+          if (r.khoa.indexOf('#') < 0) o.khongCo = true; // mã kho không còn trong kho
+          else o.go = true;                              // câu gõ tay đã rút khỏi đề / đề đã xóa
+          // R-1: câu đã xóa thì không so chữ ký (không gắn nhãn "Đã đổi sau khi soát"), giữ nguyên dấu đã ghi
+          var mk = marks[r.khoa];
+          o.trangThai = mk && REVIEW_TRANG_THAI[str_(mk.trangThai)] ? str_(mk.trangThai) : '';
+        }
       }
       var soEm = Object.keys(r.em).length;
       o.lyDo = soEm + ' học sinh báo: ' + Object.keys(r.lyDo).map(function (k) { return (REPORT_LY_DO[k] || k) + (r.lyDo[k] > 1 ? ' (' + r.lyDo[k] + ')' : ''); }).join(', ');
@@ -2473,15 +2613,18 @@ function apiAdminReviewList_(req) {
   };
   var notes = null;
   build.GHI_CHU = function (cached) {
-    notes = reviewNotes_(b, req.cursor, t0, cached);
-    if (!notes) return null;
-    if (!notes.done) return null;
-    var seen = {}, out = [];
+    notes = reviewNotes_(base, req.cursor, t0, cached);
+    if (!notes || !notes.done) return null;
+    var seen = {}, mas = [];
+    notes.hits.forEach(function (h) { if (!seen[h[0]]) { seen[h[0]] = 1; mas.push(h[0]); } });
+    var byCode = reviewLookup_(base, mas);
+    seen = {};
+    var out = [];
     notes.hits.forEach(function (h) {
       var x = byCode[h[0]];
-      if (!x || seen[h[0]] || !pass(x)) return;
+      if (!x || seen[h[0]] || base.dup[h[0]] || !pass(x)) return;
       seen[h[0]] = 1;
-      var o = base('GHI_CHU', x);
+      var o = base1('GHI_CHU', x);
       var cum = (notes.kw[h[2]] || {}).goc || '';
       o.lyDo = (h[3] === 'PL' ? 'Ghi chú phân loại' : 'Lời giải') + ' có “' + cum + '”';
       o.chiTiet = { cum: cum, cot: h[3] };
@@ -2497,14 +2640,13 @@ function apiAdminReviewList_(req) {
   });
   lists.GHI_CHU = build.GHI_CHU(nhom !== 'GHI_CHU'); // nhóm khác: chỉ đếm khi đã có trong đệm
   dem.GHI_CHU = lists.GHI_CHU ? lists.GHI_CHU.length : null;
+  if (!lop && !chuong && !hien) { try { var cc = scriptCache_(); if (cc) cc.put('rvdem', JSON.stringify(dem), REVIEW_DEM_SECONDS); } catch (e) { /* bỏ qua */ } }
   var all = lists[nhom] || [];
   var trang = Math.max(1, Math.floor(num_(req.trang)) || 1);
-  var loc = {}, cay = [];
-  b.rows.forEach(function (x) { var k = x.lop + '\u0001' + x.chuong; if (!loc[k]) { loc[k] = 1; cay.push({ lop: x.lop, chuong: x.chuong }); } });
   var out = {
     nhom: nhom, dem: dem, tong: all.length, trang: trang, size: REVIEW_PAGE, soTrang: Math.max(1, Math.ceil(all.length / REVIEW_PAGE)),
     items: all.slice((trang - 1) * REVIEW_PAGE, trang * REVIEW_PAGE),
-    link: bankLink_(b), docLuc: b.docLuc, cay: cay, trangThaiTen: REVIEW_TRANG_THAI
+    link: bankLink_(base), docLuc: base.docLuc, cay: base.cay, trangThaiTen: REVIEW_TRANG_THAI
   };
   if (lists.TRUNG && lists.TRUNG.du) out.trungDu = REVIEW_TRUNG_MAX;
   if (nhom === 'GHI_CHU' && notes) {
@@ -2518,6 +2660,9 @@ function apiAdminReviewList_(req) {
 /**
  * Đánh dấu soát: { ma (chuỗi hoặc mảng ≤ 50 — cặp nghi trùng gửi 2 mã), trangThai: DA_SOAT | CAN_SUA | '' (bỏ dấu), ghiChu ≤ 500 }.
  * Mỗi mã một hàng SoatCau (ghi theo hàng trong khóa). "Đã soát" chuyển các báo lỗi chưa xử lý của câu sang DA_XU_LY.
+ * Vòng 2 (R-1): câu đã bị xóa (câu gõ tay rút khỏi đề, đề đã xóa, mã kho không còn) mà có báo lỗi → vẫn đánh dấu được,
+ * ghi chữ ký rỗng. Mã câu trùng trong kho (R-4) → từ chối, phải sửa mã trong kho trước.
+ * Ghi chú dài hơn 500 ký tự thì cắt bớt (G-3).
  */
 function apiAdminReviewMark_(req) {
   var u = requireTeacher_(req);
@@ -2526,15 +2671,18 @@ function apiAdminReviewMark_(req) {
   if (mas.length > REVIEW_MARK_MAX) throw new Error('Mỗi lần đánh dấu tối đa ' + REVIEW_MARK_MAX + ' câu.');
   var tt = str_(req.trangThai).toUpperCase();
   if (tt && !REVIEW_TRANG_THAI[tt]) throw new Error('Trạng thái soát không hợp lệ.');
-  var note = String(req.ghiChu == null ? '' : req.ghiChu).trim();
-  if (note.length > REVIEW_NOTE_MAX) throw new Error('Ghi chú tối đa ' + REVIEW_NOTE_MAX + ' ký tự.');
-  var b = bankIndex_();
-  var byCode = {};
-  b.rows.forEach(function (x) { if (x.maKho && !byCode[x.maKho]) byCode[x.maKho] = x; });
+  var note = String(req.ghiChu == null ? '' : req.ghiChu).trim().slice(0, REVIEW_NOTE_MAX);
+  var base = reviewBase_();
+  var byCode = reviewLookup_(base, mas.filter(function (ma) { return ma.indexOf('#') < 0; }));
+  var reported = null;
   var kys = mas.map(function (ma) {
-    var ky = reviewSigOf_(ma, byCode);
-    if (ky == null) throw new Error('Không tìm thấy câu ' + ma + ' (kho vừa đổi? Bấm "↻ Đọc lại kho").');
-    return ky;
+    if (base.dup[ma]) throw new Error('Mã câu ' + ma + ' bị trùng ở các hàng ' + base.dup[ma].join(', ') + ' của Sheet kho. Sửa mã câu trong kho rồi bấm "↻ Đọc lại kho".');
+    if (byCode[ma]) return byCode[ma].ky;
+    var q = ma.indexOf('#') > 0 ? reviewManualQ_(ma) : null;
+    if (q) return contentHash_(q);
+    if (!reported) { reported = {}; readTable_('BaoLoiCau').forEach(function (r) { reported[str_(r.khoa)] = 1; }); }
+    if (reported[ma]) return ''; // câu đã bị xóa nhưng còn báo lỗi
+    throw new Error('Không tìm thấy câu ' + ma + ' (kho vừa đổi? Bấm "↻ Đọc lại kho").');
   });
   var nguoi = !u.email || u.email === 'password' ? 'mật khẩu quản trị' : u.email;
   var now = fmtDateTime_(new Date());
@@ -2568,8 +2716,7 @@ function apiReportQuestion_(req) {
   if (!reportOn_()) throw new Error(REPORT_OFF);
   var lyDo = str_(req.lyDo).toUpperCase();
   if (!REPORT_LY_DO[lyDo]) throw new Error('Hãy chọn lý do báo lỗi.');
-  var note = String(req.ghiChu == null ? '' : req.ghiChu).trim();
-  if (note.length > REPORT_NOTE_MAX) throw new Error('Ghi chú tối đa ' + REPORT_NOTE_MAX + ' ký tự.');
+  var note = String(req.ghiChu == null ? '' : req.ghiChu).trim().slice(0, REPORT_NOTE_MAX); // G-3: dài quá thì cắt
   var rid = str_(req.resultId), stt = Math.floor(num_(req.stt));
   var KHONG_XEM = 'Câu này chưa được công bố đáp án nên chưa báo lỗi được.';
   var r, d, khoa, maKho = '';
@@ -2589,7 +2736,7 @@ function apiReportQuestion_(req) {
     if (maKho && blockedBankIds_()[maKho]) throw new Error(KHONG_XEM);
     khoa = maKho || d.q;
   } else {
-    r = readTable_('KetQua').filter(function (x) { return x.id === rid && x.studentId === st.id; })[0];
+    r = rowsWhere_('KetQua', 'studentId', st.id).filter(function (x) { return x.id === rid; })[0]; // R-6: chỉ đọc hàng của em
     if (!r) throw new Error('Không tìm thấy bài làm của em.');
     d = parseJson_(r.chiTiet, []).filter(function (x) { return num_(x.s) === stt; })[0];
     if (!d) throw new Error('Câu này không có trong bài của em.');
@@ -2600,12 +2747,13 @@ function apiReportQuestion_(req) {
     maKho = str_(d.k) || str_(q2.maKho);
     khoa = maKho || (e.id + '#' + stt);
   }
-  var today = fmtDateTime_(new Date()).slice(0, 10);
+  var today = Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy');
+  var sameDay = function (v) { var t = timeOf_(v); return !!t && Utilities.formatDate(new Date(t), TZ, 'dd/MM/yyyy') === today; }; // R-7: theo thời gian thật
   var capNhat = false;
   withLock_(function () {
     var mine = readTable_('BaoLoiCau', { fresh: true }).filter(function (x) { return str_(x.studentId) === st.id; });
     var cur = mine.filter(function (x) { return str_(x.khoa) === khoa && !str_(x.xuLy); })[0];
-    var homNay = mine.filter(function (x) { return x !== cur && str_(x.luc).slice(0, 10) === today; }).length;
+    var homNay = mine.filter(function (x) { return x !== cur && sameDay(x.luc); }).length;
     if (homNay >= REPORT_PER_DAY) throw new Error('Mỗi ngày em báo lỗi được tối đa ' + REPORT_PER_DAY + ' câu. Hẹn em ngày mai nhé.');
     var obj = { khoa: khoa, maKho: maKho, examId: r.examId, stt: stt, studentId: st.id, lyDo: lyDo, ghiChu: note, luc: fmtDateTime_(new Date()), xuLy: '' };
     if (cur) { updateRow_('BaoLoiCau', cur._row, obj, 'khoa', khoa); capNhat = true; }

@@ -152,11 +152,12 @@ t('TC-8.13 (khuyến nghị) kho giả 13 000 hàng, 72 % hàng chưa có đáp 
   console.log(`      (chỉ mục v2: chính ${a} byte = ${(a / 1048576).toFixed(2)} MB, phụ ${b} byte = ${(b / 1048576).toFixed(2)} MB; số đo trước/sau: node tests/measure-pha8.js)`);
 });
 
-/** Thêm một bài nộp (KetQua hoặc KetQuaLuyenTap) với các câu cho trước. */
+/** Thêm một bài nộp (KetQua hoặc KetQuaLuyenTap) với các câu cho trước. Mặc định mỗi bài một học sinh khác (vòng 2, R-5). */
+let soHS = 0;
 function addResult(w, sheet, items, extra) {
   w.g.appendRows_(sheet, [Object.assign({
     nopLuc: '01/12/2026 10:00:00', hoTen: 'Học Sinh Mẫu', lop: '12A1', tieuDe: 'Đề thử', diem: 5, id: (sheet === 'KetQua' ? 'R' : 'LT') + Math.random().toString(36).slice(2, 9),
-    studentId: 'HS0001', examId: sheet === 'KetQua' ? 'DEKQ' : 'LUYEN_TAP', kieu: 'TU_TAO',
+    studentId: 'HSX' + (++soHS), examId: sheet === 'KetQua' ? 'DEKQ' : 'LUYEN_TAP', kieu: 'TU_TAO',
     chiTiet: JSON.stringify(items)
   }, extra || {})]);
 }
@@ -192,6 +193,29 @@ t('TC-8.3 nhóm KQ: 12 lượt 1 đúng → có; 12 lượt 8 chọn cùng phư�
   assert.ok(!/"dapAn"|"loiGiai"/.test(JSON.stringify(r)));
 });
 
+t('Vòng 2 (R-5) nhóm KQ: không đếm lượt bỏ trống; mỗi học sinh chỉ tính lượt đầu tiên với mỗi câu', () => {
+  const w = world();
+  const tn = w.rows.filter((x) => /Phần I –/.test(x[col('Dạng câu hỏi')]) && !loiOf(w.g, x)).map((x) => x[0]);
+  const [A, B] = tn;
+  const it = (k, a, c) => ({ s: 1, l: 'TN', a, sc: c ? 0.25 : 0, m: 0.25, c: c ? 1 : 0, k });
+  // A: 1 em làm sai 12 lần (luyện lại câu đã sai) → chỉ 1 lượt; B: 9 em sai + 5 em bỏ trống → 9 lượt
+  for (let i = 0; i < 12; i++) addResult(w, 'KetQuaLuyenTap', [Object.assign(it(A, 'B', false), { q: A })], { studentId: 'HS_LAP', nopLuc: '02/12/2026 10:0' + (i % 10) + ':00' });
+  for (let i = 0; i < 9; i++) addResult(w, 'KetQua', [it(B, 'C', false)]);
+  for (let i = 0; i < 5; i++) addResult(w, 'KetQua', [it(B, '', false)]);
+  // lượt đầu đúng, các lượt sau sai: tính lượt đầu (theo giờ nộp, không theo thứ tự hàng)
+  addResult(w, 'KetQua', [it(B, 'A', true)], { studentId: 'HS_DAU', nopLuc: '03/12/2026 09:00:00' });
+  addResult(w, 'KetQua', [it(B, 'C', false)], { studentId: 'HS_DAU', nopLuc: '03/12/2026 08:00:00' });
+  clearCache(w.g);
+  let by = Object.fromEntries(w.list({ nhom: 'KQ' }).items.map((x) => [x.ma, x]));
+  assert.ok(!by[A], 'A: một em làm lại nhiều lần chỉ tính 1 lượt');
+  assert.ok(by[B] && by[B].chiTiet.luot === 10 && by[B].chiTiet.dung === 0, 'B: 9 em + lượt đầu (sai) của HS_DAU = 10 lượt, bỏ trống không tính: ' + JSON.stringify(by[B] && by[B].chiTiet));
+  // bài nộp mới → đệm KQ theo thế hệ KetQua tự tính lại
+  addResult(w, 'KetQua', [it(A, 'B', false)]);
+  w.g.bumpGen_('KetQua');
+  by = Object.fromEntries(w.list({ nhom: 'KQ' }).items.map((x) => [x.ma, x]));
+  assert.ok(!by[A], 'A mới 2 lượt');
+});
+
 t('TC-8.4 nhóm GHI_CHU: lời giải "[CẦN GV KIỂM TRA]", Ghi chú phân loại; cụm mới có hiệu lực sau Đọc lại kho; chia lô có cursor', () => {
   const w = world();
   let r = w.notes();
@@ -210,6 +234,17 @@ t('TC-8.4 nhóm GHI_CHU: lời giải "[CẦN GV KIỂM TRA]", Ghi chú phân lo
   by = Object.fromEntries(r.items.map((x) => [x.ma, x]));
   assert.ok(by[target[0]] && /xem lại đơn vị/.test(by[target[0]].lyDo), 'cụm mới có hiệu lực');
   assert.deepStrictEqual(r.tuKhoa, ['CẦN GV KIỂM TRA', 'thầy kiểm tra giúp', 'xem lại đơn vị']);
+  // vòng 2 (K-2): sửa tay CaiDat khi đệm CaiDat còn → "Đọc lại kho" có hiệu lực ngay
+  w.g._sheets.CaiDat._data().find((x) => x[0] === 'TU_KHOA_CAN_SOAT')[1] = 'CẦN GV KIỂM TRA; xem lại đơn vị; Ghi chú tay mới';
+  ok(w.call('adminBankMeta', { refresh: true }));
+  assert.deepStrictEqual(w.notes().tuKhoa, ['CẦN GV KIỂM TRA', 'xem lại đơn vị', 'Ghi chú tay mới']);
+  // vòng 2 (K-2): lưu được ở trang Cài đặt
+  const gs = ok(w.call('adminGetSettings')).map((x) => x.khoa);
+  assert.ok(gs.includes('TU_KHOA_CAN_SOAT') && gs.includes('CHO_BAO_LOI'), 'trang Cài đặt có 2 khóa mới');
+  ok(w.call('adminSaveSettings', { settings: { TU_KHOA_CAN_SOAT: 'CẦN GV KIỂM TRA; thầy kiểm tra giúp; xem lại đơn vị', CHO_BAO_LOI: 'KHONG' } }));
+  assert.strictEqual(ok(w.g.call('publicConfig')).baoLoi, false, 'CHO_BAO_LOI lưu qua Cài đặt có hiệu lực ngay');
+  ok(w.call('adminSaveSettings', { settings: { CHO_BAO_LOI: 'CO' } }));
+  assert.deepStrictEqual(w.notes().tuKhoa, ['CẦN GV KIỂM TRA', 'thầy kiểm tra giúp', 'xem lại đơn vị']);
   // chia lô: 20 hàng/lần, mỗi lần một lô (mốc thời gian = 0)
   clearCache(w.g);
   w.g.REVIEW_GC_ROWS = 20; w.g.BANK_TIME_LIMIT_MS = -1;
@@ -274,7 +309,9 @@ t('TC-8.5 Đã soát → ẩn; "Hiện cả câu đã soát" → có nhãn; đá
   // lỗi rõ ràng
   assert.ok(/Trạng thái soát không hợp lệ/.test(err(w.call('adminReviewMark', { ma: X, trangThai: 'XYZ' }))));
   assert.ok(/Không tìm thấy câu/.test(err(w.call('adminReviewMark', { ma: 'KHONG-CO-MA', trangThai: 'DA_SOAT' }))));
-  assert.ok(/tối đa 500/.test(err(w.call('adminReviewMark', { ma: X, trangThai: 'CAN_SUA', ghiChu: 'x'.repeat(501) }))));
+  // G-3 (vòng 2): ghi chú dài quá 500 ký tự thì cắt bớt
+  ok(w.call('adminReviewMark', { ma: X, trangThai: 'CAN_SUA', ghiChu: 'x'.repeat(501) }));
+  assert.strictEqual(String(w.g._sheets.SoatCau._data().find((r) => r[0] === X)[3]).length, 500);
 });
 
 t('TC-8.7 liên kết kho: đúng id kho, gid trang "Kho câu hỏi", số hàng; không có trong phản hồi của học sinh', () => {
@@ -402,7 +439,9 @@ t('TC-8.11 báo lỗi: ghi BaoLoiCau, vào nhóm BAO_LOI với số em; đề ch
   assert.ok(/không có trong bài/.test(err(w.call('reportQuestion', { resultId: r1.id, stt: 99, lyDo: 'KHAC' }, w.sTok))));
   assert.ok(/Không tìm thấy bài làm/.test(err(w.call('reportQuestion', { resultId: r2.id, stt: 2, lyDo: 'KHAC' }, w.sTok))));
   assert.ok(/lý do/.test(err(w.call('reportQuestion', { resultId: r1.id, stt: 2, lyDo: 'XYZ' }, w.sTok))));
-  assert.ok(/tối đa 300/.test(err(w.call('reportQuestion', { resultId: r1.id, stt: 2, lyDo: 'KHAC', ghiChu: 'y'.repeat(301) }, w.sTok))));
+  // G-3 (vòng 2): ghi chú dài quá 300 ký tự thì cắt bớt (báo lại cùng câu → cập nhật hàng cũ)
+  ok(w.call('reportQuestion', { resultId: r1.id, stt: 2, lyDo: 'KHAC', ghiChu: 'y'.repeat(301) }, w.sTok));
+  assert.ok(w.g._sheets.BaoLoiCau._data().slice(1).every((r) => String(r[6]).length <= 300));
   // đề chưa cho xem đáp án (KHONG; SAU_HAN đang mở) → từ chối
   const E2 = manualExam(w, 2, { hienLoiGiai: 'KHONG' });
   const r3 = doExam(w, E2);
@@ -458,6 +497,79 @@ t('TC-8.11 báo lỗi câu kho: khóa = mã kho (đề thi và bài luyện tậ
   pq[1][hdr.indexOf('Chi tiết (JSON)')] = JSON.stringify(det);
   clearCache(w.g);
   assert.ok(/chưa được công bố đáp án/.test(err(w.call('reportQuestion', { resultId: pr.id, stt: det[0].s, lyDo: 'DAP_AN' }, w.sTok))));
+});
+
+t('Vòng 2 (R-1) báo lỗi câu đã bị xóa (câu gõ tay rút khỏi đề, đề xóa, mã kho không còn) → nhãn "câu đã xóa", Đã soát được, báo lỗi DA_XU_LY', () => {
+  const w = world();
+  const E = manualExam(w, 3);
+  const r1 = doExam(w, E);
+  ok(w.call('reportQuestion', { resultId: r1.id, stt: 3, lyDo: 'DAP_AN' }, w.sTok));
+  ok(w.call('reportQuestion', { resultId: r1.id, stt: 2, lyDo: 'HINH' }, w.sTok));
+  ok(w.call('adminReviewMark', { ma: E + '#2', trangThai: 'CAN_SUA', ghiChu: 'xem hình' })); // dấu ghi khi câu còn
+  // giáo viên rút câu 3 khỏi đề
+  const qs = Array.from({ length: 2 }, (_, i) => ({ loai: 'TN', noiDung: `Câu nhập tay tự soạn số ${i + 1}`, A: 'a', B: 'b', C: 'c', D: 'd', dapAn: 'A' }));
+  ok(w.call('adminSaveExam', { exam: { id: E, tieuDe: 'Đề thử báo lỗi', thoiGian: 15, trangThai: 'MO', hienLoiGiai: 'NGAY' }, questions: qs }));
+  // mã kho không còn trong kho (báo lỗi cũ)
+  w.g.appendRows_('BaoLoiCau', [{ khoa: 'L12C9B99-P1-99999', maKho: 'L12C9B99-P1-99999', examId: 'DECU', stt: 1, studentId: 'HS0001', lyDo: 'KHAC', ghiChu: '', luc: '01/12/2026 08:00:00', xuLy: '' }]);
+  clearCache(w.g);
+  let r = w.list({ nhom: 'BAO_LOI' });
+  const by = () => Object.fromEntries(w.list({ nhom: 'BAO_LOI' }).items.map((x) => [x.ma, x]));
+  let b = Object.fromEntries(r.items.map((x) => [x.ma, x]));
+  assert.ok(b[E + '#3'] && b[E + '#3'].go && !b[E + '#3'].trangThai, 'câu gõ tay đã rút: go, không có nhãn "Đã đổi sau khi soát": ' + JSON.stringify(b[E + '#3']));
+  assert.ok(b['L12C9B99-P1-99999'] && b['L12C9B99-P1-99999'].khongCo && !b['L12C9B99-P1-99999'].trangThai);
+  // Đánh dấu Cần sửa rồi Đã soát: chạy được, ghi chữ ký rỗng, báo lỗi chuyển DA_XU_LY, mục rời nhóm
+  ok(w.call('adminReviewMark', { ma: E + '#3', trangThai: 'CAN_SUA', ghiChu: 'đã rút khỏi đề' }));
+  b = by();
+  assert.strictEqual(b[E + '#3'].trangThai, 'CAN_SUA', 'không phải "Đã đổi sau khi soát"');
+  const m = ok(w.call('adminReviewMark', { ma: [E + '#3', 'L12C9B99-P1-99999'], trangThai: 'DA_SOAT' }));
+  assert.strictEqual(m.xuLy, 2);
+  b = by();
+  assert.ok(!b[E + '#3'] && !b['L12C9B99-P1-99999'] && b[E + '#2'], 'hai câu đã xóa rời nhóm, câu 2 còn');
+  const sc = w.g._sheets.SoatCau._data().find((x) => x[0] === E + '#3');
+  assert.strictEqual(String(sc[1]), '', 'chữ ký rỗng cho câu đã xóa');
+  // đề bị xóa: báo lỗi câu 2 → Đã soát vẫn được
+  ok(w.call('adminDeleteExam', { examId: E }));
+  clearCache(w.g);
+  b = by();
+  assert.ok(b[E + '#2'] && b[E + '#2'].go && b[E + '#2'].trangThai === 'CAN_SUA', 'đề đã xóa: giữ dấu "Cần sửa", không thành "Đã đổi sau khi soát": ' + JSON.stringify(b[E + '#2']));
+  ok(w.call('adminReviewMark', { ma: E + '#2', trangThai: 'DA_SOAT' }));
+  assert.strictEqual(w.list({ nhom: 'BAO_LOI' }).tong, 0);
+  // mã không có trong kho và không có báo lỗi → vẫn báo không tìm thấy
+  assert.ok(/Không tìm thấy câu/.test(err(w.call('adminReviewMark', { ma: 'KHONG-CO-MA-NAO', trangThai: 'DA_SOAT' }))));
+});
+
+t('Vòng 2 (R-3, R-4) hàng kho thiếu Mã câu → LOAI "thiếu mã câu"; hai hàng trùng Mã câu → LOAI "mã câu trùng", không đánh dấu được, không có nhãn sai', () => {
+  const R = K.reviewRows();
+  const goc = R.rows.find((x) => x[0] === R.ma.trungA);
+  const thieu = goc.slice(); thieu[0] = ''; thieu[col('Nội dung câu hỏi')] = 'Câu tự soạn không có mã.';
+  const trung = goc.slice(); trung[col('Phương án A')] = 'Phương án đã sửa khác.';
+  const w = world({ rows: R.rows.concat([thieu, trung]) });
+  const nThieu = R.rows.length + 2, nTrung = R.rows.length + 3;
+  const loai = w.list({ nhom: 'LOAI' }).items;
+  const a = loai.find((x) => x.hang === nThieu);
+  assert.ok(a && a.ma === '' && a.chiTiet.thieuMa && /thiếu mã câu/.test(a.lyDo), JSON.stringify(a));
+  const d = loai.filter((x) => x.ma === R.ma.trungA);
+  assert.strictEqual(d.length, 2, 'cả hai hàng trùng mã đều vào LOAI');
+  d.forEach((x) => assert.ok(/mã câu trùng ở hàng/.test(x.lyDo) && x.chiTiet.trungMa.includes(nTrung) && !x.trangThai, JSON.stringify(x)));
+  assert.ok(/trùng ở các hàng/.test(err(w.call('adminReviewMark', { ma: R.ma.trungA, trangThai: 'DA_SOAT' }))));
+  // mã trùng không tạo cặp nghi trùng với chính nó / với câu khác
+  assert.ok(!w.list({ nhom: 'TRUNG' }).items.some((p) => p.ma === R.ma.trungA || p.chiTiet.ma2 === R.ma.trungA));
+  assert.strictEqual(w.g._stats.extWrites[w.k.khoId] || 0, 0);
+});
+
+t('Vòng 2 (G-1) trang Tổng quan trả số câu cần soát lần lập gần nhất (báo lỗi đếm thật); chưa lập lần nào → null', () => {
+  const w = world();
+  assert.strictEqual(ok(w.call('adminOverview')).soatDem, null);
+  const r = w.list({ nhom: 'LOAI' });
+  const d = ok(w.call('adminBootstrap')).overview.soatDem;
+  assert.strictEqual(d.LOAI, r.dem.LOAI);
+  assert.strictEqual(d.TRUNG, r.dem.TRUNG);
+  assert.strictEqual(d.BAO_LOI, 0);
+  w.g.appendRows_('BaoLoiCau', [{ khoa: 'X#1', maKho: '', examId: 'X', stt: 1, studentId: 'HS0001', lyDo: 'KHAC', ghiChu: '', luc: '01/12/2026 08:00:00', xuLy: '' }]);
+  w.g.bumpGen_('BaoLoiCau');
+  w.list({ nhom: 'LOAI', lop: 'Lớp 12' }); // có lọc: không ghi đè số đếm
+  const d2 = ok(w.call('adminOverview')).soatDem;
+  assert.ok(d2.BAO_LOI === 1 && d2.LOAI === r.dem.LOAI, JSON.stringify(d2));
 });
 
 t('TC-8.6 kho chỉ đọc: chạy mọi action của pha trên kho giả → 0 lần ghi vào file kho', () => {

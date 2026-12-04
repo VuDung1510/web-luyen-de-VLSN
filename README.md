@@ -208,14 +208,15 @@ Tab **Soát câu** gom các câu nên xem lại, chia 5 nhóm (mỗi nhóm có s
 - **Bị web loại**: câu trong kho mà web không dùng được (chưa có đáp án, đáp án sai định dạng, thiếu phương án, không rõ dạng, thiếu nội dung), kèm lý do. Câu tự luận (Phần IV) không tính là lỗi.
 - **Nghi trùng**: hai câu cùng bài, cùng phần, cùng đáp án và lời gần giống nhau (từ 70 % trở lên). Hiện hai câu cạnh nhau.
 - **Kết quả bất thường**: câu có từ 10 lượt làm trở lên mà rất ít em đúng (≤ 15 %), hoặc (Phần I) một nửa số em cùng chọn một phương án sai — có thể đáp án trong kho bị sai.
-- **Ghi chú cần kiểm tra**: lời giải hoặc cột *Ghi chú phân loại* trong kho có cụm như "CẦN GV KIỂM TRA". Danh sách cụm ở `CaiDat` → `TU_KHOA_CAN_SOAT` (cách nhau dấu `;`). Kho lớn thì web đọc theo lượt và hiện phần trăm đã đọc.
+- **Ghi chú cần kiểm tra**: lời giải hoặc cột *Ghi chú phân loại* trong kho có cụm như "CẦN GV KIỂM TRA". Danh sách cụm sửa ở **Cài đặt → Soát câu: cụm chữ cần giáo viên kiểm tra** (dòng `TU_KHOA_CAN_SOAT`, cách nhau dấu `;`); sửa thẳng trong Sheet thì bấm **↻ Đọc lại kho** là có hiệu lực. Kho lớn thì web đọc theo lượt và hiện phần trăm đã đọc.
 - **Học sinh báo lỗi**: câu học sinh bấm "Báo lỗi câu này", kèm số em báo, lý do và ghi chú của các em.
 
 Cách dùng:
 1. Bấm **Xem đầy đủ** để xem câu, hoặc **Mở trong Sheet kho ↗** để mở đúng hàng của câu trong file kho. Sửa câu **trong Sheet kho** (web không sửa kho), rồi bấm **↻ Đọc lại kho**.
 2. Bấm **Đã soát** thì câu ẩn khỏi danh sách (cặp nghi trùng: "Đã soát cả hai"). Nếu sau đó nội dung câu trong kho thay đổi thì câu hiện lại. Bấm **Cần sửa…** để ghi chú việc cần làm; câu vẫn nằm trong danh sách với nhãn "Cần sửa". Tick **Hiện cả câu đã soát** để xem lại câu đã đánh dấu.
+   Câu học sinh báo lỗi mà thầy đã xóa khỏi đề (hoặc xóa đề, hoặc mã không còn trong kho) có nhãn **Câu đã bị xóa…**; bấm Đã soát để gỡ báo lỗi. Hàng kho **thiếu Mã câu** hoặc **trùng Mã câu** nằm trong nhóm Bị web loại, không đánh dấu được: sửa mã trong Sheet kho rồi Đọc lại kho.
 3. Ở tab **Ngân hàng**, tick **Tìm cả câu bị loại** để tìm mọi mã câu trong kho, kể cả câu đang lỗi (câu lỗi không cho vào giỏ được). "Xem đầy đủ" ghi rõ **Hàng N trong Sheet kho**.
-4. Học sinh: ở trang xem đáp án của bài đã nộp (chỉ khi đề cho xem đáp án), mỗi câu có liên kết nhỏ **Báo lỗi câu này** (chọn lý do, ghi chú tối đa 300 ký tự). Mỗi em tối đa 10 lần một ngày; báo lại cùng câu thì cập nhật báo cũ. Tắt bằng `CaiDat` → `CHO_BAO_LOI` = `KHONG`.
+4. Học sinh: ở trang xem đáp án của bài đã nộp (chỉ khi đề cho xem đáp án), mỗi câu có liên kết nhỏ **Báo lỗi câu này** (chọn lý do, ghi chú tối đa 300 ký tự). Mỗi em tối đa 10 lần một ngày; báo lại cùng câu thì cập nhật báo cũ. Tắt ở **Cài đặt → Học sinh được bấm "Báo lỗi câu này"** (dòng `CHO_BAO_LOI`).
 
 Trạng thái soát lưu ở trang tính `SoatCau`, báo lỗi của học sinh ở `BaoLoiCau` (đánh dấu Đã soát thì các báo lỗi của câu đó ghi "Đã xử lý").
 

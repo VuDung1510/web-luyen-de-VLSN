@@ -187,6 +187,29 @@ const cards = (p) => p.$$eval('#rvBody .rv-card', (els) => els.length);
   check(!(await bad.$('text=+ Giỏ')), 'câu bị loại không có nút "+ Giỏ"');
   check(!!(await bad.$('a[href*="docs.google.com/spreadsheets"]')), 'câu bị loại có liên kết "Mở trong Sheet kho"');
 
+  // Vòng 2 (K-2): trang Cài đặt có 2 khóa mới
+  await ad.click('[data-nav="settings"]');
+  await ad.waitForSelector('#btnSaveSet');
+  check(await ad.$('select[data-k="CHO_BAO_LOI"]') && await ad.$('input[data-k="TU_KHOA_CAN_SOAT"]'), 'Cài đặt có "Báo lỗi câu này" (Bật/Tắt) và cụm chữ cần soát');
+  // Vòng 2 (G-1): vào lại trang quản trị (Tổng quan) → nhãn có số ngay
+  const ad2 = await newPage(browser, errors, { width: 1280, height: 800 });
+  await loginAdmin(ad2);
+  await ad2.waitForFunction(() => /Soát câu \(\d+\)/.test(document.getElementById('navReview').textContent), null, { timeout: 8000 });
+  check(true, 'đăng nhập lại: nhãn "Soát câu (N)" có số ngay ở trang Tổng quan');
+  // Vòng 2 (R-1): đề mẫu bị xóa → báo lỗi câu của đề đó có nhãn "Câu đã bị xóa", Đã soát được
+  const post = (b) => fetch(BASE + '/exec', { method: 'POST', body: JSON.stringify(b) }).then((r) => r.json());
+  const tk = (await post({ action: 'loginAdminPassword', password: process.env.ADMIN_PW })).data.token;
+  check((await post({ action: 'adminDeleteExam', token: tk, examId: 'DEMAU' })).ok, 'xóa đề mẫu (qua máy chủ)');
+  await ad2.goto(BASE + '/admin.html#/soat-cau');
+  await ad2.waitForSelector('.rv-chip[data-nhom="BAO_LOI"]');
+  await ad2.click('.rv-chip[data-nhom="BAO_LOI"]');
+  await ad2.waitForSelector('#rvBody [data-daxoa]');
+  check(/bị xóa khỏi đề/.test(await ad2.textContent('#rvBody [data-daxoa]')) && !(await ad2.$('#rvBody [data-rvview]')), 'câu của đề đã xóa: nhãn "Câu đã bị xóa khỏi đề", không có Xem đầy đủ');
+  await ad2.click('#rvBody .rv-card [data-rvmark="DA_SOAT"]');
+  await ad2.waitForSelector('#rvEmpty');
+  check(true, 'Đã soát câu đã xóa → rời nhóm Học sinh báo lỗi');
+  await ad2.screenshot({ path: path.join(SHOTS, '06-bao-loi-cau-da-xoa-1280.png') });
+
   // Điện thoại: tab Soát câu
   const adM = await newPage(browser, errors, { width: 390, height: 844 }, 'dark');
   await loginAdmin(adM);

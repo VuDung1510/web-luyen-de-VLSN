@@ -97,3 +97,42 @@ Sau khi Pha 8 gộp vào `main`, làm theo mục "Pha 8" ở đầu `docs/VIEC-G
 4. Triển khai → Phiên bản mới.
 5. Chạy `kiemTraSauTrienKhai`.
 6. Vào Cài đặt kiểm tra "Phiên bản máy chủ" là 1.9.0, rồi mở tab Soát câu.
+
+## Người làm — Vòng 2 (soát CHƯA ĐẠT vì R-1; kiểm thử CHƯA ĐẠT vì TC-8.4 / K-2)
+
+Vẫn là **Code.gs 1.9.0**: chưa triển khai nên không tăng số phiên bản.
+
+| Phát hiện | Đã sửa / giữ |
+|---|---|
+| **R-1** (Vừa): báo lỗi của câu đã bị xóa không gỡ được | `adminReviewMark` nhận câu đã bị xóa (câu gõ tay rút khỏi đề, đề đã xóa, mã kho không còn) nếu câu đó có trong `BaoLoiCau`; ghi chữ ký rỗng. "Đã soát" chuyển các báo lỗi sang `DA_XU_LY`. Nhóm Báo lỗi giữ nguyên dấu đã ghi (không so chữ ký nên không còn nhãn "Đã đổi sau khi soát" sai). Giao diện hiện nhãn **"Câu đã bị xóa khỏi đề (hoặc đề đã xóa)"** / **"Câu đã bị xóa khỏi kho"** (cờ `go` / `khongCo`), không có "Xem đầy đủ". Mã không có trong kho và không có báo lỗi thì vẫn báo "Không tìm thấy câu". Test mới "Vòng 2 (R-1)" và một bước trong `pha8.e2e.js` (xóa đề mẫu → nhãn → Đã soát → rời nhóm). |
+| **K-2** (TC-8.4) | `TU_KHOA_CAN_SOAT`, `CHO_BAO_LOI` vào `EDITABLE_SETTINGS`. Trang Cài đặt có ô văn bản "Soát câu: cụm chữ cần giáo viên kiểm tra" và Bật/Tắt "Học sinh được bấm 'Báo lỗi câu này'"; Sheet chưa có dòng thì ô hiện giá trị mặc định của máy chủ. Lưu ở Cài đặt có hiệu lực ngay. "↻ Đọc lại kho" (`adminBankMeta` + `refresh`) đặt thế hệ mới cho đệm `CaiDat`, nên sửa tay trong Sheet rồi bấm Đọc lại kho cũng có hiệu lực ngay. |
+| **K-1 + R-8** nghi trùng chậm / cắt theo thứ tự nhóm | Mỗi nhóm (bài, phần, đáp án) tối đa 1 000 cặp, tổng gom tối đa 5 000 cặp rồi dừng. Sau đó xếp theo độ giống và giữ **1 000 cặp giống nhất**; giao diện ghi "chỉ hiện 1 000 cặp giống nhất trong số các cặp tìm được". `bigRows` 13 000 hàng: TRUNG ~0,95 s (trước 16 s), đệm trống 0,74 s. |
+| **R-2** mỗi lần bấm tính lại cả 4 nhóm | (1) **Nền danh sách** `rvb_<thế hệ kho>` (đệm 10 phút) chứa hàng LOAI, các cặp nghi trùng, bản ghi gọn của các câu đó, cây lớp/chương, mã trùng. Bấm chip, đổi trang, lọc, đánh dấu chỉ đọc nền, không đọc lại chỉ mục kho, kể cả khi chỉ mục quá 2 MB không đệm được (K-3). (2) **Nhóm KQ** `rvkq_<băm thế hệ KetQua, KetQuaLuyenTap, CauHoi>`: chỉ lưu các câu đạt ngưỡng; có bài nộp mới thì tự tính lại. (3) Câu của KQ/GHI_CHU/BAO_LOI không có sẵn trong nền thì tra chỉ mục **một lần**, rồi cất vào `rvbr_<thế hệ>`. Đánh dấu soát chỉ đọc nền và ghi `SoatCau`. Nền kho giả 13 000 hàng: 1,74 MB (72 % chưa đáp án), 0,65 MB (10 %); `node tests/measure-pha8.js`. Nền mà quá 2 MB thì dựng lại mỗi lần, như trước vòng 2. |
+| **R-3** hàng kho thiếu Mã câu | Vào nhóm Bị web loại với lý do **"thiếu mã câu"** (cờ `thieuMa`); có nút Mở trong Sheet kho đúng hàng; không có Đã soát / Cần sửa / Xem đầy đủ, thay bằng dòng "Điền Mã câu trong Sheet kho, rồi bấm ↻ Đọc lại kho". |
+| **R-4** hai hàng trùng Mã câu | Mọi hàng của mã trùng vào Bị web loại với lý do **"mã câu trùng ở hàng X, Y"** (`trungMa`). Không có nhãn "Đã đổi sau khi soát". Đánh dấu bị từ chối (phải sửa mã trong kho). Mã trùng không tham gia nghi trùng, KQ, GHI_CHU. Test "Vòng 2 (R-3, R-4)". |
+| **R-5** KQ đếm lượt bỏ trống, lượt lặp | **Làm rõ đặc tả:** "lượt làm" = lượt có trả lời. Không đếm câu bỏ trống (rỗng hoặc toàn "_"). Mỗi học sinh chỉ tính **lượt đầu tiên** với mỗi câu, theo giờ nộp (gộp KetQua và KetQuaLuyenTap). Test "Vòng 2 (R-5)". |
+| **R-6** `reportQuestion` đọc cả KetQua | Dùng `rowsWhere_('KetQua', 'studentId', …)`. |
+| **R-7** so ngày theo chuỗi | Lần báo mới nhất và giới hạn 10 lần/ngày đều so bằng thời gian thật (`timeOf_`, rồi đổi ra ngày theo múi giờ VN). |
+| **G-1** nhãn "Soát câu (N)" khi vào trang | Mỗi lần lập danh sách (không lọc) lưu số đếm vào đệm `rvdem` (6 giờ). `adminOverview` / `adminBootstrap` trả `soatDem` (nhóm Báo lỗi đếm thật từ `BaoLoiCau`), nên trang Tổng quan hiện "Soát câu (N)" ngay. Máy chủ chưa lập danh sách lần nào trong 6 giờ thì chưa có số: tính ở trang Tổng quan sẽ phải đọc cả kho mỗi lần đăng nhập, quá tốn. |
+| **G-3** ghi chú quá dài bị từ chối | Cắt còn 500 (soát) / 300 (báo lỗi) ký tự, như đặc tả. |
+| G-2 (soát theo mã câu ẩn ở mọi nhóm) | Giữ: đúng đặc tả. |
+| K-3 (chỉ mục > 2 MB khi kho đủ đáp án) | Giữ cho pha sau (đã có từ 1.8.0). Vòng 2 giảm hậu quả cho tab Soát câu nhờ nền danh sách (R-2). |
+| R-9 (thử giao diện với máy chủ 1.8.0) | Vai kiểm thử đã chạy (`SERVER_COMPAT=1.8.0`, `pha8-kiem-thu.e2e.js`): đạt. |
+
+Không sửa kịch bản của vai kiểm thử. Ca "ghi chú 800 ký tự" của `pha8-kiem-thu` chấp nhận cả cắt lẫn từ chối, nên đạt với cách cắt.
+
+**Kiểm thử vòng 2**
+
+| Lệnh | Kết quả |
+|---|---|
+| `node tests/pha8.test.js` | **21/21** (thêm: R-1, R-3/R-4, R-5, G-1; TC-8.4 thêm sửa tay CaiDat + Đọc lại kho và lưu ở Cài đặt; G-3) |
+| `node tests/pha8-kiem-thu.test.js` | **21/22**: chỉ còn ca khuyến nghị K-3. TC-8.2 xấu nhất và TC-8.4 (ngay) đã đạt |
+| `pha8-kiem-thu.e2e.js all` (cổng 8787–8789) | ĐẠT, 69 mục |
+| `tests/pha8.e2e.js` (máy chủ mới / `SERVER_COMPAT=1.0.0`) | ĐẠT 27 mục / ĐẠT 5 mục |
+| `backend` / `bank` / `cache` / `pha4` / `pha6` / `pha6-kiem-thu` | 13 / 30 / 17 / 22 / 10/10 / 105/105 |
+| `pha7c` / `pha7c-kiem-thu` | 11/11 (xem ghi chú) / 17/17 |
+| `tests/e2e.js` (máy chủ mới / `SERVER_COMPAT=1.0.0`) | ĐẠT / ĐẠT |
+| `tests/scan-secrets.js` | sạch |
+
+- `pha7c.test.js` TC-7.20 thỉnh thoảng không đạt vì đề chọn câu ngẫu nhiên: khoảng 1/15 lần, cả trên code **trước** vòng 2. Không liên quan đến Pha 8.
+- `pha8.e2e.js` chụp thêm `06-bao-loi-cau-da-xoa-1280.png` (thư mục ảnh mặc định `tests/screenshots/pha8/`, không đưa vào repo). Ảnh `kt-*` của vai kiểm thử giữ nguyên.

@@ -11,7 +11,7 @@ Pha 8 thêm tab **Soát câu** trong trang quản trị (danh sách câu nên xe
 - ☐ Trang quản trị (F5 một lần) → **Cài đặt** → khung **Dữ liệu**: "Phiên bản máy chủ" là **1.9.0**.
 - ☐ Bấm tab **Soát câu** trên thanh menu: thấy 5 nhóm (Bị web loại, Nghi trùng, Kết quả bất thường, Ghi chú cần kiểm tra, Học sinh báo lỗi) kèm số câu. Lần đầu mở có thể chờ vài giây (web đọc kho). Nhóm "Ghi chú cần kiểm tra" đọc lời giải trong kho theo từng lượt, kho lớn thì hiện "Đang đọc … %" rồi tự đọc tiếp.
 - ☐ (Không bắt buộc) Trong Sheet kho, thầy hoặc Cowork "Kho đề" có thể thêm cột **`Ghi chú phân loại`** (đúng tên này, ở cuối bảng): ô nào có cụm chữ trong `TU_KHOA_CAN_SOAT` thì câu vào nhóm "Ghi chú cần kiểm tra". Không thêm cũng không sao.
-- ☐ Muốn tắt nút Báo lỗi của học sinh: trong trang tính `CaiDat`, đổi `CHO_BAO_LOI` thành `KHONG` (web nhận sau tối đa 1 phút).
+- ☐ Trang quản trị → **Cài đặt**: thấy 2 ô mới **Học sinh được bấm "Báo lỗi câu này"** (Bật) và **Soát câu: cụm chữ cần giáo viên kiểm tra**. Muốn tắt nút Báo lỗi của học sinh thì chọn Tắt rồi **Lưu cài đặt**.
 
 ---
 
