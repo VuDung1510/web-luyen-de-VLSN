@@ -90,3 +90,39 @@ Cổng: 8790 (mới), 8791 (1.0.0), 8792 (1.8.0), 8794 (`CHO_BAO_LOI=KHONG`).
 
 ## Kết luận
 **CHƯA ĐẠT**, vì TC-8.4 chưa đạt ở phần "cụm mới có hiệu lực sau Đọc lại kho" (K-2). Cách sửa nhỏ: thêm `TU_KHOA_CAN_SOAT` và `CHO_BAO_LOI` vào `EDITABLE_SETTINGS`, nâng `APP_VERSION`. Các TC bắt buộc còn lại đều **ĐẠT**: TC-8.1 → 8.3, 8.5 → 8.12. TC-8.13 (khuyến nghị) đạt với kho giống hiện nay; với kho đủ đáp án thì chưa đạt, nhưng lỗi đã có từ 1.8.0 (K-3). K-1 không chặn pha. Test cũ vẫn đạt.
+
+## Vòng 2
+Ngày 04/12/2026 · commit `f0bca00` ("Pha 8 vòng 2"), Code.gs vẫn 1.9.0 (chưa triển khai nên không tăng số). Đã chạy lại **toàn bộ** TC-8.1 → 8.13 (00-quy-trinh §2.3), thêm các ca cho phần đã sửa: K-2, R-1, R-3/R-4, R-5, G-1, G-3.
+
+**Kết luận vòng 2: ĐẠT.** Mọi TC bắt buộc đạt; K-1, K-2, G-1, G-3 đã sửa. Chỉ còn TC-8.13 (khuyến nghị) chưa đạt với kho đủ đáp án (K-3, có từ 1.8.0, để pha sau). Có một ghi nhận mới (K-4, Nhẹ), không chặn pha.
+
+| Mã | Vòng 2 | Bằng chứng |
+|---|---|---|
+| TC-8.1 | ĐẠT | Như vòng 1 (5 lý do, Phần IV không vào). **Thêm (R-3, R-4):** hàng thiếu mã câu → "thiếu mã câu", đúng số hàng; hai hàng cùng mã → cả hai vào nhóm với lý do "mã câu trùng ở hàng 82, 83"; đánh dấu soát mã trùng bị từ chối |
+| TC-8.2 | **ĐẠT** (K-1 đã sửa) | Ghép đúng cặp như vòng 1. Kho tự sinh 13 000 hàng: 0,26 s / 1,6 s. **Trường hợp xấu nhất `bigRows`: 0,69 s** (vòng 1: 15 s), giữ 1 000 cặp |
+| TC-8.3 | ĐẠT | Như vòng 1 (X 12 lượt / 8 % đúng; Y 67 % chọn A; Z, W, V không vào). **Thêm (R-5):** một em làm sai 12 lần → không vào (mỗi em chỉ tính lượt đầu); 12 em bỏ trống → không vào; 10 em sai ở lượt đầu, 2 em bỏ trống, lượt sau làm đúng → "10 lượt, 0 % đúng, 100 % chọn B" |
+| TC-8.4 | **ĐẠT** (vòng 1: KHÔNG ĐẠT) | Node: `adminGetSettings` có hai khóa mới. Lưu `TU_KHOA_CAN_SOAT`, `CHO_BAO_LOI` qua `adminSaveSettings` → có hiệu lực **ngay**, không cần xóa đệm: cụm mới khớp, cụm bỏ đi thôi khớp, `baoLoi=false`. Sửa tay CaiDat rồi bấm Đọc lại kho → hiệu lực ngay (ca "TC-8.4 (ngay)" đạt). Sheet cũ chưa có dòng: lưu thì thêm đúng 1 dòng. E2E: trang Cài đặt có ô "Soát câu: cụm chữ cần giáo viên kiểm tra" và chọn Bật/Tắt "Báo lỗi câu này"; lưu → máy chủ nhận ngay; bật lại → có hiệu lực (`kt-12`). Kho thiếu cột, chia lượt: như vòng 1 |
+| TC-8.5 | ĐẠT | Như vòng 1. **G-3:** ghi chú 800 ký tự giờ được **cắt còn 500** (không bị từ chối) |
+| TC-8.6 | ĐẠT | Mọi ca Node (kể cả ca vòng 2) và cả phiên e2e: 0 lần ghi file kho |
+| TC-8.7 | ĐẠT | Như vòng 1: 70 số hàng ở Node, mọi liên kết ở e2e đúng; phản hồi học sinh không có link/id kho |
+| TC-8.8 | ĐẠT | Như vòng 1 |
+| TC-8.9 | ĐẠT | Như vòng 1 |
+| TC-8.10 | ĐẠT | Node (1.8.0, Sheet cũ) và e2e 1.0.0 / 1.8.0: như vòng 1, 0 lỗi JS |
+| TC-8.11 | ĐẠT | Như vòng 1. Ghi chú 900 ký tự giờ cắt còn 300. **Thêm (R-1):** <br>• Câu gõ tay bị báo lỗi rồi bị xóa khỏi đề → Đã soát được, báo lỗi chuyển `DA_XU_LY` và rời nhóm BAO_LOI. <br>• Câu kho bị báo lỗi rồi bị xóa khỏi kho → `khongCo`, Đã soát được, rời nhóm. <br>• Xóa câu cuối đề → `go: true`. <br>• Mã lạ không có báo lỗi vẫn bị từ chối. <br>• E2E: thẻ hiện nhãn "Câu đã bị xóa khỏi đề (hoặc đề đã xóa)"; bấm Đã soát → chip 2 → 1 (`kt-13`) |
+| TC-8.12 | ĐẠT | Ảnh 1280/390 sáng/tối chụp lại, mỗi nhóm ≥ 1 câu, không tràn ngang, 0 lỗi console. **G-1:** đăng nhập lại sau khi danh sách đã lập → nhãn tab "Soát câu (N)" hiện ngay |
+| TC-8.13 (khuyến nghị) | ĐẠT (kho giống hiện nay) · KHÔNG ĐẠT (kho đủ đáp án, K-3, có từ 1.8.0) | Số đo không đổi so với vòng 1: 1,57 + 0,77 MB; khi kho đủ đáp án là 2,77 / 3,38 MB |
+
+### Phát hiện, ghi nhận mới
+| # | Mức | Mô tả | Cách tái hiện |
+|---|---|---|---|
+| K-4 | Nhẹ | Khóa báo lỗi của câu gõ tay là `examId#stt` (theo đặc tả §1, như Sổ tay). Khi giáo viên xóa một câu **ở giữa** đề, các câu sau dồn số. Hậu quả: báo lỗi cũ của "câu 2" hiện kèm nội dung của câu 3 cũ, không có nhãn "đã bị xóa". Nếu có em báo câu mang số mới thì báo lỗi bị gộp với báo lỗi cũ. Xóa câu **cuối** đề thì vẫn có nhãn đúng. Không lộ dữ liệu, không mất dữ liệu. Đề xuất (cho kiến trúc sư): lưu thêm tóm tắt hoặc chữ ký nội dung câu vào `BaoLoiCau` để nhận ra câu đã đổi | Ca "V2 R-1" (dòng `K-4:` trong log): đề 3 câu tay, báo câu 2, xóa câu 2 khỏi đề → mục `examId#2` có `tom` "Câu tay số 3" |
+| G-4 | Ghi nhận | Số trên nhãn tab ngay sau đăng nhập lấy từ lần lập danh sách trước, nên có thể lệch 1–2 câu (thấy 39 trong khi mở tab ra 41) cho tới khi mở tab Soát câu | E2E vòng 2, khổ 390 sáng |
+| G-5 | Ghi nhận | Mã câu trùng: Ngân hàng (không tick) vẫn liệt kê cả hai hàng như câu dùng được. Bản 1.8.0 cũng vậy; đặc tả không nói | Ca "V2 R-3/R-4" |
+| — | — | Thông báo "Đã đọc lại kho" che một phần thẻ trong ảnh `kt-13` (chỉ ảnh hưởng ảnh chụp) | — |
+
+### Bài kiểm thử vòng 2
+- `node tests/pha8-kiem-thu.test.js`: **26/27**. Ca chưa đạt duy nhất là "TC-8.13 (kho đã điền gần đủ đáp án)", khuyến nghị, K-3. Thêm 5 ca vòng 2: K-2, R-1, R-5, R-3/R-4, G-1.
+- `pha8-kiem-thu.e2e.js all`: mọi mục **ĐẠT**, 76 kiểm tra, ở máy chủ mới, `CHO_BAO_LOI=KHONG`, 1.0.0 và 1.8.0. Ở vòng 2, e2e kiểm thêm ô Cài đặt mới, báo lỗi của câu đã xóa, và nhãn tab sau đăng nhập.
+- Test cũ: `backend` 13, `bank` 30, `pha7c-kiem-thu` 17/17, `importer`, `pha8` 21. `tests/e2e.js` ĐẠT ở máy chủ mới và 1.0.0. `scan-secrets` sạch.
+- Ảnh chụp lại `kt-*`. Ảnh mới: `kt-12-cai-dat-soat-cau-1280-sang.png`, `kt-13-bao-loi-cau-da-xoa-1280-sang.png`.
+- Hạ tầng test: không sửa thêm so với vòng 1.

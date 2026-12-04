@@ -259,6 +259,27 @@ async function runNew(browser) {
       verdict('Bảo mật', !xssRan, 'XSS ghi chú không chạy ở trang quản trị');
     }
   }
+  // Vòng 2 (R-1): câu gõ tay bị báo lỗi rồi bị xóa khỏi đề → nhãn "đã bị xóa", Đã soát được, rời nhóm
+  {
+    const st3 = (await api(B, 'loginPin', { studentId: extraIds[1], pin: ['01', '02'].join('') })).token;
+    const ex = await api(B, 'startExam', { token: st3, examId: eBL });
+    const res = await api(B, 'submitExam', { token: st3, attemptToken: ex.attemptToken, answers: {} });
+    const last = ex.questions.length;
+    await api(B, 'reportQuestion', { token: st3, resultId: res.id, stt: last, lyDo: 'KHAC', ghiChu: 'Câu tay sẽ bị xóa' });
+    const exd = await A('adminGetExam', { examId: eBL });
+    await A('adminSaveExam', { exam: exd.exam, questions: exd.questions.slice(0, -1) });
+    const key = eBL + '#' + last;
+    await page.click('#rvReload'); await settle(page, 1200);
+    await chip(page, 'BAO_LOI');
+    const card = await page.$eval(`#rvBody .rv-card[data-ma="${key}"]`, (e) => e.innerText).catch(() => '');
+    verdict('TC-8.11', /bị xóa/.test(card), 'vòng 2: báo lỗi của câu đã xóa khỏi đề hiện nhãn: ' + ((card.match(/[^\n]*bị xóa[^\n]*/) || ['—'])[0]));
+    await shot(page, '13-bao-loi-cau-da-xoa-1280-sang');
+    const nB = await chipCount(page, 'BAO_LOI');
+    await page.click(`#rvBody .rv-card[data-ma="${key}"] [data-rvmark="DA_SOAT"]`).catch(() => {});
+    await settle(page, 800);
+    const still = await page.$(`#rvBody .rv-card[data-ma="${key}"]`);
+    verdict('TC-8.11', !still && (await chipCount(page, 'BAO_LOI')) === nB - 1, `vòng 2: Đã soát câu đã xóa → rời nhóm Báo lỗi (${nB} → ${await chipCount(page, 'BAO_LOI')})`);
+  }
   // Xem đầy đủ (Soát câu → câu bị loại)
   await chip(page, 'LOAI');
   const first = (await cards(page))[0];
@@ -337,16 +358,33 @@ async function runNew(browser) {
   verdict('TC-8.8', /Hàng \d+ trong Sheet kho/.test(bm.t) && /range=A\d+$/.test(bm.href), 'Ngân hàng → Xem đầy đủ có "Hàng N trong Sheet kho" + nút Mở trong Sheet kho');
   await shot(page, '09-ngan-hang-xem-day-du-1280-sang');
   await page.click('.overlay [data-close]');
-  // Cài đặt: hai khóa mới có trên trang Cài đặt không (ghi nhận)
+  // Cài đặt (vòng 2, K-2): hai ô mới, lưu được, có hiệu lực ngay
   await page.goto(B + '/admin.html#/cai-dat'); await settle(page, 1000);
-  const cdTxt = await page.$eval('#app', (e) => e.innerText + [...e.querySelectorAll('input,textarea,select')].map((x) => x.id + '=' + x.value).join(' '));
-  verdict('Ghi nhận', true, `trang Cài đặt có TU_KHOA_CAN_SOAT: ${/TU_KHOA_CAN_SOAT|cụm.*soát|CẦN GV KIỂM TRA/i.test(cdTxt) ? 'có' : 'KHÔNG'}; có CHO_BAO_LOI: ${/CHO_BAO_LOI|báo lỗi/i.test(cdTxt) ? 'có' : 'KHÔNG'}`);
+  const hasKw = await page.$('[data-k="TU_KHOA_CAN_SOAT"]'); const hasBl = await page.$('[data-k="CHO_BAO_LOI"]');
+  verdict('TC-8.4', !!hasKw && !!hasBl, 'trang Cài đặt có ô "Soát câu: cụm chữ cần giáo viên kiểm tra" và chọn Bật/Tắt "Báo lỗi câu này"');
+  if (hasKw && hasBl) {
+    const kw0 = await page.inputValue('[data-k="TU_KHOA_CAN_SOAT"]');
+    await page.fill('[data-k="TU_KHOA_CAN_SOAT"]', kw0 + '; CỤM THỬ E2E');
+    await page.selectOption('[data-k="CHO_BAO_LOI"]', 'KHONG');
+    await page.click('#btnSaveSet'); await settle(page, 800);
+    const sv = await A('adminGetSettings');
+    const g = (k) => (sv.find((x) => x.khoa === k) || {}).giaTri;
+    const pc = await api(B, 'publicConfig');
+    verdict('TC-8.4', /CỤM THỬ E2E/.test(g('TU_KHOA_CAN_SOAT')) && g('CHO_BAO_LOI') === 'KHONG' && pc.baoLoi === false, `lưu ở Cài đặt: TU_KHOA_CAN_SOAT có cụm mới, CHO_BAO_LOI=${g('CHO_BAO_LOI')}, publicConfig.baoLoi=${pc.baoLoi} ngay`);
+    await shot(page, '12-cai-dat-soat-cau-1280-sang', { fullPage: true });
+    await page.fill('[data-k="TU_KHOA_CAN_SOAT"]', kw0); await page.selectOption('[data-k="CHO_BAO_LOI"]', 'CO');
+    await page.click('#btnSaveSet'); await settle(page, 800);
+    verdict('TC-8.4', (await api(B, 'publicConfig')).baoLoi === true, 'bật lại báo lỗi ở Cài đặt → có hiệu lực ngay');
+  }
   await ctx.close();
 
   // ---------- Ảnh tab Soát câu ở 390 sáng/tối, 1280 tối + Xem đầy đủ ----------
   for (const [vp, scheme, tag] of [[[390, 844], 'light', '390-sang'], [[390, 844], 'dark', '390-toi'], [[1280, 800], 'dark', '1280-toi']]) {
     const { ctx: c2, page: p2 } = await newPage(browser, vp, scheme, errs, 'qt-' + tag);
     await adminLogin(p2, B, srv.pw);
+    await p2.waitForFunction(() => /\(\d+\)/.test((document.querySelector('#navReview') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
+    const nl = await p2.$eval('#navReview', (e) => e.textContent.trim()).catch(() => '');
+    verdict('TC-8.12', /\(\d+\)/.test(nl), `vòng 2 (G-1): ${tag}, ngay sau đăng nhập (danh sách đã lập trước đó) nhãn tab "${nl}"`);
     await p2.goto(B + '/admin.html#/soat-cau'); await p2.waitForSelector('#rvChips'); await settle(p2, 800);
     for (const n of ['LOAI', 'TRUNG', 'KQ', 'GHI_CHU', 'BAO_LOI']) await chip(p2, n);
     await shot(p2, '05-soat-baoloi-' + tag);
