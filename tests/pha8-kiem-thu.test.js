@@ -668,5 +668,130 @@ t('TC-8.13 (kho đã điền gần đủ đáp án) chỉ mục 13 000 hàng dư
   measure13([['ngẫu nhiên, 10% chưa đáp án', () => realisticRows(13000, 0.10).rows], ['bigRows, mọi câu có đáp án', () => K.bigRows(13000)]]);
 });
 
+console.log('\nVòng 2 — kiểm thêm theo các sửa của người làm');
+t('V2 K-2: adminGetSettings có TU_KHOA_CAN_SOAT, CHO_BAO_LOI; adminSaveSettings lưu được và có hiệu lực ngay (không xóa đệm)', () => {
+  const w = world();
+  const list = ok(w.A('adminGetSettings'));
+  const keys = list.map((x) => x.khoa);
+  info('trang Cài đặt có: ' + keys.filter((k) => /SOAT|BAO_LOI/.test(k)).join(', '));
+  assert(keys.includes('TU_KHOA_CAN_SOAT') && keys.includes('CHO_BAO_LOI'), 'thiếu khóa trên trang Cài đặt');
+  review(w, 'GHI_CHU'); ok(w.g.call('publicConfig'));
+  ok(w.A('adminSaveSettings', { settings: { TU_KHOA_CAN_SOAT: 'XEM LẠI HÌNH VẼ', CHO_BAO_LOI: 'KHONG' } }));
+  const cd = w.g._sheets.CaiDat._data();
+  assert.strictEqual(cd.find((r) => r[0] === 'TU_KHOA_CAN_SOAT')[1], 'XEM LẠI HÌNH VẼ');
+  assert.strictEqual(cd.find((r) => r[0] === 'CHO_BAO_LOI')[1], 'KHONG');
+  assert.strictEqual(ok(w.g.call('publicConfig')).baoLoi, false, 'tắt báo lỗi chưa có hiệu lực ngay');
+  const r = review(w, 'GHI_CHU');
+  assert.strictEqual(has(r.items, w.ma.gcMoi).length, 1, 'cụm mới chưa có hiệu lực (chưa bấm Đọc lại kho)');
+  assert.strictEqual(has(r.items, w.ma.gcLG).length, 0, 'cụm cũ đã bỏ vẫn còn khớp');
+  info('lưu qua Cài đặt: có hiệu lực ngay, kể cả chưa bấm Đọc lại kho');
+  // Sheet cũ chưa có dòng → ô hiện mặc định
+  const w2 = world();
+  const cd2 = w2.g._sheets.CaiDat._data();
+  for (let i = cd2.length - 1; i >= 0; i--) if (/^(TU_KHOA_CAN_SOAT|CHO_BAO_LOI)$/.test(cd2[i][0])) cd2.splice(i, 1);
+  clearCache(w2.g);
+  const l2 = ok(w2.A('adminGetSettings'));
+  info('Sheet cũ: ' + JSON.stringify(l2.filter((x) => /SOAT|BAO_LOI/.test(x.khoa)).map((x) => [x.khoa, x.giaTri])));
+  ok(w2.A('adminSaveSettings', { settings: { CHO_BAO_LOI: 'KHONG' } }));
+  assert.strictEqual(w2.g._sheets.CaiDat._data().filter((r) => r[0] === 'CHO_BAO_LOI').length, 1, 'lưu ở Sheet cũ phải thêm đúng 1 dòng');
+  assert.strictEqual(ok(w2.g.call('publicConfig')).baoLoi, false);
+});
+t('V2 R-1: câu gõ tay bị báo lỗi rồi bị xóa khỏi đề → Đã soát được, báo lỗi rời nhóm BAO_LOI; câu kho bị xóa khỏi kho cũng vậy', () => {
+  const w = world({ students: 2 });
+  const e = saveExam(w, { tieuDe: 'Đề sẽ sửa' }, [manual(1), manual(2), manual(3)].concat(toQuestions(w, [w.ma.trA])));
+  const res = doExam(w, null, e, () => 'B');
+  const qs = ok(w.A('adminGetExam', { examId: e })).questions;
+  const sttBank = qs.find((q) => q.maKho === w.ma.trA).stt;
+  ok(w.S(null, 'reportQuestion', { resultId: res.id, stt: 2, lyDo: 'KHAC', ghiChu: 'câu 2 lỗi' }));
+  ok(w.S(null, 'reportQuestion', { resultId: res.id, stt: sttBank, lyDo: 'DAP_AN', ghiChu: 'câu kho lỗi' }));
+  const key = e + '#2';
+  assert(review(w, 'BAO_LOI').items.some((x) => x.ma === key));
+  // xóa câu 2 khỏi đề
+  const ex = ok(w.A('adminGetExam', { examId: e }));
+  ok(w.A('adminSaveExam', { exam: ex.exam, questions: ex.questions.filter((q) => q.noiDung !== manual(2).noiDung) }));
+  clearCache(w.g);
+  const it = review(w, 'BAO_LOI').items.find((x) => x.ma === key);
+  info('sau khi xóa câu khỏi đề: ' + (it ? JSON.stringify(it).slice(0, 400) : 'không còn trong nhóm'));
+  const m = w.A('adminReviewMark', { ma: key, trangThai: 'DA_SOAT' });
+  info('Đã soát câu đã xóa: ' + (m.ok ? 'được' : '"' + m.error + '"'));
+  assert(m.ok, 'không đánh dấu được câu đã xóa');
+  if (it && it.tom !== manual(2).noiDung) info('K-4: báo lỗi của "Câu tay số 2" nay hiện kèm nội dung "' + it.tom + '" (câu sau dồn lên stt 2)');
+  assert(!review(w, 'BAO_LOI').items.some((x) => x.ma === key), 'báo lỗi vẫn ở nhóm BAO_LOI');
+  assert.strictEqual(w.g._sheets.BaoLoiCau._data().find((r) => r[0] === key)[8], 'DA_XU_LY');
+  // K-4 (ghi nhận vòng 2): xóa câu giữa đề làm các câu sau dồn số → khóa examId#stt trỏ sang câu khác
+  w.g.__k4 = it && it.tom;
+  // xóa câu CUỐI đề (không dồn số) → nhãn "đã bị xóa"
+  const e2 = saveExam(w, { tieuDe: 'Đề xóa câu cuối' }, [manual(7), manual(8)]);
+  const r2 = doExam(w, null, e2, () => 'B');
+  ok(w.S(null, 'reportQuestion', { resultId: r2.id, stt: 2, lyDo: 'KHAC', ghiChu: 'câu cuối' }));
+  const ex2 = ok(w.A('adminGetExam', { examId: e2 }));
+  ok(w.A('adminSaveExam', { exam: ex2.exam, questions: ex2.questions.slice(0, 1) }));
+  clearCache(w.g);
+  const it3 = review(w, 'BAO_LOI').items.find((x) => x.ma === e2 + '#2');
+  info('xóa câu cuối đề: ' + JSON.stringify(it3 && { tom: it3.tom, go: it3.go, chiTiet: it3.chiTiet && it3.chiTiet.go }));
+  assert(ok(w.A('adminReviewMark', { ma: e2 + '#2', trangThai: 'DA_SOAT' })));
+  // câu kho bị xóa khỏi kho
+  const kd = khoSheet(w)._data(); kd.splice(kd.findIndex((r) => r[0] === w.ma.trA), 1);
+  refresh(w);
+  const it2 = review(w, 'BAO_LOI').items.find((x) => x.ma === w.ma.trA);
+  info('câu kho đã xóa khỏi kho: ' + (it2 ? `"${it2.lyDo}" khongCo=${it2.khongCo}` : 'không còn'));
+  const m2 = w.A('adminReviewMark', { ma: w.ma.trA, trangThai: 'DA_SOAT' });
+  assert(m2.ok, 'không đánh dấu được câu đã xóa khỏi kho: ' + m2.error);
+  assert(!review(w, 'BAO_LOI').items.some((x) => x.ma === w.ma.trA));
+  // mã lạ (không ở kho, không có báo lỗi) vẫn bị từ chối
+  assert(!w.A('adminReviewMark', { ma: 'L12C9B99-P1-99999', trangThai: 'DA_SOAT' }).ok, 'mã lạ phải bị từ chối');
+  noKhoWrites(w);
+});
+t('V2 R-5: KQ không đếm lượt bỏ trống; mỗi em chỉ tính lượt đầu', () => {
+  const w = world({ students: 12 });
+  const M = w.ma;
+  // Y: một em làm sai 12 lần → chỉ 1 lượt → không vào KQ
+  const eY = saveExam(w, { tieuDe: 'Đề một em làm nhiều lần' }, toQuestions(w, [M.kqY]));
+  for (let i = 0; i < 12; i++) doExam(w, null, eY, () => 'A');
+  // Z: 12 em bỏ trống → không vào KQ
+  const eZ = saveExam(w, { tieuDe: 'Đề bỏ trống' }, toQuestions(w, [M.kqZ]));
+  w.ids.forEach((sid) => doExam(w, sid, eZ, () => ''));
+  // W: 10 em sai (lượt đầu), 2 em bỏ trống; lượt sau của 10 em đều đúng → vẫn vào KQ với 10 lượt
+  const eW = saveExam(w, { tieuDe: 'Đề W' }, toQuestions(w, [M.kqW]));
+  w.ids.forEach((sid, i) => doExam(w, sid, eW, () => (i < 10 ? 'B' : '')));
+  w.ids.slice(0, 10).forEach((sid) => doExam(w, sid, eW, () => 'A'));
+  refresh(w);
+  const it = review(w, 'KQ').items;
+  info('KQ: ' + it.map((x) => `${x.ma}: ${x.lyDo}`).join(' | '));
+  assert.strictEqual(has(it, M.kqY).length, 0, 'một em làm 12 lần vẫn vào KQ');
+  assert.strictEqual(has(it, M.kqZ).length, 0, '12 lượt trống vẫn vào KQ');
+  const W = has(it, M.kqW)[0];
+  assert(W && /10 lượt/.test(W.lyDo) && /\b0\s*%/.test(W.lyDo), 'W phải: 10 lượt, 0 % đúng: ' + (W && W.lyDo));
+});
+t('V2 R-3/R-4: hàng thiếu mã câu và hai hàng trùng mã → nhóm LOAI đúng lý do; trùng mã không đánh dấu được', () => {
+  const base = myRows();
+  const rows = base.rows;
+  const noMa = K.row({ phan: 1, cau: 91, dapAn: 'A', noiDung: 'KT8 hàng thiếu mã (tự soạn).' }); noMa[0] = '';
+  const d1 = K.row({ phan: 1, cau: 92, dapAn: 'A', noiDung: 'KT8 mã trùng thứ nhất (tự soạn).' });
+  const d2 = K.row({ phan: 1, cau: 93, dapAn: 'B', noiDung: 'KT8 mã trùng thứ hai (tự soạn).' }); d2[0] = d1[0];
+  rows.push(noMa, d1, d2);
+  const w = world({ rows }); w.ma = base.ma;
+  const it = review(w, 'LOAI').items;
+  const rowNo = (nd) => khoSheet(w)._data().findIndex((r) => r[C('Nội dung câu hỏi')] === nd) + 1;
+  const a = it.find((x) => +x.hang === rowNo('KT8 hàng thiếu mã (tự soạn).'));
+  const dups = it.filter((x) => x.ma === d1[0]);
+  info('thiếu mã: ' + (a ? `"${a.lyDo}" hàng ${a.hang}` : 'không có') + '; trùng mã: ' + dups.map((x) => `"${x.lyDo}" hàng ${x.hang}`).join(' | '));
+  assert(a && /thiếu mã/.test(a.lyDo), 'hàng thiếu mã không vào LOAI');
+  assert.strictEqual(dups.length, 2, 'cả hai hàng trùng mã phải vào LOAI');
+  assert(dups.every((x) => /trùng/.test(x.lyDo)));
+  assert(!w.A('adminReviewMark', { ma: d1[0], trangThai: 'DA_SOAT' }).ok, 'đánh dấu mã trùng phải bị từ chối');
+  const bl = ok(w.A('adminBankList', { filter: { q: d1[0] }, page: 1, size: 5 })).items;
+  info('Ngân hàng (không tick) với mã trùng: ' + bl.length + ' câu' + (bl.length ? ' — ' + bl.map((x) => x.tom.slice(0, 30)).join(' | ') : '') + ' (ghi nhận, đặc tả không nói)');
+  noKhoWrites(w);
+});
+t('V2 G-1: sau khi đã lập danh sách, adminBootstrap/adminOverview trả soatDem cho nhãn tab', () => {
+  const w = world();
+  review(w, 'LOAI');
+  const b = w.A('adminBootstrap'); const o = w.A('adminOverview');
+  const sd = (b.ok && b.data.soatDem) || (o.ok && o.data.soatDem);
+  info('soatDem: ' + JSON.stringify(sd));
+  assert(sd, 'không có soatDem');
+});
+
 const pass = results.filter((r) => r[1]).length;
 console.log(`\n${pass}/${results.length} ca đạt`);

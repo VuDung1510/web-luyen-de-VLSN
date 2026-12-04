@@ -96,3 +96,40 @@ Hai file `tests/dev-server.js` (đã sửa) và `tests/fixtures/Code-1.8.0.gs` (
 
 ## Kết luận
 **CHƯA ĐẠT.** Cần sửa R-1 (mức Vừa, sai chức năng): báo lỗi của câu đã bị xóa khỏi đề hoặc khỏi kho không gỡ được và làm số đếm của tab sai mãi. R-2 → R-9 ở mức Nhẹ, nên sửa nếu ít việc; nếu giữ nguyên thì người làm ghi lý do vào báo cáo. Không có phát hiện bảo mật nào.
+
+## Vòng 2
+
+Phạm vi vòng này:
+- Soát diff `5058da8..HEAD` (commit `f0bca00`) và đối chiếu với mục "Người làm — Vòng 2" trong `docs/bao-cao/pha-8.md`.
+- Đã chạy test: `pha8` 21/21, `pha8-kiem-thu` 21/22 (chỉ trượt ca khuyến nghị K-3), `backend` 13, `bank` 30, `cache` 17.
+- Đã chạy `pha8.e2e.js` trên cổng 8795 với `KHO_SOAT=1`: đạt, không lỗi JavaScript. Có cả bước xóa đề → nhãn "Câu đã bị xóa khỏi đề" → Đã soát → câu rời nhóm.
+- Thêm một script thử tạm trong scratchpad, không đưa vào repo.
+
+### Trạng thái các phát hiện vòng 1
+
+| Mã | Trạng thái | Ghi chú kiểm |
+|---|---|---|
+| R-1 | **Đã sửa đúng** | `adminReviewMark` nhận câu đã bị xóa nếu mã có trong `BaoLoiCau`, ghi `ky = ''`, rồi chuyển các báo lỗi sang `DA_XU_LY`. Mã lạ, không có trong kho và không có báo lỗi, vẫn bị từ chối (đã thử `XX#9`). Nhóm Báo lỗi không còn so chữ ký với câu đã xóa. Giao diện có nhãn "Câu đã bị xóa…" và bỏ nút Xem đầy đủ. Tái hiện lại kịch bản vòng 1 (báo lỗi câu 5 → rút đề còn 3 câu → Đã soát): đạt, câu rời nhóm. |
+| R-2 | **Đã sửa** (còn N-1, mức Nhẹ) | Thêm 3 đệm theo thế hệ: nền danh sách `rvb_<bankgen>`, ứng viên KQ `rvkq_<băm tbgen KetQua \| KetQuaLuyenTap \| CauHoi>` và bản ghi tra thêm `rvbr_<bankgen>`. Có bài nộp mới hoặc sửa đề thì `afterWrite_` đổi `tbgen`, nên KQ tự tính lại. "Đọc lại kho" tạo `bankgen` mới, nên nền và bản ghi tra thêm cũng đổi. Sửa kho mà không bấm Đọc lại kho thì danh sách cũ tối đa 10 phút, như chỉ mục kho trước đây. **Lộ dữ liệu:** không. Ba đệm nằm trong ScriptCache và chỉ được đọc trong `apiAdminReviewList_` / `apiAdminReviewMark_` (cả hai gọi `requireTeacher_`). Không có đáp án hay lời giải, chỉ có tóm tắt và chữ ký. |
+| R-3 | **Đã sửa** | Hàng thiếu mã có lý do "thiếu mã câu" và nút Mở trong Sheet kho; không còn nút Đã soát hay Xem đầy đủ. |
+| R-4 | **Đã sửa** | Có `dup` (mã → các hàng). Mọi hàng mang mã trùng vào LOAI với lý do "mã câu trùng ở hàng X, Y". Đánh dấu mã trùng bị từ chối, kèm hướng dẫn. `stateOf` bỏ qua dấu cũ, nên không còn nhãn "Đã đổi sau khi soát" sai. Mã trùng không vào nghi trùng, KQ hay GHI_CHU. Trường hợp còn lại: báo lỗi của một mã trùng không đánh dấu được cho tới khi sửa kho. Chấp nhận được, vì thông báo nói rõ cần làm gì. |
+| R-5 | **Đã sửa (làm rõ đặc tả)** | Bỏ lượt bỏ trống (rỗng hoặc toàn "_"). Mỗi học sinh chỉ tính lượt đầu tiên với mỗi câu, theo `timeOf_(nopLuc)`, gộp cả hai trang kết quả. Cách hiểu "lượt làm" mới nên được ghi vào đặc tả hoặc QUYET-DINH khi gộp (đi cùng Q2). |
+| R-6 | **Đã sửa** | Dùng `rowsWhere_('KetQua', 'studentId', st.id)`, vẫn kiểm `id` và chủ bài. |
+| R-7 | **Đã sửa** | So ngày bằng `timeOf_`, đọc được cả dạng "dd/MM/yyyy HH:mm:ss" (giờ Việt Nam) lẫn ISO, nên giới hạn 10 lần/ngày vẫn không lách được. Nếu `luc` không đọc được thì `sameDay` trả false, nhưng `luc` luôn do máy chủ ghi bằng `fmtDateTime_`. |
+| R-8 | **Đã sửa** | Mỗi nhóm tối đa 1 000 cặp, gom tổng tối đa 5 000 cặp, xếp theo % rồi giữ 1 000 cặp giống nhất. Lời nhắc trên giao diện đã sửa thành "giống nhất trong số các cặp tìm được", đúng với cách làm. |
+| R-9 | **Đã đóng** | Vai kiểm thử đã chạy với máy chủ 1.8.0 (theo báo cáo người làm và kiểm thử). |
+
+**Các mục điều phối yêu cầu kiểm thêm:**
+- `soatDem` chỉ có trong `apiAdminOverview_` / `apiAdminBootstrap_`, cả hai gọi `requireTeacher_`. Đã thử: học sinh gọi `adminOverview` thì bị từ chối "AUTH". Giá trị chỉ là số đếm từng nhóm.
+- `TU_KHOA_CAN_SOAT`, `CHO_BAO_LOI` đã vào `EDITABLE_SETTINGS`. Lưu bằng `updateRow_` / `appendRows_` trong khóa, rồi `afterWrite_` đổi thế hệ `CaiDat`, nên có hiệu lực ngay: khóa đệm GHI_CHU có mã băm của cụm từ khóa, và `publicConfig.baoLoi` đọc lại. Giao diện Cài đặt `esc` giá trị; ô chọn chỉ gửi CO/KHONG. "Đọc lại kho" có `bumpGen_('CaiDat')`, nên sửa tay trong Sheet cũng có hiệu lực sau khi bấm.
+
+### Phát hiện mới
+
+| Mã | Mức | File:dòng | Mô tả | Đề xuất sửa |
+|---|---|---|---|---|
+| N-1 | Nhẹ (hiệu năng) | `apps-script/Code.gs:2320` (`reviewBase_`): `base.loai.forEach(function (a) { if (a[0]) need[a[0]] = 1; })` | `a[0]` là **số hàng**, không phải mã câu (mã nằm ở `a[7]`). Vì vậy `base.rows` không chứa câu của nhóm LOAI: thử trên kho giả, chỉ 1/8 mã LOAI có trong `base.rows`, và mã đó có là nhờ nằm trong một cặp nghi trùng. Hậu quả: lần đầu "Đã soát" / "Cần sửa" một câu bị loại, hoặc lập nhóm KQ / Báo lỗi có câu bị loại, phải tra `bankIndex_()`. Nếu chỉ mục không được đệm (> 2 MB) thì việc này đọc lại cả kho, đúng điều R-2 muốn tránh. Sau lần đầu, mã được cất vào `rvbr_`. Kết quả vẫn đúng. | Đổi thành `if (a[7]) need[a[7]] = 1;`. Cách khác: bỏ hẳn bước này, vì bản ghi LOAI đã nằm sẵn trong `base.loai`; khi đó `reviewLookup_` tra thêm trong `base.loai`. |
+
+Không thấy lỗi đúng/sai hay bảo mật nào mới. `reviewKqCands_` chỉ lưu mã câu và số đếm. `reviewLookup_` cất cả mã không còn trong kho (giá trị 0) dưới cùng thế hệ, và "Đọc lại kho" xóa cache đó. Ghi chú quá dài giờ bị cắt thay vì bị từ chối (G-3), đúng đặc tả.
+
+### Kết luận vòng 2
+**ĐẠT.** R-1 (Vừa) đã sửa đúng, có test node và e2e. R-2 → R-9 đã sửa hoặc đã đóng. Phát hiện mới N-1 chỉ ở mức Nhẹ, ảnh hưởng tốc độ chứ không ảnh hưởng kết quả; nên sửa (một dòng) trước khi gộp, nhưng không chặn gộp.
