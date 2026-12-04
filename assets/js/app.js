@@ -8,6 +8,12 @@
   let pub = { appName: 'Luyện đề Vật lý', googleClientId: '', showLeaderboard: true };
   let user = store.get('ld_user', null);
   let timerId = null;
+  // Pha 9: công cụ nháp/máy tính và bộ đếm rời trang của bài đang làm (gỡ khi rời trang làm bài)
+  let examTools = null, examVis = null;
+  function leaveExamUi() {
+    if (examTools) { examTools.destroy(); examTools = null; }
+    if (examVis) { document.removeEventListener('visibilitychange', examVis); window.removeEventListener('pagehide', examVis); examVis = null; }
+  }
   if (user) App.setCacheScope('local', user.id);
 
   App.setAuthErrorHandler((msg) => { logout(true); toast(msg, 'err'); });
@@ -131,6 +137,7 @@
   function route() {
     App.newView();
     clearInterval(timerId);
+    leaveExamUi();
     document.getElementById('topbar').classList.remove('hidden');
     document.getElementById('footer').classList.remove('hidden');
     const h = location.hash.replace(/^#\/?/, '');
@@ -329,7 +336,8 @@
       ${e.moTa ? `<div class="muted small">${esc(e.moTa)}</div>` : ''}
       <div class="exam-meta"><span>⏱ ${e.thoiGian} phút</span><span>📝 ${e.soCau} câu</span>
         <span>🔁 ${left == null ? 'Không giới hạn lượt' : 'Còn ' + left + '/' + e.soLanLam + ' lượt'}</span>
-        ${e.ketThuc ? `<span>⏰ Hạn: ${esc(App.fmtDateIso(e.ketThuc))}</span>` : ''}</div>
+        ${e.ketThuc ? `<span>⏰ Hạn: ${esc(App.fmtDateIso(e.ketThuc))}</span>` : ''}
+        ${e.soNguoiLam ? `<span class="taken">👥 ${e.soNguoiLam} bạn đã làm</span>` : ''}</div>
       ${btn}</div>`;
   }
 
@@ -354,12 +362,15 @@
       $app.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto">
         <h1>${esc(e.tieuDe)}</h1>${e.moTa ? `<p class="muted">${esc(e.moTa)}</p>` : ''}
         <div class="stats"><div class="stat"><b>${e.thoiGian}′</b><span>Thời gian</span></div><div class="stat"><b>${e.soCau}</b><span>Số câu</span></div>
-          <div class="stat"><b>${e.soLanLam ? e.daLam + '/' + e.soLanLam : e.daLam}</b><span>Lượt đã làm</span></div></div>
+          <div class="stat"><b>${e.soLanLam ? e.daLam + '/' + e.soLanLam : e.daLam}</b><span>Lượt đã làm</span></div>
+          ${e.soNguoiLam ? `<div class="stat"><b>${e.soNguoiLam}</b><span>Bạn đã làm</span></div>` : ''}</div>
         <ul class="small">
           <li>Đồng hồ bắt đầu chạy ngay khi bấm <b>Bắt đầu</b>. Hết giờ bài sẽ <b>tự động nộp</b>.</li>
           <li>Bài làm được lưu trên máy — lỡ tải lại trang vẫn làm tiếp được.</li>
           <li>Phần trả lời ngắn: ghi số, dùng dấu phẩy cho phần thập phân (ví dụ <b>12,5</b>).</li>
-          <li>Phần Đúng/Sai: chọn Đ hoặc S cho từng ý a, b, c, d.</li></ul>
+          <li>Phần Đúng/Sai: chọn Đ hoặc S cho từng ý a, b, c, d.</li>
+          <li>Có <b>giấy nháp</b> và <b>máy tính bỏ túi</b> ở thanh trên cùng khi làm bài.</li>
+          ${App.has('leaveCount') ? '<li>Rời trang làm bài (chuyển tab, chuyển ứng dụng, tải lại trang) sẽ được <b>đếm số lần</b> và thầy cô thấy số này.</li>' : ''}</ul>
         ${e.canStart ? (App.has('goal') ? goalBoxHtml(e) : '') + (notebookAllowed() ? '<div id="nbRemind"></div>' : '') + '<button class="btn btn-primary btn-block" id="btnStart">Bắt đầu làm bài</button>' : `<div class="notice warn">${esc(e.trangThaiText)} — bạn không thể làm đề này lúc này.</div>`}
         <div style="text-align:center;margin-top:12px"><a href="#/">← Quay lại</a></div></div>`;
       const goalIn = document.getElementById('goal');
@@ -411,6 +422,7 @@
   }
 
   function runExam(att) {
+    leaveExamUi();
     document.getElementById('topbar').classList.add('hidden');
     document.getElementById('footer').classList.add('hidden');
     const qs = att.questions;
@@ -421,6 +433,8 @@
     let html = `<div class="exam-bar"><div class="exam-bar-in">
         <div style="min-width:0;flex:1"><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(att.exam.tieuDe)}</div>
           <div class="row" style="flex-wrap:nowrap"><div class="progress"><i id="prog"></i></div><span class="small nowrap" id="progText"></span></div></div>
+        <button class="btn btn-sm tool-btn" id="btnNhap" aria-expanded="false" aria-controls="toolDraft" title="Giấy nháp">✎<span class="tool-lbl"> Nháp</span></button>
+        <button class="btn btn-sm tool-btn" id="btnCalc" aria-expanded="false" aria-controls="toolCalc" title="Máy tính bỏ túi">🖩<span class="tool-lbl"> Máy tính</span></button>
         <div class="timer" id="timer" aria-live="off">--:--</div>
         <button class="btn btn-primary" id="btnSubmit">Nộp bài</button></div></div>
       <div class="exam-wrap" id="examWrap">`;
@@ -445,6 +459,10 @@
         <div class="small" id="navSummary" style="margin-top:8px"></div></div>`;
     $app.innerHTML = html;
     math($app);
+    // Pha 9: giấy nháp + máy tính (nháp lưu trên máy theo lượt làm, xóa khi nộp)
+    if (window.ExamTools) {
+      examTools = window.ExamTools.mount({ draftId: String(att.attemptToken || '').slice(-16), btnDraft: document.getElementById('btnNhap'), btnCalc: document.getElementById('btnCalc') });
+    } else ['btnNhap', 'btnCalc'].forEach((id) => document.getElementById(id).classList.add('hidden'));
 
     const wrap = document.getElementById('examWrap');
     wrap.addEventListener('click', (e) => {
@@ -527,9 +545,31 @@
       timerEl.classList.toggle('low', left <= 60);
       if (left <= 0 && !submitting) { clearInterval(timerId); toast('Hết giờ! Bài đang được nộp tự động…'); submit(true); }
     }
+    // Pha 9: đếm số lần rời trang (chỉ đề thi, chỉ khi máy chủ lưu được). Lần rời kéo qua lần tải lại trang
+    // vẫn tính: lúc ẩn đã cộng số lần và ghi hiddenAt; mở lại thì cộng thời gian.
+    const leaveSec = () => (att.roi && att.roi.hiddenAt ? Math.max(0, Math.round((Date.now() - att.roi.hiddenAt) / 1000)) : 0);
+    const backFromLeave = () => {
+      att.roi.s += leaveSec(); delete att.roi.hiddenAt; save();
+      toast(`Em vừa rời trang làm bài (lần ${att.roi.n}). Thầy cô sẽ thấy số lần này.`, 'err');
+    };
+    if (!att.practice && App.has('leaveCount')) {
+      att.roi = att.roi || { n: 0, s: 0 };
+      if (att.roi.hiddenAt) backFromLeave();
+      examVis = (ev) => {
+        if (submitting) return;
+        // pagehide: tải lại / đóng trang (có trình duyệt không báo visibilitychange lúc này)
+        if (document.visibilityState === 'hidden' || (ev && ev.type === 'pagehide')) {
+          if (!att.roi.hiddenAt) { att.roi.n++; att.roi.hiddenAt = Date.now(); save(); }
+        } else if (att.roi.hiddenAt) backFromLeave();
+      };
+      document.addEventListener('visibilitychange', examVis);
+      window.addEventListener('pagehide', examVis);
+    }
+
     clearInterval(timerId);
     timerId = setInterval(tick, 500);
     tick();
+
 
     async function submit(auto) {
       if (submitting) return;
@@ -543,9 +583,13 @@
       btns.forEach((b) => { b.disabled = true; b.textContent = 'Đang nộp…'; });
       for (let i = 0; i < 4; i++) {
         try {
-          const r = await api('submitExam', { attemptToken: att.attemptToken, answers: att.answers, times: att.times || {} }, { retries: 1 });
+          const body = { attemptToken: att.attemptToken, answers: att.answers, times: att.times || {} };
+          if (att.roi) body.roiTrang = { n: att.roi.n, s: att.roi.s + leaveSec() };
+          const r = await api('submitExam', body, { retries: 1 });
           clearInterval(timerId);
           store.del(ATTEMPT_KEY);
+          if (window.ExamTools) window.ExamTools.clearDraft();
+          leaveExamUi();
           // Dữ liệu cũ của trang chủ / lịch sử / thống kê không còn đúng: xóa rồi làm mới ngầm
           App.cacheDel('home', 'history', 'stats', 'practice', 'history_luyen', 'notebook');
           homeInflight = null;
@@ -557,7 +601,7 @@
           location.hash = '#/ket-qua/' + encodeURIComponent(r.id);
           return;
         } catch (e) {
-          if (/không hợp lệ|quá hạn|không còn|tắt luyện tập/.test(e.message)) { store.del(ATTEMPT_KEY); toast(e.message, 'err'); location.hash = att.practice ? '#/luyen-tap' : '#/'; return; }
+          if (/không hợp lệ|quá hạn|không còn|tắt luyện tập/.test(e.message)) { store.del(ATTEMPT_KEY); if (window.ExamTools) window.ExamTools.clearDraft(); toast(e.message, 'err'); location.hash = att.practice ? '#/luyen-tap' : '#/'; return; }
           if (i === 3) {
             submitting = false;
             btns.forEach((b) => { b.disabled = false; b.textContent = 'Nộp lại'; });

@@ -12,7 +12,7 @@ const K = require('./fixtures/kho-gia');
 const ROOT = path.join(__dirname, '..');
 const OLD_CODE = path.join(__dirname, 'fixtures', 'Code-1.0.0.gs');
 const OUT = process.env.OUT || '';
-const VERSION = '1.8.0'; // Pha 7c: máy chủ lên 1.8.0
+const VERSION = '1.9.0'; // Pha 9: máy chủ lên 1.9.0
 const FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook'];
 const NEW_SHEETS = ['LuyenTap', 'KetQuaLuyenTap', 'SoTay', 'CongThuc'];
 const FAKE_PW = 'MkGiaPha6-73915';      // mật khẩu GIẢ đặt vào CaiDat để dò trong nhật ký
@@ -233,8 +233,10 @@ const after = snapshot(M);
   ok('6.3', `so TỪNG ô cũ trước/sau: ${cells} ô, 0 ô đổi`, diffs.length === 0, diffs.slice(0, 10));
   const rowsChanged = Object.keys(before).filter((n) => n !== 'CaiDat' && growth[n].hang[0] !== growth[n].hang[1]);
   ok('6.3', 'không thêm/bớt hàng ở trang dữ liệu (không gieo lại HS/đề mẫu)', rowsChanged.length === 0, rowsChanged.map((n) => n + ' ' + growth[n].hang.join('→')));
-  ok('6.3', 'KetQua chỉ thêm cột "Mục tiêu" ở cuối (sau cột riêng của GV)', JSON.stringify(growth.KetQua.themCot) === JSON.stringify(['Mục tiêu']), growth.KetQua.themCot);
-  ok('6.3', 'HocSinh/DeThi/CaiDat/"Bảng điểm tay" không thêm cột', ['HocSinh', 'DeThi', 'CaiDat', 'Bảng điểm tay'].every((n) => growth[n].themCot.length === 0), ['HocSinh', 'DeThi', 'CaiDat'].map((n) => n + ':' + growth[n].themCot.join('|')));
+  // Pha 9: KetQua thêm 2 cột rời trang, DeThi thêm "Trộn phương án" — vẫn chỉ thêm ở cuối
+  ok('6.3', 'KetQua chỉ thêm cột "Mục tiêu" (+ 2 cột rời trang Pha 9) ở cuối (sau cột riêng của GV)', JSON.stringify(growth.KetQua.themCot) === JSON.stringify(['Mục tiêu', 'Số lần rời trang', 'Giây rời trang']), growth.KetQua.themCot);
+  ok('6.3', 'DeThi chỉ thêm "Trộn phương án" (Pha 9) ở cuối', JSON.stringify(growth.DeThi.themCot) === JSON.stringify(['Trộn phương án']), growth.DeThi.themCot);
+  ok('6.3', 'HocSinh/CaiDat/"Bảng điểm tay" không thêm cột', ['HocSinh', 'CaiDat', 'Bảng điểm tay'].every((n) => growth[n].themCot.length === 0), ['HocSinh', 'CaiDat'].map((n) => n + ':' + growth[n].themCot.join('|')));
   ok('6.3', 'CauHoi thêm 5 cột, cột đầu là "Mã câu kho" (theo VIEC-GIAO-VIEN A3)', growth.CauHoi.themCot.length === 5 && growth.CauHoi.themCot[0] === 'Mã câu kho', growth.CauHoi.themCot);
   const cdOld = before.CaiDat.map((r) => r[0]);
   const cdNew = after.CaiDat.slice(before.CaiDat.length).map((r) => r[0]);

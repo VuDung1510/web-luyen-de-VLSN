@@ -18,9 +18,9 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.8.0';
+var APP_VERSION = '1.9.0';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
-var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook'];
+var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'shuffleOptions', 'leaveCount', 'takenCount'];
 var TZ = 'Asia/Ho_Chi_Minh';
 
 var SCHEMA = {
@@ -32,7 +32,9 @@ var SCHEMA = {
     ['id', 'Mã đề'], ['tieuDe', 'Tên đề'], ['lop', 'Dành cho lớp'], ['moTa', 'Mô tả'],
     ['thoiGian', 'Thời gian (phút)'], ['trangThai', 'Trạng thái'], ['batDau', 'Mở lúc'], ['ketThuc', 'Đóng lúc'],
     ['soLanLam', 'Số lần làm tối đa'], ['hienLoiGiai', 'Hiện lời giải'], ['tronCau', 'Trộn câu'],
-    ['ngayTao', 'Ngày tạo'], ['capNhat', 'Cập nhật']
+    ['ngayTao', 'Ngày tạo'], ['capNhat', 'Cập nhật'],
+    // Pha 9: thêm ở cuối (ô trống = KHONG)
+    ['tronPA', 'Trộn phương án']
   ],
   CauHoi: [
     ['examId', 'Mã đề'], ['stt', 'STT'], ['phan', 'Phần'], ['loai', 'Loại'], ['noiDung', 'Nội dung'],
@@ -46,7 +48,9 @@ var SCHEMA = {
     ['diem', 'Điểm (thang 10)'], ['mucTieu', 'Mục tiêu'], ['diemGoc', 'Điểm gốc'], ['diemToiDa', 'Điểm tối đa'],
     ['soCauDung', 'Số câu đúng'], ['tongCau', 'Tổng số câu'], ['thoiGianLam', 'Thời gian làm'],
     ['nhanXet', 'Nhận xét'], ['id', 'Mã bài'], ['studentId', 'Mã HS'], ['examId', 'Mã đề'],
-    ['batDauLuc', 'Bắt đầu lúc'], ['thoiGianGiay', 'Số giây'], ['ghiChu', 'Ghi chú'], ['chiTiet', 'Chi tiết (JSON)']
+    ['batDauLuc', 'Bắt đầu lúc'], ['thoiGianGiay', 'Số giây'], ['ghiChu', 'Ghi chú'], ['chiTiet', 'Chi tiết (JSON)'],
+    // Pha 9: thêm ở cuối (bài nộp từ trang cũ / máy chủ cũ để trống)
+    ['roiTrang', 'Số lần rời trang'], ['roiTrangGiay', 'Giây rời trang']
   ],
   CaiDat: [['khoa', 'Khóa'], ['giaTri', 'Giá trị'], ['ghiChu', 'Ghi chú']],
   // Pha 4: hai trang tính mới (setup() tạo; lần ghi đầu cũng tự tạo)
@@ -555,8 +559,10 @@ function apiBootstrap_(req) {
 
 function apiListExams_(req) {
   var st = requireStudent_(req);
-  var mine = readTable_('KetQua').filter(function (r) { return r.studentId === st.id; });
+  var allRs = readTable_('KetQua');
+  var mine = allRs.filter(function (r) { return r.studentId === st.id; });
   var counts = countQuestions_();
+  var taken = takenCounts_(allRs); // Pha 9: số học sinh khác nhau đã nộp mỗi đề
   return readTable_('DeThi').filter(function (e) { return examVisibleTo_(e, st); }).map(function (e) {
     var rs = mine.filter(function (r) { return r.examId === e.id; });
     var best = rs.reduce(function (m, r) { return Math.max(m, num_(r.diem)); }, -1);
@@ -569,7 +575,8 @@ function apiListExams_(req) {
       canStart: info.open && (!max || rs.length < max) && (counts[e.id] || 0) > 0,
       lastResultId: rs.length ? rs[rs.length - 1].id : null,
       diemGanNhat: rs.length ? num_(rs[rs.length - 1].diem) : null,
-      mucTieuGanNhat: rs.length && rs[rs.length - 1].mucTieu !== '' ? num_(rs[rs.length - 1].mucTieu) : null
+      mucTieuGanNhat: rs.length && rs[rs.length - 1].mucTieu !== '' ? num_(rs[rs.length - 1].mucTieu) : null,
+      soNguoiLam: taken[e.id] || 0
     };
   }).sort(function (a, b) { return (b.open - a.open) || String(b.batDau || '').localeCompare(String(a.batDau || '')); });
 }
@@ -588,6 +595,7 @@ function apiStartExam_(req) {
   var qs = examQuestions_(e.id);
   if (!qs.length) throw new Error('Đề chưa có câu hỏi.');
   if (yes_(e.tronCau)) qs = shuffleWithinParts_(qs);
+  var pm = yes_(e.tronPA) ? optionPerms_(qs) : null; // Pha 9: trộn phương án A–D câu Phần I
   var dur = Math.max(1, num_(e.thoiGian) || 45) * 60;
   var now = Date.now();
   // Nếu đề có giờ đóng, không cho làm quá giờ đóng
@@ -595,13 +603,62 @@ function apiStartExam_(req) {
   if (end) dur = Math.min(dur, Math.max(60, Math.floor((end.getTime() - now) / 1000)));
   var goal = parseGoal_(req.mucTieu);
   var attempt = { t: 'a', aid: Utilities.getUuid(), sid: st.id, eid: e.id, st: now, dur: dur, exp: now + (dur + 6 * 3600) * 1000, goal: goal };
+  if (pm && Object.keys(pm).length) attempt.pm = pm;
   return {
     attemptToken: signToken_(attempt), startedAt: now, durationSec: dur, serverNow: now, mucTieu: goal,
     exam: { id: e.id, tieuDe: e.tieuDe, moTa: e.moTa },
     questions: qs.map(function (q) {
-      return { stt: q.stt, phan: q.phan, loai: q.loai, noiDung: q.noiDung, hinhAnh: q.hinhAnh, A: q.A, B: q.B, C: q.C, D: q.D, diem: q.diem };
+      var o = { stt: q.stt, phan: q.phan, loai: q.loai, noiDung: q.noiDung, hinhAnh: q.hinhAnh, A: q.A, B: q.B, C: q.C, D: q.D, diem: q.diem };
+      var p = pm && pm[q.stt];
+      if (p) { o.A = q[p.charAt(0)]; o.B = q[p.charAt(1)]; o.C = q[p.charAt(2)]; o.D = q[p.charAt(3)]; }
+      return o;
     })
   };
+}
+
+/** Pha 9: hoán vị A–D cho từng câu TN đủ 4 phương án. { stt: 'CABD' } = ô hiển thị A chứa phương án gốc C. */
+function optionPerms_(qs) {
+  var pm = {};
+  qs.forEach(function (q) {
+    if (q.loai !== 'TN') return;
+    if (!['A', 'B', 'C', 'D'].every(function (k) { return str_(q[k]) !== ''; })) return;
+    var p = shuffle_(['A', 'B', 'C', 'D']).join('');
+    if (p !== 'ABCD') pm[q.stt] = p;
+  });
+  return pm;
+}
+
+/** Pha 9: đổi câu trả lời chữ hiển thị → chữ gốc theo pm của token (token cũ không có pm thì giữ nguyên). */
+function unpermAnswers_(answers, pm) {
+  if (!pm) return answers;
+  var out = {};
+  Object.keys(answers).forEach(function (k) {
+    var v = answers[k], p = pm[k];
+    var i = typeof v === 'string' ? 'ABCD'.indexOf(v.trim().toUpperCase()) : -1;
+    out[k] = p && v !== '' && i >= 0 && v.trim().length === 1 ? p.charAt(i) : v;
+  });
+  return out;
+}
+
+/** Pha 9: số lần rời trang { n, s } học sinh gửi lên → hai số nguyên đã kẹp; thiếu → ô trống. */
+function leaveInfo_(v, usedSec) {
+  if (v == null || typeof v !== 'object') return { n: '', s: '' };
+  var n = Math.floor(Number(v.n)), s = Math.floor(Number(v.s));
+  n = isFinite(n) && n > 0 ? Math.min(n, 9999) : 0;
+  s = isFinite(s) && s > 0 ? Math.min(s, Math.max(0, usedSec)) : 0;
+  if (!n) s = 0;
+  return { n: n, s: s };
+}
+
+/** Pha 9: { examId: số mã HS khác nhau đã nộp } */
+function takenCounts_(rs) {
+  var seen = {}, out = {};
+  rs.forEach(function (r) {
+    var k = r.examId + '\u0001' + r.studentId;
+    if (!r.examId || !r.studentId || seen[k]) return;
+    seen[k] = 1; out[r.examId] = (out[r.examId] || 0) + 1;
+  });
+  return out;
 }
 
 function apiSubmitExam_(req) {
@@ -622,10 +679,11 @@ function apiSubmitExam_(req) {
   var qs = examQuestions_(e.id);
   var qByStt = {};
   qs.forEach(function (q) { qByStt[q.stt] = q; });
-  var answers = req.answers || {};
+  var answers = unpermAnswers_(req.answers && typeof req.answers === 'object' ? req.answers : {}, a.pm);
   var graded = gradeExam_(qs, answers);
   var now = Date.now();
   var usedSec = Math.max(0, Math.round((now - a.st) / 1000));
+  var leave = leaveInfo_(req.roiTrang, usedSec);
   var late = usedSec > a.dur + GRACE_SECONDS;
   var prev = readTable_('KetQua').filter(function (r) { return r.studentId === st.id; });
   var prevSame = prev.filter(function (r) { return r.examId === e.id; }).map(function (r) { return num_(r.diem); });
@@ -640,6 +698,7 @@ function apiSubmitExam_(req) {
     thoiGianLam: fmtDuration_(usedSec), nhanXet: fb.text, studentId: st.id, examId: e.id,
     batDauLuc: fmtDateTime_(new Date(a.st)), thoiGianGiay: usedSec,
     ghiChu: late ? 'Nộp muộn ' + fmtDuration_(usedSec - a.dur) : '',
+    roiTrang: leave.n, roiTrangGiay: leave.s,
     chiTiet: JSON.stringify(graded.items.map(function (g) {
       // Pha 4: k = mã câu kho, h = mã băm nội dung lúc làm (để "Luyện câu đã sai" nhận ra câu đã bị sửa/đánh số lại)
       var q = qByStt[g.stt] || {};
@@ -783,6 +842,8 @@ function buildResultView_(r, e, role) {
       return it;
     })
   });
+  if (role === 'teacher') Object.assign(view, leaveOut_(r)); // Pha 9: học sinh không thấy số lần rời trang
+  if (e && yes_(e.tronPA)) view.tronPA = true;
   return view;
 }
 
@@ -1199,6 +1260,8 @@ function apiAdminSaveExam_(req) {
       hienLoiGiai: ['NGAY', 'SAU_HAN', 'KHONG'].indexOf(ex.hienLoiGiai) >= 0 ? ex.hienLoiGiai : 'NGAY',
       tronCau: yes_(ex.tronCau) ? 'CO' : 'KHONG', capNhat: nowIso_()
     };
+    // Pha 9: trang quản trị cũ không gửi tronPA → giữ giá trị đang có
+    if ('tronPA' in ex) obj.tronPA = yes_(ex.tronPA) ? 'CO' : 'KHONG';
     var id;
     if (cur) { id = cur.id; updateRow_('DeThi', cur._row, obj, 'id', cur.id); }
     else {
@@ -1226,7 +1289,7 @@ function apiAdminResults_(req) {
   requireTeacher_(req);
   return readTable_('KetQua').filter(function (r) {
     return (!req.examId || r.examId === req.examId) && (!req.lop || r.lop === req.lop) && (!req.studentId || r.studentId === req.studentId);
-  }).map(function (r) { return Object.assign(resultSummary_(r), { nhanXet: r.nhanXet, ghiChu: r.ghiChu }); }).reverse();
+  }).map(function (r) { return Object.assign(resultSummary_(r), { nhanXet: r.nhanXet, ghiChu: r.ghiChu }, leaveOut_(r)); }).reverse();
 }
 
 function apiAdminDeleteResult_(req) {
@@ -1294,7 +1357,7 @@ function apiAdminExamStats_(req) {
     }).sort(function (a, b) { return a.stt - b.stt; }),
     byTopic: breakdown_(all).byTopic,
     byLevel: breakdown_(all).byLevel,
-    results: rs.map(resultSummary_).sort(function (a, b) { return b.diem - a.diem; })
+    results: rs.map(function (r) { return Object.assign(resultSummary_(r), leaveOut_(r)); }).sort(function (a, b) { return b.diem - a.diem; })
   };
 }
 
@@ -1388,7 +1451,7 @@ function notifyTeacher_(r) {
       subject: '[Luyện đề] ' + r.hoTen + ' (' + r.lop + ') — ' + fmtNum_(r.diem) + ' điểm — ' + r.tieuDe,
       body: 'Họ tên: ' + r.hoTen + '\nLớp: ' + r.lop + '\nĐề: ' + r.tieuDe + '\nĐiểm: ' + fmtNum_(r.diem) + '/10 (' + fmtNum_(r.diemGoc) + '/' + fmtNum_(r.diemToiDa) + ')' +
         '\nSố câu đúng: ' + r.soCauDung + '/' + r.tongCau + '\nThời gian làm: ' + r.thoiGianLam + '\nNộp lúc: ' + r.nopLuc +
-        (r.ghiChu ? '\nGhi chú: ' + r.ghiChu : '') + '\n\nNhận xét tự động:\n' + String(r.nhanXet).replace(/^\[.\]\s*/gm, '• ') +
+        (r.ghiChu ? '\nGhi chú: ' + r.ghiChu : '') + (r.roiTrang ? '\nRời trang làm bài: ' + r.roiTrang + ' lần, ' + fmtDuration_(r.roiTrangGiay) : '') + '\n\nNhận xét tự động:\n' + String(r.nhanXet).replace(/^\[.\]\s*/gm, '• ') +
         '\n\nXem toàn bộ kết quả: ' + ss_().getUrl()
     });
   } catch (e) { /* không làm hỏng việc nộp bài nếu gửi mail lỗi */ }
@@ -3937,7 +4000,7 @@ function examOut_(e) {
   return {
     id: e.id, tieuDe: e.tieuDe, lop: e.lop, moTa: e.moTa, thoiGian: num_(e.thoiGian), trangThai: e.trangThai || 'NHAP',
     batDau: e.batDau, ketThuc: e.ketThuc, soLanLam: num_(e.soLanLam), hienLoiGiai: e.hienLoiGiai || 'NGAY',
-    tronCau: yes_(e.tronCau), ngayTao: e.ngayTao, capNhat: e.capNhat
+    tronCau: yes_(e.tronCau), tronPA: yes_(e.tronPA), ngayTao: e.ngayTao, capNhat: e.capNhat
   };
 }
 
@@ -3981,6 +4044,11 @@ function resultSummary_(r) {
     diem: num_(r.diem), mucTieu: r.mucTieu === '' || r.mucTieu == null ? null : num_(r.mucTieu), diemGoc: num_(r.diemGoc), diemToiDa: num_(r.diemToiDa), soCauDung: num_(r.soCauDung), tongCau: num_(r.tongCau),
     thoiGianLam: r.thoiGianLam, thoiGianGiay: num_(r.thoiGianGiay), ghiChu: r.ghiChu
   };
+}
+
+/** Pha 9: số lần rời trang của một bài — CHỈ đưa vào phản hồi cho giáo viên. */
+function leaveOut_(r) {
+  return { roiTrang: r.roiTrang === '' || r.roiTrang == null ? null : num_(r.roiTrang), roiTrangGiay: num_(r.roiTrangGiay) };
 }
 
 /* ---------- định dạng ---------- */

@@ -20,11 +20,13 @@ Web luyện đề Vật lý THPT của hệ thống **Vật Lý Siêu Nhẩm (VL
 - **Luyện tập** (khi giáo viên bật): tự tạo đề theo bài, luyện lại câu đã sai, đề nhanh 10 phút. Kết quả luyện tập không tính vào bảng xếp hạng.
 - **Sổ tay** (Pha 7, máy chủ 1.8.0; đã lên trang thật 02/12/2026): mọi câu đã sai, phân loại lỗi ("Sai ngoo" / "Hổng kiến thức"), màu đỏ–vàng–xanh theo mức đã khắc phục. Có **đề khắc phục** tạo từ chính câu đã sai (cần bật Luyện tập và pool có câu). Đặc tả `docs/spec/pha-7-so-tay.md`, trang mẫu `docs/spec/mau-so-tay.html`.
 
+- **Phòng thi** (Pha 9, máy chủ 1.9.0, chờ giáo viên dán): khi làm bài có **giấy nháp** và **máy tính bỏ túi** (`assets/js/exam-tools.js`); web **đếm số lần rời trang** khi làm đề thi (giáo viên xem, không trừ điểm); thẻ đề hiện **"N bạn đã làm"**. Đặc tả `docs/spec/pha-9-phong-thi.md`.
+
 **Giáo viên** (`admin.html`, `assets/js/admin.js`)
 - Quản lý học sinh: thêm từng em, dán danh sách từ Excel, đặt lại PIN, in phiếu đăng nhập, khóa tài khoản.
 - Soạn đề bằng nhiều cách: gõ tay; dán văn bản hoặc bảng từ Word/Excel (`importer.js`); **tải file `.docx`/`.xlsx`** (`docx-reader.js`, công thức Equation được đổi sang LaTeX); lấy câu từ **Ngân hàng** (lọc, giỏ câu, ma trận 1 chạm 18–4–6, lấy nguyên đề gốc).
-- Tùy chọn đề: thời gian, lớp, giờ mở/đóng, số lần làm, trộn câu, thời điểm hiện lời giải.
-- Kết quả: lọc, thống kê từng đề (phổ điểm, tỉ lệ đúng từng câu), bảng điểm theo lớp, xuất CSV, tùy chọn gửi email khi có bài nộp.
+- Tùy chọn đề: thời gian, lớp, giờ mở/đóng, số lần làm, trộn câu, **trộn phương án A–D** (Pha 9), thời điểm hiện lời giải.
+- Kết quả: lọc, thống kê từng đề (phổ điểm, tỉ lệ đúng từng câu), số lần học sinh rời trang (Pha 9), bảng điểm theo lớp, xuất CSV, tùy chọn gửi email khi có bài nộp.
 - Quản lý **Pool luyện tập** (bật/tắt từng câu) và **Cài đặt** (lưu ở trang tính `CaiDat`).
 
 **Cách chấm:** Phần I 0,25 điểm/câu. Phần II đúng 1/2/3/4 ý được 0,1/0,25/0,5/1 điểm. Phần III 0,25 điểm/câu (chấp nhận dấu phẩy, sai số, nhiều đáp án cách nhau bằng `|`). Phần IV (tự luận) chưa chấm.
@@ -62,6 +64,7 @@ Trình duyệt ──► GitHub Pages (index.html, admin.html, assets/) ──�
 | `docs/QUYET-DINH.md` | Bản chép các quyết định đã chốt (bản đúng nằm trên Drive) |
 | `docs/BAN-GIAO.md` | Lịch sử các pha, môi trường kiểm thử, các lỗi đã gặp |
 | `docs/VIEC-GIAO-VIEN.md` | Việc giáo viên tự làm: dán Code.gs, triển khai, nhóm C/D còn lại |
+| `docs/THAM-KHAO-WEB-KHAC.md` | Tham khảo 5 web luyện đề khác (tính năng, giao diện, gợi ý) |
 | `docs/spec/` | Đặc tả và tiêu chí nghiệm thu từng pha (`00-quy-trinh.md` là quy trình) |
 | `docs/bao-cao/` | Báo cáo làm / soát / kiểm thử từng pha, kèm ảnh |
 | `tests/` | Kiểm thử tự động, máy chủ giả (`dev-server.js`, `gas-shim.js`), kho giả (`fixtures/`) |

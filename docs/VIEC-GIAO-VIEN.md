@@ -1,5 +1,17 @@
 # Việc giáo viên cần làm
 
+## Pha 9 — Phòng thi: dán Code.gs 1.9.0 sau khi Pha 9 gộp vào `main` — CHƯA LÀM
+
+Trước khi dán: trang web vẫn chạy bình thường. Giấy nháp và máy tính đã dùng được ngay. Ô "Trộn phương án" và dòng "N bạn đã làm" tự ẩn; số lần rời trang chưa được lưu.
+- ☐ Sao lưu Google Sheet "web luyện đề" (**Tệp → Tạo bản sao**), ghi số phiên bản triển khai đang dùng.
+- ☐ **Tiện ích mở rộng → Apps Script**, Ctrl+A xóa code cũ, dán `apps-script/Code.gs` (nút **Copy raw file** trên GitHub), bấm 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `var APP_VERSION = '1.9.0';`.
+- ☐ Chọn hàm **`setup`** → ▶ **Chạy**. Google không hỏi quyền mới. Quay lại Sheet: trang `DeThi` có thêm cột cuối **"Trộn phương án"**, trang `KetQua` có thêm 2 cột cuối **"Số lần rời trang"**, **"Giây rời trang"**. Dữ liệu cũ giữ nguyên.
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai** (URL giữ nguyên).
+- ☐ Chạy **`kiemTraSauTrienKhai`**: không có dòng ❌. Trang quản trị → **Cài đặt**: "Phiên bản máy chủ" là **1.9.0**.
+- ☐ Thử: mở một đề trong trang quản trị, thấy ô **"Trộn phương án A–D (Phần I)"**. Đăng nhập Học Sinh Mẫu, làm thử một đề, chuyển sang tab khác rồi quay lại (thấy lời nhắc), nộp bài. Ở tab **Kết quả** của trang quản trị thấy nhãn "Rời trang 1 lần".
+
+---
+
 ## Pha 7 — Sổ tay cá nhân: dán Code.gs MỘT LẦN, sau khi Pha 7c đã gộp vào `main` — ĐÃ LÀM 02/12/2026
 
 Giáo viên đã dán Code.gs 1.8.0 ngày 02/12/2026 (bản sao lưu "web luyện đề - sao lưu 2/12"; Sheet có đủ 9 trang tính). Đã chốt 26/11/2026: làm xong 7a, 7b, 7c rồi mới dán (như Pha 6). Trong lúc chờ, các pha con vẫn gộp vào `main`; học sinh dùng web bình thường, mục **Sổ tay** tự ẩn cho tới khi máy chủ được cập nhật. Bản cuối là **Code.gs 1.8.0** (gồm 7a, 7b, 7c). 7b, 7c không thêm bước nào cho giáo viên ngoài các bước dưới đây; đề khắc phục cần mục Luyện tập đang bật (`CHO_LUYEN_TAP` = `CO`) và pool luyện tập có câu.
