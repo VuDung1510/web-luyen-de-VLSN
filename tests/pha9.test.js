@@ -230,7 +230,14 @@ t('lỗi toán, lỗi cú pháp, số rất lớn/nhỏ', () => {
   assert.strictEqual(C(''), 'Lỗi cú pháp');
   assert.strictEqual(C('2)'), 'Lỗi cú pháp');
   assert.strictEqual(C('123456789012'), '1,23456789×10^11');
-  assert.strictEqual(C('6,67E−11'), '6,67×10^-11');
+  assert.strictEqual(C('6,67E−11'), '6,67×10^−11');
+  // vòng 2 (soát S9-1, S9-3, S9-4, S9-5)
+  assert.strictEqual(C('5E−7'), '5×10^−7');
+  assert.strictEqual(C('0,000002'), '0,000002');
+  assert.strictEqual(C('√−4'), 'Lỗi toán');
+  assert.strictEqual(C('sin−30'), '−0,5');
+  assert.strictEqual(C('9999999999,5'), '1×10^10');
+  assert.strictEqual(C('('.repeat(500) + '1'), 'Lỗi cú pháp');
 });
 t('mã máy tính không dùng eval / new Function', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '../assets/js/exam-tools.js'), 'utf8');

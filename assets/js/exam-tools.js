@@ -112,6 +112,11 @@
       while (peek() && peek().t === 'sq') { p++; v = pow(v, 2); }
       return v;
     }
+    /** Đối số của √ và hàm không có ngoặc: cho phép dấu ở đầu (√−4, sin−30). */
+    function arg() {
+      const x = peek();
+      return x && x.t === 'op' && (x.v === '-' || x.v === '+') ? unary() : power();
+    }
     function group() { // "(" expr ")" — thiếu ")" ở cuối biểu thức thì tự đóng
       p++;
       const v = expr();
@@ -119,16 +124,18 @@
       else if (peek()) throw syntax();
       return v;
     }
+    let depth = 0;
     function primary() {
       const x = peek();
       if (!x) throw syntax();
+      if (++depth > 200) throw syntax(); // lồng quá sâu: báo lỗi thay vì tràn ngăn xếp
       if (x.t === 'num') { p++; return x.v; }
       if (x.t === 'ans') { p++; return o.ans; }
       if (x.t === 'lp') return group();
-      if (x.t === 'sqrt') { p++; const v = power(); if (v < 0) throw mathErr(); return Math.sqrt(v); }
+      if (x.t === 'sqrt') { p++; const v = arg(); if (v < 0) throw mathErr(); return Math.sqrt(v); }
       if (x.t === 'fn') {
         p++;
-        const a = peek() && peek().t === 'lp' ? group() : power();
+        const a = peek() && peek().t === 'lp' ? group() : arg();
         switch (x.v) {
           case 'sin': return snap(Math.sin(toRad(a)));
           case 'cos': return snap(Math.cos(toRad(a)));
@@ -152,12 +159,13 @@
   /** Số → chữ hiển thị: tối đa 10 chữ số có nghĩa, dấu phẩy thập phân; rất lớn/rất nhỏ thì a×10^n. */
   function format(v) {
     if (v === 0 || Object.is(v, -0)) return '0';
-    const a = Math.abs(v);
+    const r = parseFloat(v.toPrecision(10)); // làm tròn trước rồi mới chọn dạng (9999999999,5 → 1×10^10)
+    const a = Math.abs(r);
     let s;
-    if (a >= 1e10 || a < 1e-9) {
-      const [m, e] = v.toExponential(9).split('e');
-      s = String(parseFloat(m)).replace('.', ',') + '×10^' + (+e);
-    } else s = String(parseFloat(v.toPrecision(10))).replace('.', ',');
+    if (a >= 1e10 || a < 1e-6) { // dưới 1e-6 JS tự viết "e-7": dễ nhầm với hằng số e → luôn viết a×10^n
+      const [m, e] = r.toExponential(9).split('e');
+      s = String(parseFloat(m)).replace('.', ',') + '×10^' + String(+e).replace('-', '−');
+    } else s = String(r).replace('.', ',');
     return s.replace(/^-/, '−');
   }
 
@@ -261,7 +269,7 @@
     const KB = { '*': '×', '/': '÷', '-': '−', '.': ',', Enter: '=', '=': '=', Backspace: 'DEL', Escape: 'AC', p: 'π' };
     panel.el.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const k = KB[e.key] || (/^[0-9+,()^]$/.test(e.key) ? e.key : null);
+      const k = KB[e.key] || (/^[0-9+,()^]$/.test(e.key) ? e.key : e.key === 'E' ? '×10ˣ' : e.key === 'e' ? 'e' : null);
       if (!k) return;
       e.preventDefault();
       press(k);
@@ -294,7 +302,7 @@
     /** Đặt kích thước canvas theo khung (giữ nội dung đang có). */
     async function fit() {
       const w = Math.max(200, Math.round(cv.clientWidth)), h = Math.max(160, Math.round(cv.clientHeight));
-      const ratio = root.devicePixelRatio || 1;
+      const ratio = Math.min(root.devicePixelRatio || 1, 1.5); // ảnh nháp nhỏ, không làm đầy bộ nhớ trình duyệt
       if (sized && cv.width === Math.round(w * ratio) && cv.height === Math.round(h * ratio)) return;
       const keep = sized ? cv.toDataURL('image/png') : ((lsGet(NHAP_KEY) || {}).id === draftId ? lsGet(NHAP_KEY).img : null);
       cv.width = Math.round(w * ratio); cv.height = Math.round(h * ratio);

@@ -711,7 +711,7 @@
       if (v.tronPA) h += '<div class="notice small" id="tronPANote" style="margin-bottom:12px">Đề này trộn thứ tự phương án A–D khi làm bài. Phần xem lại hiện theo thứ tự của đề gốc.</div>';
       h += v.items.map(questionReviewHtml).join('');
     } else {
-      h += `<h2>Chi tiết bài làm</h2><div class="notice">${esc(v.revealNote)}</div><div class="table-wrap section-gap"><table><thead><tr><th>Câu</th><th>Dạng</th><th>Chủ đề</th><th>Bạn trả lời</th></tr></thead><tbody>` +
+      h += `<h2>Chi tiết bài làm</h2><div class="notice">${esc(v.revealNote)}</div>${v.tronPA ? '<div class="notice small" id="tronPANote" style="margin-top:8px">Đề này trộn thứ tự phương án A–D khi làm bài. Cột "Bạn trả lời" ghi theo thứ tự của đề gốc.</div>' : ''}<div class="table-wrap section-gap"><table><thead><tr><th>Câu</th><th>Dạng</th><th>Chủ đề</th><th>Bạn trả lời${v.tronPA ? ' (theo đề gốc)' : ''}</th></tr></thead><tbody>` +
         v.items.map((it) => `<tr><td>${it.stt}</td><td>${TYPES[it.loai] || ''}</td><td>${esc(it.chuDe || '')}</td><td>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '—')}</td></tr>`).join('') +
         '</tbody></table></div>';
     }

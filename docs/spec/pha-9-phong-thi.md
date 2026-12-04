@@ -31,7 +31,7 @@ Chốt 04/12/2026: giáo viên chọn gợi ý 1, 3, 4, 5 trong `docs/THAM-KHAO-
 - Hoán vị ghi vào token lượt làm, trường `pm: { stt: 'CABD' }`, nghĩa là ô hiển thị A chứa phương án gốc C. Token có chữ ký, nên học sinh không sửa được. Câu không đảo thì không có trong `pm`.
 - `apiSubmitExam_`: trước khi chấm, đổi câu trả lời theo `pm` (chữ hiển thị → chữ gốc). Như vậy `chiTiet`, thống kê lựa chọn, sổ tay đều theo chữ gốc. Token cũ không có `pm` thì giữ nguyên câu trả lời.
 - Đáp án không bao giờ ra khỏi máy chủ trước khi nộp. `pm` chỉ là thứ tự, không chứa đáp án.
-- Xem lại bài: hiện theo thứ tự đề gốc. Trang kết quả có ghi chú "Thứ tự phương án hiện theo đề gốc" khi đề bật trộn phương án.
+- Xem lại bài: hiện theo thứ tự đề gốc. Trang kết quả có ghi chú "Thứ tự phương án hiện theo đề gốc" khi đề bật trộn phương án, kể cả khi đề chưa cho xem đáp án (bảng "Bạn trả lời (theo đề gốc)") (sửa đặc tả 04/12/2026 theo soát S9-2).
 - Luyện tập không đổi.
 
 ## 3. Nháp và máy tính (chỉ ở giao diện)
@@ -46,7 +46,7 @@ Chốt 04/12/2026: giáo viên chọn gợi ý 1, 3, 4, 5 trong `docs/THAM-KHAO-
   - `Ans`, `DEL`, `AC`, `=`, chuyển `DEG/RAD` (mặc định DEG).
   - Gõ bàn phím được khi khung máy tính đang được chọn.
   - Tính bằng bộ phân tích biểu thức tự viết, **không dùng `eval`/`Function`**. Có ưu tiên phép toán, `^` kết hợp phải, dấu trừ một ngôi, nhân ngầm (`2π`, `3(4+1)`, `2sin30`).
-  - Kết quả hiện tối đa 10 chữ số có nghĩa, dùng dấu phẩy thập phân. Số rất lớn hoặc rất nhỏ thì hiện dạng `a×10^n`.
+  - Kết quả hiện tối đa 10 chữ số có nghĩa, dùng dấu phẩy thập phân. Số từ 10¹⁰ trở lên hoặc nhỏ hơn 10⁻⁶ thì hiện dạng `a×10^n` (sửa đặc tả 04/12/2026 theo soát S9-1: không để JS tự viết dạng `e-7`, dễ nhầm với hằng số e).
   - Biểu thức sai thì hiện "Lỗi cú pháp". Chia cho 0 hoặc ra ngoài miền xác định thì hiện "Lỗi toán".
   - Mỗi lần bấm `=` thì giữ dòng biểu thức vừa tính.
 - Khung nổi kéo được bằng thanh tiêu đề. Trên màn hình hẹp (< 600px), khung chiếm gần cả chiều ngang ở đáy màn hình.
