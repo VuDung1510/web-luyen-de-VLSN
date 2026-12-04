@@ -9,6 +9,7 @@
 //   CACHE_MS=20          chi phí giả mỗi lần gọi CacheService (gas-shim).
 //   BANK=0               không gắn kho câu hỏi giả (mặc định: máy chủ mới có kho giả tests/fixtures/kho-gia.js,
 //                        KHO_CAU_HOI_ID đã điền sẵn; BANK_ROWS=3000 dùng kho lớn tự sinh thay cho kho chuẩn).
+//   COMPAT_BANK=1        (kiểm thử Pha 8) gắn kho giả cả khi SERVER_COMPAT (vd 1.8.0 đã có Ngân hàng).
 //   KHO_SOAT=1           (Pha 8) kho giả có thêm các hàng cho tab Soát câu (đủ 5 lý do loại, cặp nghi trùng, ghi chú cần kiểm tra).
 //   MAKE_COPY_MS=1000    chi phí giả (đồng hồ giả) mỗi lần chép hình từ kho.
 //   PRACTICE=0           (Pha 4) để CHO_LUYEN_TAP=KHONG (mặc định máy chủ mới: CO).
@@ -34,7 +35,7 @@ const g = createContext({ quiet: true, codePath, makeCopyMs: +process.env.MAKE_C
 g._props.SECRET = process.env.DEV_SECRET || 'dev-server-khoa-ky-gia-' + PORT;
 g.setup();
 let kho = null;
-if (!COMPAT && process.env.BANK !== '0') {
+if ((!COMPAT || process.env.COMPAT_BANK === '1') && process.env.BANK !== '0') {
   const K = require('./fixtures/kho-gia');
   kho = K.install(g, process.env.BANK_ROWS ? { rows: K.bigRows(+process.env.BANK_ROWS, { hinh: true }), missingImages: 0 }
     : process.env.KHO_SOAT === '1' ? { rows: K.reviewRows().rows } : {});
