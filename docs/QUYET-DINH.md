@@ -1,4 +1,4 @@
-> Bản sao của Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (id `160yRH-KzpC_4YMsKrkrZiuZjpyrHsJduDwt5QScImHc`). Bản trên Drive là bản đúng. Chép lại lần cuối: 26/11/2026 (Sổ tay cá nhân — Pha 7; quy tắc nhập Lớp 10 của Cowork).
+> Bản sao của Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (id `160yRH-KzpC_4YMsKrkrZiuZjpyrHsJduDwt5QScImHc`). Bản trên Drive là bản đúng. Chép lại lần cuối: 04/12/2026 (Code.gs 1.8.0 lên trang thật; Lớp 10 đồng bộ lên Sheet kho).
 
 # WEB LUYỆN ĐỀ VLSN — QUYẾT ĐỊNH ĐÃ CHỐT
 
@@ -121,3 +121,5 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 26/11/2026 — Claude Code: giáo viên chốt giao diện sổ tay kiểu chữ nằm giữa hai dòng kẻ (mục 5); bắt đầu làm Pha 7a.
 - 26/11/2026 — Claude Code: Pha 7a qua soát code và kiểm thử vòng 2 (ĐẠT). Giáo viên chốt bảng màu Sổ tay, màu loại lỗi đậm hơn ×1,5 (mục 6); dán Code.gs một lần sau Pha 7c (mục 8); cho phép tạo pull request Pha 7a.
 - 27/11/2026 — Claude Code: Pha 7b (gộp `main` qua PR #2) và Pha 7c qua soát code + kiểm thử độc lập (ĐẠT). Code.gs 1.8.0 là bản để giáo viên dán một lần sau khi gộp Pha 7c.
+- 26/11/2026 — Cowork: đã đồng bộ Lớp 10 lên Google Sheet kho (2.674 câu từ dòng 10241, mã L10C…-00001 đến 02674; 34 dòng Danh mục chủ đề; Nhật ký nhập lần 7–54). Còn lại: hình vẽ Lớp 10 cần giải nén vào thư mục hình; 136 PDF chưa nhập.
+- 04/12/2026 — Claude Code: giáo viên đã dán Code.gs 1.8.0 (Pha 7: Sổ tay + đề khắc phục) lên máy chủ thật ngày 02/12/2026 (sao lưu Sheet ngày 2/12; Sheet có thêm SoTay, CongThuc).

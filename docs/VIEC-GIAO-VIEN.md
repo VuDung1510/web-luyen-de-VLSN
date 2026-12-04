@@ -1,14 +1,14 @@
 # Việc giáo viên cần làm
 
-## Pha 7 — Sổ tay cá nhân: dán Code.gs MỘT LẦN, sau khi Pha 7c đã gộp vào `main` (CHƯA làm)
+## Pha 7 — Sổ tay cá nhân: dán Code.gs MỘT LẦN, sau khi Pha 7c đã gộp vào `main` — ĐÃ LÀM 02/12/2026
 
-Đã chốt 26/11/2026: làm xong 7a, 7b, 7c rồi mới dán (như Pha 6). Trong lúc chờ, các pha con vẫn gộp vào `main`; học sinh dùng web bình thường, mục **Sổ tay** tự ẩn cho tới khi máy chủ được cập nhật. Bản cuối là **Code.gs 1.8.0** (gồm 7a, 7b, 7c). 7b, 7c không thêm bước nào cho giáo viên ngoài các bước dưới đây; đề khắc phục cần mục Luyện tập đang bật (`CHO_LUYEN_TAP` = `CO`) và pool luyện tập có câu.
-- ☐ Sao lưu Google Sheet "web luyện đề" (**Tệp → Tạo bản sao**), ghi số phiên bản triển khai đang dùng (như A1 bên dưới).
-- ☐ **Tiện ích mở rộng → Apps Script**, Ctrl+A xóa code cũ, dán `apps-script/Code.gs` (nút **Copy raw file** trên GitHub), bấm 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `var APP_VERSION = '1.8.0';` (ở khoảng dòng 21, sau khối chú thích đầu file).
-- ☐ Chọn hàm **`setup`** → ▶ **Chạy**. Google sẽ không hỏi quyền mới. Quay lại Google Sheet: có thêm trang tính `SoTay`, `CongThuc` (tổng cộng 9 trang tính của web) và 2 dòng mới cuối `CaiDat`: `BAT_SO_TAY` = `CO`, `TU_KHOA_DOC_SAI`.
-- ☐ **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai** (URL giữ nguyên).
-- ☐ Chạy **`kiemTraSauTrienKhai`**: không có dòng ❌. Trang quản trị → **Cài đặt** → khung **Dữ liệu**: "Phiên bản máy chủ" là **1.8.0**; trong khung Chung có ô **Mục Sổ tay cho học sinh** (Bật).
-- ☐ Trang học sinh (F5 một lần): đăng nhập Học Sinh Mẫu, thấy mục **Sổ tay** trên thanh menu; bấm vào thấy các câu từng làm sai.
+Giáo viên đã dán Code.gs 1.8.0 ngày 02/12/2026 (bản sao lưu "web luyện đề - sao lưu 2/12"; Sheet có đủ 9 trang tính). Đã chốt 26/11/2026: làm xong 7a, 7b, 7c rồi mới dán (như Pha 6). Trong lúc chờ, các pha con vẫn gộp vào `main`; học sinh dùng web bình thường, mục **Sổ tay** tự ẩn cho tới khi máy chủ được cập nhật. Bản cuối là **Code.gs 1.8.0** (gồm 7a, 7b, 7c). 7b, 7c không thêm bước nào cho giáo viên ngoài các bước dưới đây; đề khắc phục cần mục Luyện tập đang bật (`CHO_LUYEN_TAP` = `CO`) và pool luyện tập có câu.
+- ☑ Sao lưu Google Sheet "web luyện đề" (**Tệp → Tạo bản sao**), ghi số phiên bản triển khai đang dùng (như A1 bên dưới).
+- ☑ **Tiện ích mở rộng → Apps Script**, Ctrl+A xóa code cũ, dán `apps-script/Code.gs` (nút **Copy raw file** trên GitHub), bấm 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `var APP_VERSION = '1.8.0';` (ở khoảng dòng 21, sau khối chú thích đầu file).
+- ☑ Chọn hàm **`setup`** → ▶ **Chạy**. Google sẽ không hỏi quyền mới. Quay lại Google Sheet: có thêm trang tính `SoTay`, `CongThuc` (tổng cộng 9 trang tính của web) và 2 dòng mới cuối `CaiDat`: `BAT_SO_TAY` = `CO`, `TU_KHOA_DOC_SAI`.
+- ☑ **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai** (URL giữ nguyên).
+- ☑ Chạy **`kiemTraSauTrienKhai`**: không có dòng ❌. Trang quản trị → **Cài đặt** → khung **Dữ liệu**: "Phiên bản máy chủ" là **1.8.0**; trong khung Chung có ô **Mục Sổ tay cho học sinh** (Bật).
+- ☑ Trang học sinh (F5 một lần): đăng nhập Học Sinh Mẫu, thấy mục **Sổ tay** trên thanh menu; bấm vào thấy các câu từng làm sai.
 - ☐ (Khi rảnh) Nhập dần trang tính `CongThuc`: mỗi hàng một công thức — *Mã bài* (ghi đúng tên bài như cột Bài của câu, hoặc mã bài như `L12C1B2`), *Tên công thức*, *Công thức* (LaTeX), *Tên gợi nhớ*, *Phạm vi áp dụng*, *Dấu hiệu sử dụng*, *Bật* = `CO`. Đã chốt: Cowork "Kho đề" soạn nháp, thầy duyệt rồi dán.
 - ☐ Muốn tạm tắt Sổ tay: **Cài đặt → Mục Sổ tay cho học sinh = Tắt** (hoặc `BAT_SO_TAY` = `KHONG`).
 
@@ -118,11 +118,11 @@ Claude không mở được trang thật từ môi trường làm việc (mạng
 ## C. Việc nội dung (thầy làm khi tiện)
 
 - ☑ **Logo:** giáo viên chốt dùng logo hiện tại (mê cung chữ Q), 21/11/2026. Đổi logo về sau = thay đúng file `assets/img/logo-vlsn.png`, giữ tên file.
-- ☐ **Trả lời 4 câu hỏi của Pha 5** (`docs/bao-cao/pha-5.md`, mục "Câu hỏi cho giáo viên"; chưa trả lời thì web giữ mặc định):
-  - ☐ Câu 1: tiêu đề có in hoa toàn bộ không (mặc định: không).
-  - ☐ Câu 2: slogan ở đầu trang hay chân trang (mặc định: chân trang).
-  - ☐ Câu 3: logo (như dòng trên).
-  - ☐ Câu 4: kiểm ô Cài đặt → **Tên trang web** trên trang thật là tên trung tâm, không có tên giáo viên.
+- ☑ **Trả lời 4 câu hỏi của Pha 5** (đã chốt 21/11/2026: tiêu đề không in hoa, slogan ở chân trang, dùng logo hiện tại, tên trang không có tên giáo viên) (`docs/bao-cao/pha-5.md`, mục "Câu hỏi cho giáo viên"; chưa trả lời thì web giữ mặc định):
+  - ☑ Câu 1: tiêu đề có in hoa toàn bộ không (mặc định: không).
+  - ☑ Câu 2: slogan ở đầu trang hay chân trang (mặc định: chân trang).
+  - ☑ Câu 3: logo (như dòng trên).
+  - ☑ Câu 4: kiểm ô Cài đặt → **Tên trang web** trên trang thật là tên trung tâm, không có tên giáo viên.
 - ☐ **Sửa 31 câu kho lỗi định dạng** theo Google Doc "Danh sách câu kho bị lỗi định dạng (18-11-2026)" (thư mục "WEB LUYỆN ĐỀ – TÀI LIỆU CHUNG"): 27 đáp án Phần III có đơn vị/chữ → chỉ ghi số; 2 câu Phần I thiếu phương án; 2 câu Phần II thiếu nội dung.
 - ☐ Bổ sung đáp án cho các câu khác trong kho khi có thời gian (hiện khoảng 1 000/10 239 câu dùng được).
 - ☐ Sửa kho xong: trang quản trị → **Ngân hàng** → bấm **↻ Đọc lại kho**.
@@ -133,5 +133,5 @@ Claude không mở được trang thật từ môi trường làm việc (mạng
 
 ## D. Sau ít nhất 1 tháng chạy máy chủ mới
 
-- ☐ Xác nhận với Claude: máy chủ 1.5.0 chạy ổn từ ngày …, cho phép **dọn mã dự phòng máy chủ cũ** trong giao diện web (phần giữ cho web chạy được với máy chủ 1.0.0).
+- ☐ Xác nhận với Claude: máy chủ mới (1.5.0 từ 21/11/2026, 1.8.0 từ 02/12/2026) chạy ổn, cho phép **dọn mã dự phòng máy chủ cũ** trong giao diện web (phần giữ cho web chạy được với máy chủ 1.0.0).
 - ☐ Duyệt báo cáo cuối Pha 6 (`docs/bao-cao/pha-6.md`).
