@@ -1,5 +1,20 @@
 # Việc giáo viên cần làm
 
+## Pha 8 — Soát câu hỏi: dán Code.gs 1.9.0, sau khi Pha 8 đã gộp vào `main` — CHƯA LÀM
+
+Pha 8 thêm tab **Soát câu** trong trang quản trị (danh sách câu nên xem lại) và liên kết **Báo lỗi câu này** cho học sinh ở trang xem đáp án. Web vẫn **không bao giờ sửa file kho**: thầy sửa câu trong Sheet kho như trước. Trong lúc chưa dán code, trang web vẫn chạy bình thường, tab Soát câu và liên kết Báo lỗi tự ẩn.
+- ☐ Sao lưu Google Sheet "web luyện đề" (**Tệp → Tạo bản sao**, đặt tên có ngày), ghi số phiên bản triển khai đang dùng (**Triển khai → Quản lý các bản triển khai**, dòng "Phiên bản") để quay về nếu cần.
+- ☐ **Tiện ích mở rộng → Apps Script**, Ctrl+A xóa code cũ, dán `apps-script/Code.gs` của nhánh `main` (nút **Copy raw file** trên GitHub), bấm 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `var APP_VERSION = '1.9.0';` (ở khoảng dòng 21, sau khối chú thích đầu file).
+- ☐ Chọn hàm **`setup`** → ▶ **Chạy**. Google sẽ không hỏi quyền mới. Quay lại Google Sheet: có thêm trang tính `SoatCau` (trạng thái soát của từng câu) và `BaoLoiCau` (học sinh báo lỗi) — tổng cộng 11 trang tính của web — và 2 dòng mới cuối `CaiDat`: `TU_KHOA_CAN_SOAT` (các cụm chữ cần soát trong lời giải, cách nhau dấu `;`) và `CHO_BAO_LOI` = `CO`.
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai** (URL giữ nguyên).
+- ☐ Chạy **`kiemTraSauTrienKhai`**: không có dòng ❌; có dòng "Soát câu (Pha 8) … học sinh báo lỗi câu: đang BẬT".
+- ☐ Trang quản trị (F5 một lần) → **Cài đặt** → khung **Dữ liệu**: "Phiên bản máy chủ" là **1.9.0**.
+- ☐ Bấm tab **Soát câu** trên thanh menu: thấy 5 nhóm (Bị web loại, Nghi trùng, Kết quả bất thường, Ghi chú cần kiểm tra, Học sinh báo lỗi) kèm số câu. Lần đầu mở có thể chờ vài giây (web đọc kho). Nhóm "Ghi chú cần kiểm tra" đọc lời giải trong kho theo từng lượt, kho lớn thì hiện "Đang đọc … %" rồi tự đọc tiếp.
+- ☐ (Không bắt buộc) Trong Sheet kho, thầy hoặc Cowork "Kho đề" có thể thêm cột **`Ghi chú phân loại`** (đúng tên này, ở cuối bảng): ô nào có cụm chữ trong `TU_KHOA_CAN_SOAT` thì câu vào nhóm "Ghi chú cần kiểm tra". Không thêm cũng không sao.
+- ☐ Muốn tắt nút Báo lỗi của học sinh: trong trang tính `CaiDat`, đổi `CHO_BAO_LOI` thành `KHONG` (web nhận sau tối đa 1 phút).
+
+---
+
 ## Pha 7 — Sổ tay cá nhân: dán Code.gs MỘT LẦN, sau khi Pha 7c đã gộp vào `main` — ĐÃ LÀM 02/12/2026
 
 Giáo viên đã dán Code.gs 1.8.0 ngày 02/12/2026 (bản sao lưu "web luyện đề - sao lưu 2/12"; Sheet có đủ 9 trang tính). Đã chốt 26/11/2026: làm xong 7a, 7b, 7c rồi mới dán (như Pha 6). Trong lúc chờ, các pha con vẫn gộp vào `main`; học sinh dùng web bình thường, mục **Sổ tay** tự ẩn cho tới khi máy chủ được cập nhật. Bản cuối là **Code.gs 1.8.0** (gồm 7a, 7b, 7c). 7b, 7c không thêm bước nào cho giáo viên ngoài các bước dưới đây; đề khắc phục cần mục Luyện tập đang bật (`CHO_LUYEN_TAP` = `CO`) và pool luyện tập có câu.

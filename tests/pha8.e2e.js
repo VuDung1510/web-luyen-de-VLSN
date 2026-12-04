@@ -141,6 +141,7 @@ const cards = (p) => p.$$eval('#rvBody .rv-card', (els) => els.length);
   check(/Hàng \d+ trong Sheet kho/.test(await ad.textContent('#bkRow')), 'Xem đầy đủ hiện "Hàng N trong Sheet kho"');
   const href = await ad.getAttribute('#bkOpenSheet', 'href');
   check(/docs\.google\.com\/spreadsheets\/d\/.+range=A\d+/.test(href || ''), 'nút "Mở trong Sheet kho" trỏ đúng hàng');
+  await ad.screenshot({ path: path.join(SHOTS, '01b-xem-day-du-cau-loi-1280.png') });
   await ad.click('.modal [data-close]');
 
   // Nhóm nghi trùng: cặp câu, đánh dấu Đã soát cả cặp → ẩn

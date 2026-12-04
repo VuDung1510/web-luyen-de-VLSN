@@ -454,7 +454,7 @@ console.log('\n=== TC-6.6 (phần Node) — đối chiếu tài liệu với hà
   const lineDoc = +((/khoảng dòng (\d+)/.exec(viec) || [])[1]);
   ok('6.6', 'A2 Ctrl+F "APP_VERSION": kết quả tìm ĐẦU TIÊN chính là dòng var APP_VERSION = \'' + VERSION + '\';', firstHit >= 0 && firstHit === declLine, `lần gặp đầu: dòng ${firstHit + 1}: ${code[firstHit]}`);
   ok('6.6', `A2 "khoảng dòng ${lineDoc}" khớp vị trí thật (dòng ${declLine + 1}, lệch ≤ 3), và trước đó chỉ là khối chú thích`, Math.abs(lineDoc - (declLine + 1)) <= 3 && code.slice(0, declLine).every((l) => /^\s*(\/\*\*?|\*|\*\/|\/\/|$)/.test(l)), code.slice(0, declLine).filter((l) => !/^\s*(\/\*\*?|\*|\*\/|\/\/|$)/.test(l)).slice(0, 3));
-  ok('6.6', 'VIEC-GIAO-VIEN ghi Code.gs 1.5.0', viec.includes('1.5.0') && readme.includes('1.5.0'));
+  ok('6.6', 'VIEC-GIAO-VIEN ghi Code.gs 1.5.0 (mục Pha 6), README ghi phiên bản hiện tại ' + VERSION, viec.includes('1.5.0') && readme.includes(VERSION)); // Pha 8: README chỉ còn ghi bản mới nhất
   const g = newCtx();
   ['setup', 'kiemTraSauTrienKhai'].forEach((f) => ok('6.6', `hàm "${f}" nêu trong tài liệu có trong Code.gs`, typeof g[f] === 'function'));
   // Tên trang tính trong tài liệu
