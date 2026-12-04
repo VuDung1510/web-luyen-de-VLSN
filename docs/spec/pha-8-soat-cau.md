@@ -18,9 +18,10 @@ Khi kho lớn dần (hiện 12 900 hàng), giáo viên tìm và sửa được c
 ## Quyết định đã chốt (04/12/2026)
 1. Giáo viên đồng ý làm tính năng Soát câu theo đề xuất ngày 04/12/2026 (danh sách tự động, mở thẳng hàng trong Sheet kho, đánh dấu đã soát, học sinh báo lỗi là tùy chọn).
 2. Giữ luật `00-quy-trinh.md` §6.4: máy chủ **không ghi** vào file kho. Trạng thái soát lưu ở Sheet web.
+3. Giáo viên duyệt đặc tả 04/12/2026, chốt Q1–Q4 theo đề xuất: **có** nút Báo lỗi câu này (mặc định bật, 10 lần/ngày/em); giữ các ngưỡng; người cộng tác được đánh dấu soát.
 
 ## Phạm vi
-**Làm:** tab `#/soat-cau` của trang quản trị; ô "Tìm cả câu bị loại" và nút "Mở trong Sheet kho" ở tab Ngân hàng; trang tính `SoatCau` (và `BaoLoiCau` nếu Q1 chốt có); nút "Báo lỗi câu này" ở trang kết quả của học sinh (nếu Q1 chốt có).
+**Làm:** tab `#/soat-cau` của trang quản trị; ô "Tìm cả câu bị loại" và nút "Mở trong Sheet kho" ở tab Ngân hàng; trang tính `SoatCau` và `BaoLoiCau`; nút "Báo lỗi câu này" ở trang kết quả của học sinh .
 **Không làm:** sửa nội dung câu kho từ trang web (giáo viên sửa trong Sheet kho); tự sửa đáp án; dùng AI để chấm lại đáp án; soát câu gõ tay trong đề (trừ câu học sinh báo lỗi).
 **Hoãn sau:** xuất danh sách soát ra file; giao câu soát cho người cộng tác; nhóm "câu quá dễ".
 
@@ -94,7 +95,7 @@ Node `tests/pha8.test.js` (TC-8.1 → 8.11, 8.13, dùng `tests/fixtures/kho-gia.
 - **Học sinh báo lỗi tràn lan:** tối đa 10/ngày/em, tắt được bằng `CHO_BAO_LOI`.
 - **Hàng kho bị chèn/xóa làm lệch số hàng:** số hàng lấy từ chỉ mục mới nhất; dấu soát gắn theo mã câu, không theo số hàng.
 
-## Câu hỏi mở (giáo viên trả lời khi duyệt đặc tả)
+## Câu hỏi mở — đã chốt theo đề xuất ngày 04/12/2026 (giáo viên duyệt đặc tả)
 - **Q1. Có làm nút "Báo lỗi câu này" cho học sinh không?** Đề xuất: **có**, mặc định bật, tối đa 10 lần/ngày/em.
 - **Q2. Ngưỡng "kết quả bất thường"** (≥ 10 lượt; ≤ 15 % đúng hoặc ≥ 50 % chọn cùng phương án sai): đề xuất giữ, chỉnh sau khi có dữ liệu thật.
 - **Q3. Ngưỡng nghi trùng** (giống ≥ 70 %, cùng bài, cùng phần, cùng đáp án): đề xuất giữ.

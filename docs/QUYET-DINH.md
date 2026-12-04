@@ -60,7 +60,7 @@
   - Trước khi làm đề, học sinh bắt buộc đánh dấu đã đọc phần "điều cần nhớ" lấy từ sổ tay.
   - Chốt thêm 26/11/2026: thẻ công thức (tên gợi nhớ, phạm vi, dấu hiệu theo từng bài) do Cowork "Kho đề" soạn nháp, giáo viên duyệt; thời gian đề xuất cho đề 50 phút: Phần I 15, Phần II 15, Phần III 12, kiểm tra lại 8 phút (co giãn theo thời gian đề); dùng danh sách từ khóa dễ đọc sai mặc định, giáo viên bổ sung trong CaiDat, chưa gắn từ khóa riêng từng câu; đánh dấu câu đúng nhưng đoán mò làm sau Pha 7c.
   - Giao diện sổ tay (chốt 26/11/2026): nền giấy kẻ, mỗi dòng chữ cao đúng một dòng kẻ, chữ nằm giữa hai dòng kẻ (không dùng kiểu viết sát dòng kẻ).
-- Soát câu (chốt 04/12/2026, Pha 8): trang quản trị có tab tự lập danh sách câu cần soát (câu bị web loại, nghi trùng, kết quả làm bài bất thường, ghi chú cần giáo viên kiểm tra, học sinh báo lỗi), nút mở thẳng đúng hàng trong Sheet kho, đánh dấu Đã soát / Cần sửa. Máy chủ vẫn không ghi vào file kho: dấu soát lưu ở Sheet web. Đặc tả docs/spec/pha-8-soat-cau.md chờ giáo viên duyệt.
+- Soát câu (chốt 04/12/2026, Pha 8): trang quản trị có tab tự lập danh sách câu cần soát (câu bị web loại, nghi trùng, kết quả làm bài bất thường, ghi chú cần giáo viên kiểm tra, học sinh báo lỗi), nút mở thẳng đúng hàng trong Sheet kho, đánh dấu Đã soát / Cần sửa. Máy chủ vẫn không ghi vào file kho: dấu soát lưu ở Sheet web. Đặc tả docs/spec/pha-8-soat-cau.md đã duyệt 04/12/2026; có nút "Báo lỗi câu này" cho học sinh (mặc định bật, tối đa 10 lần/ngày/em); người cộng tác được đánh dấu soát.
 
 ## 6. Thiết kế
 - ~~Phương án B: nền sáng cho phần làm bài, đầu trang/kết quả phong cách bảng đen, chế độ tối.~~
@@ -125,3 +125,4 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 26/11/2026 — Cowork: đã đồng bộ Lớp 10 lên Google Sheet kho (2.674 câu từ dòng 10241, mã L10C…-00001 đến 02674; 34 dòng Danh mục chủ đề; Nhật ký nhập lần 7–54). Còn lại: hình vẽ Lớp 10 cần giải nén vào thư mục hình; 136 PDF chưa nhập.
 - 04/12/2026 — Claude Code: giáo viên đã dán Code.gs 1.8.0 (Pha 7: Sổ tay + đề khắc phục) lên máy chủ thật ngày 02/12/2026 (sao lưu Sheet ngày 2/12; Sheet có thêm SoTay, CongThuc).
 - 04/12/2026 — Claude Code: sửa thẳng trong Sheet kho 28 câu lỗi định dạng (27 Phần III + 2 Phần II của danh sách 18/11, thêm L11C1B03-P3-00636); còn 2 câu Phần I (L12C2B11-P1-02480, L12C1B01-P1-07951) cần giáo viên chép phương án từ đề gốc. Giáo viên đồng ý làm tính năng Soát câu (Pha 8, mục 5); đặc tả chờ duyệt.
+- 04/12/2026 — Claude Code: giáo viên duyệt đặc tả Pha 8 (Soát câu), chốt 4 câu hỏi mở theo đề xuất; bắt đầu làm Pha 8 (Code.gs 1.9.0).
