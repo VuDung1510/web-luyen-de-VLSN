@@ -202,7 +202,7 @@ tr.me td { background: var(--primary-soft); font-weight: 600; }
 .tool-head-btns .sel { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 .tool-body { padding: 8px; }
 .tool-draft { left: 16px; bottom: 16px; width: min(460px, calc(100vw - 32px)); }
-.tool-calc { right: 16px; bottom: 72px; width: 300px; }
+.tool-calc { right: 16px; bottom: 72px; width: 300px; max-height: calc(100vh - 140px); /* đáy cách 72px: vẫn không che nút Nộp bài */ }
 .draft-canvas { display: block; width: 100%; height: min(300px, calc(100vh - 200px)); touch-action: none; cursor: crosshair; border-radius: 8px;
   background: var(--surface) repeating-linear-gradient(transparent 0 23px, var(--border) 23px 24px); }
 .calc-screen { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; text-align: right; font-variant-numeric: tabular-nums; outline: none; }

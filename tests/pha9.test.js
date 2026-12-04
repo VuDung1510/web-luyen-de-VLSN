@@ -238,6 +238,9 @@ t('lỗi toán, lỗi cú pháp, số rất lớn/nhỏ', () => {
   assert.strictEqual(C('sin−30'), '−0,5');
   assert.strictEqual(C('9999999999,5'), '1×10^10');
   assert.strictEqual(C('('.repeat(500) + '1'), 'Lỗi cú pháp');
+  assert.strictEqual(C(Array(300).fill('1').join('+')), '300'); // vòng 3 (S9-11): nhiều số hạng không bị chặn
+  assert.strictEqual(C('−'.repeat(20000) + '1'), 'Lỗi cú pháp');
+  assert.strictEqual(C('2^'.repeat(300) + '1'), 'Lỗi cú pháp');
 });
 t('mã máy tính không dùng eval / new Function', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '../assets/js/exam-tools.js'), 'utf8');

@@ -91,10 +91,18 @@
         } else return v;
       }
     }
+    // Chặn lồng quá sâu (ngoặc, dấu liên tiếp, lũy thừa): báo lỗi thay vì tràn ngăn xếp. Đếm độ lồng, không đếm số hạng.
+    let depth = 0;
+    function nest(fn) {
+      if (++depth > 200) throw syntax();
+      try { return fn(); } finally { depth--; }
+    }
     function unary() {
-      const x = peek();
-      if (x && x.t === 'op' && (x.v === '-' || x.v === '+')) { p++; const v = unary(); return x.v === '-' ? -v : v; }
-      return power();
+      return nest(() => {
+        const x = peek();
+        if (x && x.t === 'op' && (x.v === '-' || x.v === '+')) { p++; const v = unary(); return x.v === '-' ? -v : v; }
+        return power();
+      });
     }
     function power() {
       const b = postfix();
@@ -124,11 +132,9 @@
       else if (peek()) throw syntax();
       return v;
     }
-    let depth = 0;
     function primary() {
       const x = peek();
       if (!x) throw syntax();
-      if (++depth > 200) throw syntax(); // lồng quá sâu: báo lỗi thay vì tràn ngăn xếp
       if (x.t === 'num') { p++; return x.v; }
       if (x.t === 'ans') { p++; return o.ans; }
       if (x.t === 'lp') return group();

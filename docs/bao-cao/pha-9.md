@@ -51,6 +51,10 @@
 - S9-8: khung nổi giới hạn chiều cao, không che thanh có nút Nộp bài.
 - Không sửa: S9-9 (xoay điện thoại thì ảnh nháp giãn, chấp nhận) và S9-10 (chỉ ghi nhận). Đặc tả đã sửa ở mục 2, mục 3 (ghi ngày). `pha9.test.js` thêm 6 khẳng định, đạt 16/16.
 
+**Vòng 3 (sửa 2 lỗi nhẹ của soát vòng 2):**
+- S9-11: chặn lồng quá sâu giờ đếm độ lồng (dấu liên tiếp, ngoặc, lũy thừa), không đếm số hạng; 300 số hạng tính bình thường, 20.000 dấu trừ liền báo Lỗi cú pháp.
+- S9-8: khung máy tính có `max-height: calc(100vh - 140px)`.
+
 ## Việc giáo viên cần làm
 Xem mục Pha 9 trong `docs/VIEC-GIAO-VIEN.md`: dán Code.gs 1.9.0, chạy `setup`, triển khai Phiên bản mới.
 
@@ -102,6 +106,28 @@ Người soát (vai độc lập), 04/12/2026. Đọc diff `origin/main...HEAD` 
 | S9-10 | Nhẹ (ghi nhận) | `apps-script/Code.gs:606` | Token chỉ có chữ ký, không mã hóa. Học sinh rành máy tính có thể giải mã để biết hoán vị, tức biết chữ gốc. Như vậy trộn phương án chỉ giảm được việc chép đáp án theo chữ cái. Không lộ đáp án và đặc tả cho phép. | Chưa cần sửa. Nếu muốn kín hơn thì giữ hoán vị trong `CacheService` theo `aid`. |
 
 **Kết luận: CHƯA ĐẠT.** Còn 2 phát hiện mức Vừa: S9-1 (hiện số dạng `5e-7`) và S9-2 (thiếu ghi chú trộn phương án khi chưa công bố đáp án). Cả hai chỉ cần sửa ở giao diện, không phải dán lại Code.gs. Sửa xong thì soát lại S9-1 và S9-2. Các phát hiện Nhẹ để người làm cân nhắc.
+
+### Vòng 2 (soát lại, 04/12/2026)
+Đã đọc `git diff HEAD~1 -- assets tests docs/spec`. Kết quả chạy: `pha9` 16/16; `backend`, `importer`, `cache`, `pha6`, `pha6-kiem-thu` đều đạt. Đã thử thêm các biểu thức biên.
+
+- **S9-1: đã sửa.** `5E−7` hiện `5×10^−7`, `1,5E−7` hiện `1,5×10^−7`, `−0,0000005` hiện `−5×10^−7`. `1E−6` vẫn hiện số thường (`0,000001`), đúng như đặc tả đã sửa.
+- **S9-2: đã sửa.** Khi đề chưa cho xem đáp án vẫn có ghi chú, và cột đổi tên thành "Bạn trả lời (theo đề gốc)". Đặc tả §2 đã ghi ngày sửa.
+- **S9-3, S9-4, S9-6: đã sửa.**
+  - `√−4` báo "Lỗi toán", `sin−30×2` = −1, `9999999999,5` hiện `1×10^10`.
+  - Dấu trừ ở phần mũ dùng "−".
+  - Gõ được `E` và `e` từ bàn phím.
+- **S9-7: sửa một phần.** Ảnh nháp đã giới hạn độ phân giải 1,5×, đủ giảm rủi ro chính. Phần "xóa nháp khi lưu bài làm lỗi" chưa làm. Chấp nhận được.
+- **S9-9, S9-10: không sửa.** Lý do người làm đưa ra hợp lý.
+
+**Phát hiện mới / còn lại (đều Nhẹ):**
+
+| # | Mức | Chỗ | Mô tả | Đề xuất |
+|---|---|---|---|---|
+| S9-11 | Nhẹ | `assets/js/exam-tools.js:127–131` | Biến `depth` tăng ở **mọi** lần gọi `primary()` và không bao giờ giảm, nên nó đếm tổng số hạng chứ không đo độ lồng. Ví dụ biểu thức 250 số hạng (`1+1+…`) báo "Lỗi cú pháp" (150 số hạng vẫn đúng). Ngoài ra chuỗi rất dài dấu trừ một ngôi (`−−…−1`, khoảng 20.000 dấu) vẫn gây `RangeError` (S9-5 còn sót đường này). Thực tế học sinh hầu như không gặp. | Giảm `depth` khi ra khỏi `group()`/`primary()` (`try … finally depth--`), hoặc giới hạn độ dài chuỗi biểu thức (vd 300 ký tự) rồi bắt mọi lỗi trong `compute`. |
+| S9-8 (còn) | Nhẹ | `assets/css/style.css:197, 205` | `max-height: calc(100vh - 84px)` (theo đề xuất của chính người soát) chỉ đủ cho khung nháp (`bottom: 16px`). Khung máy tính đặt `bottom: 72px` thì mép trên vẫn có thể lên tới khoảng 12px từ đỉnh, nên trên cửa sổ máy tính thấp (dưới khoảng 580px) vẫn che thanh có nút Nộp bài. Màn hẹp (< 600px) không bị. | Cho `.tool-calc` riêng `max-height: calc(100vh - 140px)` (72px đáy + khoảng 60px thanh trên). |
+
+**Kết luận vòng 2: ĐẠT.** Hai phát hiện Vừa (S9-1, S9-2) đã sửa đúng và có test. Các sửa đổi không gây lỗi mới mức Vừa hay Nặng. S9-11 và phần còn lại của S9-8 là Nhẹ, người làm sửa khi tiện.
+
 
 ## Kiểm thử
 (chờ)
