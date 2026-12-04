@@ -2317,7 +2317,7 @@ function reviewBase_() {
   var pr = reviewPairs_(b.rows, dup);
   base.pairs = pr.p; base.du = pr.du;
   var need = {};
-  base.loai.forEach(function (a) { if (a[0]) need[a[0]] = 1; });
+  base.loai.forEach(function (a) { if (a[7]) need[a[7]] = 1; }); // a[7] = mã câu (N-1)
   pr.p.forEach(function (p) { need[p[0]] = 1; need[p[1]] = 1; });
   b.rows.forEach(function (x) { if (need[x.maKho] && !base.rows[x.maKho]) base.rows[x.maKho] = reviewRec_(x, put); });
   if (gen) { try { cachePutChunked_(cache, 'rvb_' + gen, JSON.stringify(base), REVIEW_CACHE_SECONDS, BANK_INDEX_MAX_BYTES); } catch (e) { /* không đệm */ } }

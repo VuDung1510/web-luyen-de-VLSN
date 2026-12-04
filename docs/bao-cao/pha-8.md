@@ -136,3 +136,9 @@ Không sửa kịch bản của vai kiểm thử. Ca "ghi chú 800 ký tự" c�
 
 - `pha7c.test.js` TC-7.20 thỉnh thoảng không đạt vì đề chọn câu ngẫu nhiên: khoảng 1/15 lần, cả trên code **trước** vòng 2. Không liên quan đến Pha 8.
 - `pha8.e2e.js` chụp thêm `06-bao-loi-cau-da-xoa-1280.png` (thư mục ảnh mặc định `tests/screenshots/pha8/`, không đưa vào repo). Ảnh `kt-*` của vai kiểm thử giữ nguyên.
+
+## Kết luận Pha 8
+- Soát code vòng 2 **ĐẠT** (R-1 Vừa đã sửa; R-2 → R-9 đã sửa hoặc đóng). Kiểm thử vòng 2 **ĐẠT**: TC-8.1 → 8.12 đạt (`pha8-kiem-thu` 26/27, e2e 76/76 ở máy chủ mới, `CHO_BAO_LOI=KHONG`, 1.0.0, 1.8.0).
+- Sửa thêm N-1 (Nhẹ, hiệu năng) của soát vòng 2: nền danh sách soát giữ sẵn câu bị web loại theo **mã câu** (`a[7]`), không theo số hàng. Chạy lại `pha8` 21/21, `pha8-kiem-thu` 26/27, `pha8-kiem-thu.e2e.js all` ĐẠT, backend, bank, cache, pha7c đạt.
+- Để pha sau: **K-3** (TC-8.13 khuyến nghị): khi kho điền gần đủ đáp án, chỉ mục vượt 2 MB nên không nhớ tạm được (đã có từ 1.8.0). **K-4**: báo lỗi câu gõ tay khóa theo `Mã đề#STT`; xóa một câu giữa đề làm các câu sau dồn số nên báo lỗi cũ trỏ sang câu khác (không lộ, không mất dữ liệu); nên lưu thêm chữ ký nội dung vào `BaoLoiCau`. G-4 (số trên nhãn tab lấy từ lần lập trước, có thể lệch 1–2), G-5 (mã câu trùng vẫn hiện hai hàng ở Ngân hàng, như 1.8.0).
+- **Pha 8 xong.** Bản để giáo viên dán: **Code.gs 1.9.0** (mục "Pha 8" đầu `docs/VIEC-GIAO-VIEN.md`).
