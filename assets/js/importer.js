@@ -330,8 +330,16 @@
 
   /** "A. 1 m/s  B. 2 m/s  C. 3 m/s  D. 4 m/s" → [{k:'A',v:'1 m/s'}, …] (chỉ khi phương án theo đúng thứ tự) */
   function splitOptions(t) {
+    // Ưu tiên nhãn có khoảng trắng phía sau ("D. nội dung"). Nếu chưa đủ A–D (vd file Word gõ "D.M = …", "D.N/m²"
+    // không có dấu cách), thử lại cho phép nhãn dính liền nội dung; chọn kết quả có nhiều phương án hơn.
+    const strict = splitOptionsWith(t, /(^|\s|\{\{HINH:\d+\}\})(\*?)([A-D])\s*[.)]\s+/g);
+    if (strict && strict.length >= 4) return strict;
+    const loose = splitOptionsWith(t, /(^|\s|\{\{HINH:\d+\}\})(\*?)([A-D])\s*[.)]\s*/g);
+    return loose && (!strict || loose.length > strict.length) ? loose : strict;
+  }
+
+  function splitOptionsWith(t, re) {
     // nhãn đứng sau khoảng trắng hoặc ngay sau mốc hình "{{HINH:n}}" (hình chen giữa hai phương án, không có dấu cách)
-    const re = /(^|\s|\{\{HINH:\d+\}\})(\*?)([A-D])\s*[.)]\s+/g;
     const marks = [];
     let m;
     while ((m = re.exec(t))) marks.push({ k: m[3], star: !!m[2], start: m.index + m[1].length, end: re.lastIndex });

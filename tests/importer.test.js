@@ -53,3 +53,12 @@ assert.strictEqual(t.questions[0].noiDung, 'Dòng 1\nDòng 2');
 assert.deepStrictEqual(t.questions.map(q => q.loai), ['TN', 'DS', 'TL']);
 assert.strictEqual(t.questions[1].chuDe, 'Nhiệt');
 console.log('  ✓ importer: văn bản Word và bảng Excel');
+
+// Nhãn phương án dính liền nội dung (Word gõ "D.M = …", "D.N/m²" không có dấu cách)
+const so1 = I.splitOptions('A. M = F/d B. M = F.d C. M = F/d.tanα D.M = F.d.tanα');
+assert.deepStrictEqual(so1.map(o => o.k + '|' + o.v), ['A|M = F/d', 'B|M = F.d', 'C|M = F/d.tanα', 'D|M = F.d.tanα']);
+const so2 = I.splitOptions('A. N B. N/m C. N.m D.N/m2');
+assert.deepStrictEqual(so2.map(o => o.k + '|' + o.v), ['A|N', 'B|N/m', 'C|N.m', 'D|N/m2']);
+const so3 = I.splitOptions('A. 1 m/s B. 2 m/s C. 3 m/s D. 4 m/s');
+assert.strictEqual(so3.length, 4);
+console.log('  ✓ importer: nhãn phương án không có dấu cách');
