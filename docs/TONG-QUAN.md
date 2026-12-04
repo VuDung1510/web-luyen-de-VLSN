@@ -1,7 +1,7 @@
 # Tổng quan dự án — Web luyện đề VLSN
 
 Bản tóm tắt cho **người cộng tác mới** (và Claude của họ). Đọc file này sau `CLAUDE.md`; chi tiết nằm ở các tài liệu liệt kê ở mục 5.
-Cập nhật: 24/11/2026. Trạng thái: đã xong Pha 0–6, trang thật đang chạy, máy chủ Code.gs **1.5.0**.
+Cập nhật: 04/12/2026. Trạng thái: đã xong Pha 0–7, trang thật đang chạy, máy chủ Code.gs **1.8.0** (dán 02/12/2026).
 
 ## 1. Dự án là gì
 
@@ -18,7 +18,7 @@ Web luyện đề Vật lý THPT của hệ thống **Vật Lý Siêu Nhẩm (VL
 - Chưa đạt mục tiêu thì web động viên và gợi ý **đề tương tự**.
 - Xem **lịch sử**, **thống kê theo chủ đề**, **bảng xếp hạng**.
 - **Luyện tập** (khi giáo viên bật): tự tạo đề theo bài, luyện lại câu đã sai, đề nhanh 10 phút. Kết quả luyện tập không tính vào bảng xếp hạng.
-- **Sổ tay** (Pha 7, máy chủ 1.6.0; đang làm): mọi câu đã sai, phân loại lỗi ("Sai ngoo" / "Hổng kiến thức"), màu đỏ–vàng–xanh theo mức đã khắc phục. Đặc tả `docs/spec/pha-7-so-tay.md`, trang mẫu `docs/spec/mau-so-tay.html`.
+- **Sổ tay** (Pha 7, máy chủ 1.8.0; đã lên trang thật 02/12/2026): mọi câu đã sai, phân loại lỗi ("Sai ngoo" / "Hổng kiến thức"), màu đỏ–vàng–xanh theo mức đã khắc phục. Có **đề khắc phục** tạo từ chính câu đã sai (cần bật Luyện tập và pool có câu). Đặc tả `docs/spec/pha-7-so-tay.md`, trang mẫu `docs/spec/mau-so-tay.html`.
 
 **Giáo viên** (`admin.html`, `assets/js/admin.js`)
 - Quản lý học sinh: thêm từng em, dán danh sách từ Excel, đặt lại PIN, in phiếu đăng nhập, khóa tài khoản.
@@ -36,7 +36,7 @@ Trình duyệt ──► GitHub Pages (index.html, admin.html, assets/) ──�
 ```
 
 - **Đáp án chỉ nằm trong Google Sheet.** Máy chủ chấm điểm; trình duyệt không nhận đáp án trước khi nộp.
-- Sheet **"web luyện đề"** có 7 trang tính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap`, `KetQuaLuyenTap`. Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
+- Sheet **"web luyện đề"** có 9 trang tính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap`, `KetQuaLuyenTap`, `SoTay`, `CongThuc`. Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
 - **Ngân hàng câu hỏi** là một Sheet riêng, "KHO CÂU HỎI VẬT LÝ", kèm thư mục hình "02. HÌNH VẼ". Máy chủ chỉ đọc kho khi giáo viên tạo đề, rồi chép câu sang `CauHoi`. Kho do dự án Cowork "Kho đề" nhập và gắn nhãn.
 - Máy chủ nhớ tạm dữ liệu 60 giây; sửa thẳng trên Sheet thì web thấy chậm nhất sau 60 giây.
 - `assets/js/config.js` chứa URL máy chủ. `common.js` gồm hàm dùng chung: gọi máy chủ, hiển thị công thức KaTeX.
