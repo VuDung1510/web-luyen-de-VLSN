@@ -22,6 +22,8 @@ function makeSheet(name, env, tag) {
     name,
     _data: () => data,
     getName: () => name,
+    // Pha 8: số gid ổn định theo tên trang (giống Sheet thật: số nguyên không âm, trang đầu thường là 0)
+    getSheetId: () => [...name].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7) % 2000000000,
     getLastRow: () => {
       for (let r = data.length - 1; r >= 0; r--) if (data[r] && data[r].some(v => v !== '' && v != null)) return r + 1;
       return 0;
