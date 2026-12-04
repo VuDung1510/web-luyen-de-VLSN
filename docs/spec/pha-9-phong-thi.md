@@ -35,7 +35,7 @@ Chốt 04/12/2026: giáo viên chọn gợi ý 1, 3, 4, 5 trong `docs/THAM-KHAO-
 - Luyện tập không đổi.
 
 ## 3. Nháp và máy tính (chỉ ở giao diện)
-- Thanh trên trang làm bài có thêm hai nút: **✎ Nháp** và **🖩 Máy tính**. Mỗi nút mở hoặc đóng một khung nổi; mở cùng lúc cả hai được.
+- Thanh trên trang làm bài có thêm hai nút: **✎ Nháp** và **🖩 Máy tính**. Mỗi nút mở hoặc đóng một khung nổi; mở cùng lúc cả hai được trên màn hình rộng. Màn hình hẹp (< 600px) mỗi lúc một khung (sửa đặc tả 04/12/2026 theo kiểm thử: hai khung chồng nhau che hết đề).
 - **Nháp:** khung vẽ (canvas) dùng chuột, bút cảm ứng hoặc ngón tay (pointer events, `touch-action: none`).
   - Có các nút Bút, Tẩy, Xóa hết, Đóng.
   - Hình nháp lưu trên máy theo lượt làm (`ld_nhap`, ảnh PNG dạng dataURL), mở lại vẫn còn. Xóa khi nộp bài thành công hoặc khi bắt đầu lượt mới.

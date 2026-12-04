@@ -554,7 +554,7 @@
     };
     if (!att.practice && App.has('leaveCount')) {
       att.roi = att.roi || { n: 0, s: 0 };
-      if (att.roi.hiddenAt) backFromLeave();
+      if (att.roi.hiddenAt) setTimeout(backFromLeave, 400); // sau khi tải lại: chờ trang dựng xong rồi mới nhắc
       examVis = (ev) => {
         if (submitting) return;
         // pagehide: tải lại / đóng trang (có trình duyệt không báo visibilitychange lúc này)

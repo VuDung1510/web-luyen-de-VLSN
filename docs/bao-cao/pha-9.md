@@ -55,6 +55,8 @@
 - S9-11: chặn lồng quá sâu giờ đếm độ lồng (dấu liên tiếp, ngoặc, lũy thừa), không đếm số hạng; 300 số hạng tính bình thường, 20.000 dấu trừ liền báo Lỗi cú pháp.
 - S9-8: khung máy tính có `max-height: calc(100vh - 140px)`.
 
+**Vòng 4 (sau kiểm thử):** lời nhắc "lần N" giờ hiện cả sau khi tải lại trang (ghi nhận nhỏ 2 của kiểm thử). Đặc tả §3 sửa: điện thoại mỗi lúc một khung (ghi nhận 3). Chạy lại `pha9-kiem-thu.e2e.js all` và `pha9-kiem-thu.test.js`: đạt.
+
 ## Việc giáo viên cần làm
 Xem mục Pha 9 trong `docs/VIEC-GIAO-VIEN.md`: dán Code.gs 1.9.0, chạy `setup`, triển khai Phiên bản mới.
 
@@ -130,4 +132,45 @@ Người soát (vai độc lập), 04/12/2026. Đọc diff `origin/main...HEAD` 
 
 
 ## Kiểm thử
-(chờ)
+Người kiểm thử (vai độc lập). Kịch bản viết theo `docs/spec/pha-9-phong-thi.md` trước khi đọc code tính năng. Chạy trên `61962a8` (vòng 3) ngày 04/12/2026.
+
+**Test đã viết:**
+- `tests/pha9-kiem-thu.test.js`: máy chủ, chạy qua gas-shim. Gồm TC-9.4 (phần API), 9.5 → 9.9, 9.12; 43 kiểm tra.
+- `tests/pha9-kiem-thu.e2e.js`: giao diện bằng Playwright. Kịch bản tự chạy dev-server cổng 8790 (máy chủ mới) và 8791 (`SERVER_COMPAT=1.0.0`), đọc mật khẩu từ log trong bộ nhớ. Gồm TC-9.1 → 9.4, 9.9 (giao diện), 9.10 → 9.14.
+  - Rời trang: ghi đè `document.visibilityState` rồi phát `visibilitychange`.
+  - Cảm ứng: gửi sự kiện chạm thật qua CDP (`Input.dispatchTouchEvent`).
+
+| Mã | Mô tả | Kết quả | Bằng chứng |
+|---|---|---|---|
+| TC-9.1 | Ẩn trang 2 lần (3 s, 5 s) rồi nộp | ĐẠT | Hai thông báo "Em vừa rời trang làm bài (lần 1)…" và "(lần 2)…". Gửi đi `roiTrang={"n":2,"s":8}`. `KetQua` ghi 2 lần, 8 giây. Trang giới thiệu đề có dòng báo trước. |
+| TC-9.2 | Tải lại trang giữa bài | ĐẠT | `ld_attempt.roi`: `{n:1}` trước khi tải lại, `{n:2}` sau khi tải lại. `KetQua` lượt đó ghi 2 lần. |
+| TC-9.3 | Luyện tập không đếm | ĐẠT | Đề nhanh 10 phút: ẩn trang không hiện thông báo. Bài gửi đi chỉ có khóa `action, attemptToken, answers, times, token`, không có `roiTrang`. Vẫn có nút Nháp và Máy tính. |
+| TC-9.4 | Giáo viên thấy, học sinh không thấy | ĐẠT | Bảng Kết quả hiện "Rời trang 2 lần · 0:08" và "· 0:02". Bài có N = 0 không có nhãn. Thống kê đề và Xem bài làm cũng hiện nhãn. CSV có cột "Rời trang (lần)" và "Rời trang (giây)". API giáo viên (`adminResults`, `adminExamStats`, `getResult`) có `roiTrang=3, roiTrangGiay=25`. Phía học sinh không có trường này ở `submitExam`, `getResult`, `myResults`, `listExams`, `bootstrap`, `leaderboard` và trên trang kết quả. |
+| TC-9.5 | Máy chủ kẹp giá trị | ĐẠT | Đầu vào → giá trị ghi: `{2,8}` → 2/8; n = −3 → 0; n chữ → 0; n = 100000 → 9999; n = 2,7 → 2; s = 500 với 60 s làm bài → 60; s = −20 → 0. Thiếu `roiTrang` → hai ô trống, API trả `null`. Hai cột mới nằm cuối `KetQua`; `KetQuaLuyenTap` không có hai cột này. |
+| TC-9.6 | Trộn phương án | ĐẠT | 20 lượt cho 20 bộ thứ tự khác nhau; riêng câu 1 có 12–13 hoán vị. `pm` trong token khớp nội dung hiển thị (79 câu). Chọn theo nội dung thì được 10 điểm. Hiển thị C → `chiTiet.a = C` (gốc); hiển thị B → `a = D` (gốc). Thống kê theo chữ gốc: câu 1 `{"A":4,"C":1}`, câu 2 `{"B":4,"D":1}`. Xem lại bài hiện theo thứ tự gốc, phản hồi có `tronPA=true`. |
+| TC-9.7 | Trường hợp không đảo | ĐẠT | Qua 30 lượt, đề bật trộn: câu TN thiếu D, câu DS, câu TL giữ nguyên và không có trong `pm`. Đề tắt trộn (15 lượt) và DEMAU với ô trống (10 lượt) không đảo. Luyện tập (25 câu TN) giữ đúng thứ tự kho, không có `pm`. |
+| TC-9.8 | Token và lộ đáp án | ĐẠT | Ba token giả đều bị từ chối với "Lượt làm bài không hợp lệ hoặc đã quá hạn.": sửa `pm`, xóa `pm`, ký bằng khóa sai. Token gốc nộp được (đối chứng). `startExam` không có `dapAn`, `loiGiai`, `saiSo`, đáp số; token chỉ có `t, aid, sid, eid, st, dur, exp, goal, pm`. |
+| TC-9.9 | Lưu và mở lại tùy chọn trộn | ĐẠT | API: lưu ra ô `CO` hoặc `KHONG`. Ô trống và Sheet cũ thiếu hẳn cột đều đọc là Không, vẫn làm bài được. Giao diện: lưu Có rồi mở lại thấy `CO`, DEMAU thấy `KHONG`. Học sinh làm đề trộn qua giao diện được 10 điểm, trang kết quả có ghi chú trộn phương án. |
+| TC-9.10 | Nháp | ĐẠT | Vẽ bằng chuột được 421 điểm ảnh, bằng cảm ứng 502 điểm ảnh (`touch-action: none`). Đóng rồi mở lại, hoặc tải lại trang, hình vẫn còn (`ld_nhap` khoảng 13 KB). Nộp bài xong thì `ld_nhap` bị xóa. |
+| TC-9.11 | Máy tính | ĐẠT | Đạt cả 13 phép thử bấm trên phím trong trang (14; 512; −4; 0,5; 1 ở RAD; 5; 6,283185307; 500; 1000; 1; 2; "Lỗi toán"; "Lỗi cú pháp"). Giữ dòng biểu thức đã tính, ví dụ "sin(π÷2) = 1". Gõ bàn phím "7*6⏎" ra 42. `assets/js/*.js` không có `eval(` hay `new Function`. |
+| TC-9.12 | Số bạn đã làm | ĐẠT | Đề chưa ai làm: không hiện, `soNguoiLam = 0`. Một em nộp 2 lần: "👥 1 bạn đã làm". Thêm học sinh B: "👥 2 bạn đã làm"; trang giới thiệu có ô "Bạn đã làm" = 2. Bài luyện tập không tính. Xóa bài của B thì về 1. |
+| TC-9.13 | Máy chủ cũ 1.0.0 | ĐẠT | Làm và nộp bình thường, rời trang không gây lỗi. Không có mục tiêu, ô "Bạn đã làm", ô trộn phương án hay nhãn rời trang. Nháp vẽ được; máy tính cho 14 và 0,5. Không có lỗi JS, không có chữ "Không có chức năng". |
+| TC-9.14 | Test cũ và ảnh | ĐẠT | Đạt: `backend` (13), `importer`, `e2e` với máy chủ mới và với 1.0.0, `pha9.test.js` (16), `scan-secrets`. Khung nổi không che nút Nộp bài ở 390 và 1280, kéo được bằng thanh tiêu đề. Không có lỗi JS. Ảnh ở `docs/bao-cao/anh/pha-9/` (danh sách bên dưới). |
+
+**Ảnh** (`docs/bao-cao/anh/pha-9/`):
+- Trang làm bài: `01-lam-bai-nhap-may-tinh-390` (máy tính), `12-lam-bai-nhap-390` (nháp), `02-lam-bai-nhap-may-tinh-1280` (mở cả hai).
+- Thẻ đề: `03-the-de-ban-da-lam-390`, `04-…-1280`.
+- Kết quả của giáo viên: `05-qt-ket-qua-roi-trang-1280`, `08-…-390`, `06-qt-xem-bai-roi-trang-1280`, `07-qt-thong-ke-de-roi-trang-1280`.
+- Ô trộn phương án: `09-qt-tron-phuong-an-1280`, `10-…-390`.
+- Máy chủ cũ: `11-may-chu-cu-lam-bai-390`.
+
+**Hạ tầng test:** không sửa `gas-shim.js` hay `dev-server.js`. Code.gs tính "Số giây" bằng `Date` riêng, không qua `nowMs_`. Vì vậy `pha9-kiem-thu.test.js` thay `Date` trong ngữ cảnh vm ngay trong file test để tua giờ.
+
+**Ghi nhận (không chặn):**
+1. Nhẹ: `roiTrang` không phải đối tượng (vd chuỗi "rác") thì hai ô để trống, không ghi 0. Đặc tả ghi "giá trị sai coi là 0, thiếu thì để trống", nên trường hợp này còn mơ hồ.
+2. Nhẹ: tải lại trang có tính thêm 1 lần, nhưng sau khi tải lại không hiện thông báo "lần N". Đặc tả chỉ nói "quay lại trang thì hiện thông báo".
+3. Lệch đặc tả đã khai báo: trên điện thoại (< 600px) mỗi lúc chỉ mở được một khung, trong khi đặc tả §3 ghi "mở cùng lúc cả hai được". Vì thế ảnh 390 chụp nháp và máy tính riêng. Giáo viên quyết định.
+4. Ghi chú kết quả có lời khác đặc tả nhưng cùng ý: "Đề này trộn thứ tự phương án A–D khi làm bài. Phần xem lại hiện theo thứ tự của đề gốc."
+5. Trình soạn đề bắt buộc đủ 4 phương án. Vì vậy câu TN thiếu phương án (TC-9.7) được tạo bằng cách xóa ô thẳng trên Sheet.
+
+**Kết luận: ĐẠT.** Mọi TC-9.1 → 9.14 đều đạt, test cũ vẫn đạt, không thấy lỗi tính năng.
