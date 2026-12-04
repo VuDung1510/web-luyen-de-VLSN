@@ -193,7 +193,7 @@ function realisticRows(n, noAnsRate) {
   // từ vựng giả ~3 000 từ ghép từ âm tiết (độ giống giữa hai câu ngẫu nhiên thấp như kho thật)
   const syl = 'ba bi bo bu ca co cu da do du ga go gu ha ho hu la lo lu ma mo mu na no nu pa po pu ra ro ru sa so su ta to tu va vo vu xa xo xu'.split(' ');
   const words = []; for (let a = 0; a < syl.length; a++) for (let b = 0; b < syl.length; b++) words.push(syl[a] + syl[b]);
-  let s = 12345; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  let s = 12345; const rnd = () => { s = (s + 0x6D2B79F5) | 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; // mulberry32
   const rows = []; let planted = 0;
   for (let i = 0; i < n; i++) {
     const phan = [1, 1, 1, 2, 3][i % 5];
@@ -206,8 +206,8 @@ function realisticRows(n, noAnsRate) {
   }
   return { rows, planted };
 }
-t('TC-8.2 (hiệu năng) kho giả 13 000 hàng: adminReviewList nhóm TRUNG < 10 giây trên shim (kho văn bản ngẫu nhiên và kho bigRows gần giống nhau)', () => {
-  for (const [ten, mk] of [['ngẫu nhiên, 72% chưa đáp án', () => realisticRows(13000, 0.72)], ['ngẫu nhiên, 10% chưa đáp án', () => realisticRows(13000, 0.10)], ['bigRows (mọi câu gần giống)', () => ({ rows: K.bigRows(13000), planted: null })]]) {
+function perfTrung(sets) {
+  for (const [ten, mk] of sets) {
     const { rows, planted } = mk();
     const w = world({ rows });
     const t0 = Date.now(); refresh(w); const tIdx = Date.now() - t0;
@@ -223,6 +223,12 @@ t('TC-8.2 (hiệu năng) kho giả 13 000 hàng: adminReviewList nhóm TRUNG < 1
     }
     noKhoWrites(w);
   }
+}
+t('TC-8.2 (hiệu năng) kho giả 13 000 hàng văn bản tự sinh (72 % và 10 % chưa đáp án, có cặp trùng cài sẵn): TRUNG < 10 giây, tìm đủ cặp', () => {
+  perfTrung([['ngẫu nhiên, 72% chưa đáp án', () => realisticRows(13000, 0.72)], ['ngẫu nhiên, 10% chưa đáp án', () => realisticRows(13000, 0.10)]]);
+});
+t('TC-8.2 (hiệu năng, trường hợp xấu nhất) kho bigRows 13 000 hàng gần giống hệt nhau: TRUNG < 10 giây', () => {
+  perfTrung([['bigRows (mọi câu gần giống)', () => ({ rows: K.bigRows(13000), planted: null })]]);
 });
 
 console.log('\nTC-8.3 — nhóm KQ');
@@ -284,14 +290,23 @@ t('TC-8.4 "[CẦN GV KIỂM TRA]" trong lời giải, "thầy kiểm tra giúp" 
   refresh(w);
   let r2 = review(w, 'GHI_CHU');
   if (how === 'tay') {
-    info('sửa tay CaiDat rồi bấm Đọc lại kho ngay (đệm CaiDat còn): cụm mới ' + (has(r2.items, w.ma.gcMoi).length ? 'CÓ hiệu lực' : 'CHƯA có hiệu lực'));
-    w.g.__TC84_NGAY = has(r2.items, w.ma.gcMoi).length;
+    info('sửa tay CaiDat rồi bấm Đọc lại kho ngay (đệm CaiDat còn): cụm mới ' + (has(r2.items, w.ma.gcMoi).length ? 'CÓ hiệu lực' : 'CHƯA có hiệu lực') + ' (kiểm riêng ở ca "TC-8.4 (ngay)"); xóa đệm CaiDat rồi đọc lại:');
     Object.keys(w.g._cache).forEach((k) => { if (/CaiDat|setting|cfg/i.test(k)) delete w.g._cache[k]; });
     refresh(w); r2 = review(w, 'GHI_CHU');
   }
   assert.strictEqual(has(r2.items, w.ma.gcMoi).length, 1, 'cụm mới không có hiệu lực sau Đọc lại kho');
   info('sau khi thêm cụm + Đọc lại kho: ' + has(r2.items, w.ma.gcMoi)[0].lyDo);
   noKhoWrites(w);
+});
+t('TC-8.4 (ngay) giáo viên thêm cụm vào TU_KHOA_CAN_SOAT (Cài đặt hoặc sửa CaiDat) rồi bấm "Đọc lại kho" ngay: cụm mới có hiệu lực', () => {
+  const w = world();
+  review(w, 'GHI_CHU'); // giáo viên đã mở tab trước đó (đệm CaiDat đang còn)
+  const cur = w.g._sheets.CaiDat._data().find((r) => r[0] === 'TU_KHOA_CAN_SOAT');
+  const how = setSetting(w, 'TU_KHOA_CAN_SOAT', cur[1] + '; XEM LẠI HÌNH VẼ', { keepCache: true });
+  refresh(w);
+  const r = review(w, 'GHI_CHU');
+  info('cách lưu: ' + how + '; cụm mới ' + (has(r.items, w.ma.gcMoi).length ? 'có' : 'CHƯA có') + ' hiệu lực ngay sau Đọc lại kho');
+  assert.strictEqual(has(r.items, w.ma.gcMoi).length, 1, 'phải chờ đệm CaiDat hết hạn mới có hiệu lực');
 });
 t('TC-8.4 kho không có cột "Ghi chú phân loại": mọi nhóm vẫn chạy, GHI_CHU vẫn tìm được ghi chú trong lời giải', () => {
   const w = world({ noPLCol: true });
@@ -302,12 +317,14 @@ t('TC-8.4 kho không có cột "Ghi chú phân loại": mọi nhóm vẫn chạy
   ok(w.A('adminBankList', { filter: {}, page: 1, size: 20 }));
   noKhoWrites(w);
 });
-t('TC-8.4 (chia lô) GHI_CHU trên kho 13 000 hàng với SHEET_READ_MS: chạy nhiều lượt theo tiepTuc, mỗi lượt dưới giới hạn', () => {
+t('TC-8.4 (chia lô) GHI_CHU trên kho 13 000 hàng, Sheet chậm: chạy nhiều lượt theo tiepTuc, mỗi lượt < 6 phút, đủ kết quả', () => {
   const rows = realisticRows(13000, 0.5).rows;
   rows[12000][C('Lời giải')] = 'Ở cuối kho: [CẦN GV KIỂM TRA].';
   const w = world({ rows });
   refresh(w);
-  w.g._env.sheetReadMs = 0;
+  // giả lập Sheet thật chậm: mỗi lần đọc một vùng của trang kho tốn 20 giây (đồng hồ giả) → máy chủ phải chia lượt
+  const ks = khoSheet(w); const gr = ks.getRange;
+  ks.getRange = (...a) => { const rg = gr(...a); const gv = rg.getValues; rg.getValues = () => { w.g._clock.advance(20000); return gv(); }; return rg; };
   let cursor; let n = 0; let maxMs = 0; let d;
   for (;;) {
     const c0 = w.g._clock.offset(); const t0 = Date.now();
@@ -316,8 +333,10 @@ t('TC-8.4 (chia lô) GHI_CHU trên kho 13 000 hàng với SHEET_READ_MS: chạy 
     n++;
     if (d.tiepTuc == null || d.tiepTuc === '' || d.tiepTuc === false) break; cursor = d.tiepTuc; if (n > 300) throw new Error('không dừng');
   }
-  info(`${n} lượt gọi, lượt lâu nhất ${maxMs} ms, ${d.tong} câu; tìm thấy câu ở hàng 12 000: ${has(d.items, rows[12000][0]).length ? 'có' : 'không'}`);
-  assert(d.tong >= 1);
+  info(`${n} lượt gọi (mỗi lần đọc vùng kho = 20 s giả), lượt lâu nhất ${(maxMs / 1000).toFixed(0)} s, ${d.tong} câu; tìm thấy câu ở hàng 12 000: ${has(d.items, rows[12000][0]).length ? 'có' : 'không'}`);
+  assert(n >= 2, 'không chia lượt');
+  assert(maxMs < 6 * 60000, 'một lượt vượt 6 phút');
+  assert(has(d.items, rows[12000][0]).length === 1, 'thiếu câu ở cuối kho');
   noKhoWrites(w);
 });
 
@@ -627,12 +646,13 @@ function idxBytes(codePath, rows, unlimited) {
   const reread = (g._stats.reads[KHO_TAB] || 0) + (g._stats.ranges[KHO_TAB] || 0);
   return { by, reread };
 }
-t('TC-8.13 chỉ mục kho 13 000 hàng (v = 2) dưới 2 MB; so với 1.8.0', () => {
+function measure13(sets) {
   const MB = (b) => (b / 1048576).toFixed(2) + ' MB';
   const fmt = (by) => Object.entries(by).map(([k, v]) => k + ' ' + MB(v)).join(', ') || '—';
   const old = path.join(__dirname, 'fixtures', 'Code-1.8.0.gs');
   const over = [];
-  for (const [ten, rows] of [['ngẫu nhiên, 72% chưa đáp án', realisticRows(13000, 0.72).rows], ['ngẫu nhiên, 10% chưa đáp án', realisticRows(13000, 0.10).rows], ['bigRows, mọi câu có đáp án', K.bigRows(13000)]]) {
+  for (const [ten, mk] of sets) {
+    const rows = mk();
     for (const [ver, cp] of [['1.8.0', old], ['1.9.0', null]]) {
       const a = idxBytes(cp, rows, false); const b = idxBytes(cp, rows, true);
       info(`${ten} · ${ver}: kích thước thật [${fmt(b.by)}]; với giới hạn 2 MB: nhớ tạm [${fmt(a.by)}], mở danh sách đọc lại kho ${a.reread ? 'CÓ' : 'không'}`);
@@ -640,6 +660,12 @@ t('TC-8.13 chỉ mục kho 13 000 hàng (v = 2) dưới 2 MB; so với 1.8.0', (
     }
   }
   assert.deepStrictEqual(over, [], 'khối chỉ mục ≥ 2 MB');
+}
+t('TC-8.13 chỉ mục kho 13 000 hàng (v = 2) dưới 2 MB — kho giống hiện nay (72 % chưa có đáp án); so với 1.8.0', () => {
+  measure13([['ngẫu nhiên, 72% chưa đáp án', () => realisticRows(13000, 0.72).rows]]);
+});
+t('TC-8.13 (kho đã điền gần đủ đáp án) chỉ mục 13 000 hàng dưới 2 MB; so với 1.8.0', () => {
+  measure13([['ngẫu nhiên, 10% chưa đáp án', () => realisticRows(13000, 0.10).rows], ['bigRows, mọi câu có đáp án', () => K.bigRows(13000)]]);
 });
 
 const pass = results.filter((r) => r[1]).length;
