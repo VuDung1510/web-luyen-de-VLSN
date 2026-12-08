@@ -215,6 +215,9 @@ async function pass(browser, srv, opt) {
   await page.goto(srv.base + '/#/lam-bai/DEMAU');
   await page.waitForSelector('#btnStart');
   if (await page.$('[data-goal="8"]')) await page.click('[data-goal="8"]');
+  // Từ Pha 7b: có lỗi trong sổ tay thì phải tick "Em đã đọc" (Điều cần nhớ) rồi mới bắt đầu được
+  await page.waitForFunction(() => !document.querySelector('#btnStart').disabled || document.querySelector('#nbReadOk'));
+  if (await page.$('#nbReadOk')) await page.check('#nbReadOk');
   await page.click('#btnStart');
   await page.waitForSelector('.timer');
   const qs = await page.$$('.q');

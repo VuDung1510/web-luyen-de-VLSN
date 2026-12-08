@@ -76,6 +76,15 @@ h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1.05rem; }
 .nav { display: flex; gap: 4px; flex-wrap: wrap; }
 .nav a { padding: 6px 12px; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 500; font-size: .95rem; }
 .nav a.active, .nav a:hover { background: var(--primary-soft); color: var(--primary); }
+/* Máy tính: thanh trên cùng luôn một hàng. Trang quản trị có 8 mục (thêm "Soát câu" từ Pha 8) không còn vừa khổ ~1280:
+   tên trang và nút bên phải không gãy dòng, mục menu thu khoảng đệm; thiếu chỗ nữa thì menu cuộn ngang thay vì rơi xuống dòng. */
+@media (min-width: 641px) {
+  .brand, #userBox { flex: none; white-space: nowrap; }
+  #userBox { flex-wrap: nowrap; }
+  .nav { flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+  .nav a { white-space: nowrap; }
+  .nav:has(#navReview) a { padding: 6px 9px; }
+}
 .container { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
 .narrow { max-width: 460px; margin: 6vh auto 0; }
 .footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px 16px 40px; }
