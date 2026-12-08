@@ -183,7 +183,7 @@
         <td class="num"><span class="badge ${App.scoreClass(r.diem)}">${fmtNum(r.diem)}</span></td>
         <td class="num nowrap">${r.mucTieu == null ? '—' : fmtNum(r.mucTieu) + (r.diem >= r.mucTieu ? ' <span style="color:var(--good)" title="Đạt">✓</span>' : ' <span style="color:var(--bad)" title="Chưa đạt">✗</span>')}</td>
         <td class="num">${r.soCauDung}/${r.tongCau}</td>
-        <td class="nowrap">${esc(r.thoiGianLam)}${r.ghiChu ? `<br><span class="badge badge-bad">${esc(r.ghiChu)}</span>` : ''}</td>
+        <td class="nowrap">${esc(r.thoiGianLam)}${r.ghiChu ? `<br><span class="badge badge-bad">${esc(r.ghiChu)}</span>` : ''}${App.leaveText(r) ? `<br><span class="badge badge-warn" title="Số lần học sinh chuyển tab/ứng dụng hoặc tải lại trang khi làm bài (chỉ để tham khảo)">${esc(App.leaveText(r))}</span>` : ''}</td>
         <td class="nowrap"><a class="btn btn-sm" href="#/ket-qua/xem/${encodeURIComponent(r.id)}">Xem</a>
         ${withDelete ? `<button class="btn btn-sm btn-danger" data-del-result="${esc(r.id)}">Xóa</button>` : ''}</td></tr>`).join('')}
       </tbody></table></div>`;
@@ -242,7 +242,7 @@
   async function viewEditor(examId) {
     $app.onclick = null;
     $app.innerHTML = loadingHtml();
-    let exam = { tieuDe: '', lop: '', moTa: '', thoiGian: 50, trangThai: 'NHAP', batDau: '', ketThuc: '', soLanLam: 0, hienLoiGiai: 'NGAY', tronCau: false };
+    let exam = { tieuDe: '', lop: '', moTa: '', thoiGian: 50, trangThai: 'NHAP', batDau: '', ketThuc: '', soLanLam: 0, hienLoiGiai: 'NGAY', tronCau: false, tronPA: false };
     let qs = [];
     let hasResults = false;
     if (examId) {
@@ -275,6 +275,7 @@
         <div class="field"><label>Đóng lúc (tùy chọn)</label><input id="eEnd" type="datetime-local" value="${toLocalInput(exam.ketThuc)}"></div>
         <div class="field"><label>Hiện đáp án & lời giải</label><select id="eReveal">${Object.keys(REVEAL).map((k) => `<option value="${k}" ${exam.hienLoiGiai === k ? 'selected' : ''}>${REVEAL[k]}</option>`).join('')}</select></div>
         <div class="field"><label>Trộn thứ tự câu</label><select id="eShuffle"><option value="KHONG">Không</option><option value="CO" ${exam.tronCau ? 'selected' : ''}>Có (trộn trong từng phần)</option></select></div>
+        ${App.has('shuffleOptions') ? `<div class="field"><label for="eShuffleOpt">Trộn phương án A–D (Phần I)</label><select id="eShuffleOpt"><option value="KHONG">Không</option><option value="CO" ${exam.tronPA ? 'selected' : ''}>Có (mỗi lượt làm một thứ tự)</option></select><span class="hint">Máy chủ tự đổi về đáp án gốc khi chấm. Không nên bật nếu phương án có câu kiểu "Cả A và B".</span></div>` : ''}
       </div><datalist id="classList"></datalist></div>
       <div class="card-title section-gap"><h2 style="margin:0">Câu hỏi <span class="muted" id="qCount"></span></h2>
         <div class="row"><button class="btn" id="btnImport">⇪ Nhập nhanh từ Word / Excel</button></div></div>
@@ -430,6 +431,8 @@
         batDau: fromLocalInput(document.getElementById('eStart').value), ketThuc: fromLocalInput(document.getElementById('eEnd').value),
         hienLoiGiai: document.getElementById('eReveal').value, tronCau: document.getElementById('eShuffle').value
       };
+      const so = document.getElementById('eShuffleOpt');
+      if (so) ex.tronPA = so.value;
       const payload = qs.filter((q) => q.noiDung.trim() || q.hinhAnh.trim() || q.A.trim()).map((q) => Object.assign({}, q, { dapAn: q.loai === 'DS' ? String(q.dapAn).replace(/Đ/g, 'D') : q.dapAn }));
       try {
         const r = await api('adminSaveExam', { exam: ex, questions: payload });
@@ -738,8 +741,8 @@
         <h2 class="section-gap">Danh sách bài nộp</h2>${resultsTable(s.results, false)}` : '<div class="card empty">Chưa có học sinh nào nộp bài.</div>'}`;
       document.getElementById('sMode').onchange = (e) => { store.set('ld_stat_mode', e.target.value); viewExamStats(examId); };
       document.getElementById('sLop').onchange = (e) => { store.set('ld_stat_lop', e.target.value); viewExamStats(examId); };
-      document.getElementById('btnCsv').onclick = () => App.downloadCsv(`ket-qua-${examId}.csv`, [['STT', 'Họ tên', 'Lớp', 'Điểm (thang 10)', 'Mục tiêu', 'Điểm gốc', 'Số câu đúng', 'Tổng câu', 'Thời gian làm', 'Nộp lúc', 'Ghi chú']]
-        .concat(s.results.map((r, i) => [i + 1, r.hoTen, r.lop, fmtNum(r.diem), r.mucTieu == null ? '' : fmtNum(r.mucTieu), fmtNum(r.diemGoc), r.soCauDung, r.tongCau, r.thoiGianLam, r.nopLuc, r.ghiChu || ''])));
+      document.getElementById('btnCsv').onclick = () => App.downloadCsv(`ket-qua-${examId}.csv`, [['STT', 'Họ tên', 'Lớp', 'Điểm (thang 10)', 'Mục tiêu', 'Điểm gốc', 'Số câu đúng', 'Tổng câu', 'Thời gian làm', 'Nộp lúc', 'Ghi chú', 'Rời trang (lần)', 'Rời trang (giây)']]
+        .concat(s.results.map((r, i) => [i + 1, r.hoTen, r.lop, fmtNum(r.diem), r.mucTieu == null ? '' : fmtNum(r.mucTieu), fmtNum(r.diemGoc), r.soCauDung, r.tongCau, r.thoiGianLam, r.nopLuc, r.ghiChu || '', r.roiTrang == null ? '' : r.roiTrang, r.roiTrang == null ? '' : r.roiTrangGiay])));
       if (!s.count) return;
       const primary = App.cssVar('--primary');
       App.chart('chBins', {
@@ -1191,7 +1194,7 @@
     const here = () => App.viewIs(view);
     if (!App.has('review')) {
       const p = store.get('ld_pub', null);
-      $app.innerHTML = `<h1>Soát câu</h1><div class="notice warn" id="reviewNeedUpdate">Soát câu cần máy chủ mới (Code.gs 1.9.0). Máy chủ đang chạy phiên bản ${esc((p && p.version) || 'cũ')}. <b>Cần cập nhật máy chủ (bước phát hành).</b> Các mục khác vẫn dùng bình thường.</div>`;
+      $app.innerHTML = `<h1>Soát câu</h1><div class="notice warn" id="reviewNeedUpdate">Soát câu cần máy chủ mới (Code.gs 1.10.0). Máy chủ đang chạy phiên bản ${esc((p && p.version) || 'cũ')}. <b>Cần cập nhật máy chủ (bước phát hành).</b> Các mục khác vẫn dùng bình thường.</div>`;
       return;
     }
     const f = Object.assign({ nhom: 'LOAI', lop: '', chuong: '', hienDaSoat: false }, sess.get(RV_KEY, {}));
@@ -1527,8 +1530,8 @@
       document.getElementById('rLop').onchange = (e) => upd({ lop: e.target.value });
       const cl = document.getElementById('rClearSt');
       if (cl) cl.onclick = (e) => { e.preventDefault(); upd({ studentId: '' }); };
-      document.getElementById('btnCsv').onclick = () => App.downloadCsv('ket-qua.csv', [['Nộp lúc', 'Họ tên', 'Lớp', 'Đề', 'Điểm (thang 10)', 'Mục tiêu', 'Đạt mục tiêu', 'Điểm gốc', 'Điểm tối đa', 'Số câu đúng', 'Tổng câu', 'Thời gian làm', 'Ghi chú', 'Nhận xét']]
-        .concat(rs.map((r) => [r.nopLuc, r.hoTen, r.lop, r.tieuDe, fmtNum(r.diem), r.mucTieu == null ? '' : fmtNum(r.mucTieu), r.mucTieu == null ? '' : (r.diem >= r.mucTieu ? 'Đạt' : 'Chưa đạt'), fmtNum(r.diemGoc), fmtNum(r.diemToiDa), r.soCauDung, r.tongCau, r.thoiGianLam, r.ghiChu || '', String(r.nhanXet || '').replace(/^\[.\]\s*/gm, '- ')])));
+      document.getElementById('btnCsv').onclick = () => App.downloadCsv('ket-qua.csv', [['Nộp lúc', 'Họ tên', 'Lớp', 'Đề', 'Điểm (thang 10)', 'Mục tiêu', 'Đạt mục tiêu', 'Điểm gốc', 'Điểm tối đa', 'Số câu đúng', 'Tổng câu', 'Thời gian làm', 'Ghi chú', 'Nhận xét', 'Rời trang (lần)', 'Rời trang (giây)']]
+        .concat(rs.map((r) => [r.nopLuc, r.hoTen, r.lop, r.tieuDe, fmtNum(r.diem), r.mucTieu == null ? '' : fmtNum(r.mucTieu), r.mucTieu == null ? '' : (r.diem >= r.mucTieu ? 'Đạt' : 'Chưa đạt'), fmtNum(r.diemGoc), fmtNum(r.diemToiDa), r.soCauDung, r.tongCau, r.thoiGianLam, r.ghiChu || '', String(r.nhanXet || '').replace(/^\[.\]\s*/gm, '- '), r.roiTrang == null ? '' : r.roiTrang, r.roiTrang == null ? '' : r.roiTrangGiay])));
       $app.onclick = async (e) => {
         const d = e.target.closest('[data-del-result]');
         if (!d) return;

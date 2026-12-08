@@ -3,6 +3,7 @@
 // Hộp đen qua gas-shim; kho giả tự soạn (tests/fixtures/kho-gia.js + các hàng riêng của bài này). Không đọc code tính năng khi viết.
 // Máy chủ 1.8.0 (TC-8.10) nạp tests/fixtures/Code-1.8.0.gs (= git show ca43daa:apps-script/Code.gs).
 const assert = require('assert');
+const { APP_VERSION: CUR_VERSION } = require('./version');
 const path = require('path');
 const { createContext } = require('./gas-shim');
 const K = require('./fixtures/kho-gia');
@@ -137,10 +138,10 @@ const SECRET_RE = /"(dapAn|loiGiai|da|lg)"\s*:|docs\.google\.com\/spreadsheets|K
 
 console.log('Kiểm thử độc lập Pha 8 — máy chủ:');
 
-t('Chung: APP_VERSION 1.9.0, features có review + reportQ, giữ các tính năng cũ', () => {
+t('Chung: APP_VERSION hiện hành, features có review + reportQ, giữ các tính năng cũ', () => {
   const w = world({ noBank: true });
   const p = ok(w.g.call('publicConfig'));
-  assert.strictEqual(w.g.APP_VERSION, '1.9.0');
+  assert.strictEqual(w.g.APP_VERSION, CUR_VERSION);
   ['review', 'reportQ', 'changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook'].forEach((f) => assert(p.features.includes(f), 'thiếu ' + f));
   info('features: ' + p.features.join(','));
 });
@@ -653,10 +654,10 @@ function measure13(sets) {
   const over = [];
   for (const [ten, mk] of sets) {
     const rows = mk();
-    for (const [ver, cp] of [['1.8.0', old], ['1.9.0', null]]) {
+    for (const [ver, cp] of [['1.8.0', old], [CUR_VERSION, null]]) {
       const a = idxBytes(cp, rows, false); const b = idxBytes(cp, rows, true);
       info(`${ten} · ${ver}: kích thước thật [${fmt(b.by)}]; với giới hạn 2 MB: nhớ tạm [${fmt(a.by)}], mở danh sách đọc lại kho ${a.reread ? 'CÓ' : 'không'}`);
-      if (ver === '1.9.0') Object.entries(b.by).forEach(([k, v]) => { if (v >= 2 * 1048576 && k !== 'bkgen') over.push(`${ten}: ${k} ${MB(v)}`); });
+      if (ver === CUR_VERSION) Object.entries(b.by).forEach(([k, v]) => { if (v >= 2 * 1048576 && k !== 'bkgen') over.push(`${ten}: ${k} ${MB(v)}`); });
     }
   }
   assert.deepStrictEqual(over, [], 'khối chỉ mục ≥ 2 MB');

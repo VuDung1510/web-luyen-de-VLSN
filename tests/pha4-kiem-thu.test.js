@@ -152,7 +152,9 @@ t('Chung: features có "practice"; APP_VERSION tăng số phụ (≥ 1.4.0); Cai
   assert('CHO_LUYEN_TAP' in cd); assert.strictEqual(String(cd.LUYEN_NHANH), '7,1,2,10');
   ['LuyenTap', 'KetQuaLuyenTap'].forEach((n) => assert(g._sheets[n] && g._sheets[n].getLastRow() === 1, 'setup chưa tạo ' + n));
   const kq = g._sheets.KetQua._data()[0]; const kl = g._sheets.KetQuaLuyenTap._data()[0];
-  assert.deepStrictEqual(kl.slice(0, kq.length), kq, 'KetQuaLuyenTap không cùng cột KetQua'); assert(kl.length > kq.length, 'thiếu cột kiểu');
+  // Pha 9: KetQua thêm 2 cột rời trang ở cuối (chỉ đề thi) → so 19 cột chung đến "Chi tiết (JSON)"
+  const nChung = kq.indexOf('Chi tiết (JSON)') + 1;
+  assert.deepStrictEqual(kl.slice(0, nChung), kq.slice(0, nChung), 'KetQuaLuyenTap không cùng cột KetQua'); assert(kl.indexOf('Kiểu') >= nChung, 'thiếu cột kiểu');
   info(`APP_VERSION ${g.APP_VERSION}; mặc định CHO_LUYEN_TAP=${cd.CHO_LUYEN_TAP}; cột thêm: ${kl.slice(kq.length).join(',')}`);
 });
 

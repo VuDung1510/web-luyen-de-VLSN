@@ -1,4 +1,4 @@
-> Bản sao của Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (id `160yRH-KzpC_4YMsKrkrZiuZjpyrHsJduDwt5QScImHc`). Bản trên Drive là bản đúng. Chép lại lần cuối: 04/12/2026 (Code.gs 1.8.0 lên trang thật; Lớp 10 đồng bộ lên Sheet kho; Pha 8 Soát câu).
+> Bản sao của Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (id `160yRH-KzpC_4YMsKrkrZiuZjpyrHsJduDwt5QScImHc`). Bản trên Drive là bản đúng. Chép lại lần cuối: 08/12/2026 (Code.gs 1.8.0 lên trang thật; Pha 8 Soát câu + Pha 9 Phòng thi gộp thành Code.gs 1.10.0).
 
 # WEB LUYỆN ĐỀ VLSN — QUYẾT ĐỊNH ĐÃ CHỐT
 
@@ -60,7 +60,13 @@
   - Trước khi làm đề, học sinh bắt buộc đánh dấu đã đọc phần "điều cần nhớ" lấy từ sổ tay.
   - Chốt thêm 26/11/2026: thẻ công thức (tên gợi nhớ, phạm vi, dấu hiệu theo từng bài) do Cowork "Kho đề" soạn nháp, giáo viên duyệt; thời gian đề xuất cho đề 50 phút: Phần I 15, Phần II 15, Phần III 12, kiểm tra lại 8 phút (co giãn theo thời gian đề); dùng danh sách từ khóa dễ đọc sai mặc định, giáo viên bổ sung trong CaiDat, chưa gắn từ khóa riêng từng câu; đánh dấu câu đúng nhưng đoán mò làm sau Pha 7c.
   - Giao diện sổ tay (chốt 26/11/2026): nền giấy kẻ, mỗi dòng chữ cao đúng một dòng kẻ, chữ nằm giữa hai dòng kẻ (không dùng kiểu viết sát dòng kẻ).
-- Soát câu (chốt 04/12/2026, Pha 8): trang quản trị có tab tự lập danh sách câu cần soát (câu bị web loại, nghi trùng, kết quả làm bài bất thường, ghi chú cần giáo viên kiểm tra, học sinh báo lỗi), nút mở thẳng đúng hàng trong Sheet kho, đánh dấu Đã soát / Cần sửa. Máy chủ vẫn không ghi vào file kho: dấu soát lưu ở Sheet web. Đặc tả docs/spec/pha-8-soat-cau.md đã duyệt 04/12/2026; có nút "Báo lỗi câu này" cho học sinh (mặc định bật, tối đa 10 lần/ngày/em); người cộng tác được đánh dấu soát.
+- **Soát câu (chốt 04/12/2026, Pha 8):** trang quản trị có tab tự lập danh sách câu cần soát (câu bị web loại, nghi trùng, kết quả làm bài bất thường, ghi chú cần giáo viên kiểm tra, học sinh báo lỗi), nút mở thẳng đúng hàng trong Sheet kho, đánh dấu Đã soát / Cần sửa. Máy chủ vẫn không ghi vào file kho: dấu soát lưu ở Sheet web. Đặc tả docs/spec/pha-8-soat-cau.md đã duyệt 04/12/2026; có nút "Báo lỗi câu này" cho học sinh (mặc định bật, tối đa 10 lần/ngày/em); người cộng tác được đánh dấu soát.
+- **Phòng thi (chốt 04/12/2026, Pha 9, học từ các web luyện đề khác — `docs/THAM-KHAO-WEB-KHAC.md`):**
+  - Đếm số lần học sinh rời trang làm đề thi (chuyển tab, chuyển ứng dụng, tải lại trang) và tổng thời gian rời. Học sinh được báo trước ở trang giới thiệu đề và thấy lời nhắc khi quay lại. Giáo viên xem ở Kết quả và trong bài làm. Chỉ để tham khảo, không trừ điểm. Không áp dụng cho luyện tập.
+  - Tùy chọn mới của đề "Trộn phương án" (mặc định Không): mỗi lượt làm đảo thứ tự A–D của câu Phần I đủ 4 phương án. Máy chủ tự quy về chữ cái gốc khi chấm, nên đáp án, thống kê và sổ tay vẫn theo đề gốc. Xem lại bài hiện theo thứ tự đề gốc.
+  - Giấy nháp vẽ tay và máy tính bỏ túi khoa học ngay trong trang làm bài (đề thi và luyện tập). Nháp chỉ lưu trên máy học sinh, xóa khi nộp bài.
+  - Thẻ đề và trang giới thiệu đề hiện "N bạn đã làm đề này" (số học sinh khác nhau đã nộp đề).
+  - Chưa làm (để sau): khóa bảng xếp hạng tới giờ đóng đề, nộp ảnh bài tự luận, hỏi AI theo câu.
 
 ## 6. Thiết kế
 - ~~Phương án B: nền sáng cho phần làm bài, đầu trang/kết quả phong cách bảng đen, chế độ tối.~~
@@ -93,6 +99,7 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
   4. Chỉ giáo viên (chủ máy chủ) bấm Triển khai → Phiên bản mới cho Apps Script. Người cộng tác sửa `Code.gs` trong repo, tăng `APP_VERSION`, ghi việc vào `docs/VIEC-GIAO-VIEN.md`.
   5. Người mới (và Claude của họ) đọc theo thứ tự: `CLAUDE.md` → `docs/TONG-QUAN.md` → file Quyết định đã chốt. Quyết định chung vẫn ghi vào file trên Drive. Không ghi tên, email người cộng tác vào repo.
 - **Pha 7 — Sổ tay cá nhân (chốt 26/11/2026):** 7a sổ tay tự động (danh sách câu sai, phân loại lỗi máy tự đoán, mức độ theo màu); 7b học sinh tự phân loại lỗi, ghi chú, lời nhắc trước khi làm đề và công cụ khắc phục từng loại lỗi; 7c đề khắc phục và trạng thái đã khắc phục. Đặc tả: `docs/spec/pha-7-so-tay.md`. Chốt 26/11/2026: làm xong cả 7a, 7b, 7c rồi giáo viên dán Code.gs **một lần** (như Pha 6); từng pha con vẫn gộp vào `main` qua pull request, trang web tự ẩn mục Sổ tay khi máy chủ chưa cập nhật.
+- **Pha 9 — Phòng thi (chốt 04/12/2026):** 4 việc ghi ở mục 5 (Phòng thi). Có đổi Code.gs: ~~bản 1.9.0~~ gộp cùng Pha 8 thành **bản 1.10.0** (08/12/2026); giáo viên dán lại Code.gs và triển khai Phiên bản mới sau khi gộp; trang web tự ẩn phần cần máy chủ mới khi máy chủ chưa cập nhật. Đặc tả: `docs/spec/pha-9-phong-thi.md`.
 
 ## 9. Câu hỏi mở / việc đang chờ
 - ~~Code.gs 1.1.0 chưa dán vào Apps Script — dán một lần ở Pha 6.~~ Đã dán Code.gs 1.5.0 ngày 21/11/2026.
@@ -126,4 +133,7 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 04/12/2026 — Claude Code: giáo viên đã dán Code.gs 1.8.0 (Pha 7: Sổ tay + đề khắc phục) lên máy chủ thật ngày 02/12/2026 (sao lưu Sheet ngày 2/12; Sheet có thêm SoTay, CongThuc).
 - 04/12/2026 — Claude Code: sửa thẳng trong Sheet kho 28 câu lỗi định dạng (27 Phần III + 2 Phần II của danh sách 18/11, thêm L11C1B03-P3-00636); còn 2 câu Phần I (L12C2B11-P1-02480, L12C1B01-P1-07951) cần giáo viên chép phương án từ đề gốc. Giáo viên đồng ý làm tính năng Soát câu (Pha 8, mục 5); đặc tả chờ duyệt.
 - 04/12/2026 — Claude Code: giáo viên duyệt đặc tả Pha 8 (Soát câu), chốt 4 câu hỏi mở theo đề xuất; bắt đầu làm Pha 8 (Code.gs 1.9.0).
+- 04/12/2026 — Claude Code: giáo viên chọn làm 4 gợi ý từ bản tham khảo 5 web luyện đề khác (`docs/THAM-KHAO-WEB-KHAC.md`): đếm số lần rời trang khi làm bài, trộn phương án A–D, giấy nháp + máy tính, số bạn đã làm đề; ghi ở mục 5 và mục 8 (Pha 9 — Phòng thi).
 - 04/12/2026 — Claude Code: Pha 8 (Soát câu) qua soát code + kiểm thử vòng 2 (ĐẠT); làm rõ đặc tả: nhóm Kết quả bất thường bỏ lượt bỏ trống, mỗi học sinh chỉ tính lượt đầu. Code.gs 1.9.0 để giáo viên dán sau khi gộp (LƯU Ý: Pha 9 trên nhánh khác cũng dùng số 1.9.0; pha gộp sau phải nâng lên 1.10.0). Để pha sau: chỉ mục kho vượt 2 MB khi kho gần đủ đáp án; khóa báo lỗi câu gõ tay theo Mã đề#STT.
+- 04/12/2026 — Claude Code: Pha 9 (Phòng thi, Code.gs 1.9.0) qua soát code vòng 2 và kiểm thử độc lập (TC-9.1–9.14 ĐẠT) trên nhánh `claude/affectionate-wozniak-1d25ss`; chờ giáo viên duyệt, gộp `main` rồi dán Code.gs 1.9.0. Sửa đặc tả: màn hình điện thoại mỗi lúc mở một khung (nháp hoặc máy tính).
+- 08/12/2026 — Claude Code: gộp Pha 8 (Soát câu) và Pha 9 (Phòng thi) vào một nhánh, sửa chỗ xung đột, nâng Code.gs lên **1.10.0** (gồm cả hai pha; bản 1.9.0 chưa từng lên máy chủ thật); chạy lại toàn bộ kiểm thử. Giáo viên dán Code.gs 1.10.0 một lần.

@@ -475,7 +475,7 @@ async function runCompat(browser, ver, port, env) {
 (async () => {
   const browser = await chromium.launch();
   try {
-    if (MODE === 'new' || MODE === 'all') { console.log('\n== Máy chủ mới (1.9.0) =='); await runNew(browser); }
+    if (MODE === 'new' || MODE === 'all') { console.log('\n== Máy chủ mới (1.10.0) =='); await runNew(browser); }
     if (MODE === 'compat' || MODE === 'all') {
       console.log('\n== Máy chủ 1.0.0 =='); await runCompat(browser, '1.0.0', PORT_OLD);
       console.log('\n== Máy chủ 1.8.0 (có kho) =='); await runCompat(browser, '1.8.0', PORT_180, { COMPAT_BANK: '1' });

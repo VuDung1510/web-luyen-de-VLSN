@@ -66,7 +66,7 @@ Danh sách từng bước có ô đánh dấu: [`docs/VIEC-GIAO-VIEN.md`](docs/V
 2. Mở **Tiện ích mở rộng → Apps Script**, mở file .gs đang có code (`Code.gs` hoặc `Mã.gs`), xóa hết nội dung cũ, dán **toàn bộ** `apps-script/Code.gs` mới, bấm 💾 **Lưu**.
 3. Chạy hàm **`setup`** một lần. Dữ liệu cũ giữ nguyên; `setup` chỉ **thêm** trang tính, cột và dòng cài đặt còn thiếu. Chạy lại nhiều lần cũng không trùng. Nếu Google hỏi quyền mới (đọc file khác, Drive): **Nâng cao → Đi tới … (không an toàn) → Cho phép**.
 4. **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai.** URL giữ nguyên, không sửa `config.js`. Quên chọn "Phiên bản mới" thì học sinh vẫn dùng máy chủ cũ.
-5. Chạy hàm **`kiemTraSauTrienKhai`** (chỉ gửi nhật ký của hàm này, không gửi nhật ký `setup`), rồi mở trang quản trị → **Cài đặt** → khung **Dữ liệu** (cuối trang): dòng "Phiên bản máy chủ" phải là số mới (hiện là **1.9.0**; máy chủ thật đang là 1.8.0). Trang đang mở từ trước: bấm F5 một lần là web nhận máy chủ mới.
+5. Chạy hàm **`kiemTraSauTrienKhai`** (chỉ gửi nhật ký của hàm này, không gửi nhật ký `setup`), rồi mở trang quản trị → **Cài đặt** → khung **Dữ liệu** (cuối trang): dòng "Phiên bản máy chủ" phải là số mới (hiện là **1.10.0**; máy chủ thật đang là 1.8.0). Trang đang mở từ trước: bấm F5 một lần là web nhận máy chủ mới.
 6. Hỏng thì quay về: **Triển khai → Quản lý các bản triển khai → ✏ → Phiên bản:** chọn số phiên bản cũ → **Triển khai**. Giao diện web vẫn chạy được với máy chủ cũ (tự ẩn nút cần máy chủ mới).
 
 ### Bước 2. Nối trang web với máy chủ
@@ -202,7 +202,7 @@ Sửa kho (thêm đáp án, thêm câu) xong thì bấm **↻ Đọc lại kho**
 6. **Đề khắc phục** (cần cả Sổ tay và Luyện tập đang bật): *Ôn trước giờ kiểm tra* (5 câu, 7 phút, nhắm lỗi nặng nhất), *Đề khắc phục* (10 câu, 15 phút), *Ôn lỗi này* (5 câu cho một loại lỗi). Đề gồm câu em từng sai làm lại được (đề đã công bố lời giải) và câu tương tự cùng bài trong pool luyện tập. Làm đúng thì câu sai trong sổ tay chuyển vàng, rồi xanh; trang kết quả báo câu nào vừa đổi màu. Bài ghi vào `KetQuaLuyenTap` (cột Kiểu ghi là đề khắc phục), không tính bảng xếp hạng.
 7. **Cài đặt → Mục Sổ tay cho học sinh** (`BAT_SO_TAY`): mặc định Bật. Trang tính `CongThuc` do giáo viên nhập dần.
 
-### Soát câu hỏi (cần máy chủ 1.9.0)
+### Soát câu hỏi (cần máy chủ 1.10.0)
 
 Tab **Soát câu** gom các câu nên xem lại, chia 5 nhóm (mỗi nhóm có số câu trên nút):
 - **Bị web loại**: câu trong kho mà web không dùng được (chưa có đáp án, đáp án sai định dạng, thiếu phương án, không rõ dạng, thiếu nội dung), kèm lý do. Câu tự luận (Phần IV) không tính là lỗi.

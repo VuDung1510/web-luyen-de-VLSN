@@ -73,6 +73,7 @@ Gộp vào `main` ngày 19/11/2026. Soát code vòng 2 ĐẠT; kiểm thử vòn
 | 7a — Sổ tay tự động | Xong 26/11 (soát + kiểm thử vòng 2 ĐẠT), đã gộp `main` (PR #2). Báo cáo `docs/bao-cao/pha-7a*.md` |
 | 7b — Phân loại, ghi chú, công cụ, lời nhắc | Xong 27/11: soát + kiểm thử vòng 3 ĐẠT. Đã gộp `main` cùng 7a (PR #2). Báo cáo `docs/bao-cao/pha-7b*.md` |
 | 7c — Đề khắc phục | Xong 27/11: soát + kiểm thử vòng 2 ĐẠT. Đã gộp `main` (PR #3). Giáo viên dán Code.gs 1.8.0 lên máy chủ thật ngày 02/12/2026. Báo cáo `docs/bao-cao/pha-7c*.md` |
-| 8 — Soát câu hỏi | Xong 04/12/2026: soát + kiểm thử vòng 2 ĐẠT. Code.gs 1.9.0 chờ giáo viên dán sau khi gộp. Để pha sau: K-3 (chỉ mục kho > 2 MB khi kho gần đủ đáp án), K-4 (khóa báo lỗi câu gõ tay). Báo cáo `docs/bao-cao/pha-8*.md` |
+| 8 — Soát câu hỏi | Xong 04/12/2026: soát + kiểm thử vòng 2 ĐẠT. Gộp cùng Pha 9 ngày 08/12/2026 thành Code.gs 1.10.0, chờ giáo viên dán. Để pha sau: K-3 (chỉ mục kho > 2 MB khi kho gần đủ đáp án), K-4 (khóa báo lỗi câu gõ tay). Báo cáo `docs/bao-cao/pha-8*.md` |
+| 9 — Phòng thi | Xong 04/12/2026: soát code vòng 2 + kiểm thử TC-9.1–9.14 ĐẠT. Gộp cùng Pha 8 ngày 08/12/2026 thành Code.gs 1.10.0, chờ giáo viên dán. Báo cáo `docs/bao-cao/pha-9.md` |
 
 Máy chủ thật: **1.5.0** từ 21/11/2026 (phiên bản triển khai trước: 2); **1.8.0** từ 02/12/2026 (Sổ tay + đề khắc phục). Việc còn lại: nhóm C, D trong `docs/VIEC-GIAO-VIEN.md`. Bài kiểm thử "Tạo đề" chập chờn của Pha 2 đã xác định là lỗi của test và đã sửa.

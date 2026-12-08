@@ -110,6 +110,17 @@ t('giáo viên: đăng nhập mật khẩu, tạo đề, thêm học sinh', () =
   assert.strictEqual(imp.skipped.length, 2);
   const sts = ok(g.call('adminListStudents', { token: tTok }));
   assert.strictEqual(sts.find(s => s.hoTen === 'Nguyễn Văn An').pin, '0503');
+  // Trùng trong cùng một lần nhập, và họ tên khác hoa/thường với học sinh đã có → đều bỏ qua
+  const imp2 = ok(g.call('adminImportStudents', { token: tTok, rows: [
+    { hoTen: 'Lê Văn Cường', lop: '12a3', ngaySinh: '1/2/2008' },
+    { hoTen: 'lê văn cường', lop: '12A3', ngaySinh: '01/02/2008' },
+    { hoTen: 'TRẦN THỊ BÌNH', lop: '12A2', ngaySinh: '20/11/2008' }
+  ] }));
+  assert.strictEqual(imp2.added, 1);
+  assert.strictEqual(imp2.skipped.length, 2);
+  const cuong = ok(g.call('adminListStudents', { token: tTok })).find(s => s.hoTen === 'Lê Văn Cường');
+  assert.strictEqual(cuong.lop, '12A3');
+  ok(g.call('adminDeleteStudent', { token: tTok, id: cuong.id })); // trả lại danh sách như cũ cho các phép thử sau
   assert.strictEqual(sts.find(s => s.hoTen === 'Trần Thị Bình').pin, '2011');
   // Học sinh không gọi được API giáo viên
   assert(/AUTH/.test(g.call('adminListStudents', { token: stTok }).error));

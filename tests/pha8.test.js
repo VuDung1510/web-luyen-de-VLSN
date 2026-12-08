@@ -1,6 +1,7 @@
 // Test Pha 8 (người làm) — Soát câu hỏi, phần máy chủ. node tests/pha8.test.js
 // Kho giả tự soạn (tests/fixtures/kho-gia.js → reviewRows), câu nhập tay tự soạn — không chứa nội dung kho/đề thật.
 const assert = require('assert');
+const { APP_VERSION: CUR_VERSION } = require('./version');
 const { createContext } = require('./gas-shim');
 const K = require('./fixtures/kho-gia');
 
@@ -47,10 +48,10 @@ const loiOf = (g, r) => g.bankToQuestion_(Object.fromEntries(Object.keys(g.BANK_
 
 console.log('Soát câu (Pha 8) — máy chủ:');
 
-t('APP_VERSION 1.9.0; features có review, reportQ; setup tạo SoatCau, BaoLoiCau và 2 dòng CaiDat (chạy lại an toàn)', () => {
+t('APP_VERSION hiện hành; features có review, reportQ; setup tạo SoatCau, BaoLoiCau và 2 dòng CaiDat (chạy lại an toàn)', () => {
   const w = world();
   const p = ok(w.g.call('publicConfig'));
-  assert.strictEqual(p.version, '1.9.0');
+  assert.strictEqual(p.version, CUR_VERSION);
   assert.ok(p.features.includes('review') && p.features.includes('reportQ'));
   assert.strictEqual(p.baoLoi, true, 'CHO_BAO_LOI mặc định CO');
   assert.deepStrictEqual(w.g._sheets.SoatCau._data()[0], ['Mã câu', 'Chữ ký', 'Trạng thái', 'Ghi chú', 'Người soát', 'Cập nhật']);

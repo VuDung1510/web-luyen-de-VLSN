@@ -1,17 +1,25 @@
 # Việc giáo viên cần làm
 
-## Pha 8 — Soát câu hỏi: dán Code.gs 1.9.0, sau khi Pha 8 đã gộp vào `main` — CHƯA LÀM
+## Pha 8 + Pha 9 — Soát câu hỏi và Phòng thi: dán Code.gs 1.10.0 MỘT LẦN, sau khi cả hai đã gộp vào `main` — CHƯA LÀM
 
-Pha 8 thêm tab **Soát câu** trong trang quản trị (danh sách câu nên xem lại) và liên kết **Báo lỗi câu này** cho học sinh ở trang xem đáp án. Web vẫn **không bao giờ sửa file kho**: thầy sửa câu trong Sheet kho như trước. Trong lúc chưa dán code, trang web vẫn chạy bình thường, tab Soát câu và liên kết Báo lỗi tự ẩn.
+Pha 8 và Pha 9 làm song song, cùng đặt số 1.9.0; ngày 08/12/2026 đã gộp chung thành **Code.gs 1.10.0** (bản 1.9.0 không dùng nữa). Thầy chỉ dán **một lần**.
+
+- **Pha 8 — Soát câu:** tab **Soát câu** trong trang quản trị (danh sách câu nên xem lại) và liên kết **Báo lỗi câu này** cho học sinh ở trang xem đáp án. Web vẫn **không bao giờ sửa file kho**: thầy sửa câu trong Sheet kho như trước.
+- **Pha 9 — Phòng thi:** đếm số lần rời trang khi làm đề thi, tùy chọn **Trộn phương án A–D**, giấy nháp + máy tính, dòng "N bạn đã làm đề này".
+
+Trước khi dán: trang web vẫn chạy bình thường. Giấy nháp và máy tính đã dùng được ngay. Tab Soát câu, liên kết Báo lỗi, ô "Trộn phương án" và dòng "N bạn đã làm" tự ẩn; số lần rời trang chưa được lưu.
 - ☐ Sao lưu Google Sheet "web luyện đề" (**Tệp → Tạo bản sao**, đặt tên có ngày), ghi số phiên bản triển khai đang dùng (**Triển khai → Quản lý các bản triển khai**, dòng "Phiên bản") để quay về nếu cần.
-- ☐ **Tiện ích mở rộng → Apps Script**, Ctrl+A xóa code cũ, dán `apps-script/Code.gs` của nhánh `main` (nút **Copy raw file** trên GitHub), bấm 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `var APP_VERSION = '1.9.0';` (ở khoảng dòng 21, sau khối chú thích đầu file).
-- ☐ Chọn hàm **`setup`** → ▶ **Chạy**. Google sẽ không hỏi quyền mới. Quay lại Google Sheet: có thêm trang tính `SoatCau` (trạng thái soát của từng câu) và `BaoLoiCau` (học sinh báo lỗi) — tổng cộng 11 trang tính của web — và 2 dòng mới cuối `CaiDat`: `TU_KHOA_CAN_SOAT` (các cụm chữ cần soát trong lời giải, cách nhau dấu `;`) và `CHO_BAO_LOI` = `CO`.
+- ☐ **Tiện ích mở rộng → Apps Script**, Ctrl+A xóa code cũ, dán `apps-script/Code.gs` của nhánh `main` (nút **Copy raw file** trên GitHub), bấm 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `var APP_VERSION = '1.10.0';` (ở khoảng dòng 24, sau khối chú thích đầu file).
+- ☐ Chọn hàm **`setup`** → ▶ **Chạy**. Google sẽ không hỏi quyền mới. Quay lại Google Sheet, kiểm tra (dữ liệu cũ giữ nguyên):
+  - có thêm trang tính `SoatCau` (trạng thái soát của từng câu) và `BaoLoiCau` (học sinh báo lỗi) — tổng cộng 11 trang tính của web;
+  - 2 dòng mới cuối `CaiDat`: `TU_KHOA_CAN_SOAT` (các cụm chữ cần soát trong lời giải, cách nhau dấu `;`) và `CHO_BAO_LOI` = `CO`;
+  - trang `DeThi` có thêm cột cuối **"Trộn phương án"**; trang `KetQua` có thêm 2 cột cuối **"Số lần rời trang"**, **"Giây rời trang"**.
 - ☐ **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai** (URL giữ nguyên).
 - ☐ Chạy **`kiemTraSauTrienKhai`**: không có dòng ❌; có dòng "Soát câu (Pha 8) … học sinh báo lỗi câu: đang BẬT".
-- ☐ Trang quản trị (F5 một lần) → **Cài đặt** → khung **Dữ liệu**: "Phiên bản máy chủ" là **1.9.0**.
-- ☐ Bấm tab **Soát câu** trên thanh menu: thấy 5 nhóm (Bị web loại, Nghi trùng, Kết quả bất thường, Ghi chú cần kiểm tra, Học sinh báo lỗi) kèm số câu. Lần đầu mở có thể chờ vài giây (web đọc kho). Nhóm "Ghi chú cần kiểm tra" đọc lời giải trong kho theo từng lượt, kho lớn thì hiện "Đang đọc … %" rồi tự đọc tiếp.
+- ☐ Trang quản trị (F5 một lần) → **Cài đặt** → khung **Dữ liệu**: "Phiên bản máy chủ" là **1.10.0**. Thấy 2 ô mới **Học sinh được bấm "Báo lỗi câu này"** (Bật) và **Soát câu: cụm chữ cần giáo viên kiểm tra**. Muốn tắt nút Báo lỗi của học sinh thì chọn Tắt rồi **Lưu cài đặt**.
+- ☐ Thử Soát câu: bấm tab **Soát câu** trên thanh menu, thấy 5 nhóm (Bị web loại, Nghi trùng, Kết quả bất thường, Ghi chú cần kiểm tra, Học sinh báo lỗi) kèm số câu. Lần đầu mở có thể chờ vài giây (web đọc kho). Nhóm "Ghi chú cần kiểm tra" đọc lời giải trong kho theo từng lượt, kho lớn thì hiện "Đang đọc … %" rồi tự đọc tiếp.
+- ☐ Thử Phòng thi: mở một đề trong trang quản trị, thấy ô **"Trộn phương án A–D (Phần I)"**. Đăng nhập Học Sinh Mẫu, làm thử một đề, chuyển sang tab khác rồi quay lại (thấy lời nhắc), nộp bài. Ở tab **Kết quả** của trang quản trị thấy nhãn "Rời trang 1 lần".
 - ☐ (Không bắt buộc) Trong Sheet kho, thầy hoặc Cowork "Kho đề" có thể thêm cột **`Ghi chú phân loại`** (đúng tên này, ở cuối bảng): ô nào có cụm chữ trong `TU_KHOA_CAN_SOAT` thì câu vào nhóm "Ghi chú cần kiểm tra". Không thêm cũng không sao.
-- ☐ Trang quản trị → **Cài đặt**: thấy 2 ô mới **Học sinh được bấm "Báo lỗi câu này"** (Bật) và **Soát câu: cụm chữ cần giáo viên kiểm tra**. Muốn tắt nút Báo lỗi của học sinh thì chọn Tắt rồi **Lưu cài đặt**.
 
 ---
 
