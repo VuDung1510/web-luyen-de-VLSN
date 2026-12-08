@@ -9,6 +9,9 @@
 //   CACHE_MS=20          chi phí giả mỗi lần gọi CacheService (gas-shim).
 //   BANK=0               không gắn kho câu hỏi giả (mặc định: máy chủ mới có kho giả tests/fixtures/kho-gia.js,
 //                        KHO_CAU_HOI_ID đã điền sẵn; BANK_ROWS=3000 dùng kho lớn tự sinh thay cho kho chuẩn).
+//   COMPAT_BANK=1        (kiểm thử Pha 8) gắn kho giả cả khi SERVER_COMPAT (vd 1.8.0 đã có Ngân hàng).
+//   SETTINGS_JSON='{…}'  (kiểm thử Pha 8) ghi thẳng các khóa vào CaiDat (vd CHO_BAO_LOI=KHONG).
+//   KHO_SOAT=1           (Pha 8) kho giả có thêm các hàng cho tab Soát câu (đủ 5 lý do loại, cặp nghi trùng, ghi chú cần kiểm tra).
 //   MAKE_COPY_MS=1000    chi phí giả (đồng hồ giả) mỗi lần chép hình từ kho.
 //   PRACTICE=0           (Pha 4) để CHO_LUYEN_TAP=KHONG (mặc định máy chủ mới: CO).
 //   PRACTICE_POOL=0      (Pha 4) không đưa sẵn câu kho giả vào pool luyện tập (mặc định: đưa mọi câu dùng được).
@@ -33,9 +36,10 @@ const g = createContext({ quiet: true, codePath, makeCopyMs: +process.env.MAKE_C
 g._props.SECRET = process.env.DEV_SECRET || 'dev-server-khoa-ky-gia-' + PORT;
 g.setup();
 let kho = null;
-if (!COMPAT && process.env.BANK !== '0') {
+if ((!COMPAT || process.env.COMPAT_BANK === '1') && process.env.BANK !== '0') {
   const K = require('./fixtures/kho-gia');
-  kho = K.install(g, process.env.BANK_ROWS ? { rows: K.bigRows(+process.env.BANK_ROWS, { hinh: true }), missingImages: 0 } : {});
+  kho = K.install(g, process.env.BANK_ROWS ? { rows: K.bigRows(+process.env.BANK_ROWS, { hinh: true }), missingImages: 0 }
+    : process.env.KHO_SOAT === '1' ? { rows: K.reviewRows().rows } : {});
 }
 if (!COMPAT) {
   // Pha 4: bật luyện tập và đưa sẵn câu kho giả vào pool (giáo viên làm việc này ở tab Ngân hàng)
@@ -58,6 +62,8 @@ if (process.env.CONG_THUC && g._sheets.CongThuc) {
   const d = g._sheets.CongThuc._data();
   JSON.parse(process.env.CONG_THUC).forEach((o) => d.push(d[0].map((h) => (o[h] != null ? o[h] : ''))));
 }
+// SETTINGS_JSON='{"CHO_BAO_LOI":"KHONG"}' (kiểm thử Pha 8): ghi thẳng vào CaiDat như giáo viên sửa tay trên Sheet.
+if (process.env.SETTINGS_JSON) require('./fixtures/kho-gia').setSetting(g, JSON.parse(process.env.SETTINGS_JSON));
 const adminPw = g._sheets.CaiDat._data().find((r) => r[0] === 'MAT_KHAU_QUAN_TRI')[1];
 let actions = {};
 

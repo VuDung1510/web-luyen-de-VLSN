@@ -3,6 +3,7 @@
 //   NODE_PATH=$(npm root -g) LIBS_DIR=... node tests/pha6-kiem-thu.e2e.js
 // Biến môi trường: PORT_NEW (8790), PORT_OLD (8791), LATENCY_MS (150), SHOTS (docs/bao-cao/anh/pha-6; ảnh kt-*.png)
 const { chromium } = require('playwright');
+const { APP_VERSION: CUR_VERSION } = require('./version');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -109,13 +110,13 @@ async function runNew(browser) {
     await routeCdn(ad); watchErrors(ad, 'admin');
     const dialogs = []; ad.on('dialog', (d) => { dialogs.push(d.message()); d.accept(); });
 
-    // ---- A6: Cài đặt → khung Dữ liệu (cuối trang): "Phiên bản máy chủ" = 1.5.0 ----
+    // ---- A6: Cài đặt → khung Dữ liệu (cuối trang): "Phiên bản máy chủ" = phiên bản hiện hành ----
     await adminLogin(ad, srv.base, srv.pw);
     await gotoSettings(ad, srv.base);
     const t = await mainText(ad);
     const dataIdx = t.lastIndexOf('Dữ liệu');
     const tail = dataIdx >= 0 ? t.slice(dataIdx) : '';
-    ok('A6 Cài đặt → khung "Dữ liệu" ở cuối trang có "Phiên bản máy chủ 1.5.0"', dataIdx > t.length / 2 && /Phiên bản máy chủ\s*1\.5\.0/.test(tail), tail.replace(/\s+/g, ' ').slice(0, 160));
+    ok('A6 Cài đặt → khung "Dữ liệu" ở cuối trang có "Phiên bản máy chủ ' + CUR_VERSION + '"', dataIdx > t.length / 2 && tail.replace(/\s+/g, ' ').indexOf('Phiên bản máy chủ ' + CUR_VERSION) >= 0, tail.replace(/\s+/g, ' ').slice(0, 160));
     const card = await ad.$('xpath=//main//*[contains(normalize-space(.),"Phiên bản máy chủ")][not(.//*[contains(normalize-space(.),"Phiên bản máy chủ")])]/ancestor::*[contains(@class,"card")][1]');
     if (card) { await card.scrollIntoViewIfNeeded(); await card.screenshot({ path: path.join(SHOTS, 'kt-01-cai-dat-du-lieu-1.5.0.png') }); }
     // ---- A4 (làm ở trang quản trị): ô kho / thư mục hình / luyện tập / đề nhanh ----

@@ -1,7 +1,7 @@
 # Tổng quan dự án — Web luyện đề VLSN
 
 Bản tóm tắt cho **người cộng tác mới** (và Claude của họ). Đọc file này sau `CLAUDE.md`; chi tiết nằm ở các tài liệu liệt kê ở mục 5.
-Cập nhật: 04/12/2026. Trạng thái: đã xong Pha 0–7, trang thật đang chạy, máy chủ Code.gs **1.8.0** (dán 02/12/2026).
+Cập nhật: 08/12/2026. Trạng thái: đã xong Pha 0–9, trang thật đang chạy, máy chủ Code.gs **1.8.0** (dán 02/12/2026). Pha 8 (Soát câu) và Pha 9 (Phòng thi) đã làm xong, gộp chung thành Code.gs **1.10.0**, giáo viên chưa dán.
 
 ## 1. Dự án là gì
 
@@ -16,16 +16,20 @@ Web luyện đề Vật lý THPT của hệ thống **Vật Lý Siêu Nhẩm (VL
 - Đăng nhập bằng PIN (mặc định ngày + tháng sinh) hoặc Google. Sai 5 lần thì bị khóa 10 phút. Học sinh tự đổi được PIN.
 - Đặt **mục tiêu điểm** trước khi làm bài, làm bài có tính giờ rồi nộp. Máy chủ chấm điểm, sau đó học sinh xem điểm (thang 10), **nhận xét tự động** (theo phần, mức độ, chủ đề, thời gian, tiến bộ), đáp án và lời giải.
 - Chưa đạt mục tiêu thì web động viên và gợi ý **đề tương tự**.
+- **Báo lỗi câu này** (Pha 8, máy chủ 1.10.0) ở trang xem đáp án: tối đa 10 lần/ngày/em, giáo viên tắt được bằng `CHO_BAO_LOI`.
 - Xem **lịch sử**, **thống kê theo chủ đề**, **bảng xếp hạng**.
 - **Luyện tập** (khi giáo viên bật): tự tạo đề theo bài, luyện lại câu đã sai, đề nhanh 10 phút. Kết quả luyện tập không tính vào bảng xếp hạng.
 - **Sổ tay** (Pha 7, máy chủ 1.8.0; đã lên trang thật 02/12/2026): mọi câu đã sai, phân loại lỗi ("Sai ngoo" / "Hổng kiến thức"), màu đỏ–vàng–xanh theo mức đã khắc phục. Có **đề khắc phục** tạo từ chính câu đã sai (cần bật Luyện tập và pool có câu). Đặc tả `docs/spec/pha-7-so-tay.md`, trang mẫu `docs/spec/mau-so-tay.html`.
 
+- **Phòng thi** (Pha 9, máy chủ 1.10.0, chờ giáo viên dán): khi làm bài có **giấy nháp** và **máy tính bỏ túi** (`assets/js/exam-tools.js`); web **đếm số lần rời trang** khi làm đề thi (giáo viên xem, không trừ điểm); thẻ đề hiện **"N bạn đã làm"**. Đặc tả `docs/spec/pha-9-phong-thi.md`.
+
 **Giáo viên** (`admin.html`, `assets/js/admin.js`)
 - Quản lý học sinh: thêm từng em, dán danh sách từ Excel, đặt lại PIN, in phiếu đăng nhập, khóa tài khoản.
 - Soạn đề bằng nhiều cách: gõ tay; dán văn bản hoặc bảng từ Word/Excel (`importer.js`); **tải file `.docx`/`.xlsx`** (`docx-reader.js`, công thức Equation được đổi sang LaTeX); lấy câu từ **Ngân hàng** (lọc, giỏ câu, ma trận 1 chạm 18–4–6, lấy nguyên đề gốc).
-- Tùy chọn đề: thời gian, lớp, giờ mở/đóng, số lần làm, trộn câu, thời điểm hiện lời giải.
-- Kết quả: lọc, thống kê từng đề (phổ điểm, tỉ lệ đúng từng câu), bảng điểm theo lớp, xuất CSV, tùy chọn gửi email khi có bài nộp.
+- Tùy chọn đề: thời gian, lớp, giờ mở/đóng, số lần làm, trộn câu, **trộn phương án A–D** (Pha 9), thời điểm hiện lời giải.
+- Kết quả: lọc, thống kê từng đề (phổ điểm, tỉ lệ đúng từng câu), số lần học sinh rời trang (Pha 9), bảng điểm theo lớp, xuất CSV, tùy chọn gửi email khi có bài nộp.
 - Quản lý **Pool luyện tập** (bật/tắt từng câu) và **Cài đặt** (lưu ở trang tính `CaiDat`).
+- **Soát câu** (Pha 8, máy chủ 1.10.0): danh sách câu nên xem lại, 5 nhóm — bị web loại, nghi trùng, kết quả bất thường, ghi chú cần kiểm tra trong lời giải, học sinh báo lỗi. Đánh dấu Đã soát / Cần sửa; nút mở đúng hàng trong Sheet kho (web vẫn không sửa kho). Ngân hàng tìm được cả câu bị loại. Đặc tả `docs/spec/pha-8-soat-cau.md`.
 
 **Cách chấm:** Phần I 0,25 điểm/câu. Phần II đúng 1/2/3/4 ý được 0,1/0,25/0,5/1 điểm. Phần III 0,25 điểm/câu (chấp nhận dấu phẩy, sai số, nhiều đáp án cách nhau bằng `|`). Phần IV (tự luận) chưa chấm.
 
@@ -36,8 +40,8 @@ Trình duyệt ──► GitHub Pages (index.html, admin.html, assets/) ──�
 ```
 
 - **Đáp án chỉ nằm trong Google Sheet.** Máy chủ chấm điểm; trình duyệt không nhận đáp án trước khi nộp.
-- Sheet **"web luyện đề"** có 9 trang tính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap`, `KetQuaLuyenTap`, `SoTay`, `CongThuc`. Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
-- **Ngân hàng câu hỏi** là một Sheet riêng, "KHO CÂU HỎI VẬT LÝ", kèm thư mục hình "02. HÌNH VẼ". Máy chủ chỉ đọc kho khi giáo viên tạo đề, rồi chép câu sang `CauHoi`. Kho do dự án Cowork "Kho đề" nhập và gắn nhãn.
+- Sheet **"web luyện đề"** có 9 trang tính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap`, `KetQuaLuyenTap`, `SoTay`, `CongThuc` (máy chủ 1.10.0 thêm `SoatCau`, `BaoLoiCau` → 11 trang tính). Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
+- **Ngân hàng câu hỏi** là một Sheet riêng, "KHO CÂU HỎI VẬT LÝ", kèm thư mục hình "02. HÌNH VẼ". Máy chủ chỉ đọc kho (khi tạo đề, khi soát câu), rồi chép câu sang `CauHoi`; không bao giờ ghi vào kho. Kho do dự án Cowork "Kho đề" nhập và gắn nhãn.
 - Máy chủ nhớ tạm dữ liệu 60 giây; sửa thẳng trên Sheet thì web thấy chậm nhất sau 60 giây.
 - `assets/js/config.js` chứa URL máy chủ. `common.js` gồm hàm dùng chung: gọi máy chủ, hiển thị công thức KaTeX.
 - Giao diện: màu chủ đạo xanh **#1D6B3E**, logo `assets/img/logo-vlsn.png` (thay file là đổi logo), phông Montserrat, có chế độ tối.
@@ -62,6 +66,7 @@ Trình duyệt ──► GitHub Pages (index.html, admin.html, assets/) ──�
 | `docs/QUYET-DINH.md` | Bản chép các quyết định đã chốt (bản đúng nằm trên Drive) |
 | `docs/BAN-GIAO.md` | Lịch sử các pha, môi trường kiểm thử, các lỗi đã gặp |
 | `docs/VIEC-GIAO-VIEN.md` | Việc giáo viên tự làm: dán Code.gs, triển khai, nhóm C/D còn lại |
+| `docs/THAM-KHAO-WEB-KHAC.md` | Tham khảo 5 web luyện đề khác (tính năng, giao diện, gợi ý) |
 | `docs/spec/` | Đặc tả và tiêu chí nghiệm thu từng pha (`00-quy-trinh.md` là quy trình) |
 | `docs/bao-cao/` | Báo cáo làm / soát / kiểm thử từng pha, kèm ảnh |
 | `tests/` | Kiểm thử tự động, máy chủ giả (`dev-server.js`, `gas-shim.js`), kho giả (`fixtures/`) |

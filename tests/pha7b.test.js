@@ -1,6 +1,7 @@
 // Test Pha 7b (người làm) — Sổ tay: học sinh tự phân loại, ghi chú, lời nhắc, thời gian từng phần. node tests/pha7b.test.js
 // Câu hỏi tự soạn, không chứa nội dung kho/đề thật.
 const assert = require('assert');
+const { APP_VERSION: CUR_VERSION } = require('./version');
 const { createContext } = require('./gas-shim');
 
 let passed = 0, failed = 0;
@@ -44,9 +45,9 @@ const soTay = (w) => w.g._sheets.SoTay ? w.g._sheets.SoTay._data().slice(1) : []
 
 console.log('Sổ tay — Pha 7b (máy chủ):');
 
-t('APP_VERSION 1.8.0; notebook trả từ khóa (TU_KHOA_DOC_SAI) và lời nhắc', () => {
+t('APP_VERSION hiện hành; notebook trả từ khóa (TU_KHOA_DOC_SAI) và lời nhắc', () => {
   const w = world();
-  assert.strictEqual(ok(w.g.call('publicConfig')).version, '1.8.0');
+  assert.strictEqual(ok(w.g.call('publicConfig')).version, CUR_VERSION);
   const nb = w.nb();
   assert.ok(nb.tuKhoa.includes('làm tròn') && nb.tuKhoa.includes('ít nhất') && nb.tuKhoa.includes('lấy g ='), JSON.stringify(nb.tuKhoa));
   assert.deepStrictEqual(plain(nb.nhacNho), []);

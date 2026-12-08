@@ -4,6 +4,7 @@
 // Chỉ dùng hạ tầng test (gas-shim, fixtures/Code-1.0.0.gs, fixtures/kho-gia.js) và tài liệu (README, docs/VIEC-GIAO-VIEN.md).
 // Dữ liệu tự soạn; mật khẩu / PIN trong file này là giá trị GIẢ chỉ dùng trên máy chủ giả.
 const fs = require('fs');
+const { APP_VERSION: CUR_VERSION } = require('./version');
 const path = require('path');
 const { execSync, spawnSync } = require('child_process');
 const { createContext } = require('./gas-shim');
@@ -12,9 +13,9 @@ const K = require('./fixtures/kho-gia');
 const ROOT = path.join(__dirname, '..');
 const OLD_CODE = path.join(__dirname, 'fixtures', 'Code-1.0.0.gs');
 const OUT = process.env.OUT || '';
-const VERSION = '1.8.0'; // Pha 7c: máy chủ lên 1.8.0
+const VERSION = CUR_VERSION;
 const FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook'];
-const NEW_SHEETS = ['LuyenTap', 'KetQuaLuyenTap', 'SoTay', 'CongThuc'];
+const NEW_SHEETS = ['LuyenTap', 'KetQuaLuyenTap', 'SoTay', 'CongThuc', 'SoatCau', 'BaoLoiCau']; // Pha 8: thêm SoatCau, BaoLoiCau
 const FAKE_PW = 'MkGiaPha6-73915';      // mật khẩu GIẢ đặt vào CaiDat để dò trong nhật ký
 const FAKE_PIN = '4826';                 // PIN riêng GIẢ của một học sinh giả
 const KHO_ID = 'KHOGIAkiemthuPha6xxxxxxxxxxxxxxxxxxxxxxxx'; // id GIẢ dài như id thật (không bắt đầu bằng 1)
@@ -233,8 +234,10 @@ const after = snapshot(M);
   ok('6.3', `so TỪNG ô cũ trước/sau: ${cells} ô, 0 ô đổi`, diffs.length === 0, diffs.slice(0, 10));
   const rowsChanged = Object.keys(before).filter((n) => n !== 'CaiDat' && growth[n].hang[0] !== growth[n].hang[1]);
   ok('6.3', 'không thêm/bớt hàng ở trang dữ liệu (không gieo lại HS/đề mẫu)', rowsChanged.length === 0, rowsChanged.map((n) => n + ' ' + growth[n].hang.join('→')));
-  ok('6.3', 'KetQua chỉ thêm cột "Mục tiêu" ở cuối (sau cột riêng của GV)', JSON.stringify(growth.KetQua.themCot) === JSON.stringify(['Mục tiêu']), growth.KetQua.themCot);
-  ok('6.3', 'HocSinh/DeThi/CaiDat/"Bảng điểm tay" không thêm cột', ['HocSinh', 'DeThi', 'CaiDat', 'Bảng điểm tay'].every((n) => growth[n].themCot.length === 0), ['HocSinh', 'DeThi', 'CaiDat'].map((n) => n + ':' + growth[n].themCot.join('|')));
+  // Pha 9: KetQua thêm 2 cột rời trang, DeThi thêm "Trộn phương án" — vẫn chỉ thêm ở cuối
+  ok('6.3', 'KetQua chỉ thêm cột "Mục tiêu" (+ 2 cột rời trang Pha 9) ở cuối (sau cột riêng của GV)', JSON.stringify(growth.KetQua.themCot) === JSON.stringify(['Mục tiêu', 'Số lần rời trang', 'Giây rời trang']), growth.KetQua.themCot);
+  ok('6.3', 'DeThi chỉ thêm "Trộn phương án" (Pha 9) ở cuối', JSON.stringify(growth.DeThi.themCot) === JSON.stringify(['Trộn phương án']), growth.DeThi.themCot);
+  ok('6.3', 'HocSinh/CaiDat/"Bảng điểm tay" không thêm cột', ['HocSinh', 'CaiDat', 'Bảng điểm tay'].every((n) => growth[n].themCot.length === 0), ['HocSinh', 'CaiDat'].map((n) => n + ':' + growth[n].themCot.join('|')));
   ok('6.3', 'CauHoi thêm 5 cột, cột đầu là "Mã câu kho" (theo VIEC-GIAO-VIEN A3)', growth.CauHoi.themCot.length === 5 && growth.CauHoi.themCot[0] === 'Mã câu kho', growth.CauHoi.themCot);
   const cdOld = before.CaiDat.map((r) => r[0]);
   const cdNew = after.CaiDat.slice(before.CaiDat.length).map((r) => r[0]);
@@ -454,7 +457,7 @@ console.log('\n=== TC-6.6 (phần Node) — đối chiếu tài liệu với hà
   const lineDoc = +((/khoảng dòng (\d+)/.exec(viec) || [])[1]);
   ok('6.6', 'A2 Ctrl+F "APP_VERSION": kết quả tìm ĐẦU TIÊN chính là dòng var APP_VERSION = \'' + VERSION + '\';', firstHit >= 0 && firstHit === declLine, `lần gặp đầu: dòng ${firstHit + 1}: ${code[firstHit]}`);
   ok('6.6', `A2 "khoảng dòng ${lineDoc}" khớp vị trí thật (dòng ${declLine + 1}, lệch ≤ 3), và trước đó chỉ là khối chú thích`, Math.abs(lineDoc - (declLine + 1)) <= 3 && code.slice(0, declLine).every((l) => /^\s*(\/\*\*?|\*|\*\/|\/\/|$)/.test(l)), code.slice(0, declLine).filter((l) => !/^\s*(\/\*\*?|\*|\*\/|\/\/|$)/.test(l)).slice(0, 3));
-  ok('6.6', 'VIEC-GIAO-VIEN ghi Code.gs 1.5.0', viec.includes('1.5.0') && readme.includes('1.5.0'));
+  ok('6.6', 'VIEC-GIAO-VIEN ghi Code.gs 1.5.0 (mục Pha 6), README ghi phiên bản hiện tại ' + VERSION, viec.includes('1.5.0') && readme.includes(VERSION)); // Pha 8: README chỉ còn ghi bản mới nhất
   const g = newCtx();
   ['setup', 'kiemTraSauTrienKhai'].forEach((f) => ok('6.6', `hàm "${f}" nêu trong tài liệu có trong Code.gs`, typeof g[f] === 'function'));
   // Tên trang tính trong tài liệu

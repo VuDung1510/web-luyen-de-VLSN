@@ -28,15 +28,15 @@ function row(o) {
     ? ['Phương án một $x = 1$.', 'Phương án hai.', 'Phương án ba.', 'Phương án bốn.']
     : ['Ý thứ nhất về đại lượng $p$.', 'Ý thứ hai.', 'Ý thứ ba.', 'Ý thứ tư.'])) : ['', '', '', ''];
   return [
-    ma, 'Lớp ' + lop, chuong, bai, DANG[phan], o.muc || MUC[seq % 3],
+    ma, 'Lớp ' + lop, chuong, bai, o.dang != null ? o.dang : DANG[phan], o.muc || MUC[seq % 3],
     phan === 2 ? (o.mucY != null ? o.mucY : 'a) Biết; b) Hiểu; c) Hiểu; d) Vận dụng') : '', 'Năng lực mẫu',
-    o.noiDung || `Câu hỏi mẫu số ${seq} (tự soạn): một vật có khối lượng $m = ${seq}\\ \\text{kg}$. Hãy chọn phát biểu đúng.`,
+    o.noiDung != null ? o.noiDung : `Câu hỏi mẫu số ${seq} (tự soạn): một vật có khối lượng $m = ${seq}\\ \\text{kg}$. Hãy chọn phát biểu đúng.`,
     opts[0], opts[1], opts[2], opts[3],
     o.dapAn != null ? o.dapAn : '',
     o.loiGiai != null ? o.loiGiai : 'Lời giải mẫu: áp dụng $\\frac{a}{b}$.',
     o.hinh ? `Có – ${ma}.png (02. HÌNH VẼ/Lớp ${lop})` : '',
     o.nguon || 'Nguồn mẫu A', o.loaiDe || 'Đề mẫu', '2026–2027',
-    o.viTri || `P${phan} – Câu ${o.cau || 1}`, '18/11/2026', ''
+    o.viTri || `P${phan} – Câu ${o.cau || 1}`, '18/11/2026', o.ghiChuPL || ''
   ];
 }
 
@@ -141,4 +141,28 @@ function setSetting(g, kv) {
   Object.keys(g._cache).forEach((k) => { if (/CaiDat/.test(k)) delete g._cache[k]; });
 }
 
-module.exports = { HEADER, row, standardRows, bigRows, install, setSetting };
+/**
+ * Pha 8 (Soát câu): kho chuẩn + các hàng cho 5 nhóm soát (tự soạn):
+ *  - đủ 5 lý do loại: khongRoDang (Dạng trống, mã không có -P), thieuNoiDung (nội dung trống, không hình)
+ *    cùng khongDapAn / dapAnSai / thieuPhuongAn đã có trong kho chuẩn;
+ *  - một cặp nghi trùng (cùng bài, phần, đáp án; khác vài chữ), một câu cùng nội dung nhưng khác đáp án, một câu khác bài;
+ *  - lời giải có "[CẦN GV KIỂM TRA]", cột Ghi chú phân loại có "thầy kiểm tra giúp".
+ * Trả { rows, ma: { trungA, trungB, khacDapAn, khacBai, ghiChuLG, ghiChuPL, khongRoDang, thieuNoiDung } }.
+ */
+function reviewRows() {
+  const rows = standardRows();
+  const ma = {};
+  const push = (o, key) => { const r = row(o); rows.push(r); if (key) ma[key] = r[0]; return r; };
+  const ND = 'Một khối khí lí tưởng (tự soạn) được nén đẳng nhiệt từ thể tích $12$ lít xuống $4$ lít ở nhiệt độ phòng thí nghiệm. Áp suất của khối khí thay đổi thế nào?';
+  push({ phan: 1, cau: 31, ch: 1, bai: 0, dapAn: 'B', nguon: 'Nguồn mẫu F', noiDung: ND }, 'trungA');
+  push({ phan: 1, cau: 32, ch: 1, bai: 0, dapAn: 'B', nguon: 'Nguồn mẫu F', noiDung: ND.replace('phòng thí nghiệm', 'phòng học') }, 'trungB');
+  push({ phan: 1, cau: 33, ch: 1, bai: 0, dapAn: 'C', nguon: 'Nguồn mẫu F', noiDung: ND }, 'khacDapAn');
+  push({ phan: 1, cau: 34, ch: 1, bai: 1, dapAn: 'B', nguon: 'Nguồn mẫu F', noiDung: ND }, 'khacBai');
+  push({ phan: 1, cau: 35, ch: 2, dapAn: 'D', nguon: 'Nguồn mẫu F', loiGiai: 'Lời giải mẫu. [CẦN GV KIỂM TRA] đáp án gốc ghi C.' }, 'ghiChuLG');
+  push({ phan: 3, cau: 9, ch: 2, dapAn: '1,2', nguon: 'Nguồn mẫu F', ghiChuPL: 'Bài gán tự động — thầy kiểm tra giúp.' }, 'ghiChuPL');
+  push({ ma: 'L12C1B01-X-90001', dang: '', phan: 1, cau: 36, dapAn: 'A', nguon: 'Nguồn mẫu F' }, 'khongRoDang');
+  push({ phan: 1, cau: 37, dapAn: 'A', noiDung: '', nguon: 'Nguồn mẫu F' }, 'thieuNoiDung');
+  return { rows, ma };
+}
+
+module.exports = { HEADER, row, standardRows, bigRows, reviewRows, install, setSetting };

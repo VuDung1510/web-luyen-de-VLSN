@@ -102,7 +102,8 @@ t('TC-5.1 màu cũ đã hết, :root có --primary #1D6B3E, mọi mã màu còn 
   const RGBA = [/^rgba\(16, 24, 40, \.0\d\)$/, /^rgba\(0,0,0,\.\d+\)$/, /^rgba\(245, 158, 11, \.12\)$/, /^rgba\(10, 15, 30, \.45\)$/];
   const bad = [];
   for (const f of SCOPE) {
-    const s = read(f).replace(/&#\d+;|&#x[0-9a-f]+;/gi, ''); // bỏ thực thể HTML (&#10003; …)
+    const s = read(f).replace(/&#\d+;|&#x[0-9a-f]+;/gi, '') // bỏ thực thể HTML (&#10003; …)
+      .replace(/--nb-[\w-]+\s*:\s*[^;]+;/g, ''); // bảng màu Sổ tay --nb-* chốt riêng (QUYET-DINH mục 6, 26/11/2026)
     (s.match(/#[0-9a-fA-F]{3,8}\b/g) || []).forEach((h) => {
       const hl = h.toLowerCase();
       if (!ALLOW.has(hl) && /^#([0-9a-f]{3}|[0-9a-f]{6})$/.test(hl)) bad.push(f + ': ' + h);

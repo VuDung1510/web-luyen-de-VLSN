@@ -1,6 +1,7 @@
 // Test Pha 4 (người làm) — Luyện tập, phần máy chủ: TC-4.1 → TC-4.14 + R-12. node tests/pha4.test.js
 // Kho giả tự soạn: tests/fixtures/kho-gia.js (không chứa câu hỏi thật).
 const assert = require('assert');
+const { APP_VERSION: CUR_VERSION } = require('./version');
 const path = require('path');
 const { createContext } = require('./gas-shim');
 const K = require('./fixtures/kho-gia');
@@ -60,11 +61,11 @@ const sumMeta = (m) => m.cay.reduce((s, x) => s + x.dem.TN + x.dem.DS + x.dem.TL
 
 console.log('Luyện tập (Pha 4) — máy chủ:');
 
-t('features có "practice"; APP_VERSION 1.8.0; publicConfig.practice theo CHO_LUYEN_TAP; setup tạo 2 trang tính, chạy lại an toàn', () => {
+t('features có "practice"; APP_VERSION hiện hành; publicConfig.practice theo CHO_LUYEN_TAP; setup tạo 2 trang tính, chạy lại an toàn', () => {
   const w = world({ sync: false });
   const p = ok(w.g.call('publicConfig'));
   assert(p.features.includes('practice'));
-  assert.strictEqual(p.version, '1.8.0');
+  assert.strictEqual(p.version, CUR_VERSION);
   assert.strictEqual(p.practice, true);
   K.setSetting(w.g, { CHO_LUYEN_TAP: 'KHONG' });
   assert.strictEqual(ok(w.g.call('publicConfig')).practice, false);
@@ -72,7 +73,7 @@ t('features có "practice"; APP_VERSION 1.8.0; publicConfig.practice theo CHO_LU
   g2.setup(); g2.setup();
   assert.deepStrictEqual(plain(g2._sheets.LuyenTap._data()[0]), plain(g2.SCHEMA.LuyenTap.map((d) => d[1])));
   assert.deepStrictEqual(plain(g2._sheets.KetQuaLuyenTap._data()[0]), plain(g2.SCHEMA.KetQuaLuyenTap.map((d) => d[1])));
-  assert.deepStrictEqual(plain(g2.SCHEMA.KetQuaLuyenTap.slice(0, -1)), plain(g2.SCHEMA.KetQua), 'KetQuaLuyenTap = cột KetQua + kieu');
+  assert.deepStrictEqual(plain(g2.SCHEMA.KetQuaLuyenTap.slice(0, -1)), plain(g2.SCHEMA.KetQua.filter((d) => !/^roiTrang/.test(d[0]))), 'KetQuaLuyenTap = cột KetQua (trừ 2 cột rời trang Pha 9) + kieu');
   const keys = g2._sheets.CaiDat._data().map((r) => r[0]);
   assert.strictEqual(keys.filter((x) => x === 'CHO_LUYEN_TAP').length, 1);
   assert.strictEqual(g2._sheets.CaiDat._data().find((r) => r[0] === 'CHO_LUYEN_TAP')[1], 'KHONG', 'mặc định tắt');

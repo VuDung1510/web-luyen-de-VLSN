@@ -1,6 +1,7 @@
 // Test Pha 7c (người làm) — Đề khắc phục từ sổ tay. node tests/pha7c.test.js
 // Kho giả tự soạn (tests/fixtures/kho-gia.js), câu nhập tay tự soạn — không chứa nội dung kho/đề thật.
 const assert = require('assert');
+const { APP_VERSION: CUR_VERSION } = require('./version');
 const { createContext } = require('./gas-shim');
 const K = require('./fixtures/kho-gia');
 
@@ -71,9 +72,9 @@ function backdateAll(w, sheet, daysAgo, from) {
 
 console.log('Đề khắc phục (Pha 7c) — máy chủ:');
 
-t('APP_VERSION 1.8.0; kiểu KHAC_PHUC; mẫu lạ / sổ tay trống / tắt sổ tay / tắt luyện tập đều báo lỗi rõ', () => {
+t('APP_VERSION hiện hành; kiểu KHAC_PHUC; mẫu lạ / sổ tay trống / tắt sổ tay / tắt luyện tập đều báo lỗi rõ', () => {
   const w = world();
-  assert.strictEqual(ok(w.g.call('publicConfig')).version, '1.8.0');
+  assert.strictEqual(ok(w.g.call('publicConfig')).version, CUR_VERSION);
   assert.ok(/không hợp lệ/.test(err(w.call('practiceStart', { kieu: 'KHAC_PHUC', mau: 'XYZ' }))));
   assert.ok(/chưa có câu sai/.test(err(w.call('practiceStart', { kieu: 'KHAC_PHUC', mau: 'MUOI_CAU' }))));
   assert.ok(/không hợp lệ/.test(err(w.call('practiceStart', { kieu: 'KHAC_PHUC', mau: 'MOT_LOI', ma: 'CHUA_RO' }))));

@@ -19,7 +19,8 @@
     changePin: 'changePin', bootstrap: 'bootstrap', adminBootstrap: 'bootstrap',
     adminBankMeta: 'bank', adminBankList: 'bank', adminBankSource: 'bank', adminBankMatrix: 'bank', adminBankToQuestions: 'bank',
     practiceMeta: 'practice', practiceStart: 'practice', adminPracticeSync: 'practice', adminPracticeList: 'practice', adminPracticeToggle: 'practice',
-    notebook: 'notebook', notebookItem: 'notebook'
+    notebook: 'notebook', notebookItem: 'notebook',
+    adminReviewList: 'review', adminReviewMark: 'review', reportQuestion: 'reportQ'
   };
   function savePub(p) { store.set(PUB_KEY, p); store.set(PUB_TIME_KEY, Date.now()); }
   function pubFresh() { return !!store.get(PUB_KEY, null) && Date.now() - (+store.get(PUB_TIME_KEY, 0) || 0) < PUB_MAX_AGE; }
@@ -674,6 +675,13 @@
     }
   });
 
+  /** Pha 9: "Rời trang N lần · m:ss" (chỉ phản hồi cho giáo viên mới có roiTrang); N = 0 hoặc không có → ''. */
+  function leaveText(r) {
+    if (!r || !(r.roiTrang > 0)) return '';
+    const s = Math.max(0, Math.round(r.roiTrangGiay || 0));
+    return 'Rời trang ' + r.roiTrang + ' lần · ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
   function resultHtml(v, opts) {
     opts = opts || {};
     const p = Math.round((v.diem || 0) * 10);
@@ -687,6 +695,7 @@
         <div class="row" style="margin:6px 0"><span class="badge ${scoreClass(v.diem)}">${gradeName(v.diem)}</span>
           <span class="badge">Đúng ${v.soCauDung}/${v.tongCau} câu</span><span class="badge">${fmtNum(v.diemGoc)}/${fmtNum(v.diemToiDa)} điểm gốc</span></div>
         <div class="muted small">Thời gian làm: ${esc(v.thoiGianLam)} · Nộp lúc ${esc(v.nopLuc)}${v.ghiChu ? ' · <b>' + esc(v.ghiChu) + '</b>' : ''}</div>
+        ${v.roiTrang != null ? `<div class="small" id="leaveInfo">${v.roiTrang > 0 ? `<span class="badge badge-bad">${esc(leaveText(v))}</span>` : '<span class="muted">Không rời trang làm bài lần nào</span>'}</div>` : ''}
         ${opts.actions || ''}
       </div></div></div>`;
     h += goalHtml(v, opts);
@@ -700,9 +709,10 @@
       const nWrong = v.items.filter((it) => itemStatus(it) !== 'ok').length;
       h += `<div class="card-title"><h2>Chi tiết bài làm</h2>${nWrong ? `<div class="seg no-print" role="group" aria-label="Lọc câu">
         <button class="active" data-rvfilter="all">Tất cả (${v.items.length})</button><button data-rvfilter="wrong">Chỉ câu sai (${nWrong})</button></div>` : ''}</div>`;
+      if (v.tronPA) h += '<div class="notice small" id="tronPANote" style="margin-bottom:12px">Đề này trộn thứ tự phương án A–D khi làm bài. Phần xem lại hiện theo thứ tự của đề gốc.</div>';
       h += v.items.map(questionReviewHtml).join('');
     } else {
-      h += `<h2>Chi tiết bài làm</h2><div class="notice">${esc(v.revealNote)}</div><div class="table-wrap section-gap"><table><thead><tr><th>Câu</th><th>Dạng</th><th>Chủ đề</th><th>Bạn trả lời</th></tr></thead><tbody>` +
+      h += `<h2>Chi tiết bài làm</h2><div class="notice">${esc(v.revealNote)}</div>${v.tronPA ? '<div class="notice small" id="tronPANote" style="margin-top:8px">Đề này trộn thứ tự phương án A–D khi làm bài. Cột "Bạn trả lời" ghi theo thứ tự của đề gốc.</div>' : ''}<div class="table-wrap section-gap"><table><thead><tr><th>Câu</th><th>Dạng</th><th>Chủ đề</th><th>Bạn trả lời${v.tronPA ? ' (theo đề gốc)' : ''}</th></tr></thead><tbody>` +
         v.items.map((it) => `<tr><td>${it.stt}</td><td>${TYPES[it.loai] || ''}</td><td>${esc(it.chuDe || '')}</td><td>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '—')}</td></tr>`).join('') +
         '</tbody></table></div>';
     }
@@ -740,7 +750,7 @@
   }
 
   const App = {
-    CFG, store, api, has, canTry, savePub, pubFresh, cached, cacheGet, cacheSet, cacheDel, cacheToken, clearCache, setCacheScope, newView, currentView, viewIs, skeletonHtml,
+    CFG, store, api, has, leaveText, canTry, savePub, pubFresh, cached, cacheGet, cacheSet, cacheDel, cacheToken, clearCache, setCacheScope, newView, currentView, viewIs, skeletonHtml,
     esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, toast, modal, confirmBox, loadingHtml, withBusy,
     renderGoogleButton, resultHtml, feedbackHtml, barsHtml, questionReviewHtml, chart, cssVar, downloadCsv, scoreClass, gradeName,
     LEVELS, TYPES, PARTS, PRACTICE_KIEU, tokenKey: 'ld_token',

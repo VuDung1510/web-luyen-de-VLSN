@@ -26,7 +26,7 @@ Học sinh / Giáo viên ──► Trang web (GitHub Pages) ──► Máy chủ
 ```
 
 - Đáp án **chỉ nằm trong Google Sheet**. Trang web không bao giờ nhận đáp án trước khi học sinh nộp bài, và việc chấm điểm chạy trên máy chủ, nên học sinh không thể xem trộm hay sửa điểm.
-- File Google Sheet có 9 trang tính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap` (câu cho học sinh luyện tập), `KetQuaLuyenTap` (bài luyện đã nộp), `SoTay` (loại lỗi và ghi chú học sinh tự nhập trong Sổ tay), `CongThuc` (thẻ công thức theo bài, giáo viên nhập). Thầy/cô mở trực tiếp để xem, lọc hay tải về Excel bất cứ lúc nào. Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
+- File Google Sheet có 11 trang tính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap` (câu cho học sinh luyện tập), `KetQuaLuyenTap` (bài luyện đã nộp), `SoTay` (loại lỗi và ghi chú học sinh tự nhập trong Sổ tay), `CongThuc` (thẻ công thức theo bài, giáo viên nhập), `SoatCau` (câu giáo viên đã soát / cần sửa), `BaoLoiCau` (học sinh báo lỗi câu). Thầy/cô mở trực tiếp để xem, lọc hay tải về Excel bất cứ lúc nào. Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
 - Ngân hàng câu hỏi nằm ở một file Google Sheet **riêng** ("KHO CÂU HỎI VẬT LÝ"). Máy chủ chỉ **đọc** kho khi giáo viên tạo đề; học sinh không đọc kho.
 
 ### Hiệu năng (nhớ tạm 60 giây)
@@ -47,7 +47,7 @@ Học sinh / Giáo viên ──► Trang web (GitHub Pages) ──► Máy chủ
 3. Xóa hết nội dung có sẵn trong `Code.gs`, rồi dán **toàn bộ** nội dung file [`apps-script/Code.gs`](apps-script/Code.gs) vào. Bấm 💾 **Lưu**.
 4. Trên thanh công cụ, chọn hàm **`setup`** rồi bấm ▶ **Chạy**.
    - Google sẽ hỏi cấp quyền: **Xem xét quyền → chọn tài khoản → Nâng cao → Đi tới … (không an toàn) → Cho phép**. Cảnh báo này xuất hiện vì đây là script do chính thầy/cô tạo.
-   - Chạy xong, quay lại Google Sheet sẽ thấy 9 trang tính, một học sinh mẫu và một đề mẫu.
+   - Chạy xong, quay lại Google Sheet sẽ thấy 11 trang tính, một học sinh mẫu và một đề mẫu.
    - **Mật khẩu trang quản trị** nằm ở trang tính `CaiDat`, dòng `MAT_KHAU_QUAN_TRI` (nhật ký của `setup` cũng in mật khẩu: đừng chụp gửi ai).
 5. Bấm **Triển khai → Tùy chọn triển khai mới**:
    - Bấm ⚙ cạnh "Chọn loại", chọn **Ứng dụng web**.
@@ -66,7 +66,7 @@ Danh sách từng bước có ô đánh dấu: [`docs/VIEC-GIAO-VIEN.md`](docs/V
 2. Mở **Tiện ích mở rộng → Apps Script**, mở file .gs đang có code (`Code.gs` hoặc `Mã.gs`), xóa hết nội dung cũ, dán **toàn bộ** `apps-script/Code.gs` mới, bấm 💾 **Lưu**.
 3. Chạy hàm **`setup`** một lần. Dữ liệu cũ giữ nguyên; `setup` chỉ **thêm** trang tính, cột và dòng cài đặt còn thiếu. Chạy lại nhiều lần cũng không trùng. Nếu Google hỏi quyền mới (đọc file khác, Drive): **Nâng cao → Đi tới … (không an toàn) → Cho phép**.
 4. **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai.** URL giữ nguyên, không sửa `config.js`. Quên chọn "Phiên bản mới" thì học sinh vẫn dùng máy chủ cũ.
-5. Chạy hàm **`kiemTraSauTrienKhai`** (chỉ gửi nhật ký của hàm này, không gửi nhật ký `setup`), rồi mở trang quản trị → **Cài đặt** → khung **Dữ liệu** (cuối trang): dòng "Phiên bản máy chủ" phải là số mới (hiện là **1.8.0**; máy chủ thật đang là 1.5.0). Trang đang mở từ trước: bấm F5 một lần là web nhận máy chủ mới.
+5. Chạy hàm **`kiemTraSauTrienKhai`** (chỉ gửi nhật ký của hàm này, không gửi nhật ký `setup`), rồi mở trang quản trị → **Cài đặt** → khung **Dữ liệu** (cuối trang): dòng "Phiên bản máy chủ" phải là số mới (hiện là **1.10.0**; máy chủ thật đang là 1.8.0). Trang đang mở từ trước: bấm F5 một lần là web nhận máy chủ mới.
 6. Hỏng thì quay về: **Triển khai → Quản lý các bản triển khai → ✏ → Phiên bản:** chọn số phiên bản cũ → **Triển khai**. Giao diện web vẫn chạy được với máy chủ cũ (tự ẩn nút cần máy chủ mới).
 
 ### Bước 2. Nối trang web với máy chủ
@@ -201,6 +201,24 @@ Sửa kho (thêm đáp án, thêm câu) xong thì bấm **↻ Đọc lại kho**
 5. Nộp bài xong, trang kết quả có thẻ **Sổ tay** mở sẵn khung "Em sai vì sao?" một lần cho mỗi bài (bỏ qua được). Trang chủ nhắc khi có lỗi lặp lại. Trước khi làm **đề thi**, em phải đọc và tick "Em đã đọc" hộp **Điều cần nhớ** lấy từ sổ tay (bài luyện tập không hỏi).
 6. **Đề khắc phục** (cần cả Sổ tay và Luyện tập đang bật): *Ôn trước giờ kiểm tra* (5 câu, 7 phút, nhắm lỗi nặng nhất), *Đề khắc phục* (10 câu, 15 phút), *Ôn lỗi này* (5 câu cho một loại lỗi). Đề gồm câu em từng sai làm lại được (đề đã công bố lời giải) và câu tương tự cùng bài trong pool luyện tập. Làm đúng thì câu sai trong sổ tay chuyển vàng, rồi xanh; trang kết quả báo câu nào vừa đổi màu. Bài ghi vào `KetQuaLuyenTap` (cột Kiểu ghi là đề khắc phục), không tính bảng xếp hạng.
 7. **Cài đặt → Mục Sổ tay cho học sinh** (`BAT_SO_TAY`): mặc định Bật. Trang tính `CongThuc` do giáo viên nhập dần.
+
+### Soát câu hỏi (cần máy chủ 1.10.0)
+
+Tab **Soát câu** gom các câu nên xem lại, chia 5 nhóm (mỗi nhóm có số câu trên nút):
+- **Bị web loại**: câu trong kho mà web không dùng được (chưa có đáp án, đáp án sai định dạng, thiếu phương án, không rõ dạng, thiếu nội dung), kèm lý do. Câu tự luận (Phần IV) không tính là lỗi.
+- **Nghi trùng**: hai câu cùng bài, cùng phần, cùng đáp án và lời gần giống nhau (từ 70 % trở lên). Hiện hai câu cạnh nhau.
+- **Kết quả bất thường**: câu có từ 10 lượt làm trở lên mà rất ít em đúng (≤ 15 %), hoặc (Phần I) một nửa số em cùng chọn một phương án sai — có thể đáp án trong kho bị sai.
+- **Ghi chú cần kiểm tra**: lời giải hoặc cột *Ghi chú phân loại* trong kho có cụm như "CẦN GV KIỂM TRA". Danh sách cụm sửa ở **Cài đặt → Soát câu: cụm chữ cần giáo viên kiểm tra** (dòng `TU_KHOA_CAN_SOAT`, cách nhau dấu `;`); sửa thẳng trong Sheet thì bấm **↻ Đọc lại kho** là có hiệu lực. Kho lớn thì web đọc theo lượt và hiện phần trăm đã đọc.
+- **Học sinh báo lỗi**: câu học sinh bấm "Báo lỗi câu này", kèm số em báo, lý do và ghi chú của các em.
+
+Cách dùng:
+1. Bấm **Xem đầy đủ** để xem câu, hoặc **Mở trong Sheet kho ↗** để mở đúng hàng của câu trong file kho. Sửa câu **trong Sheet kho** (web không sửa kho), rồi bấm **↻ Đọc lại kho**.
+2. Bấm **Đã soát** thì câu ẩn khỏi danh sách (cặp nghi trùng: "Đã soát cả hai"). Nếu sau đó nội dung câu trong kho thay đổi thì câu hiện lại. Bấm **Cần sửa…** để ghi chú việc cần làm; câu vẫn nằm trong danh sách với nhãn "Cần sửa". Tick **Hiện cả câu đã soát** để xem lại câu đã đánh dấu.
+   Câu học sinh báo lỗi mà thầy đã xóa khỏi đề (hoặc xóa đề, hoặc mã không còn trong kho) có nhãn **Câu đã bị xóa…**; bấm Đã soát để gỡ báo lỗi. Hàng kho **thiếu Mã câu** hoặc **trùng Mã câu** nằm trong nhóm Bị web loại, không đánh dấu được: sửa mã trong Sheet kho rồi Đọc lại kho.
+3. Ở tab **Ngân hàng**, tick **Tìm cả câu bị loại** để tìm mọi mã câu trong kho, kể cả câu đang lỗi (câu lỗi không cho vào giỏ được). "Xem đầy đủ" ghi rõ **Hàng N trong Sheet kho**.
+4. Học sinh: ở trang xem đáp án của bài đã nộp (chỉ khi đề cho xem đáp án), mỗi câu có liên kết nhỏ **Báo lỗi câu này** (chọn lý do, ghi chú tối đa 300 ký tự). Mỗi em tối đa 10 lần một ngày; báo lại cùng câu thì cập nhật báo cũ. Tắt ở **Cài đặt → Học sinh được bấm "Báo lỗi câu này"** (dòng `CHO_BAO_LOI`).
+
+Trạng thái soát lưu ở trang tính `SoatCau`, báo lỗi của học sinh ở `BaoLoiCau` (đánh dấu Đã soát thì các báo lỗi của câu đó ghi "Đã xử lý").
 
 ### Mục tiêu điểm
 
