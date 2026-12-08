@@ -310,7 +310,9 @@ async function runNew(browser) {
       await page.waitForTimeout(2 * LAT + 1000); // chờ các lời gọi ngầm
       tr.stop();
       const cnt = {}; tr.list.forEach((a) => { cnt[a] = (cnt[a] || 0) + 1; });
-      const okc = cnt.bootstrap === 1 && (cnt.publicConfig || 0) <= 1 && tr.list.length === 1 + (cnt.publicConfig || 0);
+      // Từ Pha 7b trang chủ có khung nhắc Sổ tay (nbBanner) gọi thêm "notebook" một lần khi máy chủ bật Sổ tay
+      const okc = cnt.bootstrap === 1 && (cnt.publicConfig || 0) <= 1 && (cnt.notebook || 0) <= 1 &&
+        tr.list.length === 1 + (cnt.publicConfig || 0) + (cnt.notebook || 0);
       verdict('TC-1.3', okc, `${label}: POST = ${JSON.stringify(cnt)}; trang chủ đầy đủ sau ${tShown} ms`);
       R.measure['tc13_' + label] = { posts: cnt, shownMs: tShown };
     }
