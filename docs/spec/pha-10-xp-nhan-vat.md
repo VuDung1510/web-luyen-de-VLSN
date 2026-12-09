@@ -25,7 +25,9 @@ Khớp 5/7 (M1, M3, M4, M5, M6). Không khớp M2 trực tiếp, M7 (Pha 18 lo).
 1. (09/12/2026) Hướng game hóa, XP không ảnh hưởng điểm thật; giao diện gọn (QUYET-DINH mục 4).
 2. (09/12/2026) Giáo viên duyệt thiết kế Pha 10: 6 màn hình ở `docs/spec/mau/pha-10.html`, bảng cách nhận XP, ngưỡng 10 cấp; ô nhân vật nằm trên các ô thống kê; vẽ đủ 10 cấp cho 5 hướng mới theo nét vẽ web thói quen; công tắc tắt thì XP vẫn tính âm thầm.
 
-## Câu hỏi cần thầy chốt (có đề xuất mặc định)
+3. (09/12/2026) Giáo viên duyệt đặc tả, chốt Q1–Q3 theo đề xuất dưới đây.
+
+## Câu hỏi đã chốt (09/12/2026, theo đề xuất)
 - **Q1. XP cho bài làm trước ngày phát hành?** Đề xuất: **không tính lùi**, mọi em bắt đầu từ 0 lúc máy chủ 1.11.0 chạy. Lý do: công bằng, dữ liệu cũ không có thời gian từng câu, tính lùi làm em đã làm nhiều lên cấp 6–7 ngay, mất vui ở các cấp đầu.
 - **Q2. Chặn "đặt mục tiêu thấp để ăn +15".** Em đặt mục tiêu 1 điểm thì lần nào cũng đạt. Đề xuất: chỉ thưởng khi mục tiêu **≥ điểm trung bình 3 bài thi gần nhất** của em (chưa có bài nào thì mục tiêu ≥ 5). Trang làm bài đã có ô mục tiêu; nếu mục tiêu thấp hơn mức này thì ghi nhỏ "Đặt từ X điểm trở lên để nhận +15 XP".
 - **Q3. Thưởng XP cho đề luyện tập** cũng cần ≥ 1/2 số câu và ≥ 1/3 thời gian như đề thi (để chặn bấm nộp ngay đề trống). Đề xuất: **có**.
