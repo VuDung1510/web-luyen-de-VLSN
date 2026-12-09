@@ -75,7 +75,7 @@ td.c{text-align:center;white-space:nowrap}
 <header class="band">
  <div class="wrap top">
   <div>
-   <h1>Game hóa web luyện đề: thảo luận Bạn đồng hành, chuẩn bị thiết kế Pha 10</h1>
+   <h1>Game hóa web luyện đề: chốt cách hỏi đáp trong nhóm, rồi thiết kế Pha 10</h1>
    <p class="lead">Mỗi pha làm một chức năng và đi qua 8 bước: thiết kế → đặc tả → thầy duyệt → làm → soát code → kiểm thử → khách hàng dùng thử → báo cáo. Ô vàng là chỗ đang chờ thầy.</p>
   </div>
   <div class="wait" id="wait"></div>
@@ -133,20 +133,22 @@ const STEPS=['Thiết kế','Đặc tả','Thầy duyệt','Làm','Soát code','
 const GOALS=[['M1','Làm đề tốt hơn'],['M2','Cải thiện điểm số'],['M3','Luyện đề chân thật, sửa lỗi sai nhanh'],['M4','Đánh giá đúng năng lực để tư vấn'],['M5','Dễ dùng, không rối lần đầu'],['M6','Hứng thú, giữ thói quen học'],['M7','Ôn luyện mùa cao điểm trước thi']];
 // st: số bước đã xong; go: bước đang làm (chỉ số) hoặc -1; m: mục tiêu khớp
 const P=[
- {n:10,t:'XP và nhân vật đồng hành',d:'XP chủ yếu đến từ việc học thật: làm đủ đề, sửa câu sai trong Sổ tay, đạt mục tiêu. Nhân vật tiến hóa theo cấp. Một ô gọn trên trang chủ, không làm rối lần đầu vào web.',m:['M3','M5','M6'],st:0,go:0,rel:'A'},
+ {n:10,t:'XP và nhân vật đồng hành',d:'XP chủ yếu đến từ việc học thật: làm đủ đề, sửa câu sai trong Sổ tay, đạt mục tiêu. 7 hướng nhân vật: Tinh tú, Tu tiên, Phi hành gia, Lượng tử, Năng lượng, Tốc độ, Mèo Schrödinger. Một ô gọn trên trang chủ.',m:['M3','M5','M6'],st:0,go:0,rel:'A'},
  {n:11,t:'Nhiệm vụ ngày theo điểm yếu',d:'3 việc nhỏ mỗi ngày chọn từ chủ đề hay sai và Sổ tay của chính em.',m:['M1','M2','M3','M4','M6','M7'],st:0,go:-1,rel:'A'},
  {n:12,t:'Chuỗi ngày',d:'Giữ lửa mỗi ngày, ngày lười, xin bận, thẻ giữ lửa. Thầy có danh sách "Cần nhắc".',m:['M4','M6','M7'],st:0,go:-1,rel:'A'},
- {n:13,t:'Huy hiệu công khai và ẩn',d:'Phần lớn huy hiệu gắn với tiến bộ thật: hết lỗi "Sai ngoo" một chủ đề, vượt mục tiêu, Phần III đúng hết.',m:['M2','M3','M6'],st:0,go:-1,rel:'B'},
- {n:14,t:'Loại đề và biệt danh',d:'Đề kiểm tra hiện tên thật, đánh giá năng lực; đề luyện tập và thi đua hiện biệt danh. Xếp hạng XP tuần.',m:['M3','M4','M6'],st:0,go:-1,rel:'B'},
- {n:15,t:'Phần thưởng điểm thi cao',d:'Hai mức Đỉnh và Bứt phá: vinh danh sau giờ đóng đề, khung avatar, nền tên, thẻ giữ lửa.',m:['M2','M6'],st:0,go:-1,rel:'B'},
- {n:16,t:'Chế độ nước rút trước kỳ thi (mới)',d:'Đếm ngược tới ngày thi, lộ trình ôn theo chủ đề yếu, đề thi thử định kỳ, nhiệm vụ tăng cường.',m:['M1','M2','M4','M6','M7'],st:0,go:-1,rel:'C'},
- {n:17,t:'Thử thách tháng và thử thách lớp',d:'21 ngày liền mạch trong tháng; cả lớp cùng đạt mốc (ví dụ khắc phục 200 câu) thì mở phần thưởng.',m:['M3','M6','M7'],st:0,go:-1,rel:'C'},
- {n:18,t:'Bạn đồng hành (nhóm học)',d:'Nhóm 2–4 bạn: lửa nhóm, mục tiêu tuần chung, phòng học chung, câu cả nhóm hay sai, nhờ bạn giảng. Đang thảo luận thiết kế, có thể đưa lên sớm hơn.',m:['M1','M3','M4','M6','M7'],st:0,go:0,rel:'C'}
+ {n:13,t:'Bạn đồng hành A: nhóm học',d:'Nhóm 2–4 bạn, lửa nhóm, mục tiêu tuần chung, cổ vũ. Nhóm không thấy điểm cụ thể của nhau.',m:['M4','M6','M7'],st:0,go:-1,rel:'A'},
+ {n:14,t:'Huy hiệu công khai và ẩn',d:'Phần lớn huy hiệu gắn với tiến bộ thật: hết lỗi "Sai ngoo" một chủ đề, vượt mục tiêu, Phần III đúng hết.',m:['M2','M3','M6'],st:0,go:-1,rel:'B'},
+ {n:15,t:'Loại đề và biệt danh',d:'Đề kiểm tra hiện tên thật, đánh giá năng lực; đề luyện tập và thi đua hiện biệt danh. Xếp hạng XP tuần.',m:['M3','M4','M6'],st:0,go:-1,rel:'B'},
+ {n:16,t:'Bạn đồng hành B: học cùng nhau',d:'Phòng học chung, câu cả nhóm hay sai, hỏi đáp theo từng câu (đang thảo luận cách trả lời).',m:['M1','M3','M4','M6','M7'],st:0,go:0,rel:'B'},
+ {n:17,t:'Phần thưởng điểm thi cao',d:'Hai mức Đỉnh và Bứt phá: vinh danh sau giờ đóng đề, khung avatar, nền tên, thẻ giữ lửa.',m:['M2','M6'],st:0,go:-1,rel:'B'},
+ {n:18,t:'Chế độ nước rút trước kỳ thi',d:'Đếm ngược tới ngày thi, lộ trình ôn theo chủ đề yếu, đề thi thử định kỳ, nhiệm vụ tăng cường.',m:['M1','M2','M4','M6','M7'],st:0,go:-1,rel:'C'},
+ {n:19,t:'Thử thách tháng và thử thách lớp',d:'21 ngày liền mạch trong tháng; cả lớp cùng đạt mốc (ví dụ khắc phục 200 câu) thì mở phần thưởng.',m:['M3','M6','M7'],st:0,go:-1,rel:'C'}
 ];
-const REL={A:'Đợt A (sau Pha 12)',B:'Đợt B (sau Pha 15)',C:'Đợt C (sau Pha 18)'};
-const WAIT=['Góp ý bản phác thảo Bạn đồng hành (ảnh bên dưới) và chốt vị trí của pha này','Chọn 5 hướng nhân vật mới trong danh sách đề xuất'];
+const REL={A:'Đợt A (sau Pha 13)',B:'Đợt B (sau Pha 17)',C:'Đợt C (sau Pha 19)'};
+const WAIT=['Chọn cách học sinh trả lời câu hỏi của bạn trong nhóm (xem khung chat)','Sau đó: thiết kế Pha 10 để thầy xem giao diện'];
 const RES=[{img:'anh/ban-dong-hanh.jpg',cap:'Phác thảo Bạn đồng hành (09/12): ① Nhóm của em: lửa nhóm, mục tiêu tuần, hoạt động. ② Học cùng nhau: phòng học chung, câu cả nhóm hay sai, nhờ bạn giảng.'}];
 const LOG=[
+ ['09/12/2026','Thầy chọn 5 hướng nhân vật mới; đồng ý ẩn điểm trong nhóm, chia Bạn đồng hành thành 2 pha và đưa lên sớm. Thứ tự mới: 10 → 19, 3 đợt dán Code.gs sau Pha 13, 17, 19.'],
  ['09/12/2026','Thầy duyệt thứ tự 9 pha và Chế độ nước rút; chốt loại đề, mức thưởng Đỉnh/Bứt phá, quy tắc biệt danh; nhân vật giữ Tinh tú, Tu tiên và thêm 5 hướng mới. Đã ghi vào Google Doc. Bắt đầu thảo luận thiết kế Bạn đồng hành.'],
  ['09/12/2026','Thầy chốt 7 Mục tiêu dự án M1–M7: luyện đề là chính, game hóa là phụ. Mọi pha phải ghi khớp mục tiêu nào. Thêm vai Khách hàng (agent đóng vai học sinh lớp 12) đánh giá sau mỗi pha.'],
  ['09/12/2026','Thầy chốt hướng game hóa: XP không tính điểm thật, chép hình và thoại từ app habit, tên thật ở đề kiểm tra, mỗi pha một chức năng. Đã ghi vào Google Doc.'],
@@ -179,7 +181,7 @@ const draw=()=>{
  const col=p=>({done:'#5fbf86',now:'#E3B84F',todo:'#3d5a48'})[state(p)];
  let g=`<path d="${d}" fill="none" stroke="#0a1c11" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2f6b49" stroke-width="14" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#cfe5d6" stroke-width="2" stroke-dasharray="6 10" stroke-linecap="round"/>`;
  // cờ phát hành giữa pha 11-12, 14-15, sau 17
- [[2,3],[5,6]].forEach(([a,b])=>{const x=(pts[a][0]+pts[b][0])/2,y=(pts[a][1]+pts[b][1])/2;g+=`<text x="${v?x-34:x}" y="${y+6}" font-size="22" text-anchor="middle">🚩</text>`});
+ [[3,4],[7,8]].forEach(([a,b])=>{const x=(pts[a][0]+pts[b][0])/2,y=(pts[a][1]+pts[b][1])/2;g+=`<text x="${v?x-34:x}" y="${y+6}" font-size="22" text-anchor="middle">🚩</text>`});
  const L=pts[n-1];g+=`<text x="${v?L[0]-40:L[0]+40}" y="${L[1]+8}" font-size="22" text-anchor="middle">🚩</text>`;
  P.forEach((p,i)=>{const[x,y]=pts[i],c=col(p),up=!v&&i%2===0;
   g+=`<circle cx="${x}" cy="${y+4}" r="24" fill="#06120b" opacity=".5"/><circle cx="${x}" cy="${y}" r="24" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="800" fill="${state(p)==='todo'?'#fff':'#10241a'}">${p.n}</text>`;
