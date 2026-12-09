@@ -26,7 +26,7 @@ Học sinh / Giáo viên ──► Trang web (GitHub Pages) ──► Máy chủ
 ```
 
 - Đáp án **chỉ nằm trong Google Sheet**. Trang web không bao giờ nhận đáp án trước khi học sinh nộp bài, và việc chấm điểm chạy trên máy chủ, nên học sinh không thể xem trộm hay sửa điểm.
-- File Google Sheet có 11 trang tính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap` (câu cho học sinh luyện tập), `KetQuaLuyenTap` (bài luyện đã nộp), `SoTay` (loại lỗi và ghi chú học sinh tự nhập trong Sổ tay), `CongThuc` (thẻ công thức theo bài, giáo viên nhập), `SoatCau` (câu giáo viên đã soát / cần sửa), `BaoLoiCau` (học sinh báo lỗi câu). Thầy/cô mở trực tiếp để xem, lọc hay tải về Excel bất cứ lúc nào. Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
+- File Google Sheet có 14 trang tính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap` (câu cho học sinh luyện tập), `KetQuaLuyenTap` (bài luyện đã nộp), `SoTay` (loại lỗi và ghi chú học sinh tự nhập trong Sổ tay), `CongThuc` (thẻ công thức theo bài, giáo viên nhập), `SoatCau` (câu giáo viên đã soát / cần sửa), `BaoLoiCau` (học sinh báo lỗi câu), `ThanhTich` (XP và nhân vật đồng hành của từng học sinh), `NhatKyXP` (nhật ký cộng XP), `LoiThoai` (câu thoại nhân vật, giáo viên sửa được). Thầy/cô mở trực tiếp để xem, lọc hay tải về Excel bất cứ lúc nào. Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
 - Ngân hàng câu hỏi nằm ở một file Google Sheet **riêng** ("KHO CÂU HỎI VẬT LÝ"). Máy chủ chỉ **đọc** kho khi giáo viên tạo đề; học sinh không đọc kho.
 
 ### Hiệu năng (nhớ tạm 60 giây)
@@ -47,7 +47,7 @@ Học sinh / Giáo viên ──► Trang web (GitHub Pages) ──► Máy chủ
 3. Xóa hết nội dung có sẵn trong `Code.gs`, rồi dán **toàn bộ** nội dung file [`apps-script/Code.gs`](apps-script/Code.gs) vào. Bấm 💾 **Lưu**.
 4. Trên thanh công cụ, chọn hàm **`setup`** rồi bấm ▶ **Chạy**.
    - Google sẽ hỏi cấp quyền: **Xem xét quyền → chọn tài khoản → Nâng cao → Đi tới … (không an toàn) → Cho phép**. Cảnh báo này xuất hiện vì đây là script do chính thầy/cô tạo.
-   - Chạy xong, quay lại Google Sheet sẽ thấy 11 trang tính, một học sinh mẫu và một đề mẫu.
+   - Chạy xong, quay lại Google Sheet sẽ thấy 14 trang tính, một học sinh mẫu và một đề mẫu.
    - **Mật khẩu trang quản trị** nằm ở trang tính `CaiDat`, dòng `MAT_KHAU_QUAN_TRI` (nhật ký của `setup` cũng in mật khẩu: đừng chụp gửi ai).
 5. Bấm **Triển khai → Tùy chọn triển khai mới**:
    - Bấm ⚙ cạnh "Chọn loại", chọn **Ứng dụng web**.
@@ -66,7 +66,7 @@ Danh sách từng bước có ô đánh dấu: [`docs/VIEC-GIAO-VIEN.md`](docs/V
 2. Mở **Tiện ích mở rộng → Apps Script**, mở file .gs đang có code (`Code.gs` hoặc `Mã.gs`), xóa hết nội dung cũ, dán **toàn bộ** `apps-script/Code.gs` mới, bấm 💾 **Lưu**.
 3. Chạy hàm **`setup`** một lần. Dữ liệu cũ giữ nguyên; `setup` chỉ **thêm** trang tính, cột và dòng cài đặt còn thiếu. Chạy lại nhiều lần cũng không trùng. Nếu Google hỏi quyền mới (đọc file khác, Drive): **Nâng cao → Đi tới … (không an toàn) → Cho phép**.
 4. **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai.** URL giữ nguyên, không sửa `config.js`. Quên chọn "Phiên bản mới" thì học sinh vẫn dùng máy chủ cũ.
-5. Chạy hàm **`kiemTraSauTrienKhai`** (chỉ gửi nhật ký của hàm này, không gửi nhật ký `setup`), rồi mở trang quản trị → **Cài đặt** → khung **Dữ liệu** (cuối trang): dòng "Phiên bản máy chủ" phải là số mới (hiện là **1.10.0**; máy chủ thật đang là 1.8.0). Trang đang mở từ trước: bấm F5 một lần là web nhận máy chủ mới.
+5. Chạy hàm **`kiemTraSauTrienKhai`** (chỉ gửi nhật ký của hàm này, không gửi nhật ký `setup`), rồi mở trang quản trị → **Cài đặt** → khung **Dữ liệu** (cuối trang): dòng "Phiên bản máy chủ" phải là số mới (hiện là **1.11.0**; máy chủ thật đang là 1.8.0). Trang đang mở từ trước: bấm F5 một lần là web nhận máy chủ mới.
 6. Hỏng thì quay về: **Triển khai → Quản lý các bản triển khai → ✏ → Phiên bản:** chọn số phiên bản cũ → **Triển khai**. Giao diện web vẫn chạy được với máy chủ cũ (tự ẩn nút cần máy chủ mới).
 
 ### Bước 2. Nối trang web với máy chủ

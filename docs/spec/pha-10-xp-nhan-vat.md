@@ -46,7 +46,7 @@ Khớp 5/7 (M1, M3, M4, M5, M6). Không khớp M2 trực tiếp, M7 (Pha 18 lo).
 | `DUNG` | Mỗi câu đúng trong đề thi | 1/câu | Bài đủ điều kiện `NOP` | Như `NOP`. Câu Phần II tính đúng khi đúng cả 4 ý (`g.correct`) |
 | `MUC_TIEU` | Đạt mục tiêu điểm | 15 | Bài đủ điều kiện `NOP`, có mục tiêu, `diem ≥ mucTieu`, mục tiêu ≥ ngưỡng ở Q2 | Như `NOP` |
 | `LUYEN` | Xong đề luyện tập / đề nhanh / đề khắc phục | 10 | ≥ 1/2 số câu, ≥ 1/3 thời gian (Q3) | 5 đề/ngày |
-| `KHAC_PHUC` | Một câu Sổ tay lên màu (đỏ → vàng, vàng → xanh, đỏ → xanh) sau bài khắc phục | 5 | Câu gốc trong `out.khacPhuc` có màu sau tốt hơn màu trước | 20 câu/ngày; mỗi câu nhận tối đa một lần cho mỗi màu đạt được |
+| `KHAC_PHUC` | Một câu Sổ tay lên màu (đỏ → vàng, vàng → xanh, đỏ → xanh) sau bài khắc phục | 5 | Câu gốc trong `out.khacPhuc` có màu sau tốt hơn màu trước | 20 câu/ngày; chỉ thưởng khi màu mới **cao hơn màu tốt nhất đã được thưởng** của câu đó (đỏ → xanh một lần là 5; đã thưởng xanh rồi thì về đỏ, lên vàng không thưởng nữa) |
 | `GHI_CHU` | Phân loại lỗi và ghi chú một câu sai | 2 | Câu có loại lỗi do em chọn (`nguon = HS`) **và** ghi chú ≥ 10 ký tự (sau khi bỏ khoảng trắng) | 20 câu/ngày; mỗi câu một lần duy nhất |
 
 - **Trần ngày**: tổng XP mỗi ngày ≤ `XP_TOI_DA_NGAY` (CaiDat, mặc định 250, giá trị không hợp lệ thì dùng 250). Phần vượt trần bị cắt, ghi nhật ký với `xp` thực nhận và `ghiChu = "chạm trần ngày"`.
@@ -78,7 +78,7 @@ Khớp 5/7 (M1, M3, M4, M5, M6). Không khớp M2 trực tiếp, M7 (Pha 18 lo).
 
 ### 3. Dữ liệu mới (chỉ thêm trang tính, đưa vào `OPTIONAL_SHEETS`; `setup()` tạo)
 - **`ThanhTich`** — mỗi học sinh tối đa 1 hàng, đọc nhanh cho trang chủ và bảng giáo viên:
-  `studentId` (Mã HS) · `nhanVat` (Hướng) · `xp` (Tổng XP) · `ngay` (Ngày của bộ đếm) · `xpNgay` (XP hôm đó) · `demNgay` (Bộ đếm JSON `{luyen, khacPhuc, ghiChu}`) · `tuan` (Tuần, dạng `2026-W50`) · `xpTuan` · `xpTuanTruoc` · `capNhat`.
+  `studentId` (Mã HS) · `nhanVat` (Hướng) · `xp` (Tổng XP) · `ngay` (Ngày của bộ đếm) · `xpNgay` (XP hôm đó) · `demNgay` (Bộ đếm JSON `{luyen, khacPhuc, ghiChu}`) · `tuan` (Tuần: ngày thứ Hai đầu tuần, dạng `2026-12-07`) · `xpTuan` · `xpTuanTruoc` · `capNhat`.
   Khi `ngay` khác hôm nay thì bộ đếm ngày về 0; khi `tuan` khác tuần này thì `xpTuanTruoc = xpTuan` (nếu đúng tuần liền trước, ngược lại 0), `xpTuan = 0`.
   Pha sau thêm cột ở cuối (chuỗi ngày, thẻ giữ chuỗi, huy hiệu…).
 - **`NhatKyXP`** — chỉ ghi thêm, để tra cứu và tính lại khi cần; luồng học sinh **không đọc** trang này:
@@ -87,11 +87,11 @@ Khớp 5/7 (M1, M3, M4, M5, M6). Không khớp M2 trực tiếp, M7 (Pha 18 lo).
   Tình huống: `CHAO` (trang chủ), `DAT_MUC_TIEU`, `TIEN_BO` (điểm cao hơn bài thi trước của em), `CO_GANG` (còn lại), `LUYEN_XONG`, `KHAC_PHUC`, `LEN_CAP`, `CHON` (vừa chọn nhân vật), `CHAM_TRAN` (đã chạm trần ngày).
   Chỗ thay: `{ten}` (tên gọi của em), `{xpCon}` (XP còn thiếu để lên cấp), `{capSau}` (tên cấp sau), `{nhanVat}` (tên cấp hiện tại).
   `setup()` chép khoảng 200 câu mặc định vào trang tính khi trang trống (câu từ web thói quen + câu mới theo trend, sạch, không châm chọc học sinh). Trang trống hoặc thiếu tình huống thì dùng câu mặc định có sẵn trong `nhan-vat.js`.
-- **`SoTay`**: thêm cột cuối `xp` (Đã thưởng, JSON `{g:1, k:"vang"|"xanh"}`) để không thưởng hai lần cho cùng một câu (`GHI_CHU` một lần, `KHAC_PHUC` một lần cho mỗi màu).
+- **`SoTay`**: thêm cột cuối `xp` (Đã thưởng, JSON `{g:1, k:"vang"|"xanh"}`) để không thưởng hai lần cho cùng một câu (`GHI_CHU` một lần; `k` = màu tốt nhất đã thưởng `KHAC_PHUC`).
 - **`CaiDat`**: thêm `CHO_THANH_TICH` (CO/KHONG, mặc định **KHONG**) và `XP_TOI_DA_NGAY` (mặc định 250); cả hai vào `EDITABLE_SETTINGS`.
 
 ### 4. Máy chủ (Code.gs 1.11.0; `FEATURES` thêm `"xp"`)
-- **`xpAward_(st, su_kien)`**: nhận danh sách `{ma, nguon, xp}`, **trong `withLock_`**: đọc hàng `ThanhTich` của em (`rowsWhere_`), đặt lại bộ đếm ngày/tuần nếu cần, áp giới hạn từng loại và trần ngày, cập nhật hàng (hoặc thêm hàng mới), ghi các hàng `NhatKyXP` có `xp > 0`. Trả `{ cong: [{ma, xp, so}], tong, truoc, sau, homNay, chamTran }`. Mọi lỗi bên trong được bắt và bỏ qua (ghi `console`), **không bao giờ làm hỏng việc nộp bài**.
+- **`xpAward_(st, su_kien)`**: nhận danh sách `{ma, nguon, xp}`, **trong `withLock_`**: đọc hàng `ThanhTich` của em (`rowsWhere_`), đặt lại bộ đếm ngày/tuần nếu cần, áp giới hạn từng loại và trần ngày, cập nhật hàng (hoặc thêm hàng mới), ghi các hàng `NhatKyXP` có `xp > 0`. Trả `{ cong: [{ma, xp, so}], tong, truoc, sau, homNay, tran, chamTran, hetLuot }`. Chống cộng hai lần cho cùng một lượt làm bài bằng khóa đệm `xpo_<mã lượt>` (6 giờ), kiểm trong khóa. Mọi lỗi bên trong được bắt và bỏ qua (ghi `console`), **không bao giờ làm hỏng việc nộp bài**.
 - Gọi ở:
   - `apiSubmitExam_`: sau khi ghi `KetQua` thành công (không gọi lại khi trả về bài đã có). Tính `NOP`, `DUNG`, `MUC_TIEU` theo §1.
   - `practiceSubmit_`: sau khi `wrote`. Tính `LUYEN`; nếu là bài khắc phục thì thêm `KHAC_PHUC` cho từng câu trong `out.khacPhuc` có màu tốt hơn và chưa thưởng màu đó (đánh dấu ở `SoTay.xp`).
@@ -144,7 +144,7 @@ Backend (`tests/backend.test.js`, giả lập Sheet):
 - **TC-10.6** Học sinh chưa có bài nào, mục tiêu 5, đạt 6 → có `MUC_TIEU`.
 - **TC-10.7** Sáu đề luyện tập trong một ngày → 5 lần `+10`, lần 6 = 0.
 - **TC-10.8** Đề luyện trống nộp ngay (0 câu, 5 giây) → 0 XP (Q3).
-- **TC-10.9** Bài khắc phục làm 3 câu gốc đỏ → vàng → `+15 KHAC_PHUC`; làm lại cùng ngày, các câu vẫn vàng → 0; hôm sau lên xanh → `+5` mỗi câu; câu lại về đỏ rồi lên vàng → 0 (đã thưởng màu vàng).
+- **TC-10.9** Bài khắc phục: mỗi câu gốc đỏ → vàng `+5`; làm lại cùng ngày, câu vẫn vàng → 0; ngày sau lên xanh → `+5`; câu sai lại về đỏ rồi lên vàng → 0 (đã thưởng tới xanh).
 - **TC-10.10** 25 câu khắc phục trong một ngày → chỉ 20 câu được thưởng.
 - **TC-10.11** Phân loại lỗi + ghi chú 12 ký tự → `+2`; sửa ghi chú lần nữa → 0; ghi chú "ok" (2 ký tự) → 0; loại lỗi do máy đoán (`MAY`) + ghi chú → 0.
 - **TC-10.12** Trần ngày 250: đã có 240, nộp bài đáng 55 → nhận 10, `chamTran = true`, `NhatKyXP.ghiChu = "chạm trần ngày"`. Đổi `XP_TOI_DA_NGAY = 100` → trần theo cài đặt; giá trị "abc" → 250.

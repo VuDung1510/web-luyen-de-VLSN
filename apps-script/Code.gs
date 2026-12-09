@@ -21,9 +21,9 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.10.0';
+var APP_VERSION = '1.11.0';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
-var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount'];
+var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp'];
 var TZ = 'Asia/Ho_Chi_Minh';
 
 var SCHEMA = {
@@ -73,7 +73,9 @@ var SCHEMA = {
   // Pha 7: sổ tay cá nhân — SoTay chỉ lưu thứ học sinh nhập (loại lỗi tự chọn, ghi chú); CongThuc do giáo viên nhập
   SoTay: [
     ['studentId', 'Mã HS'], ['key', 'Khóa câu'], ['loai', 'Loại lỗi'], ['nguon', 'Nguồn'], ['chiTiet', 'Chi tiết lỗi (JSON)'],
-    ['ghiChu', 'Ghi chú'], ['capNhat', 'Cập nhật']
+    ['ghiChu', 'Ghi chú'], ['capNhat', 'Cập nhật'],
+    // Pha 10: thêm ở cuối — dấu đã thưởng XP cho câu này (JSON {g:1, k:"vang"|"xanh"})
+    ['xp', 'Đã thưởng XP']
   ],
   CongThuc: [
     ['bai', 'Mã bài'], ['ten', 'Tên công thức'], ['congThuc', 'Công thức'], ['tenGoiNho', 'Tên gợi nhớ'],
@@ -86,10 +88,23 @@ var SCHEMA = {
   BaoLoiCau: [
     ['khoa', 'Khóa câu'], ['maKho', 'Mã câu kho'], ['examId', 'Mã đề'], ['stt', 'STT'], ['studentId', 'Mã HS'],
     ['lyDo', 'Lý do'], ['ghiChu', 'Ghi chú'], ['luc', 'Lúc'], ['xuLy', 'Xử lý']
+  ],
+  // Pha 10: thành tích — mỗi học sinh tối đa 1 hàng (tóm tắt + bộ đếm ngày/tuần); pha sau thêm cột ở cuối
+  ThanhTich: [
+    ['studentId', 'Mã HS'], ['nhanVat', 'Nhân vật'], ['xp', 'Tổng XP'], ['ngay', 'Ngày'], ['xpNgay', 'XP trong ngày'],
+    ['demNgay', 'Bộ đếm ngày (JSON)'], ['tuan', 'Tuần (thứ Hai)'], ['xpTuan', 'XP tuần này'], ['xpTuanTruoc', 'XP tuần trước'], ['capNhat', 'Cập nhật']
+  ],
+  // Pha 10: nhật ký cộng XP — chỉ ghi thêm; luồng học sinh không đọc trang này
+  NhatKyXP: [
+    ['luc', 'Lúc'], ['studentId', 'Mã HS'], ['ma', 'Loại'], ['nguon', 'Nguồn'], ['xp', 'XP'], ['ghiChu', 'Ghi chú']
+  ],
+  // Pha 10: câu thoại nhân vật — giáo viên sửa trực tiếp
+  LoiThoai: [
+    ['huong', 'Hướng'], ['tinhHuong', 'Tình huống'], ['cau', 'Câu thoại'], ['bat', 'Bật']
   ]
 };
 /** Trang tính có thể chưa có trên Sheet cũ: đọc thì coi như rỗng, ghi lần đầu thì tự tạo (00-quy-trinh §6.3). */
-var OPTIONAL_SHEETS = ['LuyenTap', 'KetQuaLuyenTap', 'SoTay', 'CongThuc', 'SoatCau', 'BaoLoiCau'];
+var OPTIONAL_SHEETS = ['LuyenTap', 'KetQuaLuyenTap', 'SoTay', 'CongThuc', 'SoatCau', 'BaoLoiCau', 'ThanhTich', 'NhatKyXP', 'LoiThoai'];
 /** Định dạng số của trang kết quả (setup và lần tạo tự động áp như nhau cho KetQua và KetQuaLuyenTap). */
 var RESULT_NUMBER_FORMATS = [['diem', '0.00'], ['diemGoc', '0.00'], ['diemToiDa', '0.00'], ['soCauDung', '0'], ['tongCau', '0'], ['thoiGianGiay', '0']];
 
@@ -112,7 +127,9 @@ var DEFAULT_SETTINGS = [
     'Sổ tay: từ khóa dễ đọc sai, cách nhau dấu ;'],
   ['TU_KHOA_CAN_SOAT', 'CẦN GV KIỂM TRA; thầy kiểm tra giúp; Chưa tách được phương án',
     'Soát câu: cụm chữ trong Lời giải hoặc "Ghi chú phân loại" của kho cần giáo viên kiểm tra, cách nhau dấu ;'],
-  ['CHO_BAO_LOI', 'CO', 'CO = học sinh được bấm "Báo lỗi câu này" khi xem đáp án (tối đa 10 lần/ngày/em); KHONG = tắt']
+  ['CHO_BAO_LOI', 'CO', 'CO = học sinh được bấm "Báo lỗi câu này" khi xem đáp án (tối đa 10 lần/ngày/em); KHONG = tắt'],
+  ['CHO_THANH_TICH', 'KHONG', 'CO = học sinh thấy XP, nhân vật đồng hành, mục Thành tích; KHONG = ẩn (XP vẫn được tính âm thầm)'],
+  ['XP_TOI_DA_NGAY', '250', 'Thành tích: số XP tối đa một học sinh nhận được mỗi ngày']
 ];
 
 var TEXT_SHEETS = ['HocSinh', 'DeThi', 'CauHoi', 'CaiDat'];
@@ -159,6 +176,7 @@ function setup() {
   secret_();
   if (!readTable_('HocSinh').length) seedStudents_();
   if (!readTable_('DeThi').length) seedExam_();
+  seedLoiThoai_(); // Pha 10
   ['Sheet1', 'Trang tính1', 'Trang tính 1'].forEach(function (n) {
     var s = ss.getSheetByName(n);
     if (s && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s);
@@ -379,7 +397,11 @@ var ROUTES = {
   // Soát câu (Pha 8)
   adminReviewList: apiAdminReviewList_,
   adminReviewMark: apiAdminReviewMark_,
-  reportQuestion: apiReportQuestion_
+  reportQuestion: apiReportQuestion_,
+  // Thành tích (Pha 10)
+  xpMe: apiXpMe_,
+  xpChon: apiXpChon_,
+  adminXpLop: apiAdminXpLop_
 };
 
 /* =====================================================================
@@ -395,7 +417,8 @@ function apiPublicConfig_() {
     features: FEATURES.slice(),
     practice: practiceOn_(),
     notebook: notebookOn_(),
-    baoLoi: reportOn_()
+    baoLoi: reportOn_(),
+    thanhTich: thanhTichOn_()
   };
 }
 
@@ -574,7 +597,7 @@ function apiMe_(req) {
 /** Gộp các lần gọi khi học sinh mở trang: thông tin của em, cấu hình, danh sách đề, kết quả (không có đáp án). */
 function apiBootstrap_(req) {
   var st = requireStudent_(req);
-  return { me: publicStudent_(st), pub: apiPublicConfig_(), exams: apiListExams_(req), results: apiMyResults_(req), v: APP_VERSION };
+  return { me: publicStudent_(st), pub: apiPublicConfig_(), exams: apiListExams_(req), results: apiMyResults_(req), v: APP_VERSION, xp: xpSummary_(st) };
 }
 
 function apiListExams_(req) {
@@ -737,7 +760,10 @@ function apiSubmitExam_(req) {
   nbVer_(st.id, true); // Pha 7: sổ tay của em có bài mới
   cache.put(doneKey, result.id, 21600);
   notifyTeacher_(result);
-  return buildResultView_(readTable_('KetQua').filter(function (r) { return r.id === result.id; })[0] || result, e, 'student');
+  var xp = xpView_(xpForExam_(st, e, a, graded, result, prev, now)); // Pha 10: lỗi bên trong trả null, không ảnh hưởng bài nộp
+  var view = buildResultView_(readTable_('KetQua').filter(function (r) { return r.id === result.id; })[0] || result, e, 'student');
+  if (xp) view.xp = xp;
+  return view;
 }
 
 function apiMyResults_(req) {
@@ -1444,7 +1470,8 @@ function imageFolder_() {
 
 var EDITABLE_SETTINGS = ['TEN_UNG_DUNG', 'TEN_GIAO_VIEN', 'GOOGLE_CLIENT_ID', 'EMAIL_GIAO_VIEN', 'HIEN_BANG_XEP_HANG', 'BXH_AN_TEN', 'GUI_EMAIL_KHI_NOP', 'CHO_LIEN_KET_GOOGLE',
   'KHO_CAU_HOI_ID', 'THU_MUC_HINH_KHO_ID', 'CHO_LUYEN_TAP', 'LUYEN_NHANH', 'BAT_SO_TAY', 'TU_KHOA_DOC_SAI',
-  'TU_KHOA_CAN_SOAT', 'CHO_BAO_LOI']; // Pha 8 vòng 2 (K-2)
+  'TU_KHOA_CAN_SOAT', 'CHO_BAO_LOI', // Pha 8 vòng 2 (K-2)
+  'CHO_THANH_TICH', 'XP_TOI_DA_NGAY']; // Pha 10
 
 function apiAdminGetSettings_(req) {
   requireTeacher_(req);
@@ -3440,6 +3467,8 @@ function practiceSubmit_(st, p, req) {
       return { key: x.key, tieuDe: x.nguon.tieuDe, stt: x.nguon.stt, luyenTap: !!x.nguon.luyenTap, truoc: truoc[x.key] || '', sau: x.mau };
     });
   }
+  var xp = xpView_(xpForPractice_(st, p, graded, result, out, now)); // Pha 10
+  if (xp) out.xp = xp;
   return out;
 }
 
@@ -4117,7 +4146,10 @@ function apiNotebookTag_(req) {
     }));
   });
   nbVer_(st.id, true);
-  return { n: clean.length };
+  var out = { n: clean.length };
+  var xp = xpView_(xpForNotes_(st, Object.keys(last))); // Pha 10: phân loại lỗi + ghi chú
+  if (xp) out.xp = xp;
+  return out;
 }
 
 /** Ghi chú của học sinh cho một câu (key) hoặc ghi chú chung (key = "_CHUNG"); cắt 500 ký tự. */
@@ -4140,7 +4172,10 @@ function apiNotebookNote_(req) {
       else nb.items.forEach(function (x) { if (x.key === key) x.coGhiChu = !!str_(text); });
     });
   });
-  return { ok: true, text: text };
+  var out = { ok: true, text: text };
+  var xp = key === NB_CHUNG ? null : xpView_(xpForNotes_(st, [key])); // Pha 10
+  if (xp) out.xp = xp;
+  return out;
 }
 
 /**
@@ -4853,3 +4888,497 @@ function parseDate_(v) {
   var d = new Date(s);
   return isNaN(d.getTime()) ? null : d;
 }
+
+/* =====================================================================
+ *  THÀNH TÍCH — XP VÀ NHÂN VẬT ĐỒNG HÀNH (Pha 10, docs/spec/pha-10-xp-nhan-vat.md)
+ *  XP không bao giờ cộng vào điểm thật. Mọi lỗi khi tính XP được bỏ qua, không làm hỏng việc nộp bài.
+ *  XP luôn được tính (kể cả khi CHO_THANH_TICH = KHONG); công tắc chỉ quyết định học sinh có thấy hay không.
+ * ===================================================================== */
+var XP_CAP = [0, 150, 390, 810, 1410, 2190, 3300, 4800, 6990, 10000]; // XP để ĐẠT cấp 1…10 (trùng assets/js/nhan-vat.js)
+var XP_HUONG = ['tinhTu', 'tuTien', 'phiHanhGia', 'luongTu', 'nangLuong', 'tocDo', 'meo'];
+var XP_LUAT = { NOP: 20, DUNG: 1, MUC_TIEU: 15, LUYEN: 10, KHAC_PHUC: 5, GHI_CHU: 2 };
+var XP_GIOI_HAN = { LUYEN: 5, KHAC_PHUC: 20, GHI_CHU: 20 }; // số lần tối đa mỗi ngày
+var XP_LUOT_DE = 2;              // chỉ lượt 1 và 2 của mỗi đề thi được XP
+var XP_TRAN_MAC_DINH = 250;      // XP_TOI_DA_NGAY trống / không hợp lệ
+var XP_GHI_CHU_MIN = 10;         // ghi chú ≥ 10 ký tự (bỏ khoảng trắng) mới tính
+var XP_MUC_TIEU_SAN = 5;         // chưa có bài thi nào: mục tiêu ≥ 5 mới được +15
+var XP_MAU = { '': 0, do: 0, vang: 1, xanh: 2 };
+var XP_TINH_HUONG = ['CHAO', 'DAT_MUC_TIEU', 'TIEN_BO', 'CO_GANG', 'LUYEN_XONG', 'KHAC_PHUC', 'LEN_CAP', 'CHON', 'CHAM_TRAN'];
+var XP_OFF = 'Mục Thành tích đang tắt.';
+
+function thanhTichOn_() { return yes_(getSetting_('CHO_THANH_TICH')); }
+function xpTran_() {
+  var v = str_(getSetting_('XP_TOI_DA_NGAY'));
+  var n = /^\d+$/.test(v) ? +v : 0;
+  return n > 0 ? n : XP_TRAN_MAC_DINH;
+}
+/** Cấp 1…10 theo tổng XP. */
+function xpLevel_(xp) {
+  var k = 1;
+  for (var i = 1; i < XP_CAP.length; i++) if (xp >= XP_CAP[i]) k = i + 1;
+  return k;
+}
+/** Ngày thứ Hai đầu tuần (giờ VN) của thời điểm t, dạng yyyy-MM-dd. */
+function xpWeek_(t) {
+  var d = dayOf_(t).split('-').map(Number);
+  var u = new Date(Date.UTC(d[0], d[1] - 1, d[2]));
+  u.setUTCDate(u.getUTCDate() - (u.getUTCDay() + 6) % 7);
+  return u.toISOString().slice(0, 10);
+}
+function xpPrevWeek_(w) {
+  var d = w.split('-').map(Number);
+  var u = new Date(Date.UTC(d[0], d[1] - 1, d[2] - 7));
+  return u.toISOString().slice(0, 10);
+}
+
+/** Trạng thái XP của một hàng ThanhTich (có thể rỗng), đã đặt lại bộ đếm ngày/tuần theo thời điểm `now`. */
+function xpState_(row, now) {
+  row = row || {};
+  var day = dayOf_(now), wk = xpWeek_(now);
+  var s = {
+    nhanVat: XP_HUONG.indexOf(str_(row.nhanVat)) >= 0 ? str_(row.nhanVat) : '',
+    xp: Math.max(0, Math.round(num_(row.xp))), ngay: str_(row.ngay), xpNgay: num_(row.xpNgay),
+    dem: parseJson_(row.demNgay, {}) || {}, tuan: str_(row.tuan), xpTuan: num_(row.xpTuan), xpTuanTruoc: num_(row.xpTuanTruoc)
+  };
+  if (s.ngay !== day) { s.ngay = day; s.xpNgay = 0; s.dem = {}; }
+  if (s.tuan !== wk) {
+    s.xpTuanTruoc = s.tuan && s.tuan === xpPrevWeek_(wk) ? s.xpTuan : 0;
+    s.xpTuan = 0;
+    s.tuan = wk;
+  }
+  return s;
+}
+function xpRowOf_(sid, fresh) {
+  return readTable_('ThanhTich', fresh ? { fresh: true } : null).filter(function (r) { return str_(r.studentId) === sid; })[0] || null;
+}
+function xpSave_(sid, row, s, now) {
+  var obj = {
+    studentId: sid, nhanVat: s.nhanVat, xp: s.xp, ngay: s.ngay, xpNgay: s.xpNgay, demNgay: JSON.stringify(s.dem),
+    tuan: s.tuan, xpTuan: s.xpTuan, xpTuanTruoc: s.xpTuanTruoc, capNhat: fmtDateTime_(new Date(now))
+  };
+  if (row) updateRow_('ThanhTich', row._row, obj, 'studentId', sid);
+  else appendRows_('ThanhTich', [obj]);
+}
+
+/**
+ * Cộng XP cho các sự kiện [{ma, nguon, so?}] (so = số lần, mặc định 1; XP = XP_LUAT[ma] × so).
+ * opts.once: khóa chống cộng hai lần (vd. mã lượt làm bài); opts.after(got): chạy trong khóa với các sự kiện đã cộng.
+ * Trả { cong:[{ma,xp,so}], tong, truoc, sau, homNay, chamTran, hetLuot:[ma] } hoặc null nếu có lỗi (đã bỏ qua).
+ */
+function xpAward_(st, evs, now, opts) {
+  opts = opts || {};
+  try {
+    return withLock_(function () {
+      var cache = opts.once ? scriptCache_() : null;
+      var onceKey = opts.once ? 'xpo_' + opts.once : '';
+      if (cache && cache.get(onceKey)) evs = [];
+      var row = xpRowOf_(st.id, true);
+      var s = xpState_(row, now);
+      var tran = xpTran_(), truoc = s.xp;
+      var cong = {}, order = [], logs = [], got = [], hetLuot = {}, chamTran = false;
+      (evs || []).forEach(function (e) {
+        var per = XP_LUAT[e.ma];
+        var so = Math.max(0, Math.round(e.so == null ? 1 : e.so));
+        if (!per || !so) return;
+        var lim = XP_GIOI_HAN[e.ma];
+        if (lim) {
+          var con = Math.max(0, lim - (num_(s.dem[e.ma]) || 0));
+          if (so > con) { so = con; hetLuot[e.ma] = 1; }
+          if (!so) return;
+          s.dem[e.ma] = (num_(s.dem[e.ma]) || 0) + so;
+        }
+        var want = per * so, xp = Math.min(want, Math.max(0, tran - s.xpNgay));
+        if (xp < want) chamTran = true;
+        if (xp <= 0) return;
+        s.xp += xp; s.xpNgay += xp; s.xpTuan += xp;
+        if (!cong[e.ma]) { cong[e.ma] = { ma: e.ma, xp: 0, so: 0 }; order.push(e.ma); }
+        cong[e.ma].xp += xp; cong[e.ma].so += so;
+        got.push(e);
+        logs.push({ luc: fmtDateTime_(new Date(now)), studentId: st.id, ma: e.ma, nguon: str_(e.nguon), xp: xp, ghiChu: xp < want ? 'chạm trần ngày' : '' });
+      });
+      var dirty = logs.length || !row || str_(row.ngay) !== s.ngay || str_(row.tuan) !== s.tuan || str_(row.demNgay) !== JSON.stringify(s.dem);
+      if (dirty && (logs.length || (evs || []).length)) xpSave_(st.id, row, s, now);
+      if (logs.length) appendRows_('NhatKyXP', logs);
+      if (got.length && opts.after) opts.after(got);
+      if (cache && (evs || []).length) cache.put(onceKey, '1', 21600);
+      return {
+        cong: order.map(function (k) { return cong[k]; }), tong: s.xp, truoc: truoc, sau: s.xp, homNay: s.xpNgay,
+        tran: tran, chamTran: chamTran, hetLuot: Object.keys(hetLuot), nhanVat: s.nhanVat
+      };
+    });
+  } catch (e) {
+    try { console.error('xpAward_: ' + (e && e.message || e)); } catch (x) { /* bỏ qua */ }
+    return null;
+  }
+}
+
+/** Đã trả lời ≥ 1/2 số câu và dùng ≥ 1/3 thời gian? Trả '' nếu đủ, hoặc mã lý do. */
+function xpSerious_(items, usedSec, durSec) {
+  var n = items.length, done = items.filter(function (g) { return g.answered; }).length;
+  if (!n || done * 2 < n) return 'IT_CAU';
+  if (durSec > 0 && usedSec * 3 < durSec) return 'IT_GIO';
+  return '';
+}
+
+/** XP của một bài thi vừa ghi. prev = các bài thi TRƯỚC đó của em (mọi đề, theo thứ tự trang tính). */
+function xpForExam_(st, e, a, graded, result, prev, now) {
+  var lyDo = xpSerious_(graded.items, result.thoiGianGiay, a.dur);
+  var lanTruoc = prev.filter(function (r) { return r.examId === e.id; }).length;
+  if (!lyDo && lanTruoc >= XP_LUOT_DE) lyDo = 'HET_LUOT_DE';
+  var evs = [];
+  var goal = a.goal == null ? null : num_(a.goal);
+  var gan = prev.slice(-3).map(function (r) { return num_(r.diem); });
+  var san = gan.length ? round2_(gan.reduce(function (x, y) { return x + y; }, 0) / gan.length) : XP_MUC_TIEU_SAN;
+  var datMT = goal != null && num_(result.diem) >= goal - 1e-9;
+  var mtThap = false;
+  if (!lyDo) {
+    evs.push({ ma: 'NOP', nguon: result.id });
+    if (graded.correctCount) evs.push({ ma: 'DUNG', nguon: result.id, so: graded.correctCount });
+    if (datMT) { if (goal >= san - 1e-9) evs.push({ ma: 'MUC_TIEU', nguon: result.id }); else mtThap = true; }
+  }
+  var out = xpAward_(st, evs, now, { once: 'a_' + a.aid });
+  if (!out) return null;
+  if (lyDo) out.lyDo = lyDo;
+  if (mtThap) out.mucTieuSan = san;
+  var best = prev.reduce(function (m, r) { return Math.max(m, num_(r.diem)); }, -1);
+  out.tinhHuong = datMT ? 'DAT_MUC_TIEU' : best >= 0 && num_(result.diem) > best ? 'TIEN_BO' : 'CO_GANG';
+  return out;
+}
+
+/** XP của một bài luyện vừa ghi (kèm KHAC_PHUC cho câu gốc lên màu). */
+function xpForPractice_(st, p, graded, result, out, now) {
+  var lyDo = xpSerious_(graded.items, result.thoiGianGiay, p.dur);
+  var evs = lyDo ? [] : [{ ma: 'LUYEN', nguon: result.id }];
+  var kp = [];
+  if (Array.isArray(out.khacPhuc) && out.khacPhuc.length) {
+    var rows = nbRows_(st);
+    out.khacPhuc.forEach(function (x) {
+      var sau = XP_MAU[x.sau] || 0;
+      if (sau <= (XP_MAU[x.truoc] || 0)) return;
+      var da = parseJson_(rows[x.key] && rows[x.key].xp, {}) || {};
+      if (sau <= (XP_MAU[da.k] || 0)) return;
+      kp.push({ ma: 'KHAC_PHUC', nguon: x.key, mau: x.sau });
+    });
+  }
+  var res = xpAward_(st, evs.concat(kp), now, {
+    once: 'p_' + p.pid,
+    after: function (got) {
+      var marks = got.filter(function (e) { return e.ma === 'KHAC_PHUC'; });
+      if (marks.length) xpMarkNotebook_(st, marks.map(function (e) { return { key: e.nguon, set: { k: e.mau } }; }));
+    }
+  });
+  if (!res) return null;
+  if (lyDo) res.lyDo = lyDo;
+  res.tinhHuong = res.cong.some(function (c) { return c.ma === 'KHAC_PHUC'; }) ? 'KHAC_PHUC' : 'LUYEN_XONG';
+  return res;
+}
+
+/** Ghi dấu "đã thưởng" vào cột xp của SoTay (gọi trong khóa). marks [{key, set:{g?|k?}}]. */
+function xpMarkNotebook_(st, marks) {
+  delete MEMO_['__rw_SoTay\u0001studentId\u0001' + st.id];
+  var rows = nbRows_(st);
+  nbWriteRows_(st, marks.map(function (m) {
+    var cur = parseJson_(rows[m.key] && rows[m.key].xp, {}) || {};
+    return { key: m.key, fields: { xp: JSON.stringify(Object.assign(cur, m.set)) } };
+  }));
+}
+
+/** Sau khi học sinh lưu loại lỗi / ghi chú: câu nào vừa đủ điều kiện GHI_CHU thì thưởng (mỗi câu một lần). */
+function xpForNotes_(st, keys) {
+  try {
+    delete MEMO_['__rw_SoTay\u0001studentId\u0001' + st.id];
+    var rows = nbRows_(st);
+    var evs = [];
+    keys.forEach(function (k) {
+      var r = rows[k];
+      if (!r || k === NB_CHUNG) return;
+      var ma = str_(r.loai);
+      if (!NB_LOAI[ma] || ma === 'CHUA_RO' || str_(r.nguon) !== 'HS') return;
+      if (String(r.ghiChu || '').replace(/\s+/g, '').length < XP_GHI_CHU_MIN) return;
+      if ((parseJson_(r.xp, {}) || {}).g) return;
+      evs.push({ ma: 'GHI_CHU', nguon: k });
+    });
+    if (!evs.length) return null;
+    return xpAward_(st, evs, Date.now(), {
+      after: function (got) { xpMarkNotebook_(st, got.map(function (e) { return { key: e.nguon, set: { g: 1 } }; })); }
+    });
+  } catch (e) { return null; }
+}
+
+/** Câu thoại: lọc theo hướng của em + TAT_CA, đang bật. Trang LoiThoai trống / thiếu tình huống → câu mặc định. */
+function xpLines_(huong, tinhHuong) {
+  var rows = [];
+  try { rows = readTable_('LoiThoai'); } catch (e) { rows = []; }
+  var hit = rows.filter(function (r) {
+    var h = str_(r.huong) || 'TAT_CA';
+    return str_(r.tinhHuong) === tinhHuong && str_(r.cau) && (h === 'TAT_CA' || h === huong) && !(str_(r.bat) && !yes_(r.bat));
+  }).map(function (r) { return str_(r.cau); });
+  if (hit.length) return hit;
+  return XP_THOAI_MAC_DINH.filter(function (d) { return d[1] === tinhHuong && (d[0] === 'TAT_CA' || d[0] === huong); }).map(function (d) { return d[2]; });
+}
+function xpPick_(arr, n) {
+  var a = arr.slice(), out = [];
+  while (a.length && out.length < n) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]);
+  return out;
+}
+
+/** Phần xp gửi kèm bài vừa nộp (chỉ khi công tắc bật). */
+function xpView_(res) {
+  if (!res || !thanhTichOn_()) return null;
+  var h = res.nhanVat || 'tinhTu';
+  var v = {
+    cong: res.cong, tong: res.tong, truoc: res.truoc, sau: res.sau, capTruoc: xpLevel_(res.truoc), capSau: xpLevel_(res.sau),
+    homNay: res.homNay, tran: res.tran, chamTran: res.chamTran, hetLuot: res.hetLuot, nhanVat: res.nhanVat, thoai: {}
+  };
+  if (res.lyDo) v.lyDo = res.lyDo;
+  if (res.mucTieuSan != null) v.mucTieuSan = res.mucTieuSan;
+  var th = res.chamTran && !res.cong.length ? 'CHAM_TRAN' : res.tinhHuong;
+  if (th) { v.tinhHuong = th; v.thoai[th] = xpPick_(xpLines_(h, th), 1)[0] || ''; }
+  if (v.capSau > v.capTruoc) v.thoai.LEN_CAP = xpPick_(xpLines_(h, 'LEN_CAP'), 1)[0] || '';
+  return v;
+}
+
+/** Tóm tắt cho trang chủ (bootstrap) và mục Thành tích. */
+function xpSummary_(st) {
+  if (!thanhTichOn_()) return { bat: false };
+  var s = xpState_(xpRowOf_(st.id), Date.now());
+  var h = s.nhanVat || 'tinhTu';
+  return {
+    bat: true, nhanVat: s.nhanVat, xp: s.xp, cap: xpLevel_(s.xp), homNay: s.xpNgay, xpTuan: s.xpTuan, tran: xpTran_(),
+    nguong: XP_CAP.slice(), luat: XP_LUAT, gioiHan: XP_GIOI_HAN,
+    thoai: { CHAO: xpPick_(xpLines_(h, 'CHAO'), 5) }
+  };
+}
+
+function apiXpMe_(req) {
+  var st = requireStudent_(req);
+  return xpSummary_(st);
+}
+
+function apiXpChon_(req) {
+  var st = requireStudent_(req);
+  if (!thanhTichOn_()) throw new Error(XP_OFF);
+  var h = str_(req.nhanVat);
+  if (XP_HUONG.indexOf(h) < 0) throw new Error('Nhân vật không hợp lệ.');
+  var now = Date.now();
+  withLock_(function () {
+    var row = xpRowOf_(st.id, true);
+    var s = xpState_(row, now);
+    s.nhanVat = h;
+    xpSave_(st.id, row, s, now);
+  });
+  return { nhanVat: h, cau: xpPick_(xpLines_(h, 'CHON'), 1)[0] || '' };
+}
+
+/** Giáo viên: XP tuần theo lớp, sắp theo XP tuần này giảm dần. Không trả PIN/email. */
+function apiAdminXpLop_(req) {
+  requireTeacher_(req);
+  var lop = str_(req.lop);
+  var now = Date.now();
+  var by = {};
+  readTable_('ThanhTich').forEach(function (r) { by[str_(r.studentId)] = r; });
+  var dongThoai = 0;
+  try { dongThoai = readTable_('LoiThoai').filter(function (r) { return str_(r.cau); }).length; } catch (e) { dongThoai = 0; }
+  var list = activeStudents_().filter(function (s) { return !lop || str_(s.lop) === lop; }).map(function (s) {
+    var x = xpState_(by[s.id], now);
+    return { id: s.id, hoTen: s.hoTen, lop: s.lop, nhanVat: x.nhanVat, xp: x.xp, cap: xpLevel_(x.xp), xpTuan: x.xpTuan, xpTuanTruoc: x.xpTuanTruoc };
+  }).sort(function (a, b) { return (b.xpTuan - a.xpTuan) || (b.xp - a.xp) || String(a.hoTen).localeCompare(String(b.hoTen)); });
+  return { lop: lop, bat: thanhTichOn_(), tran: xpTran_(), soCauThoai: dongThoai, hocSinh: list };
+}
+
+/** setup(): chép câu thoại mặc định vào LoiThoai khi trang còn trống. */
+function seedLoiThoai_() {
+  if (readTable_('LoiThoai', { fresh: true }).length) return;
+  appendRows_('LoiThoai', XP_THOAI_MAC_DINH.map(function (d) { return { huong: d[0], tinhHuong: d[1], cau: d[2], bat: 'CO' }; }));
+}
+
+/** Câu thoại mặc định [hướng, tình huống, câu]. Chỗ thay: {ten} {xpCon} {capSau} {nhanVat}. */
+var XP_THOAI_MAC_DINH = [
+  ["TAT_CA", "CHAO", "Chào {ten}! Hôm nay làm một đề cho ấm tay nhé."],
+  ["TAT_CA", "CHAO", "Còn {xpCon} XP nữa là mình lên {capSau} đó."],
+  ["TAT_CA", "CHAO", "Một đề mỗi ngày, điểm thi tự khắc lên. Gét gô!"],
+  ["TAT_CA", "CHAO", "Sổ tay còn câu đỏ kìa. Sửa vài câu là ngon lành."],
+  ["TAT_CA", "CHAO", "Hôm nay mình chill mà vẫn chăm nha {ten}."],
+  ["TAT_CA", "CHAO", "Lâu rồi chưa thấy {ten} làm đề nhanh 10 phút. Thử không?"],
+  ["TAT_CA", "CHAO", "Ét o ét! Mình đói XP quá, cho mình một đề đi."],
+  ["TAT_CA", "CHAO", "Học đều mỗi ngày còn hơn học dồn cả tuần."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Đỉnh nóc kịch trần! Đạt mục tiêu rồi, {ten} ơi."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Mục tiêu đặt ra là để vượt. Và {ten} vừa vượt thật."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Nói là làm, đặt là đạt. Hết nước chấm!"],
+  ["TAT_CA", "DAT_MUC_TIEU", "Đạt mục tiêu rồi! Lần sau mình đặt cao hơn chút nhé."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Căng đét! Điểm đúng như {ten} hứa với chính mình."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Mục tiêu: xong. Tự tin: tăng. XP: về túi."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Ai bảo khó? {ten} làm nhìn dễ ợt."],
+  ["TAT_CA", "TIEN_BO", "Điểm cao hơn lần trước! Tiến bộ thấy rõ luôn."],
+  ["TAT_CA", "TIEN_BO", "So với chính mình hôm qua là thắng rồi. Slay!"],
+  ["TAT_CA", "TIEN_BO", "Lên điểm rồi! Cứ đà này là đến công chuyện."],
+  ["TAT_CA", "TIEN_BO", "Biểu đồ điểm của {ten} đang đi lên. Đẹp như đồ thị hàm đồng biến."],
+  ["TAT_CA", "TIEN_BO", "Tiến bộ không ồn ào, nhưng điểm số thì nói thay."],
+  ["TAT_CA", "TIEN_BO", "Hơn lần trước rồi nha. Ghi nhận công sức của {ten}."],
+  ["TAT_CA", "TIEN_BO", "Mỗi lần một chút, cộng lại là cả một cú bứt phá."],
+  ["TAT_CA", "CO_GANG", "Câu sai đã vào Sổ tay rồi. Sửa xong là điểm lên thôi."],
+  ["TAT_CA", "CO_GANG", "Chưa toang đâu! Mỗi câu sai là một bài học miễn phí."],
+  ["TAT_CA", "CO_GANG", "Hôm nay chưa như ý, không sao. Mình xem lại câu sai cùng nhau nhé."],
+  ["TAT_CA", "CO_GANG", "Người giỏi cũng từng sai. Khác ở chỗ họ sửa lại."],
+  ["TAT_CA", "CO_GANG", "Đề này hơi khó nhai. Mở Sổ tay, mình gỡ từng câu."],
+  ["TAT_CA", "CO_GANG", "Điểm hôm nay chỉ là một điểm trên đồ thị, chưa phải cả đường đi."],
+  ["TAT_CA", "CO_GANG", "Không sao đâu {ten}. Thử lại vài câu khắc phục là lên ngay."],
+  ["TAT_CA", "LUYEN_XONG", "Thêm một đề luyện. Chăm thế này thì đề thi sợ {ten} mất."],
+  ["TAT_CA", "LUYEN_XONG", "Luyện xong! Kiến thức vừa được tưới thêm một lượt."],
+  ["TAT_CA", "LUYEN_XONG", "Một đề luyện nhỏ, một bước tiến to."],
+  ["TAT_CA", "LUYEN_XONG", "Xong đề luyện rồi, nhớ xem lời giải câu sai nha."],
+  ["TAT_CA", "LUYEN_XONG", "Tay quen đề thì vào phòng thi không run."],
+  ["TAT_CA", "LUYEN_XONG", "Luyện đều thế này là keo lỳ tái châu luôn."],
+  ["TAT_CA", "KHAC_PHUC", "Câu từng sai giờ làm đúng rồi. Lỗi này hết đường quay lại!"],
+  ["TAT_CA", "KHAC_PHUC", "Sổ tay vừa bớt một vệt đỏ. Đã quá!"],
+  ["TAT_CA", "KHAC_PHUC", "Sửa được lỗi cũ là cách lên điểm nhanh nhất."],
+  ["TAT_CA", "KHAC_PHUC", "Lỗi cũ: bye bye. {ten}: level up."],
+  ["TAT_CA", "KHAC_PHUC", "Câu khó hôm trước giờ chỉ là chuyện nhỏ."],
+  ["TAT_CA", "KHAC_PHUC", "Đỏ thành vàng, vàng thành xanh. Sổ tay đang đẹp dần."],
+  ["TAT_CA", "LEN_CAP", "Lên cấp rồi! Giờ mình là {nhanVat} đó nha."],
+  ["TAT_CA", "LEN_CAP", "Chấn động! {ten} vừa giúp mình thành {nhanVat}."],
+  ["TAT_CA", "LEN_CAP", "Cấp mới, dáng mới, quyết tâm mới!"],
+  ["TAT_CA", "LEN_CAP", "Nhìn mình xem, {nhanVat} xịn xò chưa?"],
+  ["TAT_CA", "LEN_CAP", "Lên cấp nhờ {ten} chăm làm đề đó. Cảm ơn nha!"],
+  ["TAT_CA", "CHON", "Từ giờ mình đi cùng {ten} nhé. Làm đề là mình lớn lên."],
+  ["TAT_CA", "CHON", "Rất vui được làm bạn đồng hành của {ten}!"],
+  ["TAT_CA", "CHON", "Mình sẽ lớn lên mỗi khi {ten} làm đề và sửa câu sai."],
+  ["TAT_CA", "CHON", "Hợp đồng đồng hành đã ký. Bắt đầu thôi!"],
+  ["TAT_CA", "CHAM_TRAN", "Hôm nay đủ XP rồi. Nghỉ ngơi, mai mình tiếp nhé."],
+  ["TAT_CA", "CHAM_TRAN", "XP hôm nay đầy bình rồi. Học tiếp vẫn có lợi, nhưng nhớ ngủ sớm nha."],
+  ["TAT_CA", "CHAM_TRAN", "Đã chạm trần XP ngày! {ten} chăm quá trời."],
+  ["TAT_CA", "CHAM_TRAN", "Kiến thức thì không có trần, chỉ XP là có thôi. Mai tiếp nhé."],
+  ["tinhTu", "CHAO", "*lấp lánh* Chào {ten}. Hôm nay mình gom thêm chút ánh sáng nhé."],
+  ["tinhTu", "CHAO", "Ánh sáng đi ba trăm nghìn ki-lô-mét mỗi giây. Mình chỉ cần {ten} đi một đề mỗi ngày."],
+  ["tinhTu", "CHAO", "Sắt trong máu {ten} từng là bụi sao đấy. Mình là họ hàng xa đó nha."],
+  ["tinhTu", "CHAO", "Còn {xpCon} XP là mình thành {capSau}. Sáng thêm một bậc!"],
+  ["tinhTu", "DAT_MUC_TIEU", "Đạt mục tiêu! Cả bầu trời đang lấp lánh vì {ten}."],
+  ["tinhTu", "DAT_MUC_TIEU", "Mục tiêu đã chạm tới, như ánh sao chạm tới Trái Đất."],
+  ["tinhTu", "TIEN_BO", "Điểm lên rồi, mình cũng sáng hơn một cấp sao biểu kiến."],
+  ["tinhTu", "TIEN_BO", "Sao nào cũng sáng dần lên từ một đám bụi. Điểm của {ten} cũng thế."],
+  ["tinhTu", "CO_GANG", "Sao băng rơi rồi vẫn để lại vệt sáng. Câu sai cũng để lại bài học."],
+  ["tinhTu", "CO_GANG", "Đêm tối mới thấy sao. Hôm nay hơi tối, mai sẽ sáng."],
+  ["tinhTu", "CO_GANG", "Mình vẫn ở đây. Sửa vài câu, mình cùng sáng lại."],
+  ["tinhTu", "LUYEN_XONG", "Thêm một hạt bụi sao về với mình. Cảm ơn {ten}."],
+  ["tinhTu", "LUYEN_XONG", "Luyện đều thế này, lực hấp dẫn của kiến thức kéo mình lớn dần."],
+  ["tinhTu", "KHAC_PHUC", "Một vệt đỏ vừa tắt, một ngôi sao vừa sáng."],
+  ["tinhTu", "KHAC_PHUC", "Lỗi cũ như sao chổi, đi rồi không quay lại nữa."],
+  ["tinhTu", "LEN_CAP", "*bừng sáng* Mình thành {nhanVat} rồi!"],
+  ["tinhTu", "LEN_CAP", "Từ bụi vũ trụ đến {nhanVat}. Hành trình vẫn còn dài và đẹp lắm."],
+  ["tinhTu", "CHON", "*một chấm bụi bé xíu* Chào {ten}. Mình sẽ thành cả thiên hà, cùng {ten}."],
+  ["tinhTu", "CHON", "Mình là bụi sao. Gom đủ đề, mình sẽ tự phát sáng."],
+  ["tuTien", "CHAO", "Đạo hữu {ten}, hôm nay tu luyện một đề chứ?"],
+  ["tuTien", "CHAO", "Linh khí hôm nay dồi dào. Làm đề là hấp thu tốt nhất."],
+  ["tuTien", "CHAO", "Còn {xpCon} XP nữa là đột phá {capSau}. Đừng lười biếng!"],
+  ["tuTien", "CHAO", "Tu tiên không có đường tắt. Luyện đề cũng vậy."],
+  ["tuTien", "DAT_MUC_TIEU", "Đạt mục tiêu! Đạo tâm vững như bàn thạch."],
+  ["tuTien", "DAT_MUC_TIEU", "Hứa với bản thân mà làm được, đó là tu vi thật sự."],
+  ["tuTien", "TIEN_BO", "Tu vi tăng tiến rõ rệt. Sư phụ mà thấy chắc cười tít mắt."],
+  ["tuTien", "TIEN_BO", "Điểm hơn lần trước. Kinh mạch đã thông thêm một đoạn."],
+  ["tuTien", "CO_GANG", "Tẩu hỏa nhập ma một chút thôi, không sao. Ngồi xuống điều tức rồi sửa lỗi."],
+  ["tuTien", "CO_GANG", "Độ kiếp nào chẳng có lôi kiếp. Câu sai chính là lôi kiếp nhỏ."],
+  ["tuTien", "CO_GANG", "Thất bại là mẹ thành công. Mở Sổ tay, luyện lại công pháp."],
+  ["tuTien", "LUYEN_XONG", "Một lần bế quan ngắn. Công lực tăng thêm một phần."],
+  ["tuTien", "LUYEN_XONG", "Luyện đề mỗi ngày, như luyện khí mỗi sáng."],
+  ["tuTien", "KHAC_PHUC", "Tâm ma đã bị trảm! Lỗi cũ không còn quấy nhiễu."],
+  ["tuTien", "KHAC_PHUC", "Sửa được lỗi xưa, đạo tâm thêm một tầng sáng."],
+  ["tuTien", "LEN_CAP", "Đột phá thành công! Bổn tọa nay đã là {nhanVat}."],
+  ["tuTien", "LEN_CAP", "Thiên địa chấn động, {nhanVat} xuất thế!"],
+  ["tuTien", "CHON", "Đạo hữu, từ nay ta cùng ngươi tu luyện."],
+  ["tuTien", "CHON", "Con đường tu tiên dài vạn dặm. Bước đầu tiên là một đề thi."],
+  ["phiHanhGia", "CHAO", "Trạm mặt đất gọi {ten}! Sẵn sàng cho nhiệm vụ hôm nay chưa?"],
+  ["phiHanhGia", "CHAO", "Tên lửa nào cũng cần nhiên liệu. Nhiên liệu của mình là đề {ten} làm."],
+  ["phiHanhGia", "CHAO", "Còn {xpCon} XP nữa là mình lên {capSau}. Đếm ngược thôi!"],
+  ["phiHanhGia", "CHAO", "Vũ trụ rộng lắm, nhưng bắt đầu bằng một bài tập nhỏ."],
+  ["phiHanhGia", "DAT_MUC_TIEU", "Hạ cánh an toàn đúng tọa độ mục tiêu! Nhiệm vụ hoàn thành."],
+  ["phiHanhGia", "DAT_MUC_TIEU", "Houston, chúng ta có… một điểm số đẹp!"],
+  ["phiHanhGia", "TIEN_BO", "Quỹ đạo đi lên! Điểm cao hơn lần phóng trước."],
+  ["phiHanhGia", "TIEN_BO", "Vận tốc tiến bộ đang tăng. Gia tốc dương nha."],
+  ["phiHanhGia", "CO_GANG", "Phóng thử nào cũng có lúc trục trặc. Mình rút kinh nghiệm rồi phóng tiếp."],
+  ["phiHanhGia", "CO_GANG", "Mất tín hiệu một chút thôi. Mở Sổ tay để dò lại đường bay."],
+  ["phiHanhGia", "CO_GANG", "Phi hành gia nào cũng tập đi tập lại hàng trăm lần. {ten} cũng vậy."],
+  ["phiHanhGia", "LUYEN_XONG", "Thêm một chuyến bay huấn luyện. Kỹ năng lái đã tốt hơn."],
+  ["phiHanhGia", "LUYEN_XONG", "Luyện tập trong mô phỏng để bay thật cho chuẩn."],
+  ["phiHanhGia", "KHAC_PHUC", "Đã sửa xong lỗi động cơ! Lần sau bay êm ru."],
+  ["phiHanhGia", "KHAC_PHUC", "Một trục trặc cũ vừa được khắc phục. Sẵn sàng cất cánh."],
+  ["phiHanhGia", "LEN_CAP", "Thăng hạng! Giờ mình là {nhanVat}."],
+  ["phiHanhGia", "LEN_CAP", "Nhiệm vụ mới mở khóa: {nhanVat}. Đi thôi {ten}!"],
+  ["phiHanhGia", "CHON", "Học viên báo danh! Mình cùng {ten} bay xa nhé."],
+  ["phiHanhGia", "CHON", "Đội bay đã đủ người. {ten} là chỉ huy, mình là phi hành gia."],
+  ["luongTu", "CHAO", "Chào {ten}! Mình là hạt nhỏ thôi, nhưng mình có tiềm năng cực lớn."],
+  ["luongTu", "CHAO", "Hạt cơ bản ghép lại thành vũ trụ. Câu dễ ghép lại thành điểm mười."],
+  ["luongTu", "CHAO", "Còn {xpCon} XP nữa là mình thành {capSau}. Tương tác mạnh lên nào!"],
+  ["luongTu", "CHAO", "Theo nguyên lý bất định, không ai biết trước điểm của {ten}. Nhưng làm đề thì chắc chắn lên."],
+  ["luongTu", "DAT_MUC_TIEU", "Đạt mục tiêu! Xác suất thành công vừa sụp về 100%."],
+  ["luongTu", "DAT_MUC_TIEU", "Mục tiêu đã đo được và nó là: ĐẠT."],
+  ["luongTu", "TIEN_BO", "Năng lượng tăng một mức lượng tử! Điểm lên rồi."],
+  ["luongTu", "TIEN_BO", "Nhảy lên mức năng lượng cao hơn rồi nha {ten}."],
+  ["luongTu", "CO_GANG", "Electron cũng phải nhảy nhiều lần mới lên được mức cao. Từ từ thôi."],
+  ["luongTu", "CO_GANG", "Chưa đúng thì sửa. Vật lý hiện đại cũng sửa vật lý cổ điển mà."],
+  ["luongTu", "CO_GANG", "Hôm nay hơi hỗn loạn như plasma. Mở Sổ tay để sắp xếp lại."],
+  ["luongTu", "LUYEN_XONG", "Thêm một va chạm hạt thành công. Dữ liệu đã ghi nhận."],
+  ["luongTu", "LUYEN_XONG", "Mỗi đề luyện là một lần thí nghiệm. Kết quả: {ten} giỏi hơn."],
+  ["luongTu", "KHAC_PHUC", "Phản hạt của lỗi sai vừa xuất hiện. Hủy cặp thành công!"],
+  ["luongTu", "KHAC_PHUC", "Lỗi cũ đã phân rã hoàn toàn. Chu kỳ bán rã: một lần sửa."],
+  ["luongTu", "LEN_CAP", "Hợp hạch thành công! Mình là {nhanVat} rồi."],
+  ["luongTu", "LEN_CAP", "Từ quark nhỏ xíu giờ thành {nhanVat}. Vũ trụ học cũng phải gật gù."],
+  ["luongTu", "CHON", "Một hạt quark nhỏ xin chào {ten}. Ghép mình lại bằng thật nhiều đề nhé."],
+  ["luongTu", "CHON", "Mình nhỏ hơn cả nguyên tử, nhưng sẽ lớn thành cả vũ trụ."],
+  ["nangLuong", "CHAO", "Pin đang yếu… {ten} sạc cho mình bằng một đề nhé!"],
+  ["nangLuong", "CHAO", "Năng lượng không tự sinh ra. Nó đến từ việc {ten} làm đề."],
+  ["nangLuong", "CHAO", "Còn {xpCon} XP nữa là mình nâng cấp thành {capSau}. Công suất tăng!"],
+  ["nangLuong", "CHAO", "Bật công tắc học tập thôi {ten} ơi."],
+  ["nangLuong", "DAT_MUC_TIEU", "Đạt mục tiêu! Đèn báo xanh, hệ thống chạy hết công suất."],
+  ["nangLuong", "DAT_MUC_TIEU", "Hiệu suất 100%. Không hao phí một chút nào."],
+  ["nangLuong", "TIEN_BO", "Công suất tăng rồi! Điểm cao hơn lần trước."],
+  ["nangLuong", "TIEN_BO", "Điện áp tiến bộ đang lên đều. Ổn định lắm."],
+  ["nangLuong", "CO_GANG", "Hơi sụt áp chút thôi. Sạc lại bằng Sổ tay là chạy tiếp."],
+  ["nangLuong", "CO_GANG", "Năng lượng không mất đi, chỉ chuyển từ câu sai sang bài học."],
+  ["nangLuong", "CO_GANG", "Mạch hở ở vài câu. Mình nối lại từng câu nhé."],
+  ["nangLuong", "LUYEN_XONG", "Sạc thêm một vạch pin. Cảm ơn {ten}!"],
+  ["nangLuong", "LUYEN_XONG", "Đề luyện xong, dòng điện kiến thức chạy đều."],
+  ["nangLuong", "KHAC_PHUC", "Sửa xong chỗ chập mạch! Lỗi cũ không còn gây đoản mạch nữa."],
+  ["nangLuong", "KHAC_PHUC", "Câu sai cũ đã được nối dây lại. Đèn sáng rồi."],
+  ["nangLuong", "LEN_CAP", "Nâng cấp thành công: {nhanVat}! Công suất cực mạnh."],
+  ["nangLuong", "LEN_CAP", "Từ pin tiểu đến {nhanVat}. Đúng là định luật bảo toàn… nỗ lực."],
+  ["nangLuong", "CHON", "Pin tiểu xin chào! {ten} sạc mình mỗi ngày nhé."],
+  ["nangLuong", "CHON", "Mình sẽ biến công sức của {ten} thành năng lượng."],
+  ["tocDo", "CHAO", "Lên xe thôi {ten}! Hôm nay chạy một đề nhé."],
+  ["tocDo", "CHAO", "Đường đến điểm cao không có kẹt xe, chỉ cần đạp đều."],
+  ["tocDo", "CHAO", "Còn {xpCon} XP nữa là đổi xe thành {capSau}. Tăng tốc!"],
+  ["tocDo", "CHAO", "Chậm mà chắc vẫn hơn nhanh mà ẩu. Nhưng nhanh mà chắc thì đỉnh."],
+  ["tocDo", "DAT_MUC_TIEU", "Về đích đúng mục tiêu! Cúp vàng thuộc về {ten}."],
+  ["tocDo", "DAT_MUC_TIEU", "Đạt mục tiêu với vận tốc ánh sáng!"],
+  ["tocDo", "TIEN_BO", "Tăng tốc rồi! Điểm vượt lần trước."],
+  ["tocDo", "TIEN_BO", "Gia tốc dương, quãng đường tiến bộ ngày càng dài."],
+  ["tocDo", "CO_GANG", "Phanh gấp chút thôi, không sao. Kiểm tra xe rồi chạy tiếp."],
+  ["tocDo", "CO_GANG", "Thủng lốp ở vài câu. Vá lại trong Sổ tay là chạy ngon."],
+  ["tocDo", "CO_GANG", "Đường đua dài lắm. Một khúc cua khó không quyết định cả chặng."],
+  ["tocDo", "LUYEN_XONG", "Thêm một vòng chạy thử. Tay lái đã cứng hơn."],
+  ["tocDo", "LUYEN_XONG", "Luyện đều như chạy đều, về đích không mệt."],
+  ["tocDo", "KHAC_PHUC", "Ổ gà cũ đã được lấp! Lần sau chạy qua êm ru."],
+  ["tocDo", "KHAC_PHUC", "Lỗi cũ bị bỏ lại phía sau, xa tít tắp."],
+  ["tocDo", "LEN_CAP", "Đổi xe mới: {nhanVat}! Tốc độ tăng vọt."],
+  ["tocDo", "LEN_CAP", "Lên đời {nhanVat}. Chạy nhanh hơn, xa hơn!"],
+  ["tocDo", "CHON", "Chiếc xe đạp này sẽ thành cỗ máy thời gian, nếu {ten} chăm đạp."],
+  ["tocDo", "CHON", "Lên xe với mình nào {ten}. Đích đến là điểm cao!"],
+  ["meo", "CHAO", "Meo. Trước khi mở hộp, {ten} vừa học vừa chưa học. Mở ra đi!"],
+  ["meo", "CHAO", "Mình đang ngủ và đang thức cùng lúc. Còn {ten} thì nên làm đề."],
+  ["meo", "CHAO", "Còn {xpCon} XP nữa là mình thành {capSau}. Meo meo!"],
+  ["meo", "CHAO", "Meo~ Một đề thôi, rồi mình cho {ten} xoa đầu."],
+  ["meo", "DAT_MUC_TIEU", "Mở hộp ra: mục tiêu ĐẠT. Hàm sóng sụp đổ đúng ý {ten}!"],
+  ["meo", "DAT_MUC_TIEU", "Meo! Đạt mục tiêu rồi, thưởng mình một hạt pate nha."],
+  ["meo", "TIEN_BO", "Meo~ Điểm cao hơn lần trước. Mình vẫy đuôi tự hào."],
+  ["meo", "TIEN_BO", "Đo lần này thấy {ten} giỏi hơn lần trước. Kết quả chắc chắn."],
+  ["meo", "CO_GANG", "Meo… mèo ngã chín lần vẫn đứng dậy. {ten} cũng vậy."],
+  ["meo", "CO_GANG", "Câu sai giống cuộn len rối. Mình gỡ từng sợi trong Sổ tay nhé."],
+  ["meo", "CO_GANG", "Không sao đâu. Mình nằm cạnh {ten} xem lại câu sai."],
+  ["meo", "LUYEN_XONG", "Meo! Một đề luyện nữa, mình duỗi mình thật dài."],
+  ["meo", "LUYEN_XONG", "Luyện xong rồi, giờ mình được ngủ trưa chưa?"],
+  ["meo", "KHAC_PHUC", "Meo! Lỗi cũ bị mình vồ mất rồi."],
+  ["meo", "KHAC_PHUC", "Câu sai đã ra khỏi hộp và biến mất. Kỳ diệu chưa?"],
+  ["meo", "LEN_CAP", "Meo meo! Mình tiến hóa thành {nhanVat} rồi."],
+  ["meo", "LEN_CAP", "Một cái hộp mới, một mình mới: {nhanVat}!"],
+  ["meo", "CHON", "Meo. Mình chọn {ten} làm sen rồi đó."],
+  ["meo", "CHON", "Hộp đã mở: có một bạn mèo đồng hành. Chào {ten}!"]
+];

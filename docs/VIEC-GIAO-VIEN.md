@@ -1,5 +1,17 @@
 # Việc giáo viên cần làm
 
+## Đợt A (game hóa Pha 10–13): dán Code.gs 1.11.0 trở lên MỘT LẦN, sau khi xong Pha 13 và đã gộp vào `main` — CHƯA ĐẾN LÚC
+
+Đây là đợt dán đầu tiên của phần game hóa (QUYET-DINH mục 8). Pha 10 đặt số **1.11.0**; các pha 11–13 có thể tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Nếu thầy chưa dán 1.10.0 (Pha 8 + 9, mục bên dưới) thì dán thẳng bản của đợt A là đủ, không cần dán 1.10.0 trước.
+
+- ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn, không mất dữ liệu). Sau khi chạy:
+  - có thêm 3 trang tính `ThanhTich` (XP, nhân vật của từng học sinh), `NhatKyXP` (nhật ký cộng XP), `LoiThoai` (câu thoại nhân vật) — tổng cộng 14 trang tính của web;
+  - trang `SoTay` có thêm cột cuối "Đã thưởng XP";
+  - trang `CaiDat` có thêm `CHO_THANH_TICH` (mặc định KHONG) và `XP_TOI_DA_NGAY` (mặc định 250).
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
+- ☐ Mở trang tính `LoiThoai`, đọc và sửa câu thoại không hợp (cột "Bật" ghi KHONG để tắt một câu).
+- ☐ Khi muốn mở cho học sinh: trang quản trị → **Cài đặt** → khung **Thành tích** → bật. Trước đó XP vẫn được tính âm thầm từ lúc dán máy chủ mới.
+
 ## Pha 8 + Pha 9 — Soát câu hỏi và Phòng thi: dán Code.gs 1.10.0 MỘT LẦN, sau khi cả hai đã gộp vào `main` — CHƯA LÀM
 
 Pha 8 và Pha 9 làm song song, cùng đặt số 1.9.0; ngày 08/12/2026 đã gộp chung thành **Code.gs 1.10.0** (bản 1.9.0 không dùng nữa). Thầy chỉ dán **một lần**.
