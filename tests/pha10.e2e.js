@@ -14,7 +14,7 @@ const errors = [];
 const results = [];
 const check = (name, cond, info) => { results.push((cond ? '✓ ' : '✗ ') + name + (cond || !info ? '' : ' — ' + info)); if (!cond) errors.push(name + (info ? ': ' + info : '')); };
 const hook = (q) => fetch(BASE + '/__' + q).then((r) => r.json());
-const shot = (p, name, full) => p.screenshot({ path: path.join(SHOTS, name), fullPage: full !== false });
+const shot = async (p, name, full) => { if (full !== false) await p.evaluate(() => window.scrollTo(0, 0)); return p.screenshot({ path: path.join(SHOTS, name), fullPage: full !== false }); };
 
 async function routeCdn(page) {
   await page.route(/fonts\.(googleapis|gstatic)\.com|accounts\.google\.com|cdnjs\.cloudflare\.com/, (r) => r.fulfill({ status: 200, body: '' }));
@@ -63,7 +63,7 @@ async function doExam(page, goal) {
     const inp = await q.$('input');
     if (inp) await inp.fill('1');
   }
-  await hook('tua?ms=' + 40 * 60000);
+  await hook('tua?ms=' + 8 * 60000); // đề mẫu 15 phút: 8 phút ≥ 1/3 thời gian, chưa quá giờ
   await page.click('#btnSubmit');
   await page.click('[data-close="ok"]');
   await page.waitForSelector('.score-ring', { timeout: 15000 });
@@ -138,6 +138,8 @@ async function doExam(page, goal) {
     check('TC-10.22 ô XP nằm trước ô Sổ tay', order);
     await (await page.$('#gmXp')).screenshot({ path: path.join(SHOTS, '06-o-xp.png') });
     await shot(page, '06b-ket-qua.png');
+    await page.evaluate(() => document.getElementById('gmXp').scrollIntoView({ block: 'center' }));
+    await shot(page, '06c-ket-qua-o-xp.png', false);
     // máy chủ khớp: mục Thành tích hiện đúng tổng vừa nhận (em bắt đầu từ 0)
     await page.goto(BASE + '/#/thanh-tich');
     await page.waitForSelector('#gmHero');
