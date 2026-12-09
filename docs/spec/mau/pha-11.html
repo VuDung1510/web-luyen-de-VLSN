@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu Pha 11 — Nhiệm vụ ngày</title>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+<style>
+/* Mẫu Pha 11. Đổi màn bằng #s1 … #s7. Thành phần mới có tiền tố .nv-* (sẽ chuyển vào assets/css/style.css khi làm).
+   Các lớp .gm-* chép lại từ mẫu Pha 10 để trang mẫu tự đứng được. */
+.gm-card{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 10px;text-decoration:none;color:inherit}
+.gm-ava{width:56px;height:56px;flex:none}
+.gm-ava img{width:100%;height:100%;display:block}
+.gm-main{flex:1;min-width:0}
+.gm-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gm-top b{font-size:.95rem}
+.gm-top span{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.gm-bar{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.gm-bar i{display:block;height:100%;background:linear-gradient(90deg,#1D6B3E,#4caf50);border-radius:999px}
+.gm-sub{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.gm-sub em{font-style:normal;color:var(--primary);font-weight:700}
+.gm-say{background:var(--surface-2);border-radius:12px;padding:8px 12px;font-size:.85rem}
+.gm-xp{border-left:6px solid var(--primary)}
+.gm-xp h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.gm-xp h3 span{font-size:1.5rem;color:var(--primary)}
+.gm-rows{margin:0;padding:0;list-style:none;font-size:.88rem}
+.gm-rows li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.gm-rows li b{color:var(--primary);white-space:nowrap}
+.gm-hero{display:flex;gap:12px;align-items:center}
+.gm-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.gm-tabs span{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.85rem;white-space:nowrap}
+.gm-tabs span.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.gm-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.gm-tbl td,.gm-tbl th{padding:6px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.gm-tbl td.n,.gm-tbl th.n{text-align:right;white-space:nowrap}
+.gm-tbl td.n{font-weight:700;color:var(--primary)}
+.gm-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-tog{width:46px;height:26px;border-radius:999px;background:var(--primary);position:relative;flex:none}
+.gm-tog::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+
+/* ---- Pha 11: ô Nhiệm vụ hôm nay ---- */
+.nv-box{padding:10px 14px 8px;margin:0 0 14px}
+.nv-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.nv-head b{font-size:.95rem}
+.nv-head span{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.nv-list{list-style:none;margin:0;padding:0}
+.nv-it{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--border);font-size:.88rem;line-height:1.3}
+.nv-it:first-child{border-top:0}
+.nv-ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex:none;display:grid;place-items:center;font-size:.75rem;font-weight:800;color:#fff}
+.nv-it.xong .nv-ck{background:var(--primary);border-color:var(--primary)}
+.nv-it.xong .nv-tx{color:var(--muted);text-decoration:line-through}
+.nv-tx{flex:1;min-width:0}
+.nv-tx small{display:block;color:var(--muted);font-size:.74rem}
+.nv-so{font-size:.78rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.nv-go{font-size:.78rem;font-weight:700;color:var(--primary);white-space:nowrap;text-decoration:none}
+.nv-xp{font-size:.72rem;font-weight:800;color:var(--primary);background:var(--primary-soft);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.nv-mini{display:flex;gap:4px}
+.nv-mini i{width:22px;height:6px;border-radius:999px;background:var(--surface-2)}
+.nv-mini i.on{background:var(--primary)}
+.nv-done{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 14px;font-size:.88rem}
+.nv-done b{color:var(--primary)}
+/* trang kết quả */
+.nv-res{margin-top:10px;border:1px dashed var(--primary);border-radius:12px;padding:8px 12px;background:var(--primary-soft)}
+.nv-res b{font-size:.88rem}
+.nv-res .nv-it{border-top-color:rgba(29,107,62,.18)}
+.nv-all{text-align:center;padding:14px 12px;border-radius:14px;background:linear-gradient(135deg,#fff8e1,#e3f1e8);margin-top:10px}
+.nv-all .big{font-size:1.25rem;font-weight:800;color:#1D6B3E;margin:2px 0}
+.nv-all .st{color:#E3B84F;font-weight:800;letter-spacing:.04em}
+/* Thành tích */
+.nv-why{font-size:.74rem;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:2px 8px;display:inline-block;margin-top:3px}
+.nv-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:.72rem;color:var(--muted)}
+.nv-week div b{display:grid;place-items:center;height:34px;border-radius:10px;background:var(--surface-2);color:var(--text);font-size:.85rem;margin-bottom:3px}
+.nv-week div.d3 b{background:var(--primary);color:#fff}
+.nv-week div.d2 b{background:#8fc9a5;color:#0b3a20}
+.nv-week div.d1 b{background:var(--primary-soft);color:var(--primary)}
+.nv-week div.today b{outline:2px solid var(--primary);outline-offset:1px}
+/* bảng đổi nhiệm vụ */
+.nv-dim{position:fixed;inset:0;background:rgba(10,30,18,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.nv-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:16px 16px 20px;max-width:480px;width:100%;box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.nv-opt{display:flex;gap:10px;align-items:center;border:2px solid var(--border);border-radius:12px;padding:10px;margin-top:8px}
+.nv-opt.sel{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.nv-note{font-size:.75rem;color:var(--muted);text-align:center;margin:10px 0 0}
+.nv-lbl{font-size:.68rem;font-weight:800;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.nv-lbl.a{background:#e8f0fe;color:#215f92}
+.nv-lbl.b{background:#ffedd5;color:#b42323}
+.nv-lbl.c{background:#f1edff;color:#5347a0}
+@media (prefers-reduced-motion:no-preference){.nv-all{animation:nvPop .5s ease-out}@keyframes nvPop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+ <a class="brand" href="#"><img class="brand-logo" src="../../../assets/img/logo-vlsn.png" alt=""><span>Luyện đề Vật lý</span></a>
+ <nav class="nav" id="nav"></nav>
+ <div class="spacer"></div>
+ <div class="row" id="user"></div>
+</div></header>
+<main class="container" id="app"></main>
+<footer class="footer"><div class="footer-brand">HỆ THỐNG GIÁO DỤC VẬT LÝ SIÊU NHẨM</div><div class="footer-slogan">VẬT LÝ SIÊU NHẨM - ĐỊNH HƯỚNG TRUYỀN CẢM HỨNG</div></footer>
+<script>
+{
+/* Dữ liệu trong trang mẫu là dữ liệu tự soạn (học sinh "Minh"), không phải học sinh thật. */
+const A='pha-10/';
+const st=k=>`<img src="${A}star${k}.png" alt="">`;
+const nav=(on,t)=>{document.getElementById('nav').innerHTML=(t?['Tổng quan','Đề thi','Học sinh','Kết quả','Cài đặt']:['Trang chủ','Luyện tập','Sổ tay','Lịch sử','Thành tích']).map(x=>`<a class="${x===on?'active':''}">${x}</a>`).join('');document.getElementById('user').innerHTML=t?'<b>Giáo viên</b>':'<b>Minh</b><span class="muted small">· 12A1</span><a class="btn btn-sm">Đăng xuất</a>'};
+const gmCard=(xp)=>`<a class="card gm-card"><div class="gm-ava">${st(4)}</div><div class="gm-main"><div class="gm-top"><b>Cấp 5 · Ngôi sao</b><span>Thành tích →</span></div><div class="gm-bar"><i style="width:${xp?78:73}%"></i></div><div class="gm-sub"><span>${xp?'2.025':'1.980'} / 2.190 XP</span><em>Hôm nay +${xp||45} XP</em></div></div></a>`;
+const stats=`<div class="stats"><div class="stat"><b>12</b><span>Bài đã làm</span></div><div class="stat"><b>6,8</b><span>Điểm trung bình</span></div><div class="stat"><b>8,25</b><span>Điểm cao nhất</span></div><div class="stat"><b>1</b><span>Đề đang mở</span></div></div>`;
+const exam=`<h2>Đề đang mở</h2><div class="grid grid-3"><div class="card exam-card"><div class="row" style="justify-content:space-between"><span class="badge badge-good">Đang mở</span><span class="muted small">Hạn: 21:00 thứ Sáu</span></div><h3>Kiểm tra giữa kỳ — Vật lý 12</h3><div class="muted small">Đủ 3 phần như đề thi tốt nghiệp THPT.</div><div class="exam-meta"><span>⏱ 50 phút</span><span>📝 28 câu</span></div><a class="btn btn-primary">Bắt đầu làm bài</a></div></div>`;
+/* 3 nhiệm vụ mẫu của Minh hôm nay */
+const NV=[
+ {ma:'DE_NHANH',t:'Làm 1 đề nhanh 10 phút',g:'bài Mạch RLC nối tiếp',why:'Bài em sai nhiều nhất trong Sổ tay (4 câu)',can:1,go:'Làm ngay',nh:'a'},
+ {ma:'SUA_CAU',t:'Sửa 3 câu đỏ trong Sổ tay',g:'làm lại đúng thì câu lên màu',why:'Sổ tay còn 7 câu đỏ',can:3,go:'Mở Sổ tay',nh:'b'},
+ {ma:'GHI_CHU',t:'Ghi chú lỗi cho 3 câu sai',g:'chọn loại lỗi + viết vì sao sai',why:'Còn 5 câu chưa phân loại lỗi',can:3,go:'Ghi chú',nh:'c'}
+];
+const nvRow=(n,da,opt={})=>{const x=da>=n.can;return `<li class="nv-it ${x?'xong':''}"><span class="nv-ck">${x?'✓':''}</span><span class="nv-tx">${n.t}${opt.lbl?`<span class="nv-lbl ${n.nh}">${{a:'Làm đề',b:'Sửa lỗi',c:'Hiểu lỗi'}[n.nh]}</span>`:''}<small>${n.g}</small>${opt.why?`<span class="nv-why">Vì sao: ${n.why}</span>`:''}</span>${x?'<span class="nv-xp">+10</span>':`<span class="nv-so">${da}/${n.can}</span>${opt.nogo?'':`<a class="nv-go">${n.go} →</a>`}`}</li>`};
+const mini=k=>`<span class="nv-mini">${[0,1,2].map(i=>`<i class="${i<k?'on':''}"></i>`).join('')}</span>`;
+const nvBox=(d)=>{const k=d.filter((v,i)=>v>=NV[i].can).length;return `<div class="card nv-box"><div class="nv-head"><b>Nhiệm vụ hôm nay ${k}/3</b><span>Xong cả 3: +45 XP</span></div><ul class="nv-list">${NV.map((n,i)=>nvRow(n,d[i])).join('')}</ul></div>`};
+const S={
+ s1(){nav('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>${gmCard()}${nvBox([1,1,0])}${stats}${exam}`},
+ s2(){nav('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>${gmCard(95)}<a class="card nv-done">${mini(3)}<span style="flex:1"><b>Xong cả 3 nhiệm vụ hôm nay!</b> <span class="muted small">+45 XP · mai có nhiệm vụ mới</span></span><span class="nv-go">Xem →</span></a>${stats}${exam}`},
+ s3(){nav('Lịch sử');return `<h1>Kết quả: Đề nhanh — Mạch RLC nối tiếp</h1><div class="card"><div class="score-hero"><div class="score-ring" style="--p:70"><div><b>7,0</b><span>/ 10 điểm</span></div></div><div><b>7/10 câu đúng</b><div class="muted small">Làm trong 9 phút</div></div></div></div><div class="card gm-xp"><h3>Em nhận được <span>+20 XP</span></h3><ul class="gm-rows"><li><span>Xong đề luyện tập</span><b>+10</b></li><li><span>✓ Nhiệm vụ: Làm 1 đề nhanh 10 phút</span><b>+10</b></li></ul><div class="nv-res"><div class="nv-head"><b>Nhiệm vụ hôm nay 2/3</b>${mini(2)}</div><ul class="nv-list">${nvRow(NV[0],1,{nogo:1})}${nvRow(NV[1],3,{nogo:1})}${nvRow(NV[2],0)}</ul><div class="muted small" style="margin-top:4px">Còn 1 nhiệm vụ nữa là nhận thêm +15 XP.</div></div><div class="gm-hero" style="margin-top:10px"><div style="width:56px;height:56px;flex:none">${st(4)}</div><div class="gm-say">"Mạch RLC đã bớt đáng sợ rồi đó. Ghi chú 3 câu nữa là xong ngày!" <span class="muted small">— Ngôi sao</span></div></div></div><div class="card"><b>Tiếp theo</b><div class="muted small">3 câu sai đã vào Sổ tay. Ghi chú vì sao sai là xong nhiệm vụ cuối.</div><a class="btn btn-primary" style="margin-top:10px">Ghi chú lỗi</a></div>`},
+ s4(){nav('Sổ tay');return `<h1>Đã lưu ghi chú</h1><div class="card gm-xp"><h3>Em nhận được <span>+31 XP</span></h3><ul class="gm-rows"><li><span>Phân loại lỗi + ghi chú 3 câu</span><b>+6</b></li><li><span>✓ Nhiệm vụ: Ghi chú lỗi cho 3 câu sai</span><b>+10</b></li><li><span>★ Xong cả 3 nhiệm vụ hôm nay</span><b>+15</b></li></ul><div class="nv-all"><div class="st">✦ ✦ ✦</div><div class="big">Xong cả 3 nhiệm vụ!</div><div class="muted small">Làm đề · Sửa lỗi · Hiểu lỗi — một ngày học trọn vẹn.</div>${mini(3)}</div><div class="gm-hero" style="margin-top:10px"><div style="width:56px;height:56px;flex:none">${st(4)}</div><div class="gm-say">"Ba trên ba, đỉnh nóc kịch trần! Hẹn Minh mai nhé." <span class="muted small">— Ngôi sao</span></div></div></div><p class="muted small">Ghi chú: ô này hiện ở cuối hộp thoại "Phân loại lỗi" của Sổ tay hoặc ở trang kết quả, tùy việc nào làm xong nhiệm vụ cuối cùng. Câu thoại lấy từ tình huống mới <b>NV_XONG</b> trong trang tính LoiThoai.</p>`},
+ s5(){nav('Thành tích');return `<h1>Thành tích</h1><div class="gm-tabs"><span>Nhân vật</span><span class="on">Nhiệm vụ</span></div><div class="card"><div class="nv-head"><b>Hôm nay · thứ Tư 09/12</b><span>1/3 xong</span></div><ul class="nv-list">${NV.map((n,i)=>nvRow(n,[1,1,0][i],{why:1,lbl:1})).join('')}</ul><div style="display:flex;gap:8px;margin-top:8px"><a class="btn btn-sm" href="#s6">⇄ Đổi 1 nhiệm vụ</a><span class="muted small" style="align-self:center">Còn 1 lần đổi hôm nay</span></div></div><div class="card"><b>7 ngày qua</b><div class="nv-week" style="margin-top:8px">${[['T5',3],['T6',2],['T7',0],['CN',1],['T2',3],['T3',3],['T4',2]].map((d,i)=>`<div class="d${d[1]}${i===6?' today':''}"><b>${d[1]}/3</b>${d[0]}</div>`).join('')}</div><div class="muted small" style="margin-top:6px">Tuần này: 3 ngày xong đủ nhiệm vụ.</div></div><div class="card"><b>Nhiệm vụ được chọn thế nào?</b><ul class="muted small" style="margin:6px 0 0;padding-left:18px"><li>Mỗi ngày 3 việc: <b>Làm đề</b>, <b>Sửa lỗi</b>, <b>Hiểu lỗi</b>.</li><li>Máy chọn theo chỗ em đang yếu: bài em sai nhiều, câu còn đỏ trong Sổ tay, lỗi em hay lặp lại.</li><li>Chỉ tính khi làm nghiêm túc: làm ít nhất nửa số câu và 1/3 thời gian.</li></ul><table class="gm-tbl" style="margin-top:8px"><tbody><tr><td>Xong mỗi nhiệm vụ</td><td class="n">+10</td></tr><tr><td>Xong cả 3 nhiệm vụ trong ngày</td><td class="n">+15</td></tr></tbody></table><div class="muted small" style="margin-top:6px">Nhiệm vụ mới lúc 0 giờ mỗi ngày. XP không cộng vào điểm thật.</div></div>`},
+ s6(){const h=S.s5();setTimeout(()=>{const d=document.createElement('div');d.className='nv-dim';d.innerHTML=`<div class="nv-sheet"><b>Đổi nhiệm vụ "Ghi chú lỗi cho 3 câu sai"</b><div class="muted small">Chọn một việc khác cùng giúp em hiểu lỗi. Mỗi ngày đổi được 1 lần.</div><div class="nv-opt sel"><span class="nv-ck"></span><span class="nv-tx"><b>Làm đề "Ôn một lỗi: Tính toán / quên đổi đơn vị"</b><small>5 câu · 7 phút — lỗi này em lặp lại ở 3 đề</small></span></div><div class="nv-opt"><span class="nv-ck"></span><span class="nv-tx"><b>Luyện lại câu đã sai</b><small>làm lại những câu sai gần đây</small></span></div><div style="display:flex;gap:10px;margin-top:14px"><a class="btn" style="flex:1" href="#s5">Giữ nguyên</a><a class="btn btn-primary" style="flex:2" href="#s5">Đổi nhiệm vụ</a></div><div class="nv-note">Chỉ đổi được nhiệm vụ chưa bắt đầu (0/3).</div></div>`;document.body.appendChild(d)},0);return h},
+ s7(){nav('Cài đặt',1);return `<h1>Cài đặt</h1><div class="card"><h3>Thành tích (game hóa)</h3><div class="gm-switch"><div><b>Bật cho học sinh</b><div class="muted small">CHO_THANH_TICH (Pha 10)</div></div><span class="gm-tog"></span></div><div class="gm-switch"><div><b>Nhiệm vụ ngày</b><div class="muted small">CHO_NHIEM_VU. Chỉ có tác dụng khi Thành tích đang bật. Mỗi em 3 nhiệm vụ/ngày theo điểm yếu.</div></div><span class="gm-tog"></span></div><div class="gm-switch"><div><b>XP nhiệm vụ</b><div class="muted small">+10 mỗi nhiệm vụ, +15 khi xong cả 3 (tối đa 45 XP/ngày)</div></div><b>45</b></div></div><div class="card"><h3>Lớp 12A1 tuần này</h3><table class="gm-tbl"><thead><tr><th>Học sinh</th><th>Cấp</th><th class="n">XP tuần</th><th class="n">NV hôm nay</th><th class="n">Ngày đủ NV</th></tr></thead><tbody>${[['Nguyễn Văn Minh','5',412,'3/3',4],['Trần Thị Lan','6',388,'2/3',3],['Lê Hoàng Hùng','3',190,'1/3',1],['Phạm Thảo Vy','2',35,'0/3',0]].map(r=>`<tr${r[4]?'':' style="opacity:.55"'}><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td class="n" style="color:var(--text)">${r[3]}</td><td class="n" style="color:var(--text)">${r[4]}/7</td></tr>`).join('')}</tbody></table><div class="muted small" style="margin-top:6px">"Ngày đủ NV" = số ngày trong tuần em xong cả 3 nhiệm vụ. Tên ở đây là tên mẫu.</div></div>`}
+};
+const go=()=>{const h=(location.hash||'#s1').slice(1);document.querySelectorAll('.nv-dim').forEach(e=>e.remove());document.getElementById('app').innerHTML=(S[h]||S.s1)()};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>
