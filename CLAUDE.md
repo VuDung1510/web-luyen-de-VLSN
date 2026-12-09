@@ -11,3 +11,5 @@
 6. Đổi `apps-script/Code.gs` thì tăng `APP_VERSION` và ghi vào danh sách "việc giáo viên cần làm" (dán lại Code.gs, triển khai Phiên bản mới).
 7. Người mới (kể cả người cộng tác được giáo viên chia sẻ): đọc `docs/TONG-QUAN.md` để nắm chức năng chính, kiến trúc và danh sách tài liệu.
    Người cộng tác làm trên nhánh riêng, gộp `main` qua pull request; chỉ giáo viên triển khai Apps Script (QUYET-DINH mục 8).
+8. **Mục tiêu dự án M1–M7** (QUYET-DINH, mục "Mục tiêu dự án"): luyện đề Vật lý là chính, game hóa là phụ. Mọi việc (đặc tả, tính năng, thay đổi) ghi rõ khớp mục tiêu nào; khớp 0 mục tiêu thì báo giáo viên trước khi làm.
+9. Sau bước Kiểm thử của mỗi pha, chạy agent `khach-hang` (`.claude/agents/khach-hang.md`): đóng vai học sinh dùng thử và chấm theo M1–M7, báo cáo ở `docs/bao-cao/pha-N-khach-hang.md`, đưa vào báo cáo pha cho giáo viên.

@@ -8,6 +8,18 @@
 - Việc chưa chốt thì ghi vào mục 9. Câu hỏi mở.
 - Mỗi đầu pha, agent kiến trúc sư đọc file Drive và chép sang file này.
 
+## Mục tiêu dự án (chốt 09/12/2026)
+Luyện đề Vật lý là ưu tiên số một; game hóa chỉ là phần phụ. Mọi tính năng đều phải hướng tới:
+- **M1** Giúp học sinh làm đề tốt hơn.
+- **M2** Cải thiện điểm số.
+- **M3** Trải nghiệm luyện đề chân thật; khắc phục nhanh và hiệu quả các lỗi sai.
+- **M4** Kiểm tra và đánh giá đúng năng lực của học sinh để tư vấn, định hướng và hỗ trợ.
+- **M5** Giao diện dễ dùng, không bị rối khi lần đầu vào web.
+- **M6** Giúp học sinh có hứng thú học và duy trì thói quen học tập.
+- **M7** Phục vụ ôn luyện kiến thức trong những giai đoạn cao điểm trước kỳ thi.
+
+**Quy tắc đối chiếu:** mọi công việc (pha, tính năng, thay đổi) ghi rõ khớp mục tiêu nào (M1–M7), khớp càng nhiều càng tốt; việc khớp 0 mục tiêu thì báo giáo viên trước khi làm. Sau mỗi pha, agent "khách hàng" (`.claude/agents/khach-hang.md`) đóng vai học sinh dùng thử và chấm theo 7 mục tiêu.
+
 ## 1. Thông tin chung
 - Repo GitHub: VuDung1510/web-luyen-de-VLSN (nhánh main; GitHub Pages phát hành từ main).
 - Trang học sinh: https://vudung1510.github.io/web-luyen-de-VLSN/ · Trang giáo viên: .../admin.html
@@ -143,3 +155,4 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 04/12/2026 — Claude Code: Pha 9 (Phòng thi, Code.gs 1.9.0) qua soát code vòng 2 và kiểm thử độc lập (TC-9.1–9.14 ĐẠT) trên nhánh `claude/affectionate-wozniak-1d25ss`; chờ giáo viên duyệt, gộp `main` rồi dán Code.gs 1.9.0. Sửa đặc tả: màn hình điện thoại mỗi lúc mở một khung (nháp hoặc máy tính).
 - 08/12/2026 — Claude Code: gộp Pha 8 (Soát câu) và Pha 9 (Phòng thi) vào một nhánh, sửa chỗ xung đột, nâng Code.gs lên **1.10.0** (gồm cả hai pha; bản 1.9.0 chưa từng lên máy chủ thật); chạy lại toàn bộ kiểm thử. Giáo viên dán Code.gs 1.10.0 một lần.
 - 09/12/2026 — Claude Code: giáo viên chốt hướng game hóa web luyện đề (mục 4, mục 8), tham khảo app habit.vatlysieunham.edu.vn của giáo viên; danh sách pha chờ giáo viên duyệt. Bản Drive có thêm dòng Cowork 08–10/12 về bổ sung kho từ nguồn trên mạng (mục 5) — xem bản Drive.
+- 09/12/2026 — Claude Code: giáo viên chốt Mục tiêu dự án M1–M7 (luyện đề là chính, game hóa là phụ) và quy tắc đối chiếu mọi công việc với mục tiêu; thêm agent "khách hàng" đánh giá sản phẩm sau mỗi pha.

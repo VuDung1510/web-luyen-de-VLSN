@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiến độ game hóa VLSN</title>
-<meta name="claude:search" content="Bảng tiến độ dự án game hóa web luyện đề Vật lý: các pha hiện thành những trạm trên một con đường như bản đồ màn chơi, kèm từng bước thiết kế, đặc tả, kiểm thử, báo cáo và việc đang chờ duyệt. Giống bảng theo dõi dự án hay roadmap kiểu bản đồ game.">
+<meta name="claude:search" content="Bảng tiến độ dự án game hóa web luyện đề Vật lý, đối chiếu với 7 mục tiêu dự án: các pha hiện thành những trạm trên một con đường như bản đồ màn chơi, kèm từng bước thiết kế, đặc tả, kiểm thử, báo cáo và việc đang chờ duyệt. Giống bảng theo dõi dự án hay roadmap kiểu bản đồ game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -48,6 +48,12 @@ h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:800;letter-spacin
 .steps span.ok{background:var(--g)}
 .steps span.go{background:var(--au)}
 .rel{font-size:13px;color:var(--mut)}
+.gl{display:flex;flex-wrap:wrap;gap:4px}
+.gl span{font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;border:1px solid var(--line);color:var(--mut)}
+.gl span.on{background:var(--g);border-color:var(--g);color:#fff}
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 20px;margin:0;padding:0;list-style:none}
+.goals li{display:flex;gap:10px;align-items:baseline}
+.goals b{color:var(--g);min-width:2.2em}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 td:first-child{min-width:10em}
@@ -69,12 +75,19 @@ td.c{text-align:center;white-space:nowrap}
 <header class="band">
  <div class="wrap top">
   <div>
-   <h1>Game hóa web luyện đề: đang thiết kế Pha 10</h1>
-   <p class="lead">Mỗi pha làm một chức năng và đi qua 7 bước: thiết kế → đặc tả → thầy duyệt → làm → soát code → kiểm thử → báo cáo. Ô vàng là chỗ đang chờ thầy.</p>
+   <h1>Game hóa web luyện đề: chờ thầy duyệt thứ tự pha</h1>
+   <p class="lead">Mỗi pha làm một chức năng và đi qua 8 bước: thiết kế → đặc tả → thầy duyệt → làm → soát code → kiểm thử → khách hàng dùng thử → báo cáo. Ô vàng là chỗ đang chờ thầy.</p>
   </div>
   <div class="wait" id="wait"></div>
  </div>
 </header>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Mục tiêu dự án: luyện đề là chính, game hóa là phụ</h2>
+  <ul class="goals" id="goals"></ul>
+ </div>
+</section>
 
 <section class="band map">
  <div class="wrap">
@@ -116,22 +129,25 @@ td.c{text-align:center;white-space:nowrap}
 <script>
 {
 const UPDATED='09/12/2026';
-const STEPS=['Thiết kế','Đặc tả','Thầy duyệt','Làm','Soát code','Kiểm thử','Báo cáo'];
-// st: số bước đã xong (0–7); go: bước đang làm (chỉ số) hoặc -1
+const STEPS=['Thiết kế','Đặc tả','Thầy duyệt','Làm','Soát code','Kiểm thử','Khách hàng','Báo cáo'];
+const GOALS=[['M1','Làm đề tốt hơn'],['M2','Cải thiện điểm số'],['M3','Luyện đề chân thật, sửa lỗi sai nhanh'],['M4','Đánh giá đúng năng lực để tư vấn'],['M5','Dễ dùng, không rối lần đầu'],['M6','Hứng thú, giữ thói quen học'],['M7','Ôn luyện mùa cao điểm trước thi']];
+// st: số bước đã xong; go: bước đang làm (chỉ số) hoặc -1; m: mục tiêu khớp
 const P=[
- {n:10,t:'XP và nhân vật đồng hành',d:'Điểm kinh nghiệm tính ở máy chủ, 10 cấp, chọn nhân vật (Tinh tú, Thần long…) tiến hóa theo cấp, lời thoại. Công tắc bật/tắt cho thầy.',st:0,go:0,rel:'A'},
- {n:11,t:'Chuỗi ngày',d:'Giữ lửa mỗi ngày, ngày lười, xin bận, thẻ giữ lửa. Thầy có danh sách "Cần nhắc".',st:0,go:-1,rel:'A'},
- {n:12,t:'Nhiệm vụ ngày và tuần',d:'3 nhiệm vụ nhỏ mỗi ngày, chọn theo điểm yếu từng em (Sổ tay, chủ đề hay sai).',st:0,go:-1,rel:'B'},
- {n:13,t:'Huy hiệu công khai và ẩn',d:'Khoảng 30 huy hiệu, chia mức dễ / mốc / khó / tình cờ / hài lỗ; hiệu ứng mở khóa.',st:0,go:-1,rel:'B'},
- {n:14,t:'Biệt danh và loại đề',d:'Đề kiểm tra hiện tên thật; đề luyện tập và thi đua hiện biệt danh. Xếp hạng XP tuần.',st:0,go:-1,rel:'B'},
- {n:15,t:'Phần thưởng điểm thi cao',d:'Vinh danh trang chủ, khung avatar, nền tên, thẻ giữ lửa cho bài thi thật đạt cao hoặc bứt phá.',st:0,go:-1,rel:'C'},
- {n:16,t:'Bạn học cùng',d:'Hai em giữ chuỗi chung, nhiệm vụ tuần làm cặp, cổ vũ nhau.',st:0,go:-1,rel:'C'},
- {n:17,t:'Thử thách tháng và thử thách lớp',d:'21 ngày liền mạch trong tháng; cả lớp cùng đạt mốc thì mở phần thưởng.',st:0,go:-1,rel:'C'}
+ {n:10,t:'XP và nhân vật đồng hành',d:'XP chủ yếu đến từ việc học thật: làm đủ đề, sửa câu sai trong Sổ tay, đạt mục tiêu. Nhân vật tiến hóa theo cấp. Một ô gọn trên trang chủ, không làm rối lần đầu vào web.',m:['M3','M5','M6'],st:0,go:0,rel:'A'},
+ {n:11,t:'Nhiệm vụ ngày theo điểm yếu',d:'3 việc nhỏ mỗi ngày chọn từ chủ đề hay sai và Sổ tay của chính em.',m:['M1','M2','M3','M4','M6','M7'],st:0,go:-1,rel:'A'},
+ {n:12,t:'Chuỗi ngày',d:'Giữ lửa mỗi ngày, ngày lười, xin bận, thẻ giữ lửa. Thầy có danh sách "Cần nhắc".',m:['M4','M6','M7'],st:0,go:-1,rel:'A'},
+ {n:13,t:'Huy hiệu công khai và ẩn',d:'Phần lớn huy hiệu gắn với tiến bộ thật: hết lỗi "Sai ngoo" một chủ đề, vượt mục tiêu, Phần III đúng hết.',m:['M2','M3','M6'],st:0,go:-1,rel:'B'},
+ {n:14,t:'Loại đề và biệt danh',d:'Đề kiểm tra hiện tên thật, đánh giá năng lực; đề luyện tập và thi đua hiện biệt danh. Xếp hạng XP tuần.',m:['M3','M4','M6'],st:0,go:-1,rel:'B'},
+ {n:15,t:'Phần thưởng điểm thi cao',d:'Hai mức Đỉnh và Bứt phá: vinh danh sau giờ đóng đề, khung avatar, nền tên, thẻ giữ lửa.',m:['M2','M6'],st:0,go:-1,rel:'B'},
+ {n:16,t:'Chế độ nước rút trước kỳ thi (mới)',d:'Đếm ngược tới ngày thi, lộ trình ôn theo chủ đề yếu, đề thi thử định kỳ, nhiệm vụ tăng cường.',m:['M1','M2','M4','M6','M7'],st:0,go:-1,rel:'C'},
+ {n:17,t:'Thử thách tháng và thử thách lớp',d:'21 ngày liền mạch trong tháng; cả lớp cùng đạt mốc (ví dụ khắc phục 200 câu) thì mở phần thưởng.',m:['M3','M6','M7'],st:0,go:-1,rel:'C'},
+ {n:18,t:'Bạn học cùng (có thể hoãn)',d:'Hai em giữ chuỗi chung, nhiệm vụ tuần làm cặp. Chỉ khớp M6 nên xếp cuối.',m:['M6'],st:0,go:-1,rel:'C'}
 ];
-const REL={A:'Đợt A (sau Pha 11)',B:'Đợt B (sau Pha 14)',C:'Đợt C (sau Pha 17)'};
-const WAIT=['Duyệt danh sách 8 pha và 3 đợt phát hành','Trả lời 4 câu hỏi trong khung chat (loại đề "thi đua", điểm "cao", biệt danh, nhân vật)'];
+const REL={A:'Đợt A (sau Pha 12)',B:'Đợt B (sau Pha 15)',C:'Đợt C (sau Pha 18)'};
+const WAIT=['Duyệt thứ tự 9 pha mới (đổi sau khi đối chiếu mục tiêu)','Duyệt Pha 16 mới: Chế độ nước rút','Trả lời 4 câu hỏi còn treo (loại đề "thi đua", điểm "cao", biệt danh, nhân vật)'];
 const RES=[]; // {img:'data:...', cap:'...'}
 const LOG=[
+ ['09/12/2026','Thầy chốt 7 Mục tiêu dự án M1–M7: luyện đề là chính, game hóa là phụ. Mọi pha phải ghi khớp mục tiêu nào. Thêm vai Khách hàng (agent đóng vai học sinh lớp 12) đánh giá sau mỗi pha.'],
  ['09/12/2026','Thầy chốt hướng game hóa: XP không tính điểm thật, chép hình và thoại từ app habit, tên thật ở đề kiểm tra, mỗi pha một chức năng. Đã ghi vào Google Doc.'],
  ['09/12/2026','Tham khảo app habit.vatlysieunham.edu.vn, Duolingo, Pear Practice, Mathspace, VioEdu, OLM.']
 ];
@@ -141,8 +157,9 @@ const label={done:'Xong',now:'Đang làm',todo:'Chưa bắt đầu'};
 
 document.getElementById('wait').innerHTML='<b>Đang chờ thầy</b><ol>'+WAIT.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ol>';
 document.getElementById('upd').textContent=UPDATED;
+document.getElementById('goals').innerHTML=GOALS.map(g=>'<li><b>'+g[0]+'</b><span>'+esc(g[1])+'</span></li>').join('');
 
-document.getElementById('cards').innerHTML=P.map(p=>{const s=state(p);return `<article class="card ${s==='now'?'now':''}"><span class="tag ${s}">Pha ${p.n} · ${label[s]}${p.go>=0?': '+esc(STEPS[p.go]):''}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><div class="rel">${esc(REL[p.rel])}</div><div class="steps" aria-label="${p.st}/${STEPS.length} bước">${STEPS.map((x,i)=>`<span class="${i<p.st?'ok':i===p.go?'go':''}" title="${esc(x)}"></span>`).join('')}</div></article>`}).join('');
+document.getElementById('cards').innerHTML=P.map(p=>{const s=state(p);return `<article class="card ${s==='now'?'now':''}"><span class="tag ${s}">Pha ${p.n} · ${label[s]}${p.go>=0?': '+esc(STEPS[p.go]):''}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><div class="gl">${GOALS.map(g=>`<span class="${p.m.includes(g[0])?'on':''}" title="${esc(g[1])}">${g[0]}</span>`).join('')}</div><div class="rel">${esc(REL[p.rel])} · khớp ${p.m.length}/7 mục tiêu</div><div class="steps" aria-label="${p.st}/${STEPS.length} bước">${STEPS.map((x,i)=>`<span class="${i<p.st?'ok':i===p.go?'go':''}" title="${esc(x)}"></span>`).join('')}</div></article>`}).join('');
 
 document.getElementById('tbl').innerHTML='<thead><tr><th>Pha</th>'+STEPS.map(s=>'<th>'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+P.map(p=>'<tr><td><b>'+p.n+'</b> '+esc(p.t)+'</td>'+STEPS.map((s,i)=>'<td class="c">'+(i<p.st?'✅':i===p.go?'🟡':'·')+'</td>').join('')+'</tr>').join('')+'</tbody>';
 
@@ -161,7 +178,7 @@ const draw=()=>{
  const col=p=>({done:'#5fbf86',now:'#E3B84F',todo:'#3d5a48'})[state(p)];
  let g=`<path d="${d}" fill="none" stroke="#0a1c11" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2f6b49" stroke-width="14" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#cfe5d6" stroke-width="2" stroke-dasharray="6 10" stroke-linecap="round"/>`;
  // cờ phát hành giữa pha 11-12, 14-15, sau 17
- [[1,2],[4,5]].forEach(([a,b])=>{const x=(pts[a][0]+pts[b][0])/2,y=(pts[a][1]+pts[b][1])/2;g+=`<text x="${v?x-34:x}" y="${y+6}" font-size="22" text-anchor="middle">🚩</text>`});
+ [[2,3],[5,6]].forEach(([a,b])=>{const x=(pts[a][0]+pts[b][0])/2,y=(pts[a][1]+pts[b][1])/2;g+=`<text x="${v?x-34:x}" y="${y+6}" font-size="22" text-anchor="middle">🚩</text>`});
  const L=pts[n-1];g+=`<text x="${v?L[0]-40:L[0]+40}" y="${L[1]+8}" font-size="22" text-anchor="middle">🚩</text>`;
  P.forEach((p,i)=>{const[x,y]=pts[i],c=col(p),up=!v&&i%2===0;
   g+=`<circle cx="${x}" cy="${y+4}" r="24" fill="#06120b" opacity=".5"/><circle cx="${x}" cy="${y}" r="24" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="800" fill="${state(p)==='todo'?'#fff':'#10241a'}">${p.n}</text>`;

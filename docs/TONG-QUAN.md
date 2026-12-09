@@ -10,6 +10,8 @@ Web luyện đề Vật lý THPT của hệ thống **Vật Lý Siêu Nhẩm (VL
 - Trang học sinh: https://vudung1510.github.io/web-luyen-de-VLSN/
 - Trang giáo viên: https://vudung1510.github.io/web-luyen-de-VLSN/admin.html
 
+**Mục tiêu dự án (09/12/2026):** luyện đề Vật lý là chính, game hóa là phụ. Mọi tính năng phải khớp ít nhất một trong 7 mục tiêu M1–M7 (`docs/QUYET-DINH.md`, mục "Mục tiêu dự án"). Sau mỗi pha, agent `khach-hang` đóng vai học sinh dùng thử và chấm theo các mục tiêu này.
+
 ## 2. Chức năng chính
 
 **Học sinh** (`index.html`, `assets/js/app.js`)
