@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiến độ game hóa VLSN</title>
+<meta name="claude:search" content="Bảng tiến độ dự án game hóa web luyện đề Vật lý: các pha hiện thành những trạm trên một con đường như bản đồ màn chơi, kèm từng bước thiết kế, đặc tả, kiểm thử, báo cáo và việc đang chờ duyệt. Giống bảng theo dõi dự án hay roadmap kiểu bản đồ game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a study tracker a teacher checks between lessons
+   IDEA a game level map: each phase is a station on one road, the token sits on the current one
+   PICTURE the road map of 8 stations with release checkpoints, drawn across the full width
+   COLOUR VLSN green #1D6B3E dominant, chalk white, gold #E3B84F accent for "chờ thầy duyệt"
+   TYPE Montserrat 800 display + Montserrat 500 text
+   LAYOUT title + "đang chờ thầy" strip, map band full width, then phase cards and the step table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a13);--ink:light-dark(#10241a,#e4efe7);--mut:light-dark(#53685c,#9db3a5);--g:light-dark(#1D6B3E,#5fbf86);--gd:light-dark(#14512e,#0b2416);--gs:light-dark(#e6f2ea,#16301f);--line:light-dark(#d5e4da,#24402f);--au:#E3B84F;--aus:light-dark(#fff4d6,#3a2f10);--card:light-dark(#ffffff,#132519)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
+.lead{max-width:68ch;color:var(--mut);margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.wait{background:var(--aus);border-radius:16px;padding:16px 18px}
+.wait b{display:block;font-size:14px;margin-bottom:6px}
+.wait ol{margin:0;padding-left:20px}
+.wait li{margin:4px 0}
+.map{background:var(--gd);color:#fff}
+.fig{position:relative;height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:#cfe5d6}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card.now{border-color:var(--au);box-shadow:0 0 0 2px var(--au)}
+.card h3{margin:0;font-size:17px;line-height:1.25}
+.card p{margin:0;font-size:14px;color:var(--mut)}
+.tag{align-self:flex-start;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--gs);color:var(--g)}
+.tag.now{background:var(--aus);color:#7a5a00}
+.tag.done{background:var(--g);color:#fff}
+.steps{display:flex;gap:4px;margin-top:auto;padding-top:6px}
+.steps span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.steps span.ok{background:var(--g)}
+.steps span.go{background:var(--au)}
+.rel{font-size:13px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td:first-child{min-width:10em}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;background:var(--gs)}
+td.c{text-align:center;white-space:nowrap}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.res figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.res img{display:block;width:100%}
+.res figcaption{padding:10px 12px;font-size:14px}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:18px;color:var(--mut)}
+.log li{margin:6px 0}
+.small{font-size:13px;color:var(--mut)}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.fig{height:560px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>Game hóa web luyện đề: đang thiết kế Pha 10</h1>
+   <p class="lead">Mỗi pha làm một chức năng và đi qua 7 bước: thiết kế → đặc tả → thầy duyệt → làm → soát code → kiểm thử → báo cáo. Ô vàng là chỗ đang chờ thầy.</p>
+  </div>
+  <div class="wait" id="wait"></div>
+ </div>
+</header>
+
+<section class="band map">
+ <div class="wrap">
+  <h2>Bản đồ hành trình</h2>
+  <div class="fig"><svg id="road" role="img" aria-label="Bản đồ các pha game hóa"></svg></div>
+  <div class="legend"><span><i style="background:#5fbf86"></i>Đã xong</span><span><i style="background:#E3B84F"></i>Đang làm / chờ duyệt</span><span><i style="background:#3d5a48"></i>Chưa bắt đầu</span><span>🚩 Đợt phát hành: thầy dán Code.gs một lần</span></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Các pha</h2>
+  <div class="grid" id="cards"></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Từng bước của mỗi pha</h2>
+  <div class="scroll"><table id="tbl"></table></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Kết quả mới nhất để thầy duyệt</h2>
+  <div class="res" id="res"></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Nhật ký</h2>
+  <ul class="log" id="log"></ul>
+  <p class="small">Quyết định đã chốt ghi trong Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (mục 4, mục 8). Cập nhật bảng: <span id="upd"></span>.</p>
+ </div>
+</section>
+
+<script>
+{
+const UPDATED='09/12/2026';
+const STEPS=['Thiết kế','Đặc tả','Thầy duyệt','Làm','Soát code','Kiểm thử','Báo cáo'];
+// st: số bước đã xong (0–7); go: bước đang làm (chỉ số) hoặc -1
+const P=[
+ {n:10,t:'XP và nhân vật đồng hành',d:'Điểm kinh nghiệm tính ở máy chủ, 10 cấp, chọn nhân vật (Tinh tú, Thần long…) tiến hóa theo cấp, lời thoại. Công tắc bật/tắt cho thầy.',st:0,go:0,rel:'A'},
+ {n:11,t:'Chuỗi ngày',d:'Giữ lửa mỗi ngày, ngày lười, xin bận, thẻ giữ lửa. Thầy có danh sách "Cần nhắc".',st:0,go:-1,rel:'A'},
+ {n:12,t:'Nhiệm vụ ngày và tuần',d:'3 nhiệm vụ nhỏ mỗi ngày, chọn theo điểm yếu từng em (Sổ tay, chủ đề hay sai).',st:0,go:-1,rel:'B'},
+ {n:13,t:'Huy hiệu công khai và ẩn',d:'Khoảng 30 huy hiệu, chia mức dễ / mốc / khó / tình cờ / hài lỗ; hiệu ứng mở khóa.',st:0,go:-1,rel:'B'},
+ {n:14,t:'Biệt danh và loại đề',d:'Đề kiểm tra hiện tên thật; đề luyện tập và thi đua hiện biệt danh. Xếp hạng XP tuần.',st:0,go:-1,rel:'B'},
+ {n:15,t:'Phần thưởng điểm thi cao',d:'Vinh danh trang chủ, khung avatar, nền tên, thẻ giữ lửa cho bài thi thật đạt cao hoặc bứt phá.',st:0,go:-1,rel:'C'},
+ {n:16,t:'Bạn học cùng',d:'Hai em giữ chuỗi chung, nhiệm vụ tuần làm cặp, cổ vũ nhau.',st:0,go:-1,rel:'C'},
+ {n:17,t:'Thử thách tháng và thử thách lớp',d:'21 ngày liền mạch trong tháng; cả lớp cùng đạt mốc thì mở phần thưởng.',st:0,go:-1,rel:'C'}
+];
+const REL={A:'Đợt A (sau Pha 11)',B:'Đợt B (sau Pha 14)',C:'Đợt C (sau Pha 17)'};
+const WAIT=['Duyệt danh sách 8 pha và 3 đợt phát hành','Trả lời 4 câu hỏi trong khung chat (loại đề "thi đua", điểm "cao", biệt danh, nhân vật)'];
+const RES=[]; // {img:'data:...', cap:'...'}
+const LOG=[
+ ['09/12/2026','Thầy chốt hướng game hóa: XP không tính điểm thật, chép hình và thoại từ app habit, tên thật ở đề kiểm tra, mỗi pha một chức năng. Đã ghi vào Google Doc.'],
+ ['09/12/2026','Tham khảo app habit.vatlysieunham.edu.vn, Duolingo, Pear Practice, Mathspace, VioEdu, OLM.']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state=p=>p.st>=STEPS.length?'done':(p.go>=0||p.st>0)?'now':'todo';
+const label={done:'Xong',now:'Đang làm',todo:'Chưa bắt đầu'};
+
+document.getElementById('wait').innerHTML='<b>Đang chờ thầy</b><ol>'+WAIT.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ol>';
+document.getElementById('upd').textContent=UPDATED;
+
+document.getElementById('cards').innerHTML=P.map(p=>{const s=state(p);return `<article class="card ${s==='now'?'now':''}"><span class="tag ${s}">Pha ${p.n} · ${label[s]}${p.go>=0?': '+esc(STEPS[p.go]):''}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><div class="rel">${esc(REL[p.rel])}</div><div class="steps" aria-label="${p.st}/${STEPS.length} bước">${STEPS.map((x,i)=>`<span class="${i<p.st?'ok':i===p.go?'go':''}" title="${esc(x)}"></span>`).join('')}</div></article>`}).join('');
+
+document.getElementById('tbl').innerHTML='<thead><tr><th>Pha</th>'+STEPS.map(s=>'<th>'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+P.map(p=>'<tr><td><b>'+p.n+'</b> '+esc(p.t)+'</td>'+STEPS.map((s,i)=>'<td class="c">'+(i<p.st?'✅':i===p.go?'🟡':'·')+'</td>').join('')+'</tr>').join('')+'</tbody>';
+
+document.getElementById('res').innerHTML=RES.length?RES.map(r=>`<figure><img src="${r.img}" alt="${esc(r.cap)}"><figcaption>${esc(r.cap)}</figcaption></figure>`).join(''):'<div class="empty">Chưa có kết quả. Ảnh thiết kế Pha 10 sẽ hiện ở đây khi xong bước Thiết kế.</div>';
+
+document.getElementById('log').innerHTML=LOG.map(l=>'<li><b>'+esc(l[0])+'</b> · '+esc(l[1])+'</li>').join('');
+
+const s=document.getElementById('road');
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,v=W<760,n=P.length;
+ const pts=P.map((p,i)=>{
+  if(!v){const x=90+i*(W-180)/(n-1),y=H/2+(i%2?48:-48);return[x,y]}
+  const x=44+(i%2?36:0),y=36+i*(H-72)/(n-1);return[x,y]});
+ let d='M'+pts[0].join(',');
+ for(let i=1;i<n;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d+=v?` C${a},${(b+e)/2} ${c},${(b+e)/2} ${c},${e}`:` C${(a+c)/2},${b} ${(a+c)/2},${e} ${c},${e}`}
+ const col=p=>({done:'#5fbf86',now:'#E3B84F',todo:'#3d5a48'})[state(p)];
+ let g=`<path d="${d}" fill="none" stroke="#0a1c11" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2f6b49" stroke-width="14" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#cfe5d6" stroke-width="2" stroke-dasharray="6 10" stroke-linecap="round"/>`;
+ // cờ phát hành giữa pha 11-12, 14-15, sau 17
+ [[1,2],[4,5]].forEach(([a,b])=>{const x=(pts[a][0]+pts[b][0])/2,y=(pts[a][1]+pts[b][1])/2;g+=`<text x="${v?x-34:x}" y="${y+6}" font-size="22" text-anchor="middle">🚩</text>`});
+ const L=pts[n-1];g+=`<text x="${v?L[0]-40:L[0]+40}" y="${L[1]+8}" font-size="22" text-anchor="middle">🚩</text>`;
+ P.forEach((p,i)=>{const[x,y]=pts[i],c=col(p),up=!v&&i%2===0;
+  g+=`<circle cx="${x}" cy="${y+4}" r="24" fill="#06120b" opacity=".5"/><circle cx="${x}" cy="${y}" r="24" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="800" fill="${state(p)==='todo'?'#fff':'#10241a'}">${p.n}</text>`;
+  const words=p.t.split(' '),half=Math.ceil(words.length/2),l1=words.slice(0,half).join(' '),l2=words.slice(half).join(' ');
+  if(v){const tx=116,an='start';g+=`<text x="${tx}" y="${y-2}" text-anchor="${an}" font-size="14" font-weight="700" fill="#fff">${esc(l1)}</text><text x="${tx}" y="${y+16}" text-anchor="${an}" font-size="14" fill="#cfe5d6">${esc(l2)}</text>`}
+  else{const ty=up?y-48:y+46;g+=`<text x="${x}" y="${ty}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${esc(l1)}</text><text x="${x}" y="${ty+18}" text-anchor="middle" font-size="14" fill="#cfe5d6">${esc(l2)}</text>`}
+  if(p.go>=0){g+=`<g class="tok"><circle cx="${x+24}" cy="${y-22}" r="9" fill="#E3B84F" stroke="#fff" stroke-width="2"/></g>`}
+ });
+ s.innerHTML=g;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>

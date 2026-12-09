@@ -1,4 +1,4 @@
-> Bản sao của Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (id `160yRH-KzpC_4YMsKrkrZiuZjpyrHsJduDwt5QScImHc`). Bản trên Drive là bản đúng. Chép lại lần cuối: 08/12/2026 (Code.gs 1.8.0 lên trang thật; Pha 8 Soát câu + Pha 9 Phòng thi gộp thành Code.gs 1.10.0).
+> Bản sao của Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (id `160yRH-KzpC_4YMsKrkrZiuZjpyrHsJduDwt5QScImHc`). Bản trên Drive là bản đúng. Chép lại lần cuối: 09/12/2026 (Code.gs 1.8.0 lên trang thật; Pha 8 Soát câu + Pha 9 Phòng thi gộp thành Code.gs 1.10.0).
 
 # WEB LUYỆN ĐỀ VLSN — QUYẾT ĐỊNH ĐÃ CHỐT
 
@@ -35,6 +35,10 @@
 - Nút Đổi PIN và ô mục tiêu điểm tạm ẩn trên trang thật cho tới khi dán Code.gs mới ở Pha 6. (18/11/2026)
 - Trước mỗi lần làm bài, học sinh đặt mục tiêu điểm; chưa đạt thì động viên + gợi ý đề tương tự.
 - Mỗi bài nộp ghi 1 dòng vào KetQua; có bảng điểm theo lớp, xuất CSV, tùy chọn email.
+- Game hóa (09/12/2026): XP, cấp độ, nhân vật đồng hành, chuỗi ngày, nhiệm vụ, huy hiệu công khai và ẩn.
+  - XP không ảnh hưởng điểm thật; điểm bài thi thật cao được phần thưởng bổ sung (ví dụ thẻ giữ chuỗi, vinh danh trên trang chủ hoặc bảng xếp hạng, mở khóa huy hiệu, khung avatar, nền tên), mức cụ thể chốt trong đặc tả.
+  - Chép hình nhân vật và câu thoại từ app habit.vatlysieunham.edu.vn của giáo viên (giáo viên cho phép), bổ sung câu thoại hài hước theo trend.
+  - Tên hiển thị: đề kiểm tra hiện tên thật; đề luyện tập và đề thi đua chung hiện biệt danh học sinh tự chọn.
 
 ## 5. Ngân hàng câu hỏi và cách tạo đề
 - Hai cách nhập đề: (a) tải đề hoàn chỉnh (đề gốc từ kho theo Nguồn + Vị trí, hoặc file Word/Excel); (b) tạo đề từ ngân hàng (lọc, chọn câu, ma trận đề).
@@ -100,6 +104,7 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
   5. Người mới (và Claude của họ) đọc theo thứ tự: `CLAUDE.md` → `docs/TONG-QUAN.md` → file Quyết định đã chốt. Quyết định chung vẫn ghi vào file trên Drive. Không ghi tên, email người cộng tác vào repo.
 - **Pha 7 — Sổ tay cá nhân (chốt 26/11/2026):** 7a sổ tay tự động (danh sách câu sai, phân loại lỗi máy tự đoán, mức độ theo màu); 7b học sinh tự phân loại lỗi, ghi chú, lời nhắc trước khi làm đề và công cụ khắc phục từng loại lỗi; 7c đề khắc phục và trạng thái đã khắc phục. Đặc tả: `docs/spec/pha-7-so-tay.md`. Chốt 26/11/2026: làm xong cả 7a, 7b, 7c rồi giáo viên dán Code.gs **một lần** (như Pha 6); từng pha con vẫn gộp vào `main` qua pull request, trang web tự ẩn mục Sổ tay khi máy chủ chưa cập nhật.
 - **Pha 9 — Phòng thi (chốt 04/12/2026):** 4 việc ghi ở mục 5 (Phòng thi). Có đổi Code.gs: ~~bản 1.9.0~~ gộp cùng Pha 8 thành **bản 1.10.0** (08/12/2026); giáo viên dán lại Code.gs và triển khai Phiên bản mới sau khi gộp; trang web tự ẩn phần cần máy chủ mới khi máy chủ chưa cập nhật. Đặc tả: `docs/spec/pha-9-phong-thi.md`.
+- **Game hóa — Pha 10 trở đi (09/12/2026):** chia nhỏ, mỗi pha một chức năng; pha nào cũng có thiết kế (ảnh/trang mẫu), đặc tả, kiểm thử, báo cáo kèm ảnh. Giáo viên duyệt thiết kế trước khi làm code và duyệt kết quả sau mỗi pha; có bảng tiến độ (trang artifact riêng). Làm theo kiểu trao đổi kỹ sư – khách hàng: chưa rõ thì hỏi lại, xong mỗi mục thì báo và lấy ý kiến, kỹ sư được phản biện.
 
 ## 9. Câu hỏi mở / việc đang chờ
 - ~~Code.gs 1.1.0 chưa dán vào Apps Script — dán một lần ở Pha 6.~~ Đã dán Code.gs 1.5.0 ngày 21/11/2026.
@@ -137,3 +142,4 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 04/12/2026 — Claude Code: Pha 8 (Soát câu) qua soát code + kiểm thử vòng 2 (ĐẠT); làm rõ đặc tả: nhóm Kết quả bất thường bỏ lượt bỏ trống, mỗi học sinh chỉ tính lượt đầu. Code.gs 1.9.0 để giáo viên dán sau khi gộp (LƯU Ý: Pha 9 trên nhánh khác cũng dùng số 1.9.0; pha gộp sau phải nâng lên 1.10.0). Để pha sau: chỉ mục kho vượt 2 MB khi kho gần đủ đáp án; khóa báo lỗi câu gõ tay theo Mã đề#STT.
 - 04/12/2026 — Claude Code: Pha 9 (Phòng thi, Code.gs 1.9.0) qua soát code vòng 2 và kiểm thử độc lập (TC-9.1–9.14 ĐẠT) trên nhánh `claude/affectionate-wozniak-1d25ss`; chờ giáo viên duyệt, gộp `main` rồi dán Code.gs 1.9.0. Sửa đặc tả: màn hình điện thoại mỗi lúc mở một khung (nháp hoặc máy tính).
 - 08/12/2026 — Claude Code: gộp Pha 8 (Soát câu) và Pha 9 (Phòng thi) vào một nhánh, sửa chỗ xung đột, nâng Code.gs lên **1.10.0** (gồm cả hai pha; bản 1.9.0 chưa từng lên máy chủ thật); chạy lại toàn bộ kiểm thử. Giáo viên dán Code.gs 1.10.0 một lần.
+- 09/12/2026 — Claude Code: giáo viên chốt hướng game hóa web luyện đề (mục 4, mục 8), tham khảo app habit.vatlysieunham.edu.vn của giáo viên; danh sách pha chờ giáo viên duyệt. Bản Drive có thêm dòng Cowork 08–10/12 về bổ sung kho từ nguồn trên mạng (mục 5) — xem bản Drive.
