@@ -34,6 +34,13 @@ const g = createContext({ quiet: true, codePath, makeCopyMs: +process.env.MAKE_C
 // Như Apps Script thật (Script Properties được giữ khi triển khai phiên bản mới): khóa ký phiên cố định theo cổng,
 // nên dừng dev-server rồi chạy lại cùng cổng (vd 1.0.0 → máy chủ mới) thì phiên đăng nhập cũ vẫn dùng được (Pha 6).
 g._props.SECRET = process.env.DEV_SECRET || 'dev-server-khoa-ky-gia-' + PORT;
+// Code.gs tính "Số giây" bằng Date của chính nó → thay Date trong vm để /__tua tua được giờ (như tests/pha10.test.js).
+require('vm').runInContext(`(function(){ var RD = Date; var off = 0;
+  function FD(a,b,c,d,e,f,h){ if (!(this instanceof FD)) return RD(); var n = arguments.length;
+    return n === 0 ? new RD(RD.now() + off) : n === 1 ? new RD(a) : new RD(a,b,c===undefined?1:c,d||0,e||0,f||0,h||0); }
+  FD.now = function(){ return RD.now() + off; }; FD.UTC = RD.UTC; FD.parse = RD.parse; FD.prototype = RD.prototype;
+  Date = FD; globalThis.__advance = function(ms){ off += ms; }; })()`, g);
+g._tua = (ms) => { g.__advance(ms); g._clock.advance(ms); };
 g.setup();
 let kho = null;
 if ((!COMPAT || process.env.COMPAT_BANK === '1') && process.env.BANK !== '0') {
@@ -65,6 +72,49 @@ if (process.env.CONG_THUC && g._sheets.CongThuc) {
 // SETTINGS_JSON='{"CHO_BAO_LOI":"KHONG"}' (kiểm thử Pha 8): ghi thẳng vào CaiDat như giáo viên sửa tay trên Sheet.
 if (process.env.SETTINGS_JSON) require('./fixtures/kho-gia').setSetting(g, JSON.parse(process.env.SETTINGS_JSON));
 const adminPw = g._sheets.CaiDat._data().find((r) => r[0] === 'MAT_KHAU_QUAN_TRI')[1];
+// HS_MAU=20 (Pha 10, kiểm thử số lượng lớn): thêm 20 học sinh giả (tên tự đặt, không phải người thật) ở 12A1/12A2;
+// mỗi em làm 0–3 lượt đề mẫu qua máy chủ (đủ điều kiện XP), chọn nhân vật khác nhau. PIN = ngày + tháng sinh (in ra khi chạy).
+let hsMau = [];
+if (!COMPAT && +process.env.HS_MAU > 0) hsMau = seedStudents(+process.env.HS_MAU);
+function seedStudents(n) {
+  const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Đặng', 'Bùi', 'Đỗ', 'Ngô'];
+  const DEM = ['Văn', 'Thị', 'Minh', 'Gia', 'Đức', 'Ngọc', 'Hải', 'Thu'];
+  const TEN = ['An', 'Bình', 'Chi', 'Dũng', 'Giang', 'Hà', 'Khoa', 'Lan', 'Mai', 'Nam', 'Oanh', 'Phúc', 'Quân', 'Sơn', 'Trang', 'Uyên', 'Việt', 'Xuân', 'Yến', 'Tùng'];
+  const HUONG = ['tinhTu', 'tuTien', 'phiHanhGia', 'luongTu', 'nangLuong', 'tocDo', 'meo'];
+  const call = (a, b) => { const r = g.call(a, b); if (!r.ok) throw new Error(a + ': ' + r.error); return r.data; };
+  const tTok = call('loginAdminPassword', { password: adminPw }).token;
+  const rows = [];
+  for (let i = 0; i < n; i++) {
+    const d = 1 + (i * 7) % 28, m = 1 + (i * 5) % 12;
+    rows.push({ hoTen: `${HO[i % HO.length]} ${DEM[i % DEM.length]} ${TEN[i % TEN.length]}`, lop: i < Math.ceil(n * 0.6) ? '12A1' : '12A2', ngaySinh: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/2008` });
+  }
+  call('adminImportStudents', { token: tTok, rows });
+  const all = call('adminListStudents', { token: tTok });
+  const list = (Array.isArray(all) ? all : all.students || all.hocSinh || []).filter((x) => rows.some((r) => r.hoTen === x.hoTen));
+  const out = [];
+  list.forEach((st, i) => {
+    const [dd, mm] = String(st.ngaySinh).split(/[\/-]/).length === 3 && /^\d{4}/.test(st.ngaySinh) ? String(st.ngaySinh).split('-').reverse() : String(st.ngaySinh).split('/');
+    const pin = dd + mm;
+    const lg = g.call('loginPin', { studentId: st.id, pin });
+    if (!lg.ok) { out.push({ id: st.id, hoTen: st.hoTen, lop: st.lop, pin: '?' }); return; }
+    const tok = lg.data.token;
+    for (let k = 0; k < i % 4; k++) {
+      const s = call('startExam', { token: tok, examId: 'DEMAU', mucTieu: '5' });
+      const ans = {};
+      s.questions.forEach((q, j) => { if ((j + i + k) % 3 !== 0) ans[q.stt] = q.loai === 'DS' ? ['D', 'S', 'D', 'S'] : q.loai === 'TL' ? '1' : 'ABCD'[(i + j) % 4]; });
+      g._tua(6 * 60000);
+      call('submitExam', { token: tok, attemptToken: s.attemptToken, answers: ans });
+    }
+    if (i % 5 !== 4) { // 1/5 số em chưa chọn nhân vật
+      const now = Date.now(), row = g.xpRowOf_(st.id, true), x = g.xpState_(row, now);
+      x.nhanVat = HUONG[i % HUONG.length];
+      g.xpSave_(st.id, row, x, now);
+    }
+    out.push({ id: st.id, hoTen: st.hoTen, lop: st.lop, pin });
+  });
+  g.__MEMO();
+  return out;
+}
 let actions = {};
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
@@ -84,6 +134,23 @@ const server = http.createServer((req, res) => {
       if (LATENCY) setTimeout(run, LATENCY); else run();
     });
     return;
+  }
+  // Pha 10 (kiểm thử): /__tua?ms=N tua đồng hồ của máy chủ giả (bài thi cần ≥ 1/3 thời gian mới có XP);
+  // /__xp?sid=HS0002&xp=140[&nhanVat=meo] đặt sẵn XP của một em; /__set?k=CHO_THANH_TICH&v=CO ghi CaiDat như sửa tay trên Sheet.
+  if (!COMPAT && /^\/__(tua|xp|set)\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    if (req.url.startsWith('/__tua')) g._tua(+q.get('ms') || 0);
+    else if (req.url.startsWith('/__set')) { require('./fixtures/kho-gia').setSetting(g, { [q.get('k')]: q.get('v') }); g.__MEMO(); }
+    else {
+      const sid = q.get('sid'), now = Date.now();
+      const row = g.xpRowOf_(sid, true), s = g.xpState_(row, now);
+      s.xp = +q.get('xp') || 0;
+      if (q.get('nhanVat')) s.nhanVat = q.get('nhanVat');
+      g.xpSave_(sid, row, s, now);
+      g.__MEMO();
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end('{"ok":true}');
   }
   if (req.url.startsWith('/__stats')) {
     const s = g._stats;
@@ -108,6 +175,7 @@ server.listen(PORT, () => {
   console.log(`Đang chạy: http://localhost:${PORT}  (quản trị: /admin.html, mật khẩu: ${adminPw})` +
     (COMPAT ? `  [máy chủ giả lập ${COMPAT}]` : '') + (LATENCY ? `  [trễ ${LATENCY} ms]` : ''));
   console.log('Học sinh mẫu: lớp 12A1, Học Sinh Mẫu, PIN 0101');
+  if (hsMau.length) console.log(`HS_MAU: thêm ${hsMau.length} học sinh giả: ` + hsMau.map((x) => `${x.id} ${x.lop} PIN ${x.pin}`).join(', '));
   if (kho) console.log(`Kho câu hỏi giả: ${kho.rows.length} hàng (Ngân hàng câu hỏi ở /admin.html#/ngan-hang)`);
 });
 module.exports = { server, adminPw, g, kho };

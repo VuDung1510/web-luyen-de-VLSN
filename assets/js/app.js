@@ -64,6 +64,9 @@
     // Sổ tay (Pha 7): máy chủ có tính năng "notebook" VÀ giáo viên không tắt BAT_SO_TAY
     const nn = document.getElementById('navNotebook');
     if (nn) nn.classList.toggle('hidden', !notebookAllowed(p));
+    // Thành tích (Pha 10): máy chủ có tính năng "xp" VÀ giáo viên bật CHO_THANH_TICH
+    const na = document.getElementById('navAchieve');
+    if (na) na.classList.toggle('hidden', !xpOn(p));
     // Pha 5: chân trang là chữ thương hiệu cố định trong index.html — không ghi tên giáo viên
   }
 
@@ -153,6 +156,7 @@
       case 'lich-su': setNav('history'); return viewHistory();
       case 'thong-ke': setNav('stats'); return viewStats();
       case 'bang-xep-hang': setNav('board'); return viewBoard(decodeURIComponent(arg || ''));
+      case 'thanh-tich': setNav('achieve'); return viewAchieve(arg || '');
       default: setNav('home'); return viewHome();
     }
   }
@@ -272,7 +276,7 @@
             user = Object.assign({}, user, b.me); store.set('ld_user', user); renderUserBox();
           }
           App.cacheSet('history', b.results, tok);
-          return { exams: b.exams, results: b.results };
+          return { exams: b.exams, results: b.results, xp: b.xp };
         } catch (e) { if (!e.unsupported) throw e; }
       }
       const [exams, results] = await Promise.all([api('listExams'), api('myResults')]);
@@ -302,6 +306,7 @@
       h += `<div class="notice warn" style="margin-bottom:16px"><b>Bạn đang làm dở ${pending.practice ? 'bài luyện' : 'đề'} "${esc(pending.exam.tieuDe)}".</b>
         Còn khoảng ${fmtClock((pending.endAt - Date.now()) / 1000)}. <a href="${resumeHref(pending)}">Tiếp tục làm bài →</a></div>`;
     }
+    h += xpHomeHtml(d.xp);
     h += `<div class="stats">
       <div class="stat"><b>${results.length}</b><span>Bài đã làm</span></div>
       <div class="stat"><b>${avg == null ? '—' : fmtNum(avg)}</b><span>Điểm trung bình</span></div>
@@ -644,6 +649,7 @@
       $app.innerHTML = App.resultHtml(v, { actions: acts });
       math($app);
       addReportLinks(v);
+      xpAfterResult(v);
       nbAfterResult(v);
       return;
     }
@@ -654,6 +660,7 @@
     $app.innerHTML = App.resultHtml(v, { actions });
     math($app);
     addReportLinks(v);
+    xpAfterResult(v);
     nbAfterResult(v);
   }
 
@@ -1128,7 +1135,7 @@
     nb.saving[key] = 1;
     const my = App.currentView();
     try {
-      await api('notebookTag', { items: [{ key, ma, y, chiTiet }] });
+      xpNoteToast(await api('notebookTag', { items: [{ key, ma, y, chiTiet }] }));
       if (nb.detail[key] && chiTiet) nb.detail[key].chiTietLoi = Object.assign({ y }, chiTiet);
       const tok = App.cacheToken();
       const d = await api('notebook');
@@ -1174,7 +1181,7 @@
     delete nbNotePending[key];
     nbNoteInflight[key] = true;
     try {
-      await api('notebookNote', { key, text }, { keepalive });
+      xpNoteToast(await api('notebookNote', { key, text }, { keepalive }));
       // R-3: không bỏ bản lưu sổ tay, chỉ cập nhật nó
       if (nb.data) App.cacheSet('notebook', nb.data, App.cacheToken());
       const st = nbStatusEl(key);
@@ -1483,7 +1490,8 @@
       card.innerHTML = h;
     };
     draw();
-    const first = $app.querySelector('.card');
+    // Pha 10: ô Sổ tay nằm sau ô XP (nếu có), còn không thì ngay sau ô điểm như cũ
+    const first = document.getElementById('gmXp') || $app.querySelector('.card');
     if (first && first.parentNode) first.parentNode.insertBefore(card, first.nextSibling); else $app.prepend(card);
     card.onclick = async (e) => {
       const chip = e.target.closest('[data-whyma]');
@@ -1501,7 +1509,7 @@
         const items = r.items.filter((x) => st.pick[x.key] && !(x.loi.nguon === 'HS' && x.loi.ma === st.pick[x.key]))
           .map((x) => ({ key: x.key, ma: st.pick[x.key], y: st.pick[x.key] === x.loi.ma ? x.loi.y || '' : '' }));
         try {
-          if (items.length) await api('notebookTag', { items });
+          if (items.length) xpNoteToast(await api('notebookTag', { items }));
           App.cacheDel('notebook');
           items.forEach((it) => { const x = r.items.find((y) => y.key === it.key); if (x) x.loi = { ma: it.ma, nguon: 'HS', canHoi: false }; });
           r.daPhanLoai = r.items.every((x) => x.loi.nguon === 'HS');
@@ -1511,6 +1519,235 @@
         } catch (err) { toast(err.message, 'err'); }
       });
     };
+  }
+
+  /* ---------- Thành tích: XP và nhân vật đồng hành (Pha 10) — docs/spec/pha-10-xp-nhan-vat.md, mẫu docs/spec/mau/pha-10.html ---------- */
+  const NV = window.NhanVat;
+  const XP_TEN = { NOP: 'Nộp đề đầy đủ', MUC_TIEU: 'Đạt mục tiêu điểm', LUYEN: 'Làm xong đề luyện tập' };
+  const XP_LUAT_TEXT = [
+    ['NOP', 'Nộp đề thi (làm ít nhất nửa số câu, dùng đủ 1/3 thời gian)', '2 lượt đầu mỗi đề'],
+    ['DUNG', 'Mỗi câu đúng trong đề thi', ''],
+    ['MUC_TIEU', 'Đạt mục tiêu điểm đã đặt (mục tiêu không thấp hơn điểm trung bình 3 bài gần nhất)', ''],
+    ['LUYEN', 'Làm xong đề luyện tập / đề nhanh (cũng cần nửa số câu, 1/3 thời gian)', 'đề/ngày'],
+    ['KHAC_PHUC', 'Khắc phục một câu trong Sổ tay (câu lên màu)', 'câu/ngày'],
+    ['GHI_CHU', 'Phân loại lỗi và ghi chú (từ 10 ký tự) một câu sai', 'câu/ngày']
+  ];
+  /** Mục Thành tích hiện cho học sinh: máy chủ có tính năng "xp" VÀ giáo viên bật CHO_THANH_TICH. */
+  function xpOn(p) {
+    p = p || pub;
+    return !!NV && App.has('xp') && !!(p && p.thanhTich);
+  }
+  const xpInt = (n) => Math.round(+n || 0).toLocaleString('vi-VN');
+  const xpToday = () => new Date().toLocaleDateString('sv-SE');
+  const xpTen = () => (user && user.hoTen ? user.hoTen.trim().split(/\s+/).slice(-1)[0] : 'em');
+  /** Thay {ten} {xpCon} {capSau} {nhanVat}. Câu còn chỗ thay không điền được (vd {capSau} ở cấp 10) → '' (bỏ câu). */
+  function xpFill(cau, h, xp) {
+    if (!cau) return '';
+    const td = NV.tienDo(xp);
+    const map = { ten: xpTen(), nhanVat: NV.tenCap(h, td.cap) };
+    if (td.den != null) { map.xpCon = xpInt(td.con); map.capSau = NV.tenCap(h, td.cap + 1); }
+    let bad = false;
+    const out = String(cau).replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : (bad = true, m)));
+    return bad ? '' : out;
+  }
+  function xpBarHtml(xp) {
+    const td = NV.tienDo(xp);
+    return `<div class="gm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${td.phanTram}" aria-label="Tiến độ lên cấp"><i style="width:${td.phanTram}%"></i></div>`;
+  }
+
+  /** Ô nhân vật ở trang chủ (giữa lời chào và các ô thống kê) + một câu CHAO. */
+  function xpHomeHtml(x) {
+    if (!xpOn() || !x || !x.bat) return '';
+    const xp = +x.xp || 0, td = NV.tienDo(xp);
+    const h = NV.huong(x.nhanVat);
+    const nums = td.den == null ? `${xpInt(xp)} XP · cấp cao nhất` : `${xpInt(xp)} / ${xpInt(td.den)} XP`;
+    const sub = `<div class="gm-sub"><span>${nums}</span><em>Hôm nay +${xpInt(x.homNay)} XP</em></div>`;
+    if (!x.nhanVat) {
+      return `<a class="card gm-card" id="gmHome" href="#/thanh-tich/chon"><div class="gm-ava"><span class="gm-gift" aria-hidden="true">?</span></div>
+        <div class="gm-main"><div class="gm-top"><b>Chọn bạn đồng hành →</b><span>Cấp ${td.cap}</span></div>${xpBarHtml(xp)}${sub}</div></a><div class="gm-chao"></div>`;
+    }
+    let say = '';
+    if (store.get('ld_chao_off', '') !== xpToday()) {
+      const lines = (x.thoai && x.thoai.CHAO) || [];
+      for (const c of lines) { say = xpFill(c, h, xp); if (say) break; }
+    }
+    return `<a class="card gm-card" id="gmHome" href="#/thanh-tich"><div class="gm-ava">${NV.img(h, td.cap, 56, '')}</div>
+      <div class="gm-main"><div class="gm-top"><b>Cấp ${td.cap} · ${esc(NV.tenCap(h, td.cap))}</b><span>Thành tích →</span></div>${xpBarHtml(xp)}${sub}</div></a>
+      ${say ? `<div class="gm-chao" id="gmChao"><div class="gm-say">${esc(say)}</div><button class="gm-x" id="gmChaoX" aria-label="Ẩn câu chào hôm nay" title="Ẩn hôm nay">×</button></div>` : '<div class="gm-chao"></div>'}`;
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#gmChaoX')) return;
+    store.set('ld_chao_off', xpToday());
+    const c = document.getElementById('gmChao');
+    if (c) c.remove();
+  });
+
+  async function xpGuard() {
+    if (xpOn()) return true;
+    // chưa có cấu hình mới (vd vừa bật công tắc): hỏi lại máy chủ một lần
+    if (!App.pubFresh() || !(pub && 'thanhTich' in pub)) await refreshPub();
+    if (xpOn()) return true;
+    location.hash = '#/';
+    return false;
+  }
+
+  /** #/thanh-tich: thẻ Nhân vật, hành trình 10 cấp, cách nhận XP. */
+  async function viewAchieve(arg) {
+    const my = App.currentView();
+    $app.innerHTML = loadingHtml();
+    if (!(await xpGuard()) || App.currentView() !== my) return;
+    let x;
+    try { x = await api('xpMe'); } catch (e) { if (App.currentView() === my) $app.innerHTML = errorBox(e); return; }
+    if (App.currentView() !== my) return;
+    if (!x.bat) { location.hash = '#/'; return; }
+    if (arg === 'chon') return renderPick(x);
+    renderAchieve(x);
+  }
+
+  function renderAchieve(x) {
+    const xp = +x.xp || 0, td = NV.tienDo(xp), h = NV.huong(x.nhanVat), H = NV.HUONG[h];
+    const nguong = Array.isArray(x.nguong) && x.nguong.length === 10 ? x.nguong : NV.NGUONG;
+    const luat = x.luat || {}, gh = x.gioiHan || {};
+    const con = td.den == null ? 'Đã đạt cấp cao nhất' : `còn ${xpInt(td.con)} XP lên ${esc(NV.tenCap(h, td.cap + 1))}`;
+    const hero = x.nhanVat
+      ? `<div class="gm-hero"><div class="art">${NV.img(h, td.cap, 120, '')}</div><div>
+          <div class="muted small">Cấp ${td.cap}/10 · ${esc(H.ten)}</div><h2 style="margin:0">${esc(NV.tenCap(h, td.cap))}</h2>
+          ${xpBarHtml(xp)}<div class="gm-sub"><span>${xpInt(xp)} XP</span><span>${con}</span></div>
+          <a class="btn btn-sm" style="margin-top:8px" href="#/thanh-tich/chon" id="gmDoi">Đổi nhân vật</a></div></div>`
+      : `<div class="gm-hero"><div class="art" style="width:84px;height:84px"><span class="gm-gift" style="width:84px;height:84px;font-size:2.4rem">?</span></div><div>
+          <div class="muted small">Cấp ${td.cap}/10 · ${xpInt(xp)} XP</div><h2 style="margin:0">Em chưa chọn bạn đồng hành</h2>
+          ${xpBarHtml(xp)}<a class="btn btn-sm btn-primary" style="margin-top:8px" href="#/thanh-tich/chon" id="gmDoi">Chọn bạn đồng hành</a></div></div>`;
+    const path = H.cap.map((ten, i) => {
+      const k = i + 1, st = k < td.cap ? 'done' : k === td.cap ? 'cur' : 'lock';
+      const note = st === 'done' ? '✅ Đã đạt' : st === 'cur' ? 'Đang ở đây' : '🔒 Cần ' + xpInt(nguong[i]) + ' XP';
+      return `<li class="${st}"><img src="${NV.hinh(h, k)}" alt="" loading="lazy" width="48" height="48"><div><b>Cấp ${k}: ${esc(ten)}</b><small>${note}</small></div></li>`;
+    }).join('');
+    const rows = XP_LUAT_TEXT.map(([ma, t, lim]) => {
+      let l = '';
+      if (ma === 'NOP') l = 'Chỉ ' + lim;
+      else if (lim && gh[ma]) l = 'Tối đa ' + gh[ma] + ' ' + lim;
+      return `<tr><td>${esc(t)}${l ? `<br><span class="muted small">${esc(l)}</span>` : ''}</td><td class="n">+${xpInt(luat[ma] != null ? luat[ma] : 0)}</td></tr>`;
+    }).join('');
+    $app.innerHTML = `<h1>Thành tích</h1>
+      <div class="card" id="gmHero">${hero}</div>
+      <div class="card"><b>Hành trình 10 cấp${x.nhanVat ? '' : ' (xem trước: ' + esc(H.ten) + ')'}</b><ul class="gm-path" id="gmPath">${path}</ul></div>
+      <div class="card"><b>Cách nhận XP</b><table class="gm-tbl" id="gmRules"><tbody>${rows}</tbody></table>
+        <div class="muted small" style="margin-top:6px" id="gmTran">Tối đa ${xpInt(x.tran)} XP mỗi ngày. Hôm nay em đã nhận ${xpInt(x.homNay)} XP. XP không cộng vào điểm thật.</div></div>`;
+  }
+
+  /** #/thanh-tich/chon: lưới 7 hướng, chạm để xem trước 10 cấp, chọn → câu CHON. */
+  function renderPick(x) {
+    const xp = +x.xp || 0, k = NV.cap(xp);
+    const keys = Object.keys(NV.HUONG);
+    let sel = x.nhanVat && NV.HUONG[x.nhanVat] ? x.nhanVat : keys[0];
+    const draw = () => {
+      const H = NV.HUONG[sel];
+      $app.innerHTML = `<h1>Chọn bạn đồng hành</h1>
+        <p class="muted small" style="margin-top:-6px">Bạn ấy lớn lên mỗi khi em làm đề và sửa câu sai. Đổi được bất cứ lúc nào, XP giữ nguyên.</p>
+        <div class="gm-pick" id="gmPick">${keys.map((h) => {
+          const o = NV.HUONG[h];
+          return `<button class="gm-opt${h === sel ? ' sel' : ''}" data-gmh="${h}" aria-pressed="${h === sel}"><div class="art">${NV.img(h, k, 84, '')}</div>
+            <b>${esc(o.ten)}${o.moi ? '<span class="gm-new">MỚI</span>' : ''}</b><small>${esc(o.cap[0])} → ${esc(o.cap[9])}</small></button>`;
+        }).join('')}</div>
+        <div class="card" style="margin-top:12px"><b>Hành trình ${esc(H.ten)}</b><div class="gm-prev" id="gmPrev">${H.cap.map((t, i) =>
+          `<figure><img src="${NV.hinh(sel, i + 1)}" alt="" loading="lazy">Cấp ${i + 1}<br>${esc(t)}</figure>`).join('')}</div></div>
+        <div style="display:flex;gap:10px;margin-top:14px"><a class="btn" style="flex:1" href="${x.nhanVat ? '#/thanh-tich' : '#/'}">Để sau</a>
+          <button class="btn btn-primary" style="flex:2" id="gmChon">${sel === x.nhanVat ? 'Giữ ' : 'Chọn '}${esc(H.ten)}</button></div>`;
+    };
+    draw();
+    $app.onclick = (e) => {
+      const b = e.target.closest('[data-gmh]');
+      if (b) { sel = b.dataset.gmh; const y = window.scrollY; draw(); window.scrollTo(0, y); return; }
+      const c = e.target.closest('#gmChon');
+      if (!c) return;
+      withBusy(c, async () => {
+        try {
+          const r = await api('xpChon', { nhanVat: sel });
+          App.cacheDel('home');
+          homeInflight = null;
+          const cau = xpFill(r.cau, sel, xp);
+          await modal(`<div style="text-align:center"><div style="width:120px;height:120px;margin:0 auto">${NV.img(sel, k, 120, '')}</div>
+            <h2 style="margin:8px 0 2px">${esc(NV.tenCap(sel, k))}</h2><div class="muted small">${esc(NV.HUONG[sel].ten)} · cấp ${k}</div>
+            ${cau ? `<p class="gm-say" id="gmChonSay" style="margin:12px 0 0">${esc(cau)}</p>` : ''}</div>
+            <div class="modal-actions"><button class="btn btn-primary" data-close="ok" style="width:100%">Bắt đầu thôi!</button></div>`);
+          location.hash = '#/thanh-tich';
+        } catch (err) {
+          toast(err.message, 'err');
+          if (/tắt/.test(err.message)) { refreshPub(); location.hash = '#/'; }
+        }
+      });
+    };
+  }
+
+  /** Bảng chúc mừng lên cấp (màn 4). */
+  function xpLevelUp(x) {
+    const h = NV.huong(x.nhanVat), k = x.capSau;
+    const cau = xpFill(x.thoai && x.thoai.LEN_CAP, h, x.sau);
+    const sau = k < 10 ? `Cấp sau ở ${xpInt(NV.NGUONG[k])} XP` : 'Em đã đạt cấp cao nhất!';
+    const d = document.createElement('div');
+    d.className = 'gm-dim';
+    d.id = 'gmLevelUp';
+    d.innerHTML = `<div class="gm-modal" role="dialog" aria-modal="true" aria-labelledby="gmLvT"><div class="big">${NV.img(h, k, 170, '')}</div>
+      <div class="gm-burst">✦ LÊN CẤP ${k} ✦</div><h2 id="gmLvT">${esc(NV.tenCap(h, k))}</h2>
+      ${cau ? `<p class="muted small" style="margin:4px 0 12px">${esc(cau)}</p>` : '<div style="height:10px"></div>'}
+      <button class="btn btn-primary" style="width:100%" id="gmLvOk">Tuyệt vời!</button><div class="gm-note">${esc(sau)}</div></div>`;
+    const close = () => { d.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('#gmLvOk')) close(); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(d);
+    d.querySelector('#gmLvOk').focus();
+  }
+  // đổi màn thì không để bảng lên cấp che màn mới
+  window.addEventListener('hashchange', () => { const d = document.getElementById('gmLevelUp'); if (d) d.remove(); });
+
+  /** Trang kết quả (lần nộp): ô "Em nhận được +N XP" sau ô điểm/mục tiêu, trước ô Sổ tay. */
+  function xpAfterResult(v) {
+    const x = v && v.xp;
+    if (!x || !xpOn() || !NV) return;
+    const h = NV.huong(x.nhanVat), cong = x.cong || [];
+    const tong = cong.reduce((s, c) => s + (+c.xp || 0), 0);
+    const label = (c) => c.ma === 'DUNG' ? `${c.so} câu đúng` : c.ma === 'KHAC_PHUC' ? `Khắc phục ${c.so} câu trong Sổ tay`
+      : c.ma === 'GHI_CHU' ? `Ghi chú ${c.so} câu sai` : (XP_TEN[c.ma] || c.ma);
+    const why = [];
+    if (x.lyDo === 'IT_CAU' || x.lyDo === 'IT_GIO') why.push('Làm ít nhất nửa số câu và dùng 1/3 thời gian để nhận XP.');
+    if (x.lyDo === 'HET_LUOT_DE') why.push('Em đã nhận XP ở 2 lượt đầu của đề này.');
+    if (x.mucTieuSan != null) why.push(`Đặt mục tiêu từ ${fmtNum(x.mucTieuSan)} điểm trở lên để nhận +15 XP.`);
+    if ((x.hetLuot || []).indexOf('LUYEN') >= 0) why.push('Hôm nay em đã nhận XP của đủ 5 đề luyện tập.');
+    if ((x.hetLuot || []).indexOf('KHAC_PHUC') >= 0) why.push('Hôm nay em đã nhận XP khắc phục đủ 20 câu.');
+    if (x.chamTran) why.push(`Hôm nay em đã đạt ${xpInt(x.tran)} XP, mai tiếp nhé.`);
+    const cau = xpFill(x.thoai && x.thoai[x.tinhHuong], h, x.sau);
+    const wrong = (v.items || []).some((it) => !(it.score >= it.max - 1e-9 && it.max > 0));
+    const card = document.createElement('div');
+    card.className = 'card gm-xp no-print';
+    card.id = 'gmXp';
+    card.innerHTML = `<h3>${tong ? 'Em nhận được <span id="gmXpTong">+' + xpInt(tong) + ' XP</span>' : 'XP bài này <span id="gmXpTong">+0</span>'}</h3>
+      ${cong.length ? `<ul class="gm-rows">${cong.map((c) => `<li><span>${esc(label(c))}</span><b>+${xpInt(c.xp)}</b></li>`).join('')}</ul>` : ''}
+      ${why.map((t) => `<p class="gm-why">${esc(t)}</p>`).join('')}
+      ${cau ? `<div class="gm-hero" style="margin-top:10px"><div class="art" style="width:64px;height:64px">${NV.img(h, x.capSau, 64, '')}</div>
+        <div class="gm-say" id="gmXpSay">${esc(cau)} <span class="muted small">— ${esc(NV.tenCap(h, x.capSau))}</span></div></div>` : ''}
+      <div class="gm-sub" style="margin-top:8px"><span>Tổng ${xpInt(x.sau)} XP · cấp ${x.capSau}</span><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>
+      ${!x.nhanVat ? '<div style="margin-top:8px"><a href="#/thanh-tich/chon">Chọn bạn đồng hành →</a></div>' : ''}
+      ${wrong && notebookAllowed() && !v.luyenTap ? '<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> <a href="#/so-tay">Mở Sổ tay</a> — sửa mỗi câu sai được +5 XP.</div>' : ''}`;
+    const goal = $app.querySelector('.goal-card');
+    const after = goal || $app.querySelector('.card');
+    if (after && after.parentNode) after.parentNode.insertBefore(card, after.nextSibling); else $app.prepend(card);
+    if (x.capSau > x.capTruoc && v.id && !store.get('ld_lvup_' + v.id, false)) {
+      store.set('ld_lvup_' + v.id, true);
+      xpLevelUp(x);
+    }
+  }
+
+  /** Sổ tay: lưu loại lỗi / ghi chú vừa được thưởng → thông báo nhanh "+2 XP". */
+  function xpNoteToast(r) {
+    const x = r && r.xp;
+    if (!x || !xpOn()) return;
+    const tong = (x.cong || []).reduce((s, c) => s + (+c.xp || 0), 0);
+    if (!tong) return;
+    App.cacheDel('home');
+    homeInflight = null;
+    toast(`+${xpInt(tong)} XP — cảm ơn em đã ghi chú lỗi sai`, 'ok');
+    if (x.capSau > x.capTruoc) xpLevelUp(x);
   }
 
   /* ---------- lịch sử ---------- */

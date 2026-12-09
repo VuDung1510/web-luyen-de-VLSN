@@ -1591,7 +1591,10 @@
     TU_KHOA_DOC_SAI: { label: 'Sổ tay: từ khóa dễ đọc sai', feat: 'notebook', wide: true, hint: 'Cách nhau dấu ; (ví dụ: không;sai;ít nhất;làm tròn). Dùng cho công cụ "Tập gạch từ khóa".' },
     // Pha 8 vòng 2 (K-2); def = giá trị máy chủ dùng khi Sheet chưa có dòng (chưa chạy setup)
     CHO_BAO_LOI: { label: 'Học sinh được bấm "Báo lỗi câu này"', yesno: ['Bật', 'Tắt'], feat: 'reportQ', def: 'CO', hint: 'Ở trang xem đáp án, tối đa 10 lần một ngày mỗi em. Báo lỗi hiện ở tab Soát câu.' },
-    TU_KHOA_CAN_SOAT: { label: 'Soát câu: cụm chữ cần giáo viên kiểm tra', feat: 'review', wide: true, def: 'CẦN GV KIỂM TRA; thầy kiểm tra giúp; Chưa tách được phương án', hint: 'Cách nhau dấu ;. Câu có cụm này trong Lời giải hoặc cột "Ghi chú phân loại" của kho vào nhóm "Ghi chú cần kiểm tra".' }
+    TU_KHOA_CAN_SOAT: { label: 'Soát câu: cụm chữ cần giáo viên kiểm tra', feat: 'review', wide: true, def: 'CẦN GV KIỂM TRA; thầy kiểm tra giúp; Chưa tách được phương án', hint: 'Cách nhau dấu ;. Câu có cụm này trong Lời giải hoặc cột "Ghi chú phân loại" của kho vào nhóm "Ghi chú cần kiểm tra".' },
+    // Pha 10: Thành tích (game hóa)
+    CHO_THANH_TICH: { label: 'Thành tích (XP, nhân vật đồng hành) cho học sinh', yesno: ['Bật', 'Tắt'], feat: 'xp', def: 'KHONG', hint: 'Tắt thì học sinh không thấy ô nhân vật và mục Thành tích; XP vẫn được tính âm thầm. Câu thoại: sửa ở trang tính LoiThoai.' },
+    XP_TOI_DA_NGAY: { label: 'Thành tích: XP tối đa mỗi ngày', feat: 'xp', def: '250', num: [50, 1000], hint: 'Từ 50 đến 1000. Mặc định 250.' }
   };
 
   async function viewSettings() {
@@ -1609,10 +1612,12 @@
             const u = SETTING_UI[k];
             const v = k in val ? val[k] : (u.def || '');
             const input = u.yesno ? `<select data-k="${k}"><option value="CO">${u.yesno[0]}</option><option value="KHONG" ${yes(v) ? '' : 'selected'}>${u.yesno[1]}</option></select>`
+              : u.num ? `<input data-k="${k}" type="number" inputmode="numeric" min="${u.num[0]}" max="${u.num[1]}" step="10" value="${esc(v || '')}">`
               : `<input data-k="${k}" value="${esc(v || '')}">`;
             return `<div class="field" ${k === 'GOOGLE_CLIENT_ID' || k === 'EMAIL_GIAO_VIEN' || u.wide ? 'style="grid-column:1/-1"' : ''}><label>${u.label}</label>${input}${u.hint ? `<span class="hint">${u.hint}</span>` : ''}</div>`;
           }).join('')}</div>
           <button class="btn btn-primary" id="btnSaveSet">Lưu cài đặt</button></div>
+        ${App.has('xp') ? '<div class="card" id="xpWeek"><h2>XP tuần theo lớp</h2><div id="xpWeekBody">' + loadingHtml() + '</div></div>' : ''}
         <div class="card"><h2>Đổi mật khẩu quản trị</h2><div class="form-grid"><div class="field"><label>Mật khẩu mới</label><input id="newPw" type="password" autocomplete="new-password" minlength="6"></div>
           <div class="field"><label>Nhập lại</label><input id="newPw2" type="password" autocomplete="new-password"></div></div>
           <button class="btn" id="btnPw">Đổi mật khẩu</button></div>
@@ -1621,6 +1626,13 @@
       document.getElementById('btnSaveSet').onclick = (e) => withBusy(e.currentTarget, async () => {
         const settings = {};
         $app.querySelectorAll('[data-k]').forEach((el) => { settings[el.dataset.k] = el.value; });
+        const bad = Object.keys(settings).find((k) => {
+          const u = SETTING_UI[k];
+          if (!u || !u.num || String(settings[k]).trim() === '') return false;
+          const n = Number(settings[k]);
+          return !Number.isInteger(n) || n < u.num[0] || n > u.num[1];
+        });
+        if (bad) return toast(`${SETTING_UI[bad].label}: nhập số nguyên từ ${SETTING_UI[bad].num[0]} đến ${SETTING_UI[bad].num[1]}`, 'err');
         try {
           await api('adminSaveSettings', { settings }); bankMeta = null;
           try { sessionStorage.removeItem(RV_DEM_KEY); } catch (e2) { /* bỏ qua */ }
@@ -1628,8 +1640,10 @@
           store.del('ld_pub_t');
           if (!(await refreshPub())) { store.del('ld_pub'); }
           toast('Đã lưu cài đặt', 'ok');
+          if (document.getElementById('xpWeek')) xpWeekLoad();
         } catch (err) { toast(err.message, 'err'); }
       });
+      if (document.getElementById('xpWeek')) xpWeekLoad();
       document.getElementById('btnPw').onclick = (e) => withBusy(e.currentTarget, async () => {
         const a = document.getElementById('newPw').value, b = document.getElementById('newPw2').value;
         if (a.length < 6) return toast('Mật khẩu cần ít nhất 6 kí tự', 'err');
@@ -1637,6 +1651,33 @@
         try { await api('adminSaveSettings', { settings: { MAT_KHAU_QUAN_TRI: a } }); toast('Đã đổi mật khẩu', 'ok'); document.getElementById('newPw').value = document.getElementById('newPw2').value = ''; } catch (err) { toast(err.message, 'err'); }
       });
     } catch (e) { $app.innerHTML = errorBox(e); }
+  }
+
+  /* Pha 10: bảng XP tuần theo lớp (tab Cài đặt). Em có XP tuần = 0 tô nhạt (Pha 12 dùng cho danh sách "Cần nhắc"). */
+  async function xpWeekLoad() {
+    const body = document.getElementById('xpWeekBody');
+    if (!body) return;
+    try {
+      const sts = await getStudents();
+      const classes = [...new Set(sts.map((s) => s.lop))].sort((a, b) => a.localeCompare(b, 'vi'));
+      const lop = store.get('ld_xp_lop', classes[0] || '');
+      body.innerHTML = `<div class="row" style="margin-bottom:10px"><label for="xpLop">Lớp</label><select id="xpLop" style="width:auto">${classes.map((c) => `<option ${c === lop ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div><div id="xpWeekTbl">${loadingHtml()}</div>`;
+      document.getElementById('xpLop').onchange = (e) => { store.set('ld_xp_lop', e.target.value); xpWeekLoad(); };
+      const d = await api('adminXpLop', { lop });
+      const tbl = document.getElementById('xpWeekTbl');
+      if (!tbl) return;
+      const NV = window.NhanVat;
+      const capText = (r) => r.cap + (NV && r.nhanVat ? ' · ' + NV.tenCap(r.nhanVat, r.cap) : '');
+      const n = (x) => Math.round(+x || 0).toLocaleString('vi-VN');
+      tbl.innerHTML = (d.bat ? '' : '<div class="notice" style="margin-bottom:10px">Học sinh chưa thấy mục Thành tích (công tắc đang tắt); XP vẫn được tính âm thầm.</div>')
+        + (d.hocSinh.length ? `<div class="table-wrap"><table class="gm-tbl"><thead><tr><th>Học sinh</th><th>Cấp</th><th class="n">XP tuần này</th><th class="n">XP tuần trước</th><th class="n">Tổng XP</th></tr></thead><tbody>
+          ${d.hocSinh.map((r) => `<tr class="${r.xpTuan ? '' : 'gm-zero'}"><td>${esc(r.hoTen)}</td><td class="nowrap">${esc(capText(r))}</td><td class="n">${n(r.xpTuan)}</td><td class="n">${n(r.xpTuanTruoc)}</td><td class="n">${n(r.xp)}</td></tr>`).join('')}</tbody></table></div>`
+          : '<div class="empty">Lớp này chưa có học sinh.</div>')
+        + `<div class="muted small" style="margin-top:6px">Trần ${n(d.tran)} XP/ngày · Câu thoại: ${d.soCauThoai ? n(d.soCauThoai) + ' câu trong trang tính LoiThoai' : 'đang dùng câu mặc định (trang tính LoiThoai trống)'}. Tuần tính từ thứ Hai.</div>`;
+    } catch (e) {
+      const tbl = document.getElementById('xpWeekTbl') || body;
+      tbl.innerHTML = `<div class="notice err">${esc(e.message)}</div>`;
+    }
   }
 
   boot();
