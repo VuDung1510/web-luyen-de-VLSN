@@ -749,6 +749,24 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
+  /* ---------- thanh trên cùng (máy tính): menu không đủ chỗ trên một hàng thì xuống hàng riêng ----------
+   * Đo thật (theo phông và mức phóng to của trình duyệt) thay vì đoán theo khổ màn hình. Bỏ lớp, đo, gắn lại
+   * trong cùng một lượt nên không nháy hình. */
+  function fitTopbar() {
+    const bar = document.querySelector('.topbar-in'), nav = document.getElementById('nav');
+    if (!bar || !nav) return;
+    const fit = () => {
+      bar.classList.remove('nav-stack');
+      if (window.innerWidth > 640 && !nav.classList.contains('hidden') && nav.scrollWidth > nav.clientWidth + 1) bar.classList.add('nav-stack');
+    };
+    fit();
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(fit)).observe(bar);
+    else window.addEventListener('resize', fit);
+    new MutationObserver(fit).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] }); // hiện menu, hiện mục "Soát câu"
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  }
+  fitTopbar();
+
   const App = {
     CFG, store, api, has, leaveText, canTry, savePub, pubFresh, cached, cacheGet, cacheSet, cacheDel, cacheToken, clearCache, setCacheScope, newView, currentView, viewIs, skeletonHtml,
     esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, toast, modal, confirmBox, loadingHtml, withBusy,
