@@ -61,6 +61,9 @@ Luyện đề Vật lý là ưu tiên số một; game hóa chỉ là phần ph�
     1. Giao diện: trang chủ chỉ có một ô gọn (nhân vật, chuỗi ngày, nhiệm vụ hôm nay), phần còn lại trong mục Thành tích riêng; nút Làm đề luôn nổi bật nhất (M5). Giáo viên góp ý thêm khi thấy giao diện.
     2. Nhân vật đồng hành: 7 hướng — Tinh tú, Tu tiên, Phi hành gia, Lượng tử, Năng lượng, Tốc độ, Mèo Schrödinger.
     3. Bạn đồng hành: nhóm học 2–4 bạn (tự lập bằng mã mời hoặc giáo viên xếp), lửa nhóm đếm số bạn giữ lửa và không đứt vì một bạn, mục tiêu tuần chung, phòng học chung, câu cả nhóm hay sai, hỏi đáp theo từng câu; nhóm không thấy điểm cụ thể của bạn khác (trừ khi bạn đó tự chia sẻ); giáo viên xem và đổi thành viên được.
+  - Bổ sung 2 (09/12/2026):
+    1. Hỏi đáp trong nhóm học: không có phòng chat chung; mỗi câu hỏi gắn với một câu trong đề, trả lời bằng chữ tự do (có công thức) **và** ảnh chụp lời giải viết tay (làm luôn trong Pha 16; ảnh nén, lưu thư mục Drive riêng). Người hỏi bấm "Hiểu rồi" thì người giảng được XP (có giới hạn/ngày); lọc từ cấm, nút báo cáo, giáo viên xem và vào giảng được. Câu thuộc đề Kiểm tra hoặc Thi đua đang mở thì không được hỏi nhóm.
+    2. Huy hiệu và thành tựu là vật trang trí, không ảnh hưởng điểm thật, nên làm càng nhiều càng tốt để khuyến khích học sinh.
 
 ## 5. Ngân hàng câu hỏi và cách tạo đề
 - Hai cách nhập đề: (a) tải đề hoàn chỉnh (đề gốc từ kho theo Nguồn + Vị trí, hoặc file Word/Excel); (b) tạo đề từ ngân hàng (lọc, chọn câu, ma trận đề).
@@ -170,3 +173,4 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 09/12/2026 — Claude Code: giáo viên chốt Mục tiêu dự án M1–M7 (luyện đề là chính, game hóa là phụ) và quy tắc đối chiếu mọi công việc với mục tiêu; thêm agent "khách hàng" đánh giá sản phẩm sau mỗi pha.
 - 09/12/2026 — Claude Code: giáo viên duyệt thứ tự 9 pha game hóa (có Pha 16 Chế độ nước rút), chốt loại đề, hai mức thưởng Đỉnh/Bứt phá, quy tắc biệt danh, nhân vật giữ Tinh tú + Tu tiên và thêm 5 hướng mới (mục 4, mục 8). Thiết kế "Bạn đồng hành" đang thảo luận.
 - 09/12/2026 — Claude Code: giáo viên chọn 5 hướng nhân vật mới, chốt Bạn đồng hành (nhóm học 2–4 bạn, ẩn điểm từng bạn, chia 2 pha và đưa lên sớm), đồng ý giao diện gọn cho lần đầu vào web (M5). Sửa thứ tự pha thành 10–19 (mục 8). Cách trả lời câu hỏi của bạn trong nhóm đang thảo luận.
+- 09/12/2026 — Claude Code: giáo viên chốt hỏi đáp trong nhóm gồm chữ + công thức và ảnh lời giải viết tay ngay trong Pha 16; huy hiệu làm càng nhiều càng tốt (mục 4). Xong bước Thiết kế Pha 10 (`docs/spec/mau/pha-10.html`, 6 ảnh), chờ giáo viên duyệt.
