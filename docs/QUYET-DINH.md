@@ -51,6 +51,12 @@ Luyện đề Vật lý là ưu tiên số một; game hóa chỉ là phần ph�
   - XP không ảnh hưởng điểm thật; điểm bài thi thật cao được phần thưởng bổ sung (ví dụ thẻ giữ chuỗi, vinh danh trên trang chủ hoặc bảng xếp hạng, mở khóa huy hiệu, khung avatar, nền tên), mức cụ thể chốt trong đặc tả.
   - Chép hình nhân vật và câu thoại từ app habit.vatlysieunham.edu.vn của giáo viên (giáo viên cho phép), bổ sung câu thoại hài hước theo trend.
   - Tên hiển thị: đề kiểm tra hiện tên thật; đề luyện tập và đề thi đua chung hiện biệt danh học sinh tự chọn.
+  - Chi tiết (09/12/2026):
+    1. Loại đề khi giáo viên tạo đề: **Kiểm tra** (tên thật, tính thưởng điểm cao), **Thi đua** (mở cho mọi lớp, xếp hạng chung, biệt danh), **Luyện tập** (biệt danh). Bảng xếp hạng tên thật chỉ hiện top 10 và vị trí của chính em; vinh danh hiện sau giờ đóng đề.
+    2. Thưởng điểm thi thật cao: **Đỉnh** (từ 8,5 điểm hoặc top 3 của lớp ở đề đó) — vinh danh trang chủ 7 ngày + khung avatar vàng; **Bứt phá** (cao hơn điểm tốt nhất trước đây của chính em ít nhất 1 điểm) — 1 thẻ giữ lửa + một nền tên mới.
+    3. Biệt danh: lọc từ cấm, đổi tối đa 1 lần/tuần, giáo viên xem và sửa được.
+    4. Nhân vật đồng hành: giữ hướng Tinh tú và Tu tiên từ app habit, bỏ các hướng khác và nhánh Ma giới; thêm 5 hướng mới hợp với học sinh (chốt khi duyệt thiết kế Pha 10).
+    5. Câu thoại để trong trang tính riêng để giáo viên tự sửa.
 
 ## 5. Ngân hàng câu hỏi và cách tạo đề
 - Hai cách nhập đề: (a) tải đề hoàn chỉnh (đề gốc từ kho theo Nguồn + Vị trí, hoặc file Word/Excel); (b) tạo đề từ ngân hàng (lọc, chọn câu, ma trận đề).
@@ -117,6 +123,7 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - **Pha 7 — Sổ tay cá nhân (chốt 26/11/2026):** 7a sổ tay tự động (danh sách câu sai, phân loại lỗi máy tự đoán, mức độ theo màu); 7b học sinh tự phân loại lỗi, ghi chú, lời nhắc trước khi làm đề và công cụ khắc phục từng loại lỗi; 7c đề khắc phục và trạng thái đã khắc phục. Đặc tả: `docs/spec/pha-7-so-tay.md`. Chốt 26/11/2026: làm xong cả 7a, 7b, 7c rồi giáo viên dán Code.gs **một lần** (như Pha 6); từng pha con vẫn gộp vào `main` qua pull request, trang web tự ẩn mục Sổ tay khi máy chủ chưa cập nhật.
 - **Pha 9 — Phòng thi (chốt 04/12/2026):** 4 việc ghi ở mục 5 (Phòng thi). Có đổi Code.gs: ~~bản 1.9.0~~ gộp cùng Pha 8 thành **bản 1.10.0** (08/12/2026); giáo viên dán lại Code.gs và triển khai Phiên bản mới sau khi gộp; trang web tự ẩn phần cần máy chủ mới khi máy chủ chưa cập nhật. Đặc tả: `docs/spec/pha-9-phong-thi.md`.
 - **Game hóa — Pha 10 trở đi (09/12/2026):** chia nhỏ, mỗi pha một chức năng; pha nào cũng có thiết kế (ảnh/trang mẫu), đặc tả, kiểm thử, báo cáo kèm ảnh. Giáo viên duyệt thiết kế trước khi làm code và duyệt kết quả sau mỗi pha; có bảng tiến độ (trang artifact riêng). Làm theo kiểu trao đổi kỹ sư – khách hàng: chưa rõ thì hỏi lại, xong mỗi mục thì báo và lấy ý kiến, kỹ sư được phản biện.
+- **Thứ tự pha game hóa (duyệt 09/12/2026):** 10 XP và nhân vật đồng hành → 11 Nhiệm vụ ngày theo điểm yếu → 12 Chuỗi ngày + danh sách Cần nhắc → 13 Huy hiệu → 14 Loại đề và biệt danh → 15 Thưởng điểm thi cao → 16 Chế độ nước rút trước kỳ thi → 17 Thử thách tháng và lớp → 18 Bạn đồng hành (vị trí có thể đổi sau khi chốt thiết kế). Mỗi pha nằm sau công tắc `CHO_THANH_TICH`; giáo viên dán Code.gs theo 3 đợt: A sau Pha 12, B sau Pha 15, C sau Pha 18. Mỗi pha có bước Khách hàng đánh giá sau Kiểm thử.
 
 ## 9. Câu hỏi mở / việc đang chờ
 - ~~Code.gs 1.1.0 chưa dán vào Apps Script — dán một lần ở Pha 6.~~ Đã dán Code.gs 1.5.0 ngày 21/11/2026.
@@ -156,3 +163,4 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 08/12/2026 — Claude Code: gộp Pha 8 (Soát câu) và Pha 9 (Phòng thi) vào một nhánh, sửa chỗ xung đột, nâng Code.gs lên **1.10.0** (gồm cả hai pha; bản 1.9.0 chưa từng lên máy chủ thật); chạy lại toàn bộ kiểm thử. Giáo viên dán Code.gs 1.10.0 một lần.
 - 09/12/2026 — Claude Code: giáo viên chốt hướng game hóa web luyện đề (mục 4, mục 8), tham khảo app habit.vatlysieunham.edu.vn của giáo viên; danh sách pha chờ giáo viên duyệt. Bản Drive có thêm dòng Cowork 08–10/12 về bổ sung kho từ nguồn trên mạng (mục 5) — xem bản Drive.
 - 09/12/2026 — Claude Code: giáo viên chốt Mục tiêu dự án M1–M7 (luyện đề là chính, game hóa là phụ) và quy tắc đối chiếu mọi công việc với mục tiêu; thêm agent "khách hàng" đánh giá sản phẩm sau mỗi pha.
+- 09/12/2026 — Claude Code: giáo viên duyệt thứ tự 9 pha game hóa (có Pha 16 Chế độ nước rút), chốt loại đề, hai mức thưởng Đỉnh/Bứt phá, quy tắc biệt danh, nhân vật giữ Tinh tú + Tu tiên và thêm 5 hướng mới (mục 4, mục 8). Thiết kế "Bạn đồng hành" đang thảo luận.
