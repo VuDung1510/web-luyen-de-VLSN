@@ -61,7 +61,7 @@ t('APP_VERSION hiện hành; features có review, reportQ; setup tạo SoatCau, 
   const n = cd().length;
   w.g.setup();
   assert.strictEqual(cd().length, n, 'setup chạy lại không thêm dòng');
-  assert.strictEqual(w.g.getSheetNames ? 0 : Object.keys(w.g._sheets).length, 15, 'tổng 15 trang tính (Pha 10 thêm 3, Pha 12 thêm LoiNhac)');
+  assert.strictEqual(w.g.getSheetNames ? 0 : Object.keys(w.g._sheets).length, 17, 'tổng 17 trang tính (Pha 10 thêm 3, Pha 12 thêm LoiNhac, Pha 13 thêm Nhom, CoVu)');
 });
 
 t('TC-8.1 nhóm LOAI: đủ 5 lý do của BANK_LOI, đúng từng câu; câu tự luận Phần IV không vào danh sách', () => {
