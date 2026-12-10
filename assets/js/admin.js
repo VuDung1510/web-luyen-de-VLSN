@@ -93,7 +93,7 @@
         return viewExams();
       case 'ngan-hang': nav('bank'); return parts[1] === 'pool' ? viewPool() : viewBank();
       case 'soat-cau': nav('review'); return viewReview();
-      case 'hoc-sinh': nav('students'); return viewStudents();
+      case 'hoc-sinh': nav('students'); return parts[1] === 'nhom' && App.has('nhom') ? viewNhom() : viewStudents();
       case 'ket-qua': nav('results'); return parts[1] === 'xem' ? viewResult(parts[2]) : viewResults();
       case 'bang-diem': nav('gradebook'); return viewGradebook();
       case 'cai-dat': nav('settings'); return viewSettings();
@@ -1527,7 +1527,7 @@
       const f = store.get('ld_st_filter', { lop: '', q: '' });
       $app.innerHTML = `<div class="card-title"><h1 style="margin:0">Học sinh <span class="muted">(${sts.length})</span></h1>
         <div class="row"><button class="btn btn-primary" id="btnAdd">+ Thêm học sinh</button><button class="btn" id="btnBulk">⇪ Nhập danh sách</button><button class="btn" id="btnPrint">🖨 In phiếu đăng nhập</button></div></div>
-        <div class="row" style="margin-bottom:12px"><select id="fLop" style="width:auto"><option value="">Tất cả lớp</option>${classes.map((c) => `<option ${c === f.lop ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        ${nhaSeg('ds')}<div class="row" style="margin-bottom:12px"><select id="fLop" style="width:auto"><option value="">Tất cả lớp</option>${classes.map((c) => `<option ${c === f.lop ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
           <input id="fQ" placeholder="Tìm theo tên…" value="${esc(f.q)}" style="max-width:280px"></div>
         <div id="stTable"></div>`;
       const draw = () => {
@@ -1556,6 +1556,115 @@
       };
     } catch (e) { $app.innerHTML = errorBox(e); }
   }
+  /* ================= NHÓM HỌC (Pha 13) — docs/spec/pha-13-nhom-hoc.md §9 ================= */
+  const NHA_LOAI = { NGAY: 'ngày học', BAI: 'bài', SUA: 'câu Sổ tay' };
+  const nhaSeg = (on) => (App.has('nhom') ? `<div class="gm-nh-seg" role="tablist"><a href="#/hoc-sinh" role="tab" aria-selected="${on === 'ds'}" class="${on === 'ds' ? 'on' : ''}">Danh sách</a><a href="#/hoc-sinh/nhom" role="tab" aria-selected="${on === 'nhom'}" class="${on === 'nhom' ? 'on' : ''}">Nhóm học</a></div>` : '');
+  async function viewNhom() {
+    $app.onclick = null;
+    $app.innerHTML = `<h1>Học sinh</h1>${nhaSeg('nhom')}${loadingHtml()}`;
+    const my = App.currentView ? App.currentView() : null;
+    let sts;
+    try { sts = await getStudents(); } catch (e) { $app.innerHTML = errorBox(e); return; }
+    const classes = [...new Set(sts.filter((s) => s.trangThai !== 'KHOA').map((s) => s.lop))].sort((a, b) => a.localeCompare(b, 'vi'));
+    let lop = store.get('ld_nh_lop', '');
+    if (!classes.includes(lop)) lop = classes[0] || '';
+    let d;
+    const load = async () => {
+      document.getElementById('nhaBody').innerHTML = loadingHtml();
+      try { d = await api('adminNhomList', { lop }); } catch (e) { document.getElementById('nhaBody').innerHTML = errorBox(e); return; }
+      if (my && App.currentView() !== my) return;
+      draw();
+    };
+    const draw = () => {
+      const chua = d.chuaNhom || [];
+      document.getElementById('nhaBody').innerHTML = `${!d.bat ? '<div class="notice warn small">Nhóm học đang tắt với học sinh (Cài đặt → Nhóm học, cần bật cả Thành tích). Thầy vẫn xếp nhóm trước được.</div>' : ''}
+        ${d.nhom.length ? d.nhom.map((g) => `<div class="gm-nh-grp" data-gid="${esc(g.id)}"><div class="t"><b>👥 ${esc(g.ten)} <span class="muted small">· ${g.ban.length} bạn${g.taoBoi === 'HS' ? ' · em tự lập' : ''}</span></b>
+            <span class="nowrap"><code class="small" title="Mã mời">${esc(g.ma)}</code> <button class="btn btn-sm" data-nhsua="${esc(g.id)}">Sửa</button></span></div>
+          <div class="muted small">${g.lua ? `🔥 Lửa nhóm ${g.lua.tat ? 'đã tắt' : g.lua.so + ' ngày'} · hôm nay ${g.lua.homNay}/${g.lua.n} bạn đã học` : 'Nhóm 1 bạn: chưa có lửa nhóm'}${g.mucTieu ? ` · mục tiêu tuần ${g.mucTieu.tienDo}/${g.mucTieu.muc} ${NHA_LOAI[g.mucTieu.loai] || ''}` : ''}</div>
+          <div>${g.ban.map((b) => `<span class="gm-nh-chip">${esc(b.hoTen)}</span>`).join('')}</div></div>`).join('') : '<p class="muted">Lớp này chưa có nhóm nào.</p>'}
+        <div class="gm-nh-grp" style="border-style:dashed" id="nhaChua"><b>Chưa có nhóm (${chua.length} em)</b><div>${chua.map((h) => `<span class="gm-nh-chip">${esc(h.hoTen)}</span>`).join('') || '<span class="muted small">Mọi em trong lớp đã có nhóm.</span>'}</div></div>
+        <div class="muted small">Thầy thấy mọi nhóm; học sinh chỉ thấy nhóm mình, không thấy điểm của nhau. "Xếp nhóm" chia ngẫu nhiên các em chưa có nhóm thành nhóm 3–4 bạn cùng lớp (không có nhóm 1 bạn); thầy sửa lại được.${d.tuLap ? ' Em cũng tự lập nhóm bằng mã mời được (tắt ở Cài đặt).' : ''}</div>`;
+      const xep = document.getElementById('nhaXep');
+      xep.textContent = `Xếp nhóm cho ${chua.length} em chưa có nhóm`;
+      xep.disabled = chua.length < 2;
+    };
+    $app.innerHTML = `<h1>Học sinh</h1>${nhaSeg('nhom')}
+      <div class="card"><div class="gm-st-bar"><select id="nhaLop" aria-label="Lớp">${classes.map((c) => `<option ${c === lop ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><span style="flex:1"></span>
+        <button class="btn btn-sm" id="nhaTao">＋ Tạo nhóm</button><button class="btn btn-sm btn-primary" id="nhaXep" disabled>Xếp nhóm</button></div>
+        <div id="nhaBody"></div></div>`;
+    if (!classes.length) { document.getElementById('nhaBody').innerHTML = '<p class="muted">Chưa có học sinh.</p>'; return; }
+    document.getElementById('nhaLop').onchange = (e) => { lop = e.target.value; store.set('ld_nh_lop', lop); load(); };
+    document.getElementById('nhaTao').onclick = () => d && nhomDialog(null, d, lop, load);
+    document.getElementById('nhaXep').onclick = async (e) => {
+      const n = (d.chuaNhom || []).length;
+      if (!(await confirmBox('Xếp nhóm tự động?', `Chia ngẫu nhiên <b>${n} em</b> chưa có nhóm của lớp ${esc(lop)} thành nhóm 3–4 bạn. Nhóm đã có giữ nguyên.`, 'Xếp nhóm'))) return;
+      withBusy(e.currentTarget, async () => {
+        try { const r = await api('adminNhomXep', { lop }); toast(`Đã tạo ${r.taoMoi} nhóm cho ${r.soEm} em.`, 'ok'); load(); } catch (err) { toast(err.message, 'err'); }
+      });
+    };
+    $app.onclick = (e) => {
+      const b = e.target.closest('[data-nhsua]');
+      if (b && d) nhomDialog(d.nhom.find((g) => g.id === b.dataset.nhsua), d, lop, load);
+    };
+    load();
+  }
+  /** Hộp tạo / sửa nhóm: tên, mỗi em Giữ / Chuyển sang nhóm khác / Bỏ, thêm em chưa có nhóm, Đổi mã, Xóa. */
+  function nhomDialog(g, d, lop, reload) {
+    const isNew = !g;
+    const khac = d.nhom.filter((x) => !g || x.id !== g.id);
+    const dung = new Set(d.nhom.filter((x) => !g || x.id !== g.id).map((x) => x.ten));
+    const tenDs = (d.tenDs || []).filter((t) => !dung.has(t));
+    const ban = g ? g.ban.slice() : [];
+    const them = [];
+    modal(`<h2>${isNew ? 'Tạo nhóm' : `Sửa nhóm "${esc(g.ten)}"`}</h2>
+      <div class="field"><label for="nhaTen">Tên nhóm</label><select id="nhaTen">${tenDs.map((t) => `<option ${g && g.ten === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+      ${ban.length ? `<ul class="gm-nh-mem gm-nh-edit">${ban.map((b) => `<li><span class="who"><b>${esc(b.hoTen)}</b></span><select data-nhban="${esc(b.id)}" aria-label="${esc(b.hoTen)}"><option value="">Giữ trong nhóm</option>${khac.map((x) => `<option value="${esc(x.id)}">Chuyển sang ${esc(x.ten)}</option>`).join('')}<option value="-">Bỏ khỏi nhóm</option></select></li>`).join('')}</ul>` : ''}
+      <div class="field" style="margin-top:10px"><label for="nhaThem">Thêm em</label><select id="nhaThem"><option value="">＋ Thêm em chưa có nhóm…</option>${(d.chuaNhom || []).map((h) => `<option value="${esc(h.id)}">${esc(h.hoTen)}</option>`).join('')}</select>
+        <div id="nhaThemDs"></div><span class="hint">Nhóm tối đa ${d.toiDa || 4} em. Thầy chuyển em không tính vào giới hạn đổi nhóm của em.</span></div>
+      <div class="modal-actions">${isNew ? '' : '<button class="btn btn-danger" id="nhaXoa" style="margin-right:auto">Xóa nhóm</button><button class="btn" id="nhaDoiMa">Đổi mã</button>'}
+        <button class="btn" data-close="">Hủy</button><button class="btn btn-primary" id="nhaLuu">Lưu</button></div>`, {
+      onOpen(m, close) {
+        const themDs = () => { m.querySelector('#nhaThemDs').innerHTML = them.map((id) => { const h = d.chuaNhom.find((x) => x.id === id); return `<span class="gm-nh-chip">${esc(h ? h.hoTen : id)} <button class="linklike" data-bothem="${esc(id)}" aria-label="Bỏ">×</button></span>`; }).join(''); };
+        m.querySelector('#nhaThem').onchange = (e) => { const id = e.target.value; if (id && !them.includes(id)) them.push(id); e.target.value = ''; themDs(); };
+        m.onclick = (e) => { const b = e.target.closest('[data-bothem]'); if (b) { them.splice(them.indexOf(b.dataset.bothem), 1); themDs(); } };
+        m.querySelector('#nhaLuu').onclick = (e) => withBusy(e.currentTarget, async () => {
+          const ten = m.querySelector('#nhaTen').value;
+          const keep = [], move = {};
+          m.querySelectorAll('[data-nhban]').forEach((s) => { if (!s.value) keep.push(s.dataset.nhban); else if (s.value !== '-') (move[s.value] = move[s.value] || []).push(s.dataset.nhban); });
+          const ids = keep.concat(them);
+          try {
+            for (const gid of Object.keys(move)) { // chuyển sang nhóm khác: lưu nhóm đích với thêm em
+              const dich = d.nhom.find((x) => x.id === gid);
+              const all = dich.ban.map((b) => b.id).concat(move[gid]);
+              if (all.length > (d.toiDa || 4)) throw new Error(`Nhóm ${dich.ten} sẽ quá ${d.toiDa || 4} em.`);
+            }
+            if (!ids.length) {
+              if (isNew) throw new Error('Chọn ít nhất 1 em.');
+              if (!(await confirmBox('Nhóm không còn em nào', `Nhóm <b>${esc(g.ten)}</b> sẽ bị xóa. Tiếp tục?`, 'Xóa nhóm', true))) return;
+            }
+            for (const gid of Object.keys(move)) {
+              const dich = d.nhom.find((x) => x.id === gid);
+              await api('adminNhomLuu', { id: gid, ten: dich.ten, lop: dich.lop, ids: dich.ban.map((b) => b.id).concat(move[gid]) });
+            }
+            if (ids.length) await api('adminNhomLuu', { id: g ? g.id : '', ten, lop: g ? g.lop : lop, ids });
+            else await api('adminNhomXoa', { id: g.id });
+            close('ok'); toast('Đã lưu nhóm.', 'ok'); reload();
+          } catch (err) { toast(err.message, 'err'); }
+        });
+        const xoa = m.querySelector('#nhaXoa');
+        if (xoa) xoa.onclick = async () => {
+          close();
+          if (!(await confirmBox('Xóa nhóm?', `Xóa nhóm <b>${esc(g.ten)}</b>? Các em về "chưa có nhóm"; XP và chuỗi của từng em giữ nguyên.`, 'Xóa nhóm', true))) return;
+          try { await api('adminNhomXoa', { id: g.id }); toast('Đã xóa nhóm.', 'ok'); reload(); } catch (err) { toast(err.message, 'err'); }
+        };
+        const dm = m.querySelector('#nhaDoiMa');
+        if (dm) dm.onclick = (e) => withBusy(e.currentTarget, async () => {
+          try { const r = await api('adminNhomDoiMa', { id: g.id }); toast('Mã mời mới: ' + r.ma, 'ok'); close('ok'); reload(); } catch (err) { toast(err.message, 'err'); }
+        });
+      }
+    });
+  }
+
   const lastName = (n) => { const p = String(n).trim().split(/\s+/); return p[p.length - 1] + ' ' + n; };
 
   function studentDialog(s) {
@@ -1732,7 +1841,11 @@
     CHUOI_NGAY_NGHI: { label: 'Chuỗi ngày: ngày nghỉ chung', feat: 'chuoi', def: '', wide: true, hint: 'Những ngày này không tính là lỡ chuỗi cho mọi em. Cách nhau dấu phẩy, khoảng ngày dùng gạch nối. Ví dụ: 20/11/2026, 05/02/2027-12/02/2027. Luật cố định: lỡ 2 ngày liền vẫn giữ chuỗi; từ ngày thứ 3 tự dùng thẻ giữ lửa (mỗi thứ Hai 1 thẻ, giữ tối đa 2); không trừ XP.' },
     NHAC_SAU_NGAY: { label: 'Cần nhắc: chưa học từ … ngày', feat: 'chuoi', def: '3', num: [2, 14], step: 1, hint: 'Từ 2 đến 14. Mặc định 3.' },
     NHAC_XP_TUAN: { label: 'Cần nhắc: XP tuần trước dưới', feat: 'chuoi', def: '50', num: [0, 1000], step: 10, hint: 'Một đề thi nghiêm túc khoảng 45 XP. 0 = không xét.' },
-    NHAC_MAT_CHUOI: { label: 'Cần nhắc: vừa tắt lửa sau chuỗi từ … ngày', feat: 'chuoi', def: '5', num: [2, 365], step: 1, hint: 'Lửa tắt trong 7 ngày gần đây. Mặc định 5.' }
+    NHAC_MAT_CHUOI: { label: 'Cần nhắc: vừa tắt lửa sau chuỗi từ … ngày', feat: 'chuoi', def: '5', num: [2, 365], step: 1, hint: 'Lửa tắt trong 7 ngày gần đây. Mặc định 5.' },
+    // Pha 13: nhóm học
+    CHO_NHOM: { label: 'Nhóm học cho học sinh', yesno: ['Bật', 'Tắt'], feat: 'nhom', def: 'CO', hint: 'Cần bật Thành tích. Tắt thì em không thấy nhóm; nhóm và thành viên vẫn giữ. Xếp nhóm ở Học sinh → Nhóm học.' },
+    NHOM_TU_LAP: { label: 'Nhóm học: em tự lập nhóm bằng mã mời', yesno: ['Cho phép', 'Chỉ thầy xếp'], feat: 'nhom', def: 'CO', hint: 'Chỉ bạn cùng lớp vào được, nhóm tối đa 4 bạn, mỗi tuần em đổi nhóm tối đa 1 lần.' },
+    NHOM_XP_TUAN: { label: 'Nhóm học: XP thưởng khi nhóm đạt mục tiêu tuần', feat: 'nhom', def: '30', num: [0, 200], step: 5, hint: 'Mỗi em có góp vào mục tiêu được nhận (ngoài trần XP ngày). Từ 0 đến 200. Mặc định 30.' }
   };
 
   async function viewSettings() {

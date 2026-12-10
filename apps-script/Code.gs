@@ -466,7 +466,8 @@ function apiPublicConfig_() {
     notebook: notebookOn_(),
     baoLoi: reportOn_(),
     thanhTich: thanhTichOn_(),
-    nhiemVu: nvOn_()
+    nhiemVu: nvOn_(),
+    nhom: nhomOn_() // Pha 13
   };
 }
 
@@ -5592,7 +5593,7 @@ function xpSummary_(st) {
   nv = nvEnsureSafe_(st, now, 5000);
   var nhom = null; // Pha 13: tóm tắt nhóm + nhận thưởng mục tiêu tuần (trước khi đọc XP để số XP đã gồm thưởng)
   try { nhom = nhomTomTat_(st, xpState_(xpRowOf_(st.id), now), now); } catch (eNm) { nhom = null; try { console.error('nhomTomTat_: ' + (eNm && eNm.message || eNm)); } catch (x) { /* bỏ qua */ } }
-  var s = xpState_(xpRowOf_(st.id, !!(nhom && nhom.thuong)), now);
+  var s = xpState_(xpRowOf_(st.id, !!(nhom && nhom.moiNhan)), now);
   var h = s.nhanVat || 'tinhTu';
   var out = {
     bat: true, nhanVat: s.nhanVat, xp: s.xp, cap: xpLevel_(s.xp), homNay: s.xpNgay, xpTuan: s.xpTuan, tran: xpTran_(),
@@ -6425,19 +6426,27 @@ function nhomTomTat_(st, s0, now) {
   if (mems.length >= 2) {
     var lua = nhomLua_(g, mems, now);
     out.nhom.homNay = lua.homNay; out.nhom.can = lua.can; out.nhom.lua = lua.so;
-    var thu = JSON.parse(JSON.stringify(s0));
+    var thu = JSON.parse(JSON.stringify(s0)), s1 = s0;
     if (nhomNhan_(st.id, thu, ctx, now).length) { // kiểm trước ngoài khóa; nhận thật trong khóa
-      out.thuong = withLock_(function () {
+      var got = withLock_(function () {
         var c2 = nhomCtx_(true), row = c2.row[st.id] || null, s = xpState_(row, now);
-        var got = nhomNhan_(st.id, s, c2, now);
-        if (!got.length) return null;
+        var r = nhomNhan_(st.id, s, c2, now);
+        if (!r.length) return null;
         xpSave_(st.id, row, s, now);
-        appendRows_('NhatKyXP', got.map(function (x) {
+        appendRows_('NhatKyXP', r.map(function (x) {
           return { luc: fmtDateTime_(new Date(now)), studentId: st.id, ma: 'NHOM_TUAN', nguon: 'NHOM:' + x.gid + ':' + x.tuan, xp: x.xp, ghiChu: 'mục tiêu tuần ' + x.tong + '/' + x.muc };
         }));
-        return got.map(function (x) { return { xp: x.xp, loai: x.loai, muc: x.muc, tuanTruoc: x.tuan !== xpWeek_(now) }; });
+        return s;
       }, 3000);
+      if (got) { s1 = got; out.moiNhan = true; }
     }
+    // thưởng đã nhận tuần này / tuần trước: trang chủ báo tới khi em bấm × (giao diện nhớ theo tuần) — cổ vũ chiếm ô thì vẫn thấy sau
+    var wk = xpWeek_(now);
+    var ds = s1.tn.nhan.filter(function (w) { return w === wk || w === xpPrevWeek_(wk); }).map(function (w) {
+      var mt = nhomMucTieu_(g, mems.length, w);
+      return { tuan: w, xp: nhomXp_(), loai: mt.loai, muc: mt.muc, tuanTruoc: w !== wk };
+    });
+    if (ds.length) out.thuong = ds.reverse();
   }
   return out;
 }

@@ -312,6 +312,7 @@ t('TC-13.7 thưởng tuần: đạt → bạn có góp +30 ngoài trần; góp 0
   w.exam(eid);
   ok(w.call('xpMe')); ok(w.call('xpMe'));
   assert.strictEqual(w.table('NhatKyXP').filter((x) => x['Loại'] === 'NHOM_TUAN' && x['Mã HS'] === 'HS0001').length, 1);
+  assert.ok(ok(w.call('xpMe')).nhomThuong[0].tuan, 'trang chủ vẫn báo thưởng tuần này (tới khi em bấm ×)');
   // bạn B không góp: không có thưởng
   const sb = ok(w.call('xpMe', {}, b.tok));
   assert.ok(!sb.nhomThuong);
@@ -335,7 +336,7 @@ t('TC-13.7b nhận thưởng tuần trước khi mở trang chủ (bạn góp, b
   const s = ok(w.call('xpMe'));
   assert.ok(s.nhomThuong && s.nhomThuong[0].tuanTruoc === true, 'nhận thưởng tuần trước');
   assert.strictEqual(s.xp, xp0 + 30);
-  assert.ok(!ok(w.call('xpMe')).nhomThuong);
+  assert.strictEqual(ok(w.call('xpMe')).xp, xp0 + 30, 'không nhận lần 2');
   w.toDow(1); w.toDow(1); // quá hết tuần sau: không nhận nữa
   set(b.id, 6);
 });

@@ -138,6 +138,25 @@ const server = http.createServer((req, res) => {
   // Pha 10 (kiểm thử): /__tua?ms=N tua đồng hồ của máy chủ giả (bài thi cần ≥ 1/3 thời gian mới có XP);
   // /__xp?sid=HS0002&xp=140[&nhanVat=meo] đặt sẵn XP của một em; /__set?k=CHO_THANH_TICH&v=CO ghi CaiDat như sửa tay trên Sheet.
   // Pha 12: /__ch?sid=HS0002&so=9&max=12&the=1&hoc=-1,-2&dung=-5[&mat=11] đặt sẵn chuỗi (ngày tính theo hôm nay, âm = trước).
+  // Pha 13: /__hs → danh sách học sinh giả HS_MAU (mã, lớp, PIN giả); /__nh?ids=HS0001,HS0002&ten=Photon dựng sẵn một nhóm (như thầy lập).
+  if (!COMPAT && /^\/__hs\b/.test(req.url)) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(hsMau)); }
+  // Pha 13: /__tn?sid=HS0002&ngay=3&bai=5&sua=0 đặt bộ đếm tuần nhóm (tuần này) của một em.
+  if (!COMPAT && /^\/__tn\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    const sid = q.get('sid'), now = g.Date.now(), row = g.xpRowOf_(sid, true), s = g.xpState_(row, now);
+    ['ngay', 'bai', 'sua'].forEach((k) => { if (q.has(k)) s.tn[k] = +q.get(k) || 0; });
+    g.xpSave_(sid, row, s, now); g.__MEMO();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end('{"ok":true}');
+  }
+  if (!COMPAT && /^\/__nh\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    const tok = g.call('loginAdminPassword', { password: adminPw }).data.token;
+    const r = g.call('adminNhomLuu', { token: tok, ten: q.get('ten') || 'Photon', lop: q.get('lop') || '', ids: String(q.get('ids') || '').split(',').filter(Boolean) });
+    g.__MEMO();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify(r));
+  }
   if (!COMPAT && /^\/__(tua|xp|set|ch)\?/.test(req.url)) {
     const q = new URL(req.url, 'http://x').searchParams;
     if (req.url.startsWith('/__tua')) g._tua(+q.get('ms') || 0);
