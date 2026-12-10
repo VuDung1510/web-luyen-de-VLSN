@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu Pha 13 — Bạn đồng hành A: nhóm học</title>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+<style>
+/* Mẫu Pha 13. Đổi màn bằng #s1 … #s8. Thành phần mới có tiền tố .gm-nh-*. Tên học sinh là ví dụ. Chỉ dùng biến màu có sẵn. */
+
+/* Mẫu Pha 12. Đổi màn bằng #s1 … #s7 (thanh chọn màn ở cuối trang).
+   Thành phần mới có tiền tố .gm-st-* (sẽ chuyển vào assets/css/style.css khi làm).
+   Các lớp .gm-* của Pha 10 chép lại gọn để trang mẫu tự đứng được. Chỉ dùng biến màu có sẵn. */
+.gm-card{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 14px;text-decoration:none;color:inherit}
+.gm-ava{width:56px;height:56px;flex:none}
+.gm-ava img{width:100%;height:100%;display:block}
+.gm-main{flex:1;min-width:0}
+.gm-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-top b{font-size:.95rem}
+.gm-bar{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.gm-bar i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.gm-sub{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.gm-sub em{font-style:normal;color:var(--primary);font-weight:700}
+.gm-xp{border-left:6px solid var(--primary)}
+.gm-xp h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.gm-xp h3 span{font-size:1.5rem;color:var(--primary)}
+.gm-rows{margin:0;padding:0;list-style:none;font-size:.88rem}
+.gm-rows li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.gm-rows li b{color:var(--primary);white-space:nowrap}
+.gm-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.gm-tabs span{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.85rem;white-space:nowrap}
+.gm-tabs span.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.gm-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.gm-tbl td,.gm-tbl th{padding:7px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.gm-tbl td.n,.gm-tbl th.n{text-align:right;white-space:nowrap}
+.gm-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-tog{width:46px;height:26px;border-radius:999px;background:var(--primary);position:relative;flex:none}
+.gm-tog::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--surface)}
+.gm-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px;z-index:50}
+
+
+/* ===== Pha 12 (chép gọn để mẫu tự đứng) ===== */
+.gm-st-pill{display:inline-flex;align-items:center;gap:3px;font-size:.8rem;font-weight:800;white-space:nowrap;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--accent);border:1px solid var(--border)}
+.gm-st-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-left:6px solid var(--accent)}
+.gm-st-note .f{font-size:1.5rem;line-height:1.1}
+.gm-st-note p{margin:2px 0 0;font-size:.88rem}
+.gm-st-note .x{margin-left:auto;color:var(--muted);font-size:1.1rem;line-height:1}
+.gm-st-line{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem}
+.gm-st-line .f{font-size:1.6rem;line-height:1}
+.gm-st-line b{color:var(--accent)}
+.gm-st-big{width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--surface-2);border:3px solid var(--accent)}
+.gm-st-big b{display:block;font-size:2rem;line-height:1;color:var(--accent)}
+.gm-st-big span{font-size:.7rem;color:var(--muted)}
+.gm-st-hero{display:flex;gap:14px;align-items:center}
+/* ===== Pha 13: nhóm học (tiền tố .gm-nh-*) ===== */
+.gm-nh-note{border-left-color:var(--primary)}
+.gm-nh-line{display:block;font-size:.8rem;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+.gm-nh-line b{color:var(--text)}
+.gm-nh-code{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-top:10px}
+.gm-nh-code b{font-size:1.4rem;letter-spacing:.18em;font-family:ui-monospace,monospace}
+.gm-nh-mem{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;padding:0;list-style:none}
+.gm-nh-mem li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.gm-nh-mem .ava{width:40px;height:40px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden}
+.gm-nh-mem .ava img{width:100%;height:100%;display:block}
+.gm-nh-mem .who{flex:1;min-width:64px}
+.gm-nh-mem .who b{display:block}
+.gm-nh-mem .who span{font-size:.78rem;color:var(--muted)}
+.gm-nh-ok{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.gm-nh-ok.co{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-ok.chua{background:var(--surface-2);color:var(--muted)}
+.gm-nh-cv{min-height:36px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:.8rem;white-space:nowrap}
+.gm-nh-bar{height:12px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.gm-nh-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.gm-nh-gop{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gm-nh-gop span{font-size:.76rem;padding:2px 8px;border-radius:8px;background:var(--surface-2)}
+.gm-nh-feed{margin:4px 0 0;padding:0;list-style:none;font-size:.85rem}
+.gm-nh-feed li{padding:6px 0;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between;gap:8px}
+.gm-nh-feed li span{color:var(--muted);font-size:.76rem;white-space:nowrap}
+.gm-nh-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.gm-nh-names span{padding:8px;border-radius:10px;border:1px solid var(--border);text-align:center;font-size:.85rem}
+.gm-nh-names span.on{border:2px solid var(--primary);font-weight:700}
+.gm-nh-cvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.gm-nh-cvs span{padding:12px 8px;border-radius:12px;border:1px solid var(--border);text-align:center;font-size:.92rem}
+.gm-nh-grp{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0}
+.gm-nh-grp .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-nh-chip{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;padding:3px 8px;border-radius:999px;background:var(--surface-2);margin:4px 4px 0 0}
+.gm-nh-seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.gm-nh-seg span{padding:6px 14px;font-size:.85rem}
+.gm-nh-seg span.on{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-opt{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:14px}
+/* Thanh chọn màn của trang mẫu (không thuộc sản phẩm) */
+.gm-st-demo{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px;background:var(--surface);border-top:1px solid var(--border);z-index:60;font-size:.78rem}
+.gm-st-demo a{padding:4px 9px;border-radius:999px;border:1px solid var(--border);text-decoration:none;color:var(--text)}
+.gm-st-demo a.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+body{padding-bottom:48px}
+</style>
+</head>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+ <a class="brand" href="#"><img class="brand-logo" src="../../../assets/img/logo-vlsn.png" alt=""><span>Luyện đề Vật lý</span></a>
+ <nav class="nav" id="nav"></nav>
+ <div class="spacer"></div>
+ <div class="row" id="user"></div>
+</div></header>
+<main class="container" id="app"></main>
+<footer class="footer"><div class="footer-brand">HỆ THỐNG GIÁO DỤC VẬT LÝ SIÊU NHẨM</div><div class="footer-slogan">VẬT LÝ SIÊU NHẨM - ĐỊNH HƯỚNG TRUYỀN CẢM HỨNG</div></footer>
+<div class="gm-st-demo" id="demo"></div>
+<script>
+{
+const A='pha-10/';
+const st=k=>`<img src="${A}star${k}.png" alt="">`;
+const nav=(on,t)=>{document.getElementById('nav').innerHTML=(t?['Tổng quan','Đề thi','Học sinh','Kết quả','Cài đặt']:['Trang chủ','Luyện tập','Sổ tay','Lịch sử','Thành tích']).map(x=>`<a class="${x===on?'active':''}">${x}</a>`).join('');document.getElementById('user').innerHTML=t?'<b>Giáo viên</b>':'<b>Minh</b><span class="muted small">· 12A1</span><a class="btn btn-sm">Đăng xuất</a>'};
+// Ô nhân vật Pha 10, góc phải đổi "Thành tích →" thành viên chuỗi. Cả ô vẫn bấm được → Thành tích.
+const gmCard=(pill,hn='Hôm nay +45 XP')=>`<a class="card gm-card"><div class="gm-ava">${st(4)}</div><div class="gm-main"><div class="gm-top"><b>Cấp 5 · Ngôi sao</b>${pill}</div><div class="gm-bar"><i style="width:73%"></i></div><div class="gm-sub"><span>1.980 / 2.190 XP</span><em>${hn}</em></div></div></a>`;
+
+const stats=`<div class="stats"><div class="stat"><b>12</b><span>Bài đã làm</span></div><div class="stat"><b>6,8</b><span>Điểm trung bình</span></div><div class="stat"><b>8,25</b><span>Điểm cao nhất</span></div><div class="stat"><b>1</b><span>Đề đang mở</span></div></div>`;
+const exam=`<h2>Đề đang mở</h2><div class="grid grid-3"><div class="card exam-card"><div class="row" style="justify-content:space-between"><span class="badge badge-good">Đang mở</span></div><h3>Kiểm tra giữa kỳ — Vật lý 12</h3><div class="muted small">Đủ 3 phần như đề thi tốt nghiệp THPT.</div><div class="exam-meta"><span>⏱ 50 phút</span><span>📝 28 câu</span></div><a class="btn btn-primary">Bắt đầu làm bài</a></div></div>`;
+const NAMES={s1:'1 Trang chủ',s2:'2 Chưa có nhóm',s3:'3 Tạo nhóm',s4:'4 Nhóm của em',s5:'5 Cổ vũ',s6:'6 Kết quả',s7:'7 GV: Nhóm học',s8:'8 GV: Sửa nhóm + Cài đặt'};
+const sg=k=>`<img src="${A}sage${k}.png" alt="">`;
+const pill='<span class="gm-st-pill">🔥 9 ngày</span>';
+const tabs=on=>`<div class="gm-tabs">${['Nhân vật','Nhiệm vụ','Chuỗi ngày','Nhóm'].map(x=>`<span class="${x===on?'on':''}">${x}</span>`).join('')}</div>`;
+const S={
+ s1(){nav('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>
+  <div class="card gm-st-note gm-nh-note"><span class="f">💪</span><div><b>Lan cổ vũ em: "Cố lên!"</b><p>Nhóm Lực hấp dẫn hôm nay 3/4 bạn đã học. Em là bạn thứ 4 nhé?</p><a class="btn btn-sm" style="margin-top:6px">Làm đề nhanh →</a></div><span class="x">×</span></div>
+  ${gmCard(pill)}${stats}${exam}
+  <div class="gm-nh-opt"><b>Cách A (đề xuất):</b> trang chủ không thêm dòng nào. Nhóm chỉ hiện ở <b>ô thông báo</b> (cùng chỗ với lời nhắc của thầy, tối đa một ô) khi có bạn cổ vũ em hoặc nhóm đạt mục tiêu tuần. Còn lại ở <b>Thành tích → Nhóm</b>. Nút "Bắt đầu làm bài" vẫn ở màn hình đầu.</div>
+  <div class="gm-nh-opt"><b>Cách B:</b> thêm một dòng nhóm trong ô nhân vật (ô cao thêm khoảng 28 px, nút làm bài có thể bị đẩy xuống dưới màn hình đầu trên điện thoại nhỏ):
+   <a class="card gm-card" style="margin-top:8px"><div class="gm-ava">${st(4)}</div><div class="gm-main"><div class="gm-top"><b>Cấp 5 · Ngôi sao</b>${pill}</div><div class="gm-bar"><i style="width:73%"></i></div><div class="gm-sub"><span>1.980 / 2.190 XP</span><em>Hôm nay +45 XP</em></div><div class="gm-nh-line">👥 <b>Lực hấp dẫn</b> · 🔥 3/4 bạn đã học hôm nay</div></div></a></div>`},
+ s2(){nav('Thành tích');return `<h1>Thành tích</h1>${tabs('Nhóm')}
+  <div class="card"><h3 style="margin-top:0">👥 Học cùng bạn</h3><p>Lập nhóm 2–4 bạn cùng lớp. Mỗi ngày cả nhóm cùng giữ <b>lửa nhóm</b>, mỗi tuần cùng làm một <b>mục tiêu chung</b>, và cổ vũ nhau.</p>
+  <ul class="gm-st-rule" style="padding-left:18px;font-size:.88rem"><li>Bạn trong nhóm <b>không thấy điểm</b> của em, chỉ thấy em đã học hôm nay chưa.</li><li>Lửa nhóm không tắt vì một bạn lỡ ngày.</li></ul>
+  <div style="display:flex;gap:8px;margin-top:12px"><a class="btn btn-primary" style="flex:1">Tạo nhóm mới</a><a class="btn" style="flex:1">Vào nhóm bằng mã</a></div>
+  <div class="muted small" style="margin-top:10px">Thầy cũng có thể xếp em vào nhóm.</div></div>`},
+ s3(){nav('Thành tích');return `<h1>Tạo nhóm</h1><div class="card"><b>Chọn tên nhóm</b><div class="muted small">Tên lấy từ danh sách Vật lý, không gõ tự do. Thầy đổi được.</div>
+  <div class="gm-nh-names">${['Lực hấp dẫn','Photon','Lượng tử','Hạt nhân','Sóng dừng','Cảm ứng từ','Quang điện','Con lắc đơn'].map((x,i)=>`<span class="${i===0?'on':''}">${x}</span>`).join('')}</div>
+  <a class="btn btn-primary" style="width:100%">Tạo nhóm "Lực hấp dẫn"</a></div>
+  <div class="card"><b>✅ Đã tạo nhóm. Gửi mã này cho bạn:</b>
+  <div class="gm-nh-code"><b>K7P2QX</b><a class="btn btn-sm">Chép mã</a></div>
+  <div class="muted small" style="margin-top:8px">Bạn mở Thành tích → Nhóm → "Vào nhóm bằng mã". Chỉ bạn cùng lớp vào được. Nhóm tối đa 4 bạn.</div></div>`},
+ s4(){nav('Thành tích');const M=[['Minh (em)','Cấp 5 · Ngôi sao',st(4),'🔥 9',1],['Lan','Cấp 6 · Ngôi sao',st(6),'🔥 14',1],['Hùng','Cấp 4 · Đạo sĩ',sg(4),'🔥 3',1],['Vy','Cấp 3 · Đạo sĩ',sg(3),'🔥 0',0]];
+  return `<h1>Thành tích</h1>${tabs('Nhóm')}
+  <div class="card"><div class="gm-st-hero"><div class="gm-st-big"><div><b>9</b><span>ngày lửa nhóm</span></div></div>
+   <div><h3 style="margin:0">👥 Lực hấp dẫn</h3><div class="muted small">12A1 · 4 bạn</div><p style="margin:6px 0 0"><b>Hôm nay 3/4 bạn đã học</b> — đủ giữ lửa nhóm (cần 2 bạn) ✓</p></div></div>
+   <ul class="gm-nh-mem">${M.map(m=>`<li><span class="ava">${m[2]}</span><span class="who"><b>${m[0]}</b><span>${m[1]}</span></span>${m[4]?'<span class="gm-nh-ok co">✓ Đã học</span>':'<span class="gm-nh-ok chua">Chưa học</span>'}${m[0].includes('(em)')?'':`<button class="gm-nh-cv">${m[4]?'👏':'💪'} Cổ vũ</button>`}</li>`).join('')}</ul></div>
+  <div class="card"><b>🎯 Mục tiêu tuần: cả nhóm 12 ngày học</b><div class="muted small">Tuần 07/12 – 13/12 · còn 4 ngày</div>
+   <div class="gm-nh-bar"><i style="width:75%"></i></div><div style="display:flex;justify-content:space-between;font-size:.85rem"><b>9 / 12 ngày học</b><span class="muted">Đạt: mỗi bạn có góp +30 XP</span></div>
+   <div class="gm-nh-gop"><span>Minh 3</span><span>Lan 3</span><span>Hùng 2</span><span>Vy 1</span></div>
+   <div class="muted small" style="margin-top:8px">Thứ Hai tuần sau nhóm chọn mục tiêu mới: ngày học · bài làm nghiêm túc · câu sửa trong Sổ tay.</div></div>
+  <div class="card"><b>Gần đây</b><ul class="gm-nh-feed"><li>Lan đã học hôm nay 🔥<span>20 phút trước</span></li><li>Hùng sửa xong 4 câu trong Sổ tay<span>1 giờ trước</span></li><li>Vy cổ vũ Minh 💪<span>hôm qua</span></li><li>Cả nhóm giữ lửa 9 ngày 🎉<span>hôm qua</span></li></ul></div>
+  <div class="muted small">Bạn trong nhóm không thấy điểm, XP, chuỗi ngày hay câu sai của em. Mã mời: K7P2QX (nhóm đủ 4 bạn thì không ai vào thêm được). <a>Rời nhóm</a></div>`},
+ s5(){const h=S.s4();setTimeout(()=>{const d=document.createElement('div');d.className='gm-dim';d.innerHTML=`<div class="gm-st-modal" style="background:var(--surface);border-radius:18px;padding:18px;max-width:420px;width:100%"><h3 style="margin:0 0 4px">Cổ vũ Vy</h3><div class="muted small">Vy hôm nay chưa học. Chọn một câu:</div>
+   <div class="gm-nh-cvs"><span>💪 Cố lên!</span><span>🔥 Giữ lửa nhé!</span><span>📝 Làm đề nhanh đi</span><span>🤝 Học cùng nhau nha</span></div>
+   <div class="muted small">Không gõ chữ tự do. Mỗi ngày em cổ vũ được 3 lượt, mỗi bạn 1 lượt. Vy thấy ở trang chủ lần vào web tới.</div></div>`;document.body.appendChild(d)},0);return h},
+ s6(){nav('Lịch sử');return `<h1>Kết quả: Đề nhanh — Sóng cơ</h1><div class="card"><div class="score-hero"><div class="score-ring" style="--p:70"><div><b>7,0</b><span>/ 10 điểm</span></div></div><div><b>7/10 câu đúng</b><div class="muted small">Làm trong 8 phút</div></div></div></div>
+  <div class="card gm-xp"><h3>Em nhận được <span>+10 XP</span></h3><ul class="gm-rows"><li><span>Xong đề luyện tập</span><b>+10</b></li></ul>
+   <div class="gm-st-line"><span class="f">🔥</span><div><b>Chuỗi 10 ngày học!</b> Bài đầu tiên hôm nay đã giữ lửa.</div></div>
+   <div class="gm-st-line"><span class="f">👥</span><div><b>Nhóm Lực hấp dẫn: 4/4 bạn đã học hôm nay!</b><div class="muted small">Mục tiêu tuần: 10/12 ngày học.</div></div></div></div>
+  <div class="card"><b>Khi nhóm đạt mục tiêu tuần</b><div class="gm-st-line"><span class="f">🎯</span><div><b>Nhóm đạt mục tiêu tuần: 12/12 ngày học!</b> Em được <b>+30 XP</b> (ngoài giới hạn XP mỗi ngày).</div></div></div>`},
+ s7(){nav('Học sinh',1);return `<h1>Học sinh</h1><div class="gm-nh-seg"><span>Danh sách</span><span class="on">Nhóm học</span></div>
+  <div class="card"><div class="gm-st-bar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select style="padding:6px 8px;border-radius:9px"><option>Lớp 12A1</option></select><span style="flex:1"></span><a class="btn btn-sm">＋ Tạo nhóm</a><a class="btn btn-sm btn-primary">Xếp nhóm cho 5 em chưa có nhóm</a></div>
+  ${[['Lực hấp dẫn','4','9','3/4','9/12 ngày học',['Minh','Lan','Hùng','Vy']],['Photon','3','2','1/3','4/9 bài',['Quân','Ánh','Trang']],['Lượng tử','2','0','0/2','0/12 câu Sổ tay',['Hà','Nam']]].map(g=>`<div class="gm-nh-grp"><div class="t"><b>👥 ${g[0]} <span class="muted small">· ${g[1]} bạn</span></b><a class="btn btn-sm">Sửa</a></div>
+   <div class="muted small">🔥 Lửa nhóm ${g[2]} ngày · hôm nay ${g[3]} bạn đã học · mục tiêu tuần ${g[4]}</div><div>${g[5].map(n=>`<span class="gm-nh-chip">${n}</span>`).join('')}</div></div>`).join('')}
+  <div class="gm-nh-grp" style="border-style:dashed"><b>Chưa có nhóm (5 em)</b><div>${['Đức','Linh','Phúc','Thảo','Khoa'].map(n=>`<span class="gm-nh-chip">${n}</span>`).join('')}</div></div>
+  <div class="muted small">Thầy thấy mọi nhóm; học sinh chỉ thấy nhóm mình. "Xếp nhóm" chia ngẫu nhiên 3–4 em cùng lớp, thầy sửa lại được.</div></div>`},
+ s8(){const h=(nav('Cài đặt',1),`<h1>Cài đặt</h1><div class="card"><h3>Nhóm học</h3>
+  <div class="gm-switch"><div><b>Bật nhóm học cho học sinh</b><div class="muted small">CHO_NHOM. Cần bật Thành tích. Tắt thì em không thấy nhóm; nhóm và thành viên vẫn giữ.</div></div><span class="gm-tog"></span></div>
+  <div class="gm-switch"><div><b>Cho em tự lập nhóm bằng mã mời</b><div class="muted small">NHOM_TU_LAP. Tắt thì chỉ thầy xếp nhóm.</div></div><span class="gm-tog"></span></div>
+  <div class="gm-switch"><div><b>XP thưởng mục tiêu tuần</b><div class="muted small">NHOM_XP_TUAN, mỗi bạn có góp</div></div><b>30</b></div></div>`);
+  setTimeout(()=>{const d=document.createElement('div');d.className='gm-dim';d.innerHTML=`<div class="gm-st-modal" style="background:var(--surface);border-radius:18px;padding:18px;max-width:420px;width:100%"><h3 style="margin:0 0 8px">Sửa nhóm "Lực hấp dẫn"</h3>
+   <label class="small">Tên nhóm</label><select style="width:100%;padding:8px;border-radius:9px;margin-bottom:10px"><option>Lực hấp dẫn</option></select>
+   <ul class="gm-nh-mem">${['Minh','Lan','Hùng','Vy'].map(n=>`<li><span class="who"><b>${n}</b></span><select style="padding:4px 6px;border-radius:8px"><option>Giữ trong nhóm</option><option>Chuyển sang Photon</option><option>Bỏ khỏi nhóm</option></select></li>`).join('')}</ul>
+   <div style="display:flex;gap:8px;margin-top:12px"><select style="flex:1;padding:6px;border-radius:9px"><option>＋ Thêm em chưa có nhóm…</option></select></div>
+   <div style="display:flex;gap:8px;margin-top:12px"><a class="btn" style="flex:1">Xóa nhóm</a><a class="btn btn-primary" style="flex:1">Lưu</a></div></div>`;document.body.appendChild(d)},0);return h}
+};
+const go=()=>{const h=(location.hash||'#s1').slice(1);document.querySelectorAll('.gm-dim').forEach(e=>e.remove());document.getElementById('app').innerHTML=(S[h]||S.s1)();
+ document.getElementById('demo').innerHTML=Object.keys(NAMES).map(k=>`<a href="#${k}" class="${k===(S[h]?h:'s1')?'on':''}">${NAMES[k]}</a>`).join('')};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>
