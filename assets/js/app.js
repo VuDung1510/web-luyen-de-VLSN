@@ -892,7 +892,7 @@
     if (f.src && nbSrcId(it) !== f.src) return false;
     if (f.mau && it.mau !== f.mau) return false;
     if (f.chuaXanh && (it.mau === 'xanh' || it.go)) return false; // Pha 11
-    if (f.chuaPL && it.loi.nguon === 'HS') return false; // Pha 11
+    if (f.chuaPL && it.loi.nguon === 'HS' && !(f.giu && f.giu[it.key])) return false; // Pha 11 (câu vừa phân loại giữ lại để viết ghi chú — khách hàng Pha 11)
     if (f.chuong && (it.chuong !== f.chuong || nbGroupOf(it) === 'ngoo')) return false;
     if (f.q) {
       const hay = (it.bai + ' ' + it.chuong + ' ' + it.nguon.tieuDe).toLowerCase();
@@ -1153,6 +1153,7 @@
     const it = nbFind(key);
     if (!it || nb.saving[key]) return;
     nb.saving[key] = 1;
+    if (nb.filter.chuaPL) nb.filter.giu = Object.assign(nb.filter.giu || {}, { [key]: 1 });
     const my = App.currentView();
     try {
       xpNoteToast(await api('notebookTag', { items: [{ key, ma, y, chiTiet }] }));
@@ -1758,7 +1759,7 @@
     if (x.lyDo === 'IT_DUNG') why.push(`Đúng từ ${xpInt(x.canDung)} câu trở lên mới nhận ${v.luyenTap ? '+10 XP luyện tập' : '+20 XP nộp đề'}.`);
     if (x.lyDo === 'HET_LUOT_DE') why.push('Em đã nhận XP ở 2 lượt đầu của đề này.');
     if (x.mucTieuSan != null) why.push(`Đặt mục tiêu từ ${fmtNum(x.mucTieuSan)} điểm trở lên để nhận +15 XP.`);
-    if ((x.hetLuot || []).indexOf('LUYEN') >= 0) why.push('Hôm nay em đã nhận XP của đủ 5 đề luyện tập.');
+    if ((x.hetLuot || []).indexOf('LUYEN') >= 0) why.push('Hôm nay em đã nhận XP của đủ 5 đề luyện tập' + (nvOn() ? ' — đề luyện từ đề thứ 6 không tính XP và không tính nhiệm vụ ngày. Mai làm tiếp nhé.' : '.'));
     if ((x.hetLuot || []).indexOf('KHAC_PHUC') >= 0) why.push('Hôm nay em đã nhận XP khắc phục đủ 20 câu.');
     if (x.chamTran) why.push(`Hôm nay em đã đạt ${xpInt(x.tran)} XP, mai tiếp nhé.`);
     const nvAll = nvAllNow(x);
@@ -1946,7 +1947,8 @@
       <div class="card"><b>Nhiệm vụ được chọn thế nào?</b><ul class="muted small" style="margin:6px 0 0;padding-left:18px">
         <li>Mỗi ngày tối đa 3 việc: <b>Làm đề</b>, <b>Sửa lỗi</b>, <b>Hiểu lỗi</b>. Ngày nào thiếu việc phù hợp thì giao ít hơn.</li>
         <li>Máy chọn theo chỗ em đang yếu: bài em sai nhiều, câu còn đỏ trong Sổ tay, lỗi em hay lặp lại.</li>
-        <li>Chỉ tính khi làm nghiêm túc: làm ít nhất nửa số câu, 1/3 thời gian và đúng từ 1/3 số câu; câu Sổ tay phải lên màu thật; ghi chú từ 3 từ.</li></ul>
+        <li>Chỉ tính khi làm nghiêm túc: làm ít nhất nửa số câu, 1/3 thời gian và đúng từ 1/3 số câu; câu Sổ tay phải lên màu thật; ghi chú từ 3 từ.</li>
+        <li>Mỗi ngày chỉ 5 đề luyện đầu tiên có XP và được tính nhiệm vụ — làm nhiệm vụ trước rồi luyện thêm.</li></ul>
         <table class="gm-tbl" style="margin-top:8px"><tbody><tr><td>Xong mỗi nhiệm vụ</td><td class="n">+${xpInt(l.NV)}</td></tr><tr><td>Xong hết nhiệm vụ trong ngày</td><td class="n">+${xpInt(l.NV_DU)}</td></tr></tbody></table>
         <div class="muted small" style="margin-top:6px">Nhiệm vụ mới lúc 0 giờ mỗi ngày. XP nhiệm vụ không tính vào trần ${xpInt(x.tran)} XP/ngày và không cộng vào điểm thật.</div></div>`;
     const btn = document.getElementById('nvDoiBtn');

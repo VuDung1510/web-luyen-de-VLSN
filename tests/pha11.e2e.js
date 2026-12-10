@@ -136,6 +136,11 @@ async function submit(page) {
   await pc.waitForSelector('text=Bài nộp mới nhất');
   await pc.evaluate(() => App.api('adminSaveExam', { exam: { tieuDe: 'Đề thử Pha 11', thoiGian: 10, trangThai: 'MO' }, questions: [
     { loai: 'TN', noiDung: 'Đơn vị của cảm ứng từ là', A: 'tesla', B: 'vêbe', C: 'henry', D: 'vôn', dapAn: 'A' }] }, { tokenKey: App.tokenKey }));
+  // đóng đề mẫu: câu sai của đề đã đóng (có lời giải) mới làm lại được trong đề khắc phục → mới giao "Sửa câu"
+  await pc.evaluate(async () => {
+    const ex = await App.api('adminGetExam', { examId: 'DEMAU' });
+    await App.api('adminSaveExam', { exam: Object.assign({}, ex.exam, { trangThai: 'DONG' }), questions: ex.questions });
+  });
 
   // ---------- ngày hôm sau: nhiệm vụ theo Sổ tay ----------
   await hook('tua?ms=' + 24 * 3600000);
@@ -206,6 +211,16 @@ async function submit(page) {
       const want = ma === 'SUA_CAU' ? ['#/so-tay/nv-sua', /Câu đỏ\/vàng \(nhiệm vụ Sửa lỗi\)/] : ['#/so-tay/nv-ghichu', /Câu chưa tự phân loại lỗi \(nhiệm vụ Ghi chú\)/];
       check(`TC-11.19 ${ma} → Sổ tay đúng bộ lọc`, h === want[0] && want[1].test(txt), h);
       await shot(page, `07-di-${ma}.png`);
+      if (ma === 'GHI_CHU') {
+        const k0 = await page.$eval('[data-nbopen]', (b) => b.dataset.nbopen);
+        await page.click(`[data-nbopen="${k0}"]`);
+        await page.waitForSelector('[data-nbma="DOC_DE"]');
+        await page.click('[data-nbma="DOC_DE"]');
+        await page.waitForSelector('[data-nbma="DOC_DE"].on', { timeout: 8000 }).catch(() => {});
+        await page.waitForTimeout(600);
+        check('Khách hàng: chọn loại lỗi khi đang lọc "chưa phân loại" → câu vẫn còn để viết ghi chú', !!(await page.$(`[data-nbopen="${k0}"]`)) && !!(await page.$('textarea')));
+        await shot(page, '07b-ghi-chu-sau-chon-loi.png');
+      }
     } else if (ma === 'DE_THI') {
       await page.waitForSelector('#btnStart');
       check('TC-11.19 DE_THI → trang làm đề đúng đề', /^#\/lam-bai\/./.test(await hash(page)) && !/DEMAU/.test(await hash(page)), await hash(page));

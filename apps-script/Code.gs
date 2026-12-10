@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.12.1';
+var APP_VERSION = '1.12.2';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -5264,7 +5264,18 @@ function nvCands_(st, now) {
   if (pOn) out.A.push({ ma: 'LUYEN_DE', can: 1, chu: 'Làm 1 đề luyện tập', vs: 'Mỗi ngày một đề giữ tay quen đề' });
   // B: sửa câu Sổ tay (cần luyện tập để làm đề khắc phục), không có thì luyện câu đã sai
   if (pOn && nb) {
-    var sua = nb.items.filter(function (x) { return x.mau !== 'xanh' && !x.go; });
+    // khách hàng Pha 11: chỉ giao câu đề khắc phục dựng được hôm nay (làm lại được câu gốc, hoặc pool có câu cùng bài/chương);
+    // câu của đề thi còn mở, chưa công bố lời giải, không có câu tương tự thì chưa giao (tránh nhiệm vụ không làm được)
+    var exs = {};
+    readTable_('DeThi').forEach(function (e) { exs[e.id] = e; });
+    var rctx = { exams: exs, blocked: blockedBankIds_(), pool: poolIndex_(), now: now, qsOf: {} };
+    var coBai2 = {}, coCh2 = {};
+    (cand || practiceCandidates_(st)).forEach(function (c) { if (c.bai) coBai2[c.bai] = 1; if (c.chuong) coCh2[c.chuong] = 1; });
+    var sua = nb.items.filter(function (x) {
+      if (x.mau === 'xanh' || x.go) return false;
+      if ((x.bai && coBai2[x.bai]) || (x.chuong && coCh2[x.chuong])) return true;
+      try { return !!nbRedoQid_(x, rctx); } catch (e) { return false; }
+    });
     if (sua.length) {
       var doN = sua.filter(function (x) { return x.mau === 'do'; }).length;
       out.B.push({ ma: 'SUA_CAU', can: Math.min(NV_CAU, sua.length), chu: 'Sửa ' + Math.min(NV_CAU, sua.length) + ' câu đỏ/vàng trong Sổ tay',

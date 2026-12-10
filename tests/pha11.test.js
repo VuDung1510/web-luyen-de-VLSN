@@ -511,4 +511,23 @@ t('Soát G-2: ô JSON đúng cú pháp nhưng sai cấu trúc → xpMe và bản
   assert.ok(a.hocSinh.some((x) => x.id === 'HS0001'));
 });
 
+t('Khách hàng: câu sai từ đề thi còn mở, chưa công bố lời giải, không có câu tương tự → không giao SUA_CAU (đề khắc phục không dựng được)', () => {
+  const w = withBank(world());
+  const eid = ok(w.g.call('adminSaveExam', { token: w.tTok, exam: { tieuDe: 'Đề sau hạn', trangThai: 'MO', thoiGian: 30, hienLoiGiai: 'SAU_HAN', ketThuc: '31/12/2030 21:00:00' }, questions: w.qs })).id;
+  w.exam(eid, { dung: 3 });
+  resetNv(w);
+  const nv = nvOf(w);
+  assert.ok(!taskOf(nv, 'SUA_CAU'), mas(nv).join(','));
+  const fix = w.call('practiceStart', { kieu: 'KHAC_PHUC', mau: 'MUOI_CAU' });
+  assert.ok(!fix.ok, 'đề khắc phục quả thật không dựng được');
+  const e2 = w.makeExam('Đề có lời giải');
+  w.exam(e2, { dung: 3 });
+  const ex = ok(w.g.call('adminGetExam', { token: w.tTok, examId: e2 }));
+  ok(w.g.call('adminSaveExam', { token: w.tTok, exam: Object.assign({}, ex.exam, { trangThai: 'DONG' }), questions: ex.questions }));
+  clearCache(w.g);
+  resetNv(w);
+  assert.ok(taskOf(nvOf(w), 'SUA_CAU'), 'đề đã đóng, có lời giải → làm lại được → có SUA_CAU');
+  assert.ok(w.call('practiceStart', { kieu: 'KHAC_PHUC', mau: 'MUOI_CAU' }).ok);
+});
+
 console.log(`\n${passed} kiểm thử đạt.`);
