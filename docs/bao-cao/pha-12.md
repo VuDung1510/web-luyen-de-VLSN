@@ -49,5 +49,14 @@ Thêm: hộp gửi nhắc (`08`), cài đặt (`10`), chế độ tối (`11`–
 ## Đổi tên theo ý thầy (10/12, Code.gs 1.13.2)
 Thầy thấy "chuỗi đã khép" khó hiểu → đổi thành **"lửa đã tắt"**, khớp hình ngọn lửa 🔥: ô trang chủ "🌙 Ngọn lửa 9 ngày đã tắt — Kỷ lục 12 ngày vẫn là của em. Làm một đề nhanh để nhóm lửa lại nhé.", viên "🔥 Nhóm lửa lại", luật "Hết thẻ mà vẫn lỡ thì lửa tắt, chuỗi về 0". Trang quản trị: lý do "Vừa tắt lửa 9 ngày", cài đặt "Cần nhắc: vừa tắt lửa sau chuỗi từ … ngày", lời nhắc mẫu "Lửa tắt rồi thì mình nhóm lại, {ten} nhé." Không có chữ "mất".
 
+## Duyệt 10/12 (Code.gs 1.13.3)
+Thầy chốt cả 5 câu theo đề xuất. Đã làm:
+1. Bài luyện đúng **dưới 1/3** chỉ tính ngày học khi em làm **≥ 80% số câu** và ở lại **≥ 1/2 thời gian**. Không đủ thì trang kết quả ghi: "Bài này chưa tính ngày học 🔥: đúng dưới 1/3 thì cần làm ít nhất 8 câu và ở lại 5 phút." (ảnh `anh/pha-12/15-bam-bua-chua-tinh.png`). Bài đúng từ 1/3 trở lên giữ luật cũ. Đề thi giữ luật cũ (đề thầy giao, điểm thầy thấy).
+2. "N ngày chưa học" đếm tới hôm qua — giữ.
+3. Em đã học lại thì rời danh sách Cần nhắc — giữ.
+4. Ô "Ngọn lửa … ngày đã tắt" ở lại tới khi em bấm × hoặc học lại — giữ.
+5. Bài luyện chưa nghiêm túc hoặc đúng dưới 1/3 thì nhân vật **không nói câu khen** "Luyện đều thế này…".
+Kiểm thử: `pha12.test` 24/24 (TC-12.9b thêm ca bấm bừa), `pha12-kiem-thu` 49, e2e Pha 12 (36 + 66 + máy chủ cũ), Pha 10, Pha 11, e2e chính đều đạt. **Pha 12 xong.**
+
 ## Việc giáo viên cần làm
 Không có việc ngay. Ở đợt A (sau Pha 13): dán Code.gs bản cuối, chạy `setup` (thêm trang `LoiNhac`, 7 cột `ThanhTich`), đặt ngày nghỉ chung nếu có (`docs/VIEC-GIAO-VIEN.md`).

@@ -1759,6 +1759,7 @@
     if (x.lyDo === 'IT_CAU' || x.lyDo === 'IT_GIO') why.push('Làm ít nhất nửa số câu và dùng 1/3 thời gian để nhận XP.');
     if (x.lyDo === 'IT_DUNG') why.push(`Đúng từ ${xpInt(x.canDung)} câu trở lên mới nhận ${v.luyenTap ? '+10 XP luyện tập' : '+20 XP nộp đề'}.`);
     if (x.lyDo === 'HET_LUOT_DE') why.push('Em đã nhận XP ở 2 lượt đầu của đề này.');
+    if (x.chuoiKhong && App.has('chuoi')) why.push(`Bài này chưa tính ngày học 🔥: đúng dưới 1/3 thì cần làm ít nhất ${xpInt(x.chuoiKhong.cau)} câu và ở lại ${xpInt(x.chuoiKhong.phut)} phút.`);
     if (x.mucTieuSan != null) why.push(`Đặt mục tiêu từ ${fmtNum(x.mucTieuSan)} điểm trở lên để nhận +15 XP.`);
     if ((x.hetLuot || []).indexOf('LUYEN') >= 0) why.push('Hôm nay em đã nhận XP của đủ 5 đề luyện tập' + (nvOn() ? ' — đề luyện từ đề thứ 6 không tính XP và không tính nhiệm vụ ngày. Mai làm tiếp nhé.' : '.'));
     if ((x.hetLuot || []).indexOf('KHAC_PHUC') >= 0) why.push('Hôm nay em đã nhận XP khắc phục đủ 20 câu.');

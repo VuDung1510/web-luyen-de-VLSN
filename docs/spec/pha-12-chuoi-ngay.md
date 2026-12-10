@@ -35,6 +35,7 @@ Khớp 5/7 (M1, M4, M5, M6, M7). Không khớp trực tiếp M2, M3.
 Code.gs **1.13.0** (Pha 11 đã dùng tới 1.12.3), dán ở đợt A.
 
 9. (10/12/2026) Thầy đổi tên: chữ hiển thị "chuỗi đã khép" → **"lửa đã tắt"** ("Ngọn lửa N ngày đã tắt", "🔥 Nhóm lửa lại", "Vừa tắt lửa N ngày"). Tên trong code (`khep`, `KHEP`) giữ nguyên. Code.gs 1.13.2.
+10. (10/12/2026) Thầy chốt sau báo cáo pha: (a) bài luyện đúng < 1/3 chỉ tính ngày học khi làm ≥ 80% số câu và ≥ 1/2 thời gian (`chuoiHocLuyen_`, trả `chuoiKhong {cau, phut}` để trang kết quả ghi lý do); đề thi giữ luật cũ; (b) "N ngày chưa học" đếm tới hôm qua; (c) em đã học lại thì rời Cần nhắc "vừa tắt lửa"; (d) ô "lửa đã tắt" ở lại tới khi bấm × hoặc học lại; (e) bài luyện chưa nghiêm túc / đúng < 1/3 không có câu thoại khen. Code.gs 1.13.3.
 
 ## Phạm vi
 **Làm:**
@@ -58,7 +59,7 @@ Code.gs **1.13.0** (Pha 11 đã dùng tới 1.12.3), dán ở đợt A.
   - nộp **đề luyện / đề nhanh / đề khắc phục** đạt điều kiện nghiêm túc, **kể cả** khi đã hết 5 lượt XP luyện của ngày, **kể cả** khi đã chạm trần XP ngày.
 - **Không tính:** đăng nhập, mở đề, xem lại bài, bài không nghiêm túc, chỉ phân loại lỗi/ghi chú Sổ tay (`GHI_CHU`; xem Q2), sự kiện nhiệm vụ ngày Pha 11 không kèm bài nộp (xem Q3).
 - Cài đặt: trong `xpForExam_` và `xpForPractice_`, đặt `hoc = (lyDo === '' || lyDo === 'HET_LUOT_DE')` và truyền `opts.hoc = true` vào `xpAward_`. `xpAward_` cập nhật chuỗi **trong cùng khóa** và cùng lần ghi hàng `ThanhTich` (không thêm lần ghi Sheet).
-- **Đổi sau soát code (10/12, chờ thầy chốt — xem báo cáo Pha 12):** đề luyện/nhanh/khắc phục làm đủ nửa số câu và 1/3 thời gian nhưng **đúng dưới 1/3** (lý do `IT_DUNG`, không có XP) **vẫn tính ngày học** (`hoc = xpSerious_(...) === ''`). Lý do: em đã làm thật, chỉ làm sai nhiều — đúng lúc cần giữ em ở lại.
+- **Đổi sau soát code (thầy chốt 10/12, quyết định 10):** đề luyện/nhanh/khắc phục làm đủ nửa số câu và 1/3 thời gian nhưng **đúng dưới 1/3** (lý do `IT_DUNG`, không có XP) **vẫn tính ngày học** (`hoc = xpSerious_(...) === ''`). Lý do: em đã làm thật, chỉ làm sai nhiều — đúng lúc cần giữ em ở lại.
 - Khóa chống trùng `xpo_<mã lượt>` của Pha 10 áp luôn cho chuỗi; dù vậy cập nhật chuỗi tự an toàn khi gọi hai lần trong ngày (ngày đã học thì không đổi gì).
 
 ### 2. Luật chuỗi
@@ -111,7 +112,7 @@ Mỗi em đang học (`activeStudents_`) của lớp được chọn có thể c
 | `XP_THAP` | "Tuần trước 30 XP" | `xpTuanTruoc < NHAC_XP_TUAN`. Chỉ xét khi XP đã chạy trọn tuần trước (ngày bắt đầu tính XP, lưu ở `ScriptProperties` `THANH_TICH_TU` lần đầu `xpAward_` chạy, ≤ thứ Hai tuần trước) — tránh tuần đầu cả lớp đều "0 XP". |
 | `KHEP` | "Vừa khép chuỗi 11 ngày" | Chuỗi khép trong 7 ngày qua (tính lười §2) và dài ≥ `NHAC_MAT_CHUOI`. |
 
-**Đổi sau soát code (10/12, chờ thầy chốt):** (a) `VANG` đếm **số ngày đã qua không học, tới hết hôm qua** (hôm nay em còn kịp học): em học lần cuối cách đây 6 ngày → "5 ngày chưa học"; (b) `KHEP` chỉ hiện khi chuỗi **vẫn đang khép** — em đã học lại (bắt đầu chuỗi mới) thì không còn vào Cần nhắc vì "vừa khép chuỗi".
+**Đổi sau soát code (thầy chốt 10/12, quyết định 10):** (a) `VANG` đếm **số ngày đã qua không học, tới hết hôm qua** (hôm nay em còn kịp học): em học lần cuối cách đây 6 ngày → "5 ngày chưa học"; (b) `KHEP` chỉ hiện khi chuỗi **vẫn đang khép** — em đã học lại (bắt đầu chuỗi mới) thì không còn vào Cần nhắc vì "vừa khép chuỗi".
 - Sắp xếp: `VANG` lâu nhất trước, rồi `KHEP`, rồi `XP_THAP`. Mỗi hàng kèm `ngayHocCuoi`, `chuoi`, `xpTuanTruoc`, lần nhắc gần nhất (`nhacLuc`, `kenh`) trong 7 ngày.
 - Lọc "Ẩn em đã nhắc trong 3 ngày" (mặc định tắt).
 - **Gửi trên web** (`kenh = WEB`): em thấy ô "Lời nhắc của thầy" ở trang chủ tới khi bấm × hoặc sau 7 ngày. Mỗi em tối đa **1 lời nhắc web mỗi ngày** (gửi lần hai trong ngày thì máy chủ bỏ qua em đó và báo "đã nhắc hôm nay"). Chỉ gửi được khi `CHO_THANH_TICH` bật (tắt thì nút mờ, ghi "Bật Thành tích để gửi trên web").

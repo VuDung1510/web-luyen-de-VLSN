@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.13.2';
+var APP_VERSION = '1.13.3';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -4927,6 +4927,7 @@ var XP_LUOT_DE = 2;              // chỉ lượt 1 và 2 của mỗi đề thi 
 var XP_TRAN_MAC_DINH = 250;      // XP_TOI_DA_NGAY trống / không hợp lệ
 var XP_GHI_CHU_MIN = 10;         // ghi chú ≥ 10 ký tự (bỏ khoảng trắng) mới tính
 var XP_GHI_CHU_TU = 3;           // …và ≥ 3 từ khác nhau (giáo viên duyệt 10/12/2026: chặn ghi chú rác "aaaa")
+var CHUOI_BUA_CAU = 0.8, CHUOI_BUA_GIO = 0.5; // Pha 12 (thầy chốt 10/12): bài luyện đúng < 1/3 chỉ tính ngày học khi làm ≥ 80% số câu và ở lại ≥ 1/2 thời gian
 var XP_TI_LE_DUNG = 3;           // +NOP / +LUYEN chỉ khi đúng ≥ 1/3 số câu (giáo viên duyệt 10/12/2026)
 var XP_MUC_TIEU_SAN = 5;         // chưa có bài thi nào: mục tiêu ≥ 5 mới được +15
 var XP_MAU = { '': 0, do: 0, vang: 1, xanh: 2 };
@@ -5080,6 +5081,15 @@ function xpDuDung_(items) {
   var n = items.length, c = items.filter(function (g) { return g.correct; }).length;
   return n > 0 && c * XP_TI_LE_DUNG >= n;
 }
+/** Pha 12: bài luyện có tính ngày học không. '' = tính; 'IT_DUNG_BUA' = nghiêm túc nhưng đúng < 1/3 và làm < 80% câu hoặc < 1/2 thời gian. */
+function chuoiHocLuyen_(items, usedSec, durSec) {
+  if (xpSerious_(items, usedSec, durSec)) return 'KHONG_NGHIEM_TUC';
+  if (xpDuDung_(items)) return '';
+  var n = items.length, done = items.filter(function (g) { return g.answered; }).length;
+  if (done < n * CHUOI_BUA_CAU - 1e-9) return 'IT_DUNG_BUA';
+  if (durSec > 0 && usedSec < durSec * CHUOI_BUA_GIO - 1e-9) return 'IT_DUNG_BUA';
+  return '';
+}
 /** Số câu đúng tối thiểu để nhận XP nộp đề. */
 function xpCanDung_(items) { return Math.ceil(items.length / XP_TI_LE_DUNG); }
 
@@ -5139,9 +5149,10 @@ function xpForPractice_(st, p, graded, result, out, now) {
     });
   }
   nvEnsureSafe_(st, now);
+  var hocLuyen = chuoiHocLuyen_(graded.items, result.thoiGianGiay, p.dur);
   var res = xpAward_(st, evs.concat(kp), now, {
     once: 'p_' + p.pid,
-    hoc: xpSerious_(graded.items, result.thoiGianGiay, p.dur) === '', // Pha 12 (soát N-1): như đề thi — ≥ nửa số câu, ≥ 1/3 thời gian; kể cả đúng < 1/3, hết lượt XP, chạm trần
+    hoc: hocLuyen === '', // Pha 12: nghiêm túc (kể cả hết lượt XP, chạm trần); đúng < 1/3 thì cần ≥ 80% câu và ≥ 1/2 thời gian (thầy chốt 10/12)
     filter: function (list) {
       var fresh = xpNbFresh_(st);
       return list.filter(function (e) {
@@ -5158,7 +5169,10 @@ function xpForPractice_(st, p, graded, result, out, now) {
   if (!res) return null;
   if (lyDo) res.lyDo = lyDo;
   if (lyDo === 'IT_DUNG') res.canDung = xpCanDung_(graded.items);
-  res.tinhHuong = res.cong.some(function (c) { return c.ma === 'KHAC_PHUC'; }) ? 'KHAC_PHUC' : 'LUYEN_XONG';
+  if (hocLuyen === 'IT_DUNG_BUA') res.chuoiKhong = { cau: Math.ceil(graded.items.length * CHUOI_BUA_CAU - 1e-9), phut: Math.ceil((+p.dur || 0) * CHUOI_BUA_GIO / 60) };
+  // Pha 12 (thầy chốt 10/12): bài chưa nghiêm túc hoặc đúng < 1/3 thì nhân vật không nói câu khen "Luyện đều…"
+  var kpCo = res.cong.some(function (c) { return c.ma === 'KHAC_PHUC'; });
+  res.tinhHuong = kpCo ? 'KHAC_PHUC' : lyDo ? '' : 'LUYEN_XONG';
   return res;
 }
 
@@ -5502,6 +5516,7 @@ function xpView_(res) {
   if (res.lyDo) v.lyDo = res.lyDo;
   if (res.mucTieuSan != null) v.mucTieuSan = res.mucTieuSan;
   if (res.canDung != null) v.canDung = res.canDung;
+  if (res.chuoiKhong) v.chuoiKhong = res.chuoiKhong; // Pha 12: vì sao bài này chưa tính ngày học
   var th = res.chamTran && !res.cong.length ? 'CHAM_TRAN' : res.tinhHuong;
   if (th) { v.tinhHuong = th; v.thoai[th] = xpPick_(xpLines_(h, th), 1)[0] || ''; }
   if (v.capSau > v.capTruoc) v.thoai.LEN_CAP = xpPick_(xpLines_(h, 'LEN_CAP'), 1)[0] || '';

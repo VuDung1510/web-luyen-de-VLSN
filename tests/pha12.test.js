@@ -240,7 +240,7 @@ t('TC-12.9 không nghiêm túc → không tính; lượt 3 cùng đề → tính
   assert.strictEqual(out.chuoi.so, 3);
 });
 
-t('TC-12.9b đề luyện nghiêm túc (kho giả) là ngày học, kể cả đúng < 1/3 (soát N-1)', () => {
+t('TC-12.9b đề luyện nghiêm túc là ngày học; đúng < 1/3 cần ≥ 80% câu và ≥ 1/2 thời gian; không câu khen (thầy chốt 10/12)', () => {
   const w = world();
   const g = w.g;
   const k = K.install(g, {});
@@ -249,17 +249,24 @@ t('TC-12.9b đề luyện nghiêm túc (kho giả) là ngày học, kể cả đ
   do { r = ok(g.call('adminPracticeSync', { token: w.tTok, mode: 'them', filter: {}, cursor: r && r.tiepTuc })); } while (r.tiepTuc != null);
   const byMa = Object.fromEntries(k.rows.map((x) => [x[0], x]));
   const right = (ma) => String(byMa[ma][col('Đáp án')]).trim();
-  const run = (fn) => {
+  const run = (fn, phut = 4) => {
     const s = ok(w.call('practiceStart', { kieu: 'TU_TAO', so: { TN: 5 }, phut: 10 }));
     const q = payload(s.attemptToken).qids;
     const ans = {}; q.forEach((m, i) => { ans[i + 1] = fn(m, i); });
-    g._tua(4 * 60000);
+    g._tua(phut * 60000);
     return ok(w.call('submitExam', { attemptToken: s.attemptToken, answers: ans }));
   };
-  // soát N-1: bài luyện làm đủ nửa số câu + 1/3 thời gian là ngày học, kể cả đúng < 1/3 (như đề thi)
-  const bad = run((m) => (right(m) === 'A' ? 'B' : 'A'));
+  // bấm bừa: đủ nửa số câu + 1/3 thời gian nhưng đúng < 1/3 và chỉ 4/10 phút → chưa tính, có lý do, không câu khen
+  const bua = run((m) => (right(m) === 'A' ? 'B' : 'A'));
+  assert.strictEqual(bua.xp.lyDo, 'IT_DUNG');
+  assert.strictEqual(bua.xp.chuoi, undefined, 'bấm bừa không giữ chuỗi');
+  assert.deepStrictEqual(J(bua.xp.chuoiKhong), { cau: 4, phut: 5 });
+  assert.ok(!bua.xp.tinhHuong && !(bua.xp.thoai && bua.xp.thoai.LUYEN_XONG), 'không câu khen');
+  // làm thật nhưng sai nhiều: đủ câu, ở lại 6/10 phút → tính ngày học (soát N-1)
+  const bad = run((m) => (right(m) === 'A' ? 'B' : 'A'), 6);
   assert.strictEqual(bad.xp.lyDo, 'IT_DUNG');
   assert.strictEqual(bad.xp.chuoi.so, 1);
+  assert.strictEqual(bad.xp.chuoiKhong, undefined);
   const good = run((m) => right(m));
   assert.strictEqual(good.xp.chuoi, undefined, 'bài thứ hai trong ngày');
 });
