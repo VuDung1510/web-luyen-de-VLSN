@@ -219,6 +219,17 @@ const styleOf = (page, sel, props) => page.evaluate(([sel, props]) => {
   if (!e) return null; const cs = getComputedStyle(e); const o = {}; props.forEach((p) => { o[p] = cs.getPropertyValue(p); }); return o;
 }, [sel, props]);
 
+// Điện thoại: menu thu vào nút ☰ — mở danh sách để đọc màu mục đang chọn rồi đóng lại.
+async function activeNavStyle(page, props) {
+  let st = await styleOf(page, '#nav a.active', props);
+  if (st || !(await page.isVisible('#navToggle'))) return st;
+  await page.click('#navToggle');
+  await page.waitForSelector('#nav.open a.active', { state: 'visible', timeout: 5000 });
+  st = await styleOf(page, '#nav a.active', props);
+  await page.keyboard.press('Escape');
+  return st;
+}
+
 async function logoCheck(page, scheme, where) {
   const info = await page.evaluate(() => {
     const imgs = [...document.querySelectorAll('.brand-logo')].filter((e) => e.offsetParent !== null);
@@ -299,7 +310,7 @@ async function tour(browser, o) {
     await footerCheck(page, `${o.tag} trang chủ HS`);
     const prim = await cssVar(page, '--primary');
     const btn = await styleOf(page, 'main .btn-primary', ['background-color', 'color', 'border-top-color']);
-    const nav = await styleOf(page, '#nav a.active', ['color', 'background-color']);
+    const nav = await activeNavStyle(page, ['color', 'background-color']);
     // liên kết: một <a> trong main không phải nút
     const link = await page.evaluate(() => { const a = [...document.querySelectorAll('main a')].find((x) => x.offsetParent && !/\bbtn\b|\bcard\b/.test(x.className)); return a ? { t: a.textContent.trim().slice(0, 30), c: getComputedStyle(a).color } : null; });
     let hover = null;
@@ -383,7 +394,7 @@ async function tour(browser, o) {
     await footerCheck(page, `${o.tag} tổng quan quản trị`);
     const prim = await cssVar(page, '--primary');
     const btn = await styleOf(page, 'main .btn-primary', ['background-color']);
-    const nav = await styleOf(page, '#nav a.active', ['color']);
+    const nav = await activeNavStyle(page, ['color']);
     verdict('Màu chủ đạo', prim === PRIMARY[o.scheme] && btn && btn['background-color'] === PRIMARY_RGB[o.scheme] && nav && nav.color === PRIMARY_RGB[o.scheme],
       `${o.tag} quản trị: --primary ${prim}; nút chính ${btn && btn['background-color']}; nav đang chọn ${nav && nav.color}`);
   }
