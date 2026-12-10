@@ -1,0 +1,83 @@
+# Pha 11 — Soát code (vai độc lập)
+
+Phạm vi: `git diff 304c03f..efa20af` (nhánh `claude/epic-davinci-zozcvu`). Gồm máy chủ (`apps-script/Code.gs` 1.12.0: khối `nv*`, `apiNvDoi_`, sửa `xpAward_`, `xpState_`, `xpSave_`, `xpView_`, `xpSummary_`, `apiAdminXpLop_`, `seedLoiThoai_`), giao diện (`app.js` khối Pha 11 và bộ lọc Sổ tay `nv-sua` / `nv-ghichu`, `admin.js`, `common.js`, `style.css`) và kiểm thử (`tests/pha11.test.js`, `tests/pha11.e2e.js`).
+Đối chiếu với `docs/spec/pha-11-nhiem-vu-ngay.md` (kể cả "Quyết định đã chốt" 1–5; quyết định 5 thay §7.1, §7.2 và TC-11.18), trang mẫu `docs/spec/mau/pha-11.html`, `docs/spec/00-quy-trinh.md` và `CLAUDE.md`.
+Số dòng ghi trong báo cáo lấy theo bản `efa20af`.
+
+## Tóm tắt cho giáo viên
+- Không thấy lỗ hổng bảo mật. Em chỉ đổi được nhiệm vụ của chính mình. Tên đề, tên bài, tên lỗi đều được làm sạch trước khi hiện. Bảng lớp không trả PIN hay email.
+- Nộp bài vẫn an toàn khi phần nhiệm vụ bị lỗi: bài vẫn lưu, XP gốc vẫn cộng, chỉ thiếu phần nhiệm vụ. Bấm nộp hai lần chỉ được đếm một lần.
+- Luật thầy chốt (Q1–Q6) làm đúng: +10 mỗi nhiệm vụ, +15 khi xong hết, XP nhiệm vụ không bị trần 250 chặn, đổi 1 việc/ngày cùng nhóm, 3 câu, ngày ít việc thì giao ít hơn, 0 việc thì ẩn.
+- Không có lỗi nghiêm trọng (K). Có **4 điểm nên sửa (N)**:
+  1. Em **nộp bài trước khi mở trang chủ** trong ngày thì bài đó **không được tính** cho nhiệm vụ. Ví dụ: em bấm thẳng vào đường link đề thầy gửi, hoặc để tab mở từ hôm qua. Em làm xong đề, về trang chủ vẫn thấy "Làm đề 0/1". Đã tái hiện được.
+  2. Bảng lớp của thầy, cột **"Ngày đủ NV"**, đếm **thiếu**. Em xong đủ hôm qua mà hôm nay chưa mở web thì hôm qua không được tính. Đã tái hiện được. Pha 12 ("Cần nhắc") sẽ dựa vào số này.
+  3. **Lần mở trang chủ đầu tiên mỗi ngày** giờ phải xếp hàng chờ máy chủ để ghi nhiệm vụ. Nếu cả lớp mở web cùng lúc đầu giờ, trang chủ có thể chậm tới 20 giây. Bài nộp cùng lúc đó cũng phải chờ theo. Chưa đo được trên Sheet thật.
+  4. Một kẽ hở nhỏ chống "cày": hôm em đã chạm trần 250 XP, câu em ghi chú không được đánh dấu "đã thưởng". Hôm sau em sửa lại ghi chú các câu đó là xong ngay nhiệm vụ Ghi chú mới, không cần ghi chú câu nào mới. Ít gặp vì phải chạm trần. Đã tái hiện được.
+- Còn một số góp ý nhỏ (G): nút "Đổi" hiện ra mà không có gì để đổi; một dòng chữ "Tối đa 250 XP … đã nhận 275 XP" dễ gây khó hiểu; múi giờ phía máy; bàn phím trong bảng đổi; một số chỗ lệch đặc tả cần ghi lại.
+- Kết luận: **ĐẠT có điều kiện**. N-1, N-2, N-4 sửa nhanh (vài dòng mỗi chỗ, kèm kiểm thử) nên làm trước khi gộp. N-3 cần một chỉnh nhỏ (không để trang chủ chờ lâu), rồi đo trên Sheet thật ở đợt A cùng N-2 của Pha 10.
+
+## Đã kiểm
+- **Đã chạy:**
+  - `node tests/pha11.test.js`: 18/18 đạt. `node tests/pha10.test.js`: 25/25 đạt.
+  - `tests/backend.test.js` 13/13, `tests/importer.test.js`, `tests/cache.test.js` 17/17, `tests/pha6.test.js` 10/10: đạt.
+  - `tests/pha11.e2e.js` trên dev-server cổng 8837 (`HS_MAU=20`): đạt hết TC-11.18 → 11.25, không lỗi console. Nút "Bắt đầu làm bài" ở 833 px (< 844).
+  - `tests/pha11.e2e.js` với `SERVER_COMPAT=1.8.0` (cổng 8838): đạt TC-11.23, 11.25 (máy chủ cũ không có nhiệm vụ).
+  - Script tạm trong scratchpad (không đưa vào repo) dùng lại phần chuẩn bị của `pha11.test.js` để tái hiện N-1, N-2, N-4, G-1, G-2 và đếm số lần đọc Sheet (N-3).
+- **Luật Q1–Q6 (máy chủ):**
+  - Q1: `NV`, `NV_DU` cộng sau vòng XP gốc, không qua `tran`. Phần trần của XP gốc tính trên `xpNgay − dem._nvxp` (`Code.gs:5003`), nên XP nhiệm vụ không chiếm chỗ của XP gốc. `dem` về `{}` khi sang ngày nên `_nvxp` cũng về 0. TC-11.10 kiểm 275.
+  - Q2: `XP_LUAT.NV = 10`, `NV_DU = 15`. Q3: `apiNvDoi_` kiểm `doi`, `da`, `xong`, cùng nhóm (`nvCands_(…)[t0.nh]`), kiểm lại **trong khóa**. Q4: `can = min(3, n)` cho `SUA_CAU`, `GHI_CHU`. Q5: nhóm trống bị bỏ; `NV_DU` khi xong hết số việc được giao; 0 việc thì giao diện ẩn dòng trang chủ.
+  - Không ngẫu nhiên (TC-11.17). Chọn ngoài khóa, ghi trong khóa, kiểm lại `ngay` trong khóa (`Code.gs:5298-5316`): hai tab cùng mở không tạo hai bộ.
+- **Chống cày / cộng hai lần:**
+  - `nvTick_` chạy trong khóa của `xpAward_`, chỉ đếm sự kiện đã qua điều kiện nghiêm túc và giới hạn loại (`passed`, `Code.gs:5002`). Mỗi nhiệm vụ nhớ khóa nguồn `k`: một bài / một câu không đếm hai lần.
+  - Nộp hai lần: khóa `xpo_` của Pha 10 làm lần hai có `evs = []` → `passed` rỗng → không đếm (TC-11.11).
+  - Hai lần lưu ghi chú chồng nhau: `opts.filter` (soát Pha 10 N-1) kiểm lại dấu `g` trong khóa trước khi đếm.
+  - Sang ngày: `nvTick_` chỉ đếm khi `nv.ngay` là hôm nay.
+- **Lỗi phần nhiệm vụ không làm hỏng luồng chính:** `nvTick_` bọc `try` riêng trong `xpAward_`; `nvEnsure_` bọc `try` trong `xpSummary_`; `bootstrap` dùng `xpSummarySafe_`. JSON `nhiemVu` hỏng → `nvParse_` trả `null` → tạo bộ mới (TC-11.14). `updateRow_` ghép với hàng cũ, nên khi `s.nv` là `null` thì ô cũ không bị xóa.
+- **Bảo mật:**
+  - `apiNvDoi_` dùng `requireStudent_` và `st.id` từ phiên đăng nhập; `moi` phải nằm trong danh sách máy chủ tự tính. Câu báo lỗi không nhắc lại chuỗi em gửi.
+  - XSS: `chu`, `vs`, `goi.examId`, `goi.bai`, `goi.loi`, câu thoại `NV_XONG` đều qua `esc`. Số (`da`, `can`, `nvHomNay`, `nvTuan`) do máy chủ tính.
+  - `adminXpLop` vẫn qua `requireTeacher_`; thêm `nvHomNay`, `nvTuan`, `nhiemVu`; không có PIN, email (TC-11.16).
+- **Tương thích:** giao diện kiểm `App.has('nhiemVu')` + `pub.nhiemVu` + `xp.nv`; `nvDoi` có trong `FEATURE_OF`. Tắt `CHO_NHIEM_VU` hoặc `CHO_THANH_TICH` thì không tạo, không đếm, không thưởng, `nvDoi` báo tắt; XP gốc vẫn tính (TC-11.13). Sheet cũ thiếu cột / khóa chạy đúng (TC-11.15). `seedLoiThoai_` chỉ chép tình huống chưa có câu nào, không đụng câu thầy đã sửa.
+- **CLAUDE.md:** `APP_VERSION` 1.12.0; `VIEC-GIAO-VIEN.md` đã ghi; đặc tả có "Khớp mục tiêu" (M1–M6); repo không có mật khẩu hay PIN mới.
+
+## Bảng phát hiện
+
+| Mã | Mức | File:dòng | Mô tả | Cách tái hiện | Đề xuất sửa |
+|---|---|---|---|---|---|
+| N-1 | Nên sửa (đếm thiếu, em thấy "làm rồi mà không tính") | `apps-script/Code.gs:5333` (`nvTick_` cần `nv.ngay` = hôm nay); `5447-5449` (chỉ `xpSummary_` tạo nhiệm vụ); `assets/js/app.js:618` (`bootstrap` gọi **sau** khi nộp) | Nhiệm vụ hôm nay chỉ được tạo khi em mở trang chủ hoặc Thành tích. Nếu bài nộp đầu tiên trong ngày đến **trước** lần đó, `nvTick_` thấy nhiệm vụ cũ (hôm qua) nên bỏ qua. Sau đó trang chủ mới tạo bộ nhiệm vụ với `da = 0`. Hay gặp: em bấm link đề thầy gửi qua Zalo (`#/lam-bai/…`), để tab mở qua đêm, hoặc mở lại tab đang ở trang Luyện tập. Đặc tả §3 chỉ chấp nhận trường hợp "nộp ngay sau 0 giờ" và có ghi "giao diện gọi lại `xpMe` khi thấy đã sang ngày mới". Giao diện chưa làm việc này. | Script tạm: em có Sổ tay, mở `xpMe` ngày 1; sang ngày 2, **không** gọi `xpMe`, làm đề nhanh nghiêm túc → kết quả có `LUYEN +10` nhưng không có `nv`; gọi `xpMe` → `DE_NHANH 0/1`. | Phía máy chủ: trong `xpForExam_`, `xpForPractice_`, `xpForNotes_`, trước `xpAward_`, gọi `if (nvOn_()) try { nvEnsure_(st, now) } catch (e) {}` (chọn ngoài khóa, chỉ tốn một lần mỗi ngày). Thêm test: ngày 2 nộp trước `xpMe` → nhiệm vụ đếm. |
+| N-2 | Nên sửa (số liệu giáo viên sai) | `apps-script/Code.gs:5351-5357` (`nvDuTuan_`); `5493-5495` (`apiAdminXpLop_`) | `nvDuTuan_` chỉ đếm các ngày trong `lich` và hôm nay. Ngày cũ chỉ vào `lich` khi em **mở web ở ngày sau** (`nvEnsure_` cuộn lịch). Em xong đủ thứ Năm, sáng thứ Sáu chưa mở web → cột "Ngày đủ NV" ghi 0/7. Em không mở web nữa trong tuần → mất luôn. Pha 12 dùng số này cho "Cần nhắc", nên sẽ nhắc nhầm em chăm. | Script tạm: ngày 1 xong 1/1, bảng lớp `nvTuan = 1`; sang ngày 2 (cùng tuần), em chưa mở → `nvTuan = 0`; em mở → `nvTuan = 1`. | Trong `nvDuTuan_`, đếm thêm `nv.ngay` khi `nv.ngay ≥ tuần` và `nv.ngay < hôm nay` và `nv.du` (ngày đó chưa nằm trong `lich`). Thêm test như trên. |
+| N-3 | Nên sửa (hiệu năng, đầu giờ) | `apps-script/Code.gs:5298-5316` (`nvEnsure_`), `5447-5449` (`xpSummary_` trong `bootstrap`), `4696-4699` (`waitLock(20000)`) | Lần `bootstrap` đầu tiên mỗi ngày của mỗi em giờ: chạy `nvCands_` (Sổ tay, kết quả, đề, ngân hàng), **lấy khóa chung**, đọc cả `ThanhTich`, ghi 1 hàng + `flush`, đổi thế hệ đệm `ThanhTich` (mọi em khác phải đọc lại trang này). Đo trên shim: 9 lần đọc cả trang (thường 7), 18 lần đọc vùng (thường 7), 1 lần ghi. Đầu giờ cả lớp ~40 em mở cùng lúc → 40 lần xếp hàng khóa. Mỗi lần trên Sheet thật ước 1–2 giây. `bootstrap` có thể chờ tới 20 giây (lần mở đầu chỉ thấy khung xương). Quá 20 giây thì lỗi bị bắt, em không có nhiệm vụ lần đó. Bài nộp cùng lúc cũng chờ chung khóa. Đặc tả §9 đặt mục tiêu "chậm thêm không quá 1 giây". | Đếm bằng `g._stats` trên shim (không giả lập độ trễ Sheet). Chưa đo trên Sheet thật. | (a) `nvEnsure_` dùng `tryLock(3000)`; không lấy được khóa thì trả `null` (trang chủ chưa có dòng nhiệm vụ, lần sau tạo). Hoặc bỏ `nvEnsure_` khỏi `bootstrap`; giao diện gọi `xpMe` riêng sau khi vẽ trang chủ. (b) Đưa vào việc đo ở đợt A (cùng N-2 Pha 10): 40 `bootstrap` song song lần đầu trong ngày. |
+| N-4 | Nên sửa (chống cày, ít gặp) | `apps-script/Code.gs:5002-5006`, `5024` (`opts.after(got)` chỉ với sự kiện có XP > 0); `5147-5165` (`xpForNotes_`) | Khi chạm trần, sự kiện `GHI_CHU` vẫn vào `passed` và được **đếm nhiệm vụ**, nhưng XP = 0 nên không vào `got`. Vì vậy câu đó không được đánh dấu `g` trong SoTay. Hôm sau em sửa lại ghi chú các câu cũ → lại có `GHI_CHU` → đếm xong nhiệm vụ "Ghi chú lỗi" mới, không cần hiểu thêm câu nào. | Script tạm: đặt `xpNgay = 250`, ghi chú 3 câu → `NV +10`, câu không có dấu `g`; sang ngày → sửa lại ghi chú 3 câu đó → `GHI_CHU 2/2 xong`. | Đánh dấu SoTay cho mọi sự kiện `GHI_CHU` / `KHAC_PHUC` **đã qua** (`passed`), không chỉ `got`: ví dụ gọi `opts.after` với `passed` lọc theo hai mã này. (Đổi luật nhỏ của Pha 10: chạm trần thì câu đó không còn +2 hôm sau. Đồng nhất với Q1 "chạm trần vẫn đếm".) Thêm test. |
+| G-1 | Góp ý | `apps-script/Code.gs:5287` (`alt[nh] = c[nh].length - 1`), `5370` (`coDoi`); `5390` (lọc `dang` theo mã) | `alt` đếm cả các việc **trùng mã** (2 đề thi mở đều là `DE_THI`), nhưng bảng đổi lại bỏ mọi việc trùng mã. Kết quả: nút "⇄ Đổi 1 nhiệm vụ" hiện, bấm vào chỉ thấy "Nhóm này hôm nay không còn việc nào khác". Đặc tả §2: "nhóm không còn việc khác thì nút đổi ẩn". | Tắt luyện tập, mở 2 đề → `DE_THI coDoi = 1`, `nvDoi` trả `chon: []`. | `alt[nh]` = số **mã khác** mã đầu trong `c[nh]`. |
+| G-2 | Góp ý (độ bền) | `apps-script/Code.gs:5205-5210` (`nvParse_`), `5354` (`v[1]`), `5490-5495` | JSON `nhiemVu` đúng cú pháp nhưng sai cấu trúc, ví dụ `lich` có giá trị `null`: `xpMe` báo lỗi; `bootstrap` mất cả ô XP (`xpSummarySafe_` → `bat:false`); `adminXpLop` lỗi **cả lớp** vì một em. Chỉ xảy ra khi sửa tay ô JSON (tài liệu đã dặn không sửa). | `{"ds":[],"lich":{"2026-12-09":null}}` → `xpMe` lỗi "Cannot read properties of null", `adminXpLop` lỗi. | `nvParse_` chỉ giữ `lich` là mảng 2 số, `ds` là mảng đối tượng có `ma`, `k` là mảng. Trong `apiAdminXpLop_`, bọc phần `nv` của từng em bằng `try`. |
+| G-3 | Góp ý (thiết kế, theo đặc tả §3) | `apps-script/Code.gs:5318-5330` (`nvMatch_`), `5335-5342` | Một sự kiện được đếm cho **mọi** nhiệm vụ khớp. Một đề "Luyện câu đã sai" xong cả `LUYEN_DE` (nhóm A) và `CAU_SAI` (nhóm B). Một đề khắc phục có thể xong `LUYEN_DE` + `SUA_CAU` + `ON_LOI` cùng lúc. Vẫn là học thật, đúng đặc tả, nhưng "3 việc" có thể thành 1 việc, nhất là sau khi đổi nhóm A sang `LUYEN_DE`. | Đọc code. | Đưa vào câu hỏi cho agent khách hàng / giáo viên. Nếu muốn tách: mỗi sự kiện `LUYEN` chỉ đếm cho một nhiệm vụ (ưu tiên nhóm B/C rồi mới A). |
+| G-4 | Góp ý (giải thích cho em) | `apps-script/Code.gs:4996-5001`; `assets/js/app.js:1761` | Đề luyện thứ 6 trong ngày bị `XP_GIOI_HAN.LUYEN` chặn nên **không đếm nhiệm vụ** (đúng đặc tả §3). Trang kết quả chỉ ghi "đã nhận XP của đủ 5 đề luyện tập", không nói nhiệm vụ không được tính. Em làm 5 đề tự tạo rồi mới làm đề nhanh của nhiệm vụ thì thấy khó hiểu. | Đọc code. | Khi `hetLuot` có `LUYEN` và còn nhiệm vụ nhóm A chưa xong: thêm câu "Đề này không tính nhiệm vụ vì hôm nay đã đủ 5 đề luyện". |
+| G-5 | Góp ý (chữ) | `assets/js/app.js:1666` | Q1 làm `homNay` có thể vượt trần. Trang Thành tích ghi "Tối đa 250 XP mỗi ngày. Hôm nay em đã nhận 275 XP", nghe như mâu thuẫn. | TC-11.10 rồi mở `#/thanh-tich`. | Máy chủ gửi thêm `nvXp` (= `dem._nvxp`). Ghi "… đã nhận 275 XP (trong đó 25 XP nhiệm vụ, ngoài trần)". |
+| G-6 | Góp ý (múi giờ) | `assets/js/app.js:1561` (`xpToday`), `1863` (`ld_nv_all_<ngày>`), `1930-1931` (`renderNvTab`, chữ "Hôm nay · Thứ …") | Ngày phía giao diện lấy theo **giờ máy em**, còn máy chủ theo giờ Việt Nam. Máy để sai múi giờ thì chữ "Hôm nay" lệch ngày với danh sách nhiệm vụ. Khóa nhớ `ld_nv_all_<ngày>` mỗi ngày thêm một khóa, không bao giờ xóa. (Khung chúc mừng vẫn đúng vì `duMoi` do máy chủ chỉ trả một lần.) | Đọc code. | Dùng `nv.lich7[6].ngay` (ngày máy chủ) để in "Hôm nay" và làm khóa. Mỗi lần ghi, xóa các khóa `ld_nv_all_*` cũ. |
+| G-7 | Góp ý (tiếp cận) | `assets/js/app.js:1955-2000` (`nvDoiSheet`); `assets/css/style.css:774` | Bảng đổi: Tab đi ra ngoài bảng được (không giữ focus trong hộp thoại); đổi nhóm thì `load()` thay `innerHTML`, focus rơi về `body`; nút chọn nhóm (`.seg`) thiếu `aria-pressed`. Nút "Làm đề →" trong dòng trang chủ có vùng chạm thấp (padding 2 px, khoảng 22 px), dưới mức 44 px khuyến nghị cho điện thoại. | Mở bảng đổi bằng bàn phím, Tab nhiều lần. | Giữ focus trong `.nv-sheet` (Tab vòng). Sau `draw()` luôn focus lại. Thêm `aria-pressed` cho nút nhóm. Tăng `padding` dọc của `.nv-strip .nv-go` (hoặc `min-height: 36px`) và kiểm lại TC-11.18 (nút làm bài vẫn ≤ 844 px). |
+| G-8 | Góp ý (đặc tả) | `apps-script/Code.gs:5311` (JSON), `5408-5426` (`xpView_`); `assets/js/app.js:1882-1887` (`nvNextHtml`) | Bản làm lệch đặc tả vài chỗ nhỏ, hợp lý nhưng chưa ghi lại: (a) JSON không lưu `tuan`, `duTuan` (tính từ `lich`) mà thêm `alt`; (b) trang kết quả chỉ hiện khung "Nhiệm vụ hôm nay k/n" khi bài đó **có** làm tăng tiến độ (§7.3 nói hiện tiến độ còn lại); (c) dòng "Tiếp theo" chỉ là chữ, không có nút đi làm. `class="nv-lbl ${t.nh.toLowerCase()}"` không qua `esc` (dữ liệu do máy chủ sinh, không phải XSS, nhưng nên `esc` cho chắc). | Đọc code. | Người làm ghi các lệch vào `docs/bao-cao/pha-11.md`; kiến trúc sư sửa §5/§7.3 và ghi "Sửa đặc tả ngày …". Hoặc trả `nv` rút gọn trong mọi `xpView_` khi `nvOn_()` để trang kết quả luôn có tiến độ. |
+
+## Kết luận
+**ĐẠT có điều kiện.** Không có lỗi bảo mật, lộ dữ liệu hay làm hỏng nộp bài. Luật Q1–Q6 làm đúng. Chống cộng hai lần đã làm trong khóa.
+Trước khi gộp nên sửa:
+- N-1: bài nộp trước khi mở trang chủ không tính, em dễ gặp.
+- N-2: cột "Ngày đủ NV" đếm thiếu.
+- N-4: dùng lại ghi chú cũ sau ngày chạm trần.
+
+Ba chỗ này đều nhỏ, mỗi chỗ có kèm test tái hiện. N-3: ít nhất không để trang chủ chờ khóa lâu (`tryLock` ngắn hoặc tạo nhiệm vụ qua `xpMe` riêng), rồi đo trên Sheet thật ở đợt A. G-1 → G-8 tùy người làm; nếu giữ nguyên thì ghi lý do.
+
+## Đã sửa sau soát (người làm, 10/12/2026 — Code.gs 1.12.1)
+| Điểm | Cách sửa | Kiểm thử |
+|---|---|---|
+| N-1 | Nộp đề: chọn nhiệm vụ hôm nay **trước** khi ghi bài (`apiSubmitExam_` gọi `nvEnsureSafe_`), nên đề vừa nộp vẫn là "đề chưa làm". Luyện tập và ghi chú gọi `nvEnsureSafe_` trước `xpAward_`. Lỗi ở bước này không ảnh hưởng nộp bài. | `Soát N-1` (pha11.test). 4 kiểm thử cũ dựng dữ liệu bằng luyện tập nên thêm `resetNv` để chọn lại theo dữ liệu đã dựng; `pha10.test` tắt `CHO_NHIEM_VU` để kiểm riêng XP gốc. |
+| N-2 | `nvDuTuan_` đếm cả ngày `nv.ngay` cũ trong tuần (chưa chuyển vào lịch) nếu đã xong đủ. | `Soát N-2` |
+| N-3 | Trang chủ chờ khóa tối đa 5 giây (`withLock_(fn, ms)`); hết giờ thì lần này không có dòng nhiệm vụ, lần sau tạo. Đo trên Sheet thật ở đợt A (cùng N-2 của Pha 10). | `Soát N-3` |
+| N-4 | `opts.after` nhận mọi sự kiện đã đếm (`passed`), kể cả 0 XP vì chạm trần → câu Sổ tay vẫn được đánh dấu. | `Soát N-4` |
+| G-2 | `nvParse_` bỏ phần sai cấu trúc; `adminXpLop` bọc phần nhiệm vụ của từng em bằng `try`. | `Soát G-2` |
+| G-6 | Ghi khóa `ld_nv_all_<ngày>` thì xóa khóa ngày cũ. | e2e Pha 11 |
+| G-7 | Nút đi làm trong dòng trang chủ có vùng chạm cao hơn (padding 7 px, lề âm để ô không cao thêm); nút "Bắt đầu làm bài" vẫn 833 px. | e2e Pha 11 |
+| G-8 | `esc` cho lớp `nv-lbl`. Các lệch đặc tả (a)(b)(c) ghi vào báo cáo pha. | — |
+
+Chưa sửa, đưa vào báo cáo cho giáo viên / khách hàng: G-1 (nút Đổi khi nhóm chỉ còn đề thi khác), G-3 (một bài xong nhiều nhiệm vụ — đúng đặc tả), G-4 (đề luyện thứ 6 không tính nhiệm vụ), G-5 (chữ "đã nhận 275 XP" khi vượt trần nhờ nhiệm vụ), phần bàn phím của G-7, phần múi giờ của G-6.
+
+Kết quả chạy lại: pha11.test 23/23, pha10.test 25/25, pha6 10/10, pha6-kiem-thu 106/106, cache 17, backend 13, pha5 11/0; e2e Pha 11, Pha 10, e2e.js đạt; scan-secrets sạch.

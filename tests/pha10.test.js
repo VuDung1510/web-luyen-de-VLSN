@@ -40,6 +40,7 @@ function world(opts = {}) {
   w.tTok = ok(g.call('loginAdminPassword', { password: pwOf(g) })).token;
   w.sTok = ok(g.call('loginPin', { studentId: 'HS0001', pin: '0101' })).token;
   w.set = (o) => ok(g.call('adminSaveSettings', { token: w.tTok, settings: o }));
+  w.set({ CHO_NHIEM_VU: 'KHONG' }); // Pha 11 có kiểm thử riêng (tests/pha11.test.js); ở đây chỉ kiểm XP gốc của Pha 10
   if (opts.on !== false) w.set({ CHO_THANH_TICH: 'CO' });
   w.call = (a, b, tok) => g.call(a, Object.assign({ token: tok || w.sTok }, b || {}));
   const tn = (i, dap) => ({ loai: 'TN', phan: 1, noiDung: 'Câu thử ' + i, A: 'pa-A' + i, B: 'pa-B' + i, C: 'pa-C' + i, D: 'pa-D' + i, dapAn: dap });

@@ -1828,7 +1828,7 @@
     const goi = t.goi || {};
     const data = `data-nvgo="${esc(t.ma)}"${goi.examId ? ` data-exam="${esc(goi.examId)}"` : ''}${goi.bai ? ` data-bai="${esc(goi.bai)}"` : ''}${goi.loi ? ` data-loi="${esc(goi.loi)}"` : ''}`;
     return `<li class="nv-it${t.xong ? ' xong' : ''}" data-nvma="${esc(t.ma)}"><span class="nv-ck" aria-hidden="true">${t.xong ? '✓' : ''}</span>
-      <span class="nv-tx">${esc(t.chu)}${opt.lbl ? `<span class="nv-lbl ${t.nh.toLowerCase()}">${NV_NHOM_TEN[t.nh] || ''}</span>` : ''}<small>${esc(g[0])}</small>${opt.why && t.vs ? `<span class="nv-why">Vì sao: ${esc(t.vs)}</span>` : ''}</span>
+      <span class="nv-tx">${esc(t.chu)}${opt.lbl ? `<span class="nv-lbl ${esc(String(t.nh).toLowerCase())}">${NV_NHOM_TEN[t.nh] || ''}</span>` : ''}<small>${esc(g[0])}</small>${opt.why && t.vs ? `<span class="nv-why">Vì sao: ${esc(t.vs)}</span>` : ''}</span>
       ${t.xong ? `<span class="nv-xp">+${xpInt((opt.luat || {}).NV || 10)}</span>`
         : `<span class="nv-so">${t.da}/${t.can}</span>${opt.nogo ? '' : `<button type="button" class="nv-go" ${data}>${esc(g[1])} →</button>`}`}</li>`;
   }
@@ -1864,6 +1864,7 @@
     if (x._nvAll != null) return x._nvAll;
     x._nvAll = !store.get(k, false);
     store.set(k, true);
+    try { Object.keys(localStorage).forEach((y) => { if (/^ld_nv_all_/.test(y) && y !== k) localStorage.removeItem(y); }); } catch (e) { /* soát G-6: dọn khóa ngày cũ */ }
     return x._nvAll;
   }
   function nvResHtml(x) {

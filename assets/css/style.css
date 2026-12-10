@@ -771,7 +771,7 @@ textarea.todo { background: #fff3b0; border-color: #e0b100; }
 .nv-strip .nv-mini i { width: 12px; height: 5px; }
 .nv-sh b::after { content: '·'; margin-left: 6px; color: var(--muted); font-weight: 400; }
 .nv-st { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nv-strip .nv-go { padding: 2px 0 2px 4px; }
+.nv-strip .nv-go { padding: 7px 0 7px 8px; margin: -5px 0; } /* soát G-7: vùng chạm cao hơn, không làm ô cao thêm */
 .nv-done b { color: var(--primary); flex: 1; }
 .nv-res { margin-top: 10px; border: 1px dashed var(--primary); border-radius: 12px; padding: 8px 12px; background: var(--primary-soft); }
 .nv-res b { font-size: .88rem; }

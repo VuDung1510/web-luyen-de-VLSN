@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.12.0';
+var APP_VERSION = '1.12.1';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -756,6 +756,7 @@ function apiSubmitExam_(req) {
       return it;
     }))
   };
+  nvEnsureSafe_(st, now); // soát Pha 11 N-1: chọn nhiệm vụ hôm nay TRƯỚC khi ghi bài (đề này vẫn là "đề chưa làm")
   withLock_(function () {
     // N-1 (Pha 6): mã bài phải duy nhất — kiểm trong khóa, trùng thì sinh mã khác
     for (var tries = 0; tries < 5 && resultIdTaken_('KetQua', result.id); tries++) result.id = newResultId_(now);
@@ -4693,9 +4694,9 @@ function replaceQuestions_(examId, newRows) {
   afterWrite_('CauHoi');
 }
 
-function withLock_(fn) {
+function withLock_(fn, ms) {
   var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  lock.waitLock(ms || 20000);
   try { return fn(); } finally { lock.releaseLock(); }
 }
 
@@ -5021,7 +5022,8 @@ function xpAward_(st, evs, now, opts) {
       var dirty = logs.length || (nvRes && nvRes.doi) || !row || str_(row.ngay) !== s.ngay || str_(row.tuan) !== s.tuan || str_(row.demNgay) !== JSON.stringify(s.dem);
       if (dirty && (logs.length || (evs || []).length || (nvRes && nvRes.doi))) xpSave_(st.id, row, s, now);
       if (logs.length) appendRows_('NhatKyXP', logs);
-      if (got.length && opts.after) opts.after(got);
+      // soát Pha 11 N-4: đánh dấu Sổ tay cả khi chạm trần (0 XP) — câu đã đếm không được đếm lại hôm sau
+      if (passed.length && opts.after) opts.after(passed);
       if (cache && (evs || []).length) cache.put(onceKey, '1', 21600);
       return {
         cong: order.map(function (k) { return cong[k]; }), tong: s.xp, truoc: truoc, sau: s.xp, homNay: s.xpNgay,
@@ -5105,6 +5107,7 @@ function xpForPractice_(st, p, graded, result, out, now) {
       kp.push({ ma: 'KHAC_PHUC', nguon: x.key, mau: x.sau });
     });
   }
+  nvEnsureSafe_(st, now);
   var res = xpAward_(st, evs.concat(kp), now, {
     once: 'p_' + p.pid,
     filter: function (list) {
@@ -5159,6 +5162,7 @@ function xpForNotes_(st, keys) {
       evs.push({ ma: 'GHI_CHU', nguon: k });
     });
     if (!evs.length) return null;
+    nvEnsureSafe_(st, Date.now());
     return xpAward_(st, evs, Date.now(), {
       filter: function (list) {
         var fresh = xpNbFresh_(st);
@@ -5205,7 +5209,16 @@ function nvOn_() {
 function nvParse_(v) {
   var o = parseJson_(v, null);
   if (!o || typeof o !== 'object' || !Array.isArray(o.ds)) return null;
-  if (!o.lich || typeof o.lich !== 'object') o.lich = {};
+  // soát Pha 11 G-2: ô sửa tay sai cấu trúc → bỏ phần hỏng, không làm lỗi trang chủ / bảng lớp
+  o.ds = o.ds.filter(function (t) { return t && typeof t === 'object' && typeof t.ma === 'string'; });
+  o.ds.forEach(function (t) { if (!Array.isArray(t.k)) t.k = []; t.da = num_(t.da) || 0; t.can = Math.max(1, num_(t.can) || 1); });
+  var lich = {};
+  if (o.lich && typeof o.lich === 'object' && !Array.isArray(o.lich)) Object.keys(o.lich).forEach(function (d) {
+    var x = o.lich[d];
+    if (Array.isArray(x) && x.length === 2) lich[d] = [num_(x[0]) || 0, num_(x[1]) || 0];
+  });
+  o.lich = lich;
+  if (!o.alt || typeof o.alt !== 'object') o.alt = {};
   return o;
 }
 function nvXong_(nv) { return nv.ds.filter(function (t) { return t.xong; }).length; }
@@ -5295,7 +5308,13 @@ function nvTask_(t, nh) {
 }
 
 /** Nhiệm vụ hôm nay của em: tạo một lần mỗi ngày (chọn ngoài khóa, ghi trong khóa, kiểm lại ngày). */
-function nvEnsure_(st, now) {
+/** Soát Pha 11 N-1: nộp bài / ghi chú trước khi mở trang chủ trong ngày vẫn được đếm cho nhiệm vụ hôm nay. Lỗi không làm hỏng việc chính. */
+function nvEnsureSafe_(st, now, ms) {
+  if (!nvOn_()) return null;
+  try { return nvEnsure_(st, now, ms); } catch (e) { try { console.error('nvEnsure_: ' + (e && e.message || e)); } catch (x) { /* bỏ qua */ } return null; }
+}
+/** ms: thời gian chờ khóa tối đa (trang chủ chờ ngắn — soát Pha 11 N-3; hết giờ thì lần sau tạo). */
+function nvEnsure_(st, now, ms) {
   var day = dayOf_(now);
   var s0 = xpState_(xpRowOf_(st.id), now);
   if (s0.nv && s0.nv.ngay === day) return s0.nv;
@@ -5311,7 +5330,7 @@ function nvEnsure_(st, now) {
     s.nv = { ngay: day, ds: pick.ds, alt: pick.alt, doi: 0, du: 0, lich: lich };
     xpSave_(st.id, row, s, now);
     return s.nv;
-  });
+  }, ms);
 }
 
 /** Sự kiện XP (đã qua giới hạn loại) → nhiệm vụ nào được đếm. */
@@ -5353,6 +5372,8 @@ function nvDuTuan_(nv, now) {
   var wk = xpWeek_(now), day = dayOf_(now), n = 0;
   Object.keys(nv.lich || {}).forEach(function (d) { var v = nv.lich[d]; if (d >= wk && d < day && v[1] && v[0] >= v[1]) n++; });
   if (nv.ngay === day && nv.du) n++;
+  // soát Pha 11 N-2: ngày cũ chưa kịp chuyển vào lịch (em chưa mở web hôm nay) vẫn được đếm
+  else if (nv.ngay && nv.ngay < day && nv.ngay >= wk && !(nv.lich || {})[nv.ngay] && nv.ds && nv.ds.length && nvXong_(nv) >= nv.ds.length) n++;
   return n;
 }
 function nvShort_(ds) {
@@ -5444,9 +5465,8 @@ function xpSummary_(st) {
   if (!thanhTichOn_()) return { bat: false };
   var now = Date.now();
   var nv = null;
-  if (nvOn_()) { // Pha 11: tạo nhiệm vụ hôm nay (một lần mỗi ngày); lỗi ở đây không làm hỏng trang chủ
-    try { nv = nvEnsure_(st, now); } catch (e) { nv = null; try { console.error('nvEnsure_: ' + (e && e.message || e)); } catch (x) { /* bỏ qua */ } }
-  }
+  // Pha 11: tạo nhiệm vụ hôm nay (một lần mỗi ngày); chờ khóa tối đa 5 giây, lỗi không làm hỏng trang chủ
+  nv = nvEnsureSafe_(st, now, 5000);
   var s = xpState_(xpRowOf_(st.id), now);
   var h = s.nhanVat || 'tinhTu';
   var out = {
@@ -5490,9 +5510,13 @@ function apiAdminXpLop_(req) {
   try { dongThoai = readTable_('LoiThoai').filter(function (r) { return str_(r.cau); }).length; } catch (e) { dongThoai = 0; }
   var list = activeStudents_().filter(function (s) { return !lop || str_(s.lop) === lop; }).map(function (s) {
     var x = xpState_(by[s.id], now);
-    var nvHom = x.nv && x.nv.ngay === dayOf_(now) && x.nv.ds.length ? [nvXong_(x.nv), x.nv.ds.length] : null; // Pha 11
+    var nvHom = null, nvTuan = 0;
+    try { // Pha 11 (soát G-2: một em hỏng không làm lỗi cả lớp)
+      nvHom = x.nv && x.nv.ngay === dayOf_(now) && x.nv.ds.length ? [nvXong_(x.nv), x.nv.ds.length] : null;
+      nvTuan = nvDuTuan_(x.nv, now);
+    } catch (e) { nvHom = null; nvTuan = 0; }
     return { id: s.id, hoTen: s.hoTen, lop: s.lop, nhanVat: x.nhanVat, xp: x.xp, cap: xpLevel_(x.xp), xpTuan: x.xpTuan, xpTuanTruoc: x.xpTuanTruoc,
-      nvHomNay: nvHom, nvTuan: nvDuTuan_(x.nv, now) };
+      nvHomNay: nvHom, nvTuan: nvTuan };
   }).sort(function (a, b) { return (b.xpTuan - a.xpTuan) || (b.xp - a.xp) || String(a.hoTen).localeCompare(String(b.hoTen)); });
   return { lop: lop, bat: thanhTichOn_(), nhiemVu: nvOn_(), tran: xpTran_(), soCauThoai: dongThoai, hocSinh: list };
 }

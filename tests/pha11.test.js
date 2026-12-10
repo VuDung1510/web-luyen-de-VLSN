@@ -118,6 +118,8 @@ const congOf = (xp) => Object.fromEntries((xp.cong || []).map((c) => [c.ma, c.xp
 /** Nhiệm vụ hôm nay (xpMe). */
 const clearCache = (g) => Object.keys(g._cache).forEach((k) => delete g._cache[k]);
 const nvOf = (w) => ok(w.call('xpMe')).nv;
+/** Soát N-1: luyện tập / nộp bài ở bước chuẩn bị đã chốt nhiệm vụ hôm nay → bỏ đi để chọn lại theo dữ liệu đã dựng. */
+const resetNv = (w) => { const g = w.g, now = g.Date.now(), row = g.xpRowOf_('HS0001', true), s = g.xpState_(row, now); if (s.nv) { s.nv.ngay = '2000-01-01'; s.nv.lich = {}; g.xpSave_('HS0001', row, s, now); } clearCache(g); };
 const mas = (nv) => nv.ds.map((x) => x.ma);
 const taskOf = (nv, ma) => nv.ds.find((x) => x.ma === ma);
 /** n câu sai trong Sổ tay (luyện tự tạo sai hết; mỗi bài luyện 5 câu). */
@@ -150,6 +152,7 @@ t('TC-11.1 có đề thi mở chưa làm, Sổ tay câu đỏ + chưa phân lo�
   wrongs(w); wrongs(w);
   const e1 = ok(w.g.call('adminSaveExam', { token: w.tTok, exam: { tieuDe: 'Đề xa', trangThai: 'MO', thoiGian: 30, ketThuc: '31/12/2030 21:00:00' }, questions: w.qs })).id;
   const e2 = ok(w.g.call('adminSaveExam', { token: w.tTok, exam: { tieuDe: 'Đề gần', trangThai: 'MO', thoiGian: 30, ketThuc: '31/12/2029 21:00:00' }, questions: w.qs })).id;
+  resetNv(w);
   const nv = nvOf(w);
   assert.deepStrictEqual(mas(nv), ['DE_THI', 'SUA_CAU', 'GHI_CHU']);
   assert.strictEqual(taskOf(nv, 'DE_THI').goi.examId, e2, 'hạn gần nhất');
@@ -185,6 +188,7 @@ t('TC-11.3 có lỗi lặp lại, ít hơn 3 câu chưa phân loại → ON_LOI 
   wrongs(w); wrongs(w); // 10 câu đỏ ở 2 bài → loại lỗi gắn ≥ 3 câu ở ≥ 2 bài là "lặp lại"
   const keys = ok(w.call('notebook')).items.map((x) => x.key);
   ok(w.call('notebookTag', { items: keys.slice(0, 8).map((k) => ({ key: k, ma: 'TINH_TOAN' })) }));
+  resetNv(w);
   const nv = nvOf(w);
   const c = nv.ds.find((x) => x.nh === 'C');
   assert.strictEqual(c.ma, 'ON_LOI');
@@ -331,6 +335,7 @@ t('TC-11.12 nvDoi: đổi việc cùng nhóm chưa bắt đầu → được; l�
   const w = withBank(world());
   wrongs(w);
   w.makeExam();
+  resetNv(w);
   const nv = nvOf(w);
   assert.strictEqual(nv.ds[0].ma, 'DE_THI');
   assert.strictEqual(nv.ds[0].coDoi, 1);
@@ -381,7 +386,7 @@ t('TC-11.14 lỗi phần nhiệm vụ (JSON hỏng, chọn nhiệm vụ ném l�
   assert.strictEqual(ok(w.call('bootstrap')).xp.bat, true);
   g.nvCands_ = real;
   const r1 = w.exam(eid);
-  assert.deepStrictEqual(congOf(r1.xp), { NOP: 20, DUNG: 8 });
+  assert.strictEqual(congOf(r1.xp).NOP, 20); assert.strictEqual(congOf(r1.xp).DUNG, 8);
   // JSON hỏng trong ô nhiệm vụ
   const sh = g._sheets.ThanhTich._data();
   const col = sh[0].indexOf('Nhiệm vụ (JSON)');
@@ -433,6 +438,77 @@ t('TC-11.17 chọn nhiệm vụ không ngẫu nhiên: cùng dữ liệu gọi nv
   const st = w.g.findStudent_('HS0001');
   const now = w.g.Date.now();
   assert.deepStrictEqual(J(w.g.nvPick_(st, now)), J(w.g.nvPick_(st, now)));
+});
+
+// ---------- soát code Pha 11 ----------
+t('Soát N-1: nộp đề / đề nhanh / ghi chú khi chưa mở trang chủ trong ngày → vẫn đếm nhiệm vụ hôm nay', () => {
+  const w = world();
+  const eid = w.makeExam();
+  const r = w.exam(eid); // chưa gọi xpMe lần nào
+  assert.ok(r.xp && r.xp.nv, 'có nv');
+  assert.deepStrictEqual(r.xp.nv.moiXong, ['DE_THI']);
+  const w2 = withBank(world());
+  wrongs(w2);
+  const bai = nvOf(w2).ds[0].goi.bai;
+  nextDay(w2); // qua ngày, chưa mở trang chủ
+  const q = quick(w2, bai);
+  assert.ok(q.xp.nv && q.xp.nv.moiXong.length >= 1, JSON.stringify(q.xp.nv));
+});
+
+t('Soát N-2: xong đủ hôm qua, hôm nay chưa mở web → "Ngày đủ NV" (adminXpLop.nvTuan) vẫn đếm hôm qua', () => {
+  const w = world();
+  const eid = w.makeExam();
+  nvOf(w);
+  w.exam(eid);
+  const wk = w.g.xpWeek_(w.g.Date.now());
+  nextDay(w);
+  const me = () => ok(w.g.call('adminXpLop', { token: w.tTok, lop: '12A1' })).hocSinh.find((x) => x.id === 'HS0001');
+  if (w.g.xpWeek_(w.g.Date.now()) === wk) assert.strictEqual(me().nvTuan, 1);
+  else assert.strictEqual(me().nvTuan, 0, 'sang tuần mới');
+});
+
+t('Soát N-3: trang chủ chờ khóa ngắn (5 giây); khóa bận → trang chủ vẫn trả về, lần sau tạo nhiệm vụ', () => {
+  const w = world();
+  w.makeExam();
+  const L = w.g.LockService;
+  const orig = L.getScriptLock;
+  let waited = null;
+  L.getScriptLock = () => ({ waitLock: (ms) => { waited = ms; throw new Error('Lock timeout'); }, releaseLock: () => {} });
+  const me = ok(w.call('xpMe'));
+  L.getScriptLock = orig;
+  assert.strictEqual(waited, 5000);
+  assert.ok(me.bat && !me.nv, 'không có nv lần này');
+  assert.ok(nvOf(w).ds.length >= 1, 'lần sau có');
+});
+
+t('Soát N-4: ghi chú khi đã chạm trần (0 XP) vẫn đánh dấu "đã thưởng" → hôm sau sửa ghi chú không đếm nhiệm vụ lại', () => {
+  const w = withBank(world());
+  wrongs(w);
+  const g = w.g;
+  const key = ok(w.call('notebook')).items[0].key;
+  const now = g.Date.now();
+  const row = g.xpRowOf_('HS0001', true); const s = g.xpState_(row, now); s.xpNgay = 250; s.xp = 250; g.xpSave_('HS0001', row, s, now);
+  ok(w.call('notebookTag', { items: [{ key, ma: 'DOC_DE' }] }));
+  ok(w.call('notebookNote', { key, text: 'Đọc sót chữ không trong đề' }));
+  nextDay(w);
+  const before = taskOf(nvOf(w), 'GHI_CHU');
+  ok(w.call('notebookNote', { key, text: 'Đọc sót chữ không, lần sau gạch chân' }));
+  const after = taskOf(nvOf(w), 'GHI_CHU');
+  assert.strictEqual(after ? after.da : 0, before ? before.da : 0);
+});
+
+t('Soát G-2: ô JSON đúng cú pháp nhưng sai cấu trúc → xpMe và bảng lớp vẫn chạy', () => {
+  const w = world();
+  w.makeExam();
+  nvOf(w);
+  const g = w.g;
+  const sh = g._sheets.ThanhTich._data();
+  const col = sh[0].indexOf('Nhiệm vụ (JSON)');
+  g._sheets.ThanhTich.getRange(2, col + 1).setValues([[JSON.stringify({ ngay: '2000-01-01', ds: [null, { x: 1 }], lich: { '2026-12-09': null, '2026-12-08': 'abc' } })]]);
+  clearCache(g);
+  assert.ok(ok(w.call('xpMe')).bat);
+  const a = ok(g.call('adminXpLop', { token: w.tTok, lop: '12A1' }));
+  assert.ok(a.hocSinh.some((x) => x.id === 'HS0001'));
 });
 
 console.log(`\n${passed} kiểm thử đạt.`);
