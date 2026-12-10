@@ -5,6 +5,7 @@
 // File mẫu tự sinh trong bộ nhớ (tests/fixtures/pha3-kt-make.js), đưa vào trang bằng setInputFiles.
 // Đếm adminUploadImage qua /__stats của dev-server. Mạng CDN bị chặn → route jszip/xlsx/katex/chart sang LIBS_DIR.
 const { chromium } = require('playwright');
+const { navClick } = require('./nav-helper');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -211,7 +212,7 @@ async function runMode(browser, compat) {
     // ---- TC-3.12: thư viện chỉ tải khi mở tab ----
     await adminLogin(ad, B, srv.pw);
     const htmlHasLib = /jszip|xlsx\.full/.test(await (await fetch(B + '/admin.html')).text());
-    for (const nav of ['exams', 'students', 'results', 'settings']) { await ad.click(`a[data-nav="${nav}"]`).catch(() => {}); await ad.waitForTimeout(LAT + 300); }
+    for (const nav of ['exams', 'students', 'results', 'settings']) { await navClick(ad, `a[data-nav="${nav}"]`).catch(() => {}); await ad.waitForTimeout(LAT + 300); }
     await newEditor(ad, B);
     await ad.click('#btnImport'); await ad.waitForSelector('#impTabs'); await ad.waitForTimeout(500);
     const before = libReq.length;

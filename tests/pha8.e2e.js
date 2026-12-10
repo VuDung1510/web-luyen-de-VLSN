@@ -4,6 +4,7 @@
 //   Máy chủ cũ:   SERVER_COMPAT=1.0.0 cho cả dev-server và lệnh này → không có tab Soát câu, không có ô "Tìm cả câu bị loại".
 // Chụp ở 1280×800 và 390×844; ảnh mặc định vào tests/screenshots/pha8.
 const { chromium } = require('playwright');
+const { navClick } = require('./nav-helper');
 const path = require('path');
 const fs = require('fs');
 
@@ -46,7 +47,7 @@ async function loginAdmin(p) {
   await p.goto(BASE + '/admin.html');
   await p.fill('#pw', process.env.ADMIN_PW);
   await p.click('#btnLogin');
-  await p.waitForSelector('#nav:not(.hidden)');
+  await p.waitForSelector('#nav:not(.hidden)', { state: 'attached' });
   await p.waitForTimeout(400);
 }
 async function loginStudent(p) {
@@ -76,7 +77,7 @@ const cards = (p) => p.$$eval('#rvBody .rv-card', (els) => els.length);
     await ad.waitForTimeout(600);
     check(!(await ad.isVisible('#bkCaLoi')), 'máy chủ 1.0.0: không có ô "Tìm cả câu bị loại"');
     for (const nav of ['home', 'exams', 'students', 'results', 'settings']) {
-      await ad.click(`[data-nav="${nav}"]`);
+      await navClick(ad, `[data-nav="${nav}"]`);
       await ad.waitForTimeout(300);
     }
     const st = await newPage(browser, errors, { width: 390, height: 844 });
@@ -126,7 +127,7 @@ const cards = (p) => p.$$eval('#rvBody .rv-card', (els) => els.length);
   const ad = await newPage(browser, errors, { width: 1280, height: 800 });
   await loginAdmin(ad);
   check(await ad.isVisible('#navReview'), 'menu có mục Soát câu');
-  await ad.click('#navReview');
+  await navClick(ad, '#navReview');
   await ad.waitForSelector('#rvBody .rv-card, #rvEmpty');
   const nLoai = await cards(ad);
   check(nLoai >= 5, `nhóm "Bị loại khỏi ngân hàng" có ${nLoai} câu`);
@@ -178,7 +179,7 @@ const cards = (p) => p.$$eval('#rvBody .rv-card', (els) => els.length);
   check(/Soát câu \(\d+\)/.test(await ad.textContent('#navReview')), 'menu hiện số câu cần soát');
 
   // Ngân hàng: Tìm cả câu bị loại
-  await ad.click('[data-nav="bank"]');
+  await navClick(ad, '[data-nav="bank"]');
   await ad.waitForSelector('#bkCaLoi');
   await ad.check('#bkCaLoi');
   await ad.waitForSelector('.bank-bad', { timeout: 15000 });
@@ -188,7 +189,7 @@ const cards = (p) => p.$$eval('#rvBody .rv-card', (els) => els.length);
   check(!!(await bad.$('a[href*="docs.google.com/spreadsheets"]')), 'câu bị loại có liên kết "Mở trong Sheet kho"');
 
   // Vòng 2 (K-2): trang Cài đặt có 2 khóa mới
-  await ad.click('[data-nav="settings"]');
+  await navClick(ad, '[data-nav="settings"]');
   await ad.waitForSelector('#btnSaveSet');
   check(await ad.$('select[data-k="CHO_BAO_LOI"]') && await ad.$('input[data-k="TU_KHOA_CAN_SOAT"]'), 'Cài đặt có "Báo lỗi câu này" (Bật/Tắt) và cụm chữ cần soát');
   // Vòng 2 (G-1): vào lại trang quản trị (Tổng quan) → nhãn có số ngay
