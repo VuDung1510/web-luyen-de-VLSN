@@ -21,7 +21,8 @@
     practiceMeta: 'practice', practiceStart: 'practice', adminPracticeSync: 'practice', adminPracticeList: 'practice', adminPracticeToggle: 'practice',
     notebook: 'notebook', notebookItem: 'notebook',
     adminReviewList: 'review', adminReviewMark: 'review', reportQuestion: 'reportQ',
-    xpMe: 'xp', xpChon: 'xp', adminXpLop: 'xp', nvDoi: 'nhiemVu'
+    xpMe: 'xp', xpChon: 'xp', adminXpLop: 'xp', nvDoi: 'nhiemVu',
+    nhacDaXem: 'chuoi', adminCanNhac: 'chuoi', adminNhac: 'chuoi', adminHocSinhChuoi: 'chuoi'
   };
   function savePub(p) { store.set(PUB_KEY, p); store.set(PUB_TIME_KEY, Date.now()); }
   function pubFresh() { return !!store.get(PUB_KEY, null) && Date.now() - (+store.get(PUB_TIME_KEY, 0) || 0) < PUB_MAX_AGE; }

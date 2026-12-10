@@ -5047,7 +5047,7 @@ function xpAward_(st, evs, now, opts) {
       if (opts.hoc) {
         try { chRes = chuoiHoc_(s, now); } catch (eCh) { chRes = null; try { console.error('chuoiHoc_: ' + (eCh && eCh.message || eCh)); } catch (x) { /* bỏ qua */ } }
       }
-      chuoiMoc_();
+      try { chuoiMoc_(); } catch (eMoc) { /* soát N-2: Properties lỗi không làm mất XP của bài */ }
       var dirty = (chRes && chRes.moi) || logs.length || (nvRes && nvRes.doi) || !row || str_(row.ngay) !== s.ngay || str_(row.tuan) !== s.tuan || str_(row.demNgay) !== JSON.stringify(s.dem);
       if (dirty && (logs.length || (evs || []).length || (nvRes && nvRes.doi) || (chRes && chRes.moi))) xpSave_(st.id, row, s, now);
       if (logs.length) appendRows_('NhatKyXP', logs);
@@ -5141,7 +5141,7 @@ function xpForPractice_(st, p, graded, result, out, now) {
   nvEnsureSafe_(st, now);
   var res = xpAward_(st, evs.concat(kp), now, {
     once: 'p_' + p.pid,
-    hoc: !lyDo, // Pha 12: bài luyện nghiêm túc (kể cả hết lượt XP / chạm trần) là ngày học
+    hoc: xpSerious_(graded.items, result.thoiGianGiay, p.dur) === '', // Pha 12 (soát N-1): như đề thi — ≥ nửa số câu, ≥ 1/3 thời gian; kể cả đúng < 1/3, hết lượt XP, chạm trần
     filter: function (list) {
       var fresh = xpNbFresh_(st);
       return list.filter(function (e) {
@@ -5605,6 +5605,13 @@ var NHAC_MAX_EM = 60;        // số em tối đa mỗi lần gửi lời nhắc
 var NHAC_MAX_CHU = 300;      // độ dài tối đa một lời nhắc
 var NHAC_HAN_NGAY = 7;       // lời nhắc web hiện tối đa 7 ngày
 
+/** "yyyy-MM-dd" hoặc "dd/MM/yyyy" (Sheets tự đổi ô sang ngày khi cột chưa định dạng văn bản — soát G-7) → "yyyy-MM-dd" hoặc ''. */
+function chuoiNgay_(v) {
+  var t = str_(v);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  var m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
+}
 /** Đọc phần chuỗi của một hàng ThanhTich (hàng cũ thiếu cột → rỗng; JSON hỏng → dựng lại từ đầu). */
 function chuoiParse_(row) {
   row = row || {};
@@ -5614,10 +5621,8 @@ function chuoiParse_(row) {
   var mat = parseJson_(row.chuoiMat, null);
   if (!mat || typeof mat !== 'object' || !(num_(mat.so) > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(str_(mat.ngay))) mat = null;
   else mat = { so: Math.round(num_(mat.so)), ngay: str_(mat.ngay) };
-  var ngayHoc = str_(row.ngayHoc);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(ngayHoc)) ngayHoc = '';
-  var tuan = str_(row.tuanThe);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(tuan)) tuan = '';
+  var ngayHoc = chuoiNgay_(row.ngayHoc);
+  var tuan = chuoiNgay_(row.tuanThe);
   var so = Math.max(0, Math.round(num_(row.chuoi) || 0));
   if (!ngayHoc) so = 0;
   return {
@@ -5641,7 +5646,7 @@ function chuoiNghiParse_(v) {
     if (!t) return;
     var ab = t.split(/\s*[-–]\s*/);
     var a = day(ab[0]), b = ab.length === 2 ? day(ab[1]) : ab.length === 1 ? a : '';
-    if (!a || !b || b < a || nvDaysBetween_(a, b) > 62) { sai.push(t); return; }
+    if (!a || !b || b < a || nvDaysBetween_(a, b) > 200) { sai.push(t); return; }
     for (var d = a; d <= b; d = nvAddDays_(d, 1)) set[d] = 1;
   });
   return { set: set, sai: sai };
@@ -5677,7 +5682,7 @@ function chuoiPhat_(c, now) {
 }
 
 /** Trạng thái hiện thời, KHÔNG ghi: { so, homNay, trangThai, theCon, lo, ao:[ngày dùng thẻ], khep } */
-function chuoiState_(c0, now) {
+function chuoiState_(c0, now, mai) {
   var c = JSON.parse(JSON.stringify(c0 || chuoiParse_(null)));
   chuoiPhat_(c, now);
   var today = dayOf_(now), nghi = chuoiNghi_();
@@ -5690,12 +5695,13 @@ function chuoiState_(c0, now) {
   if (can > c.the) {
     r.trangThai = 'khep'; r.so = 0; r.theCon = c.the;
     r.khep = { so: c.so, ngay: lo[CHUOI_LO + c.the] };
-    r.ao = lo.slice(CHUOI_LO, CHUOI_LO + c.the);
+    r.ao = []; // soát G-2: chuỗi khép thì không dùng thẻ nào
     return r;
   }
   r.theCon = c.the - can;
   r.ao = lo.slice(CHUOI_LO);
-  if (lo.length === CHUOI_LO + c.the) r.trangThai = 'cuoi'; // hôm nay không học thì mai chuỗi khép
+  // hôm nay không học thì mai chuỗi khép? (soát G-3: tính cả thẻ mới thứ Hai và ngày nghỉ chung hôm nay)
+  if (!mai && chuoiState_(c0, now + 86400000, true).trangThai === 'khep') r.trangThai = 'cuoi';
   return r;
 }
 
@@ -5853,10 +5859,10 @@ function canNhacList_(lop, now) {
     var cuoi = stt.c.ngayHoc || baiOf(s.id);
     if (!cuoi) ly.push({ ma: 'VANG', so: null });
     else if (cuoi < today) {
-      var n = chuoiLo_(cuoi, nvAddDays_(today, 1), nghi);
+      var n = chuoiLo_(cuoi, today, nghi); // soát G-5: đếm ngày đã qua (tới hôm qua), như số ngày lỡ của chuỗi
       if (n >= cd.sauNgay) ly.push({ ma: 'VANG', so: n });
     }
-    var khep = stt.khep || stt.c.mat;
+    var khep = stt.khep; // soát G-4: em đã quay lại học (chuoiMat chỉ ghi khi học lại) thì không nhắc vì chuỗi khép
     if (khep && khep.ngay && nvDaysBetween_(khep.ngay, today) <= 7 && khep.so >= cd.matChuoi) ly.push({ ma: 'KHEP', so: khep.so });
     if (xetXp && x.xpTuanTruoc < cd.xpTuan) ly.push({ ma: 'XP_THAP', so: x.xpTuanTruoc });
     var g = gan[s.id] || null;
@@ -5925,7 +5931,7 @@ function apiAdminNhac_(req) {
       if (!s) { boQua.push({ id: id, lyDo: 'Không tìm thấy học sinh' }); return; }
       if (daNhac[id]) { boQua.push({ id: id, lyDo: 'Đã nhắc trên web hôm nay' }); return; }
       var nd = mau.split('{ten}').join(nhacTen_(s.hoTen)).slice(0, NHAC_MAX_CHU);
-      var mid = 'N' + now.toString(36) + i.toString(36) + Math.floor(Math.random() * 1296).toString(36);
+      var mid = 'N' + now.toString(36) + '-' + i.toString(36) + '-' + Math.floor(Math.random() * 46656).toString(36);
       rows.push({ id: mid, luc: fmtDateTime_(new Date(now)), studentId: id, lyDo: codes[id] || '', noiDung: nd, kenh: kenh, daXem: '' });
       ds.push({ id: id, hoTen: s.hoTen, noiDung: nd });
     });

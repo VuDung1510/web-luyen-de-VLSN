@@ -1,6 +1,6 @@
 // Pha 12 — Chuỗi ngày + Cần nhắc: kiểm thử giao diện TC-12.20 … TC-12.27 (docs/spec/pha-12-chuoi-ngay.md).
 // Cần dev-server MỚI (chưa ai làm bài) đang chạy:  PORT=8799 node tests/dev-server.js
-//   PORT=8799 ADMIN_PW=<mật khẩu dev-server in ra> node tests/pha12.e2e.js [thư mục ảnh]
+//   PORT=8799 HS_MAU=20 ADMIN_PW=<mật khẩu dev-server in ra> node tests/pha12.e2e.js [thư mục ảnh]   (cần HS_MAU: TC-12.24 chọn 2 em — soát G-11)
 // SERVER_COMPAT=1.8.0 (dev-server cũng chạy SERVER_COMPAT=1.8.0): chỉ kiểm TC-12.26 (máy chủ cũ → không có gì mới).
 const { chromium } = require('playwright');
 const path = require('path');

@@ -1959,6 +1959,7 @@
     if (b.dataset.stx === 'khep') store.set(stKhepKey, b.dataset.ngay);
     else api('nhacDaXem', { id: b.dataset.id }).catch(() => { /* lỗi mạng: lần sau lời nhắc hiện lại, không sao */ });
     if (note) note.remove();
+    const f = document.querySelector('#gmHome .gm-link'); if (f) f.focus(); // soát G-9: không mất chỗ focus
     App.cacheDel('home'); homeInflight = null;
   });
   /** Dòng chuỗi ở ô XP trang kết quả — chỉ bài nghiêm túc đầu tiên trong ngày. */

@@ -36,7 +36,7 @@ function world(opts = {}) {
   const w = { g };
   w.tTok = ok(g.call('loginAdminPassword', { password: pwOf(g) })).token;
   w.sTok = ok(g.call('loginPin', { studentId: 'HS0001', pin: '0101' })).token;
-  w.set = (o) => ok(g.call('adminSaveSettings', { token: w.tTok, settings: o }));
+  w.set = (o) => { w.tTok = ok(g.call('loginAdminPassword', { password: pwOf(g) })).token; return ok(g.call('adminSaveSettings', { token: w.tTok, settings: o })); }; // đăng nhập lại: phiên hết hạn khi tua ngày
   w.set({ CHO_THANH_TICH: opts.on === false ? 'KHONG' : 'CO', CHO_NHIEM_VU: opts.nv ? 'CO' : 'KHONG' });
   ok(g.call('adminDeleteExam', { token: w.tTok, examId: 'DEMAU' }));
   w.call = (a, b, tok) => g.call(a, Object.assign({ token: tok || w.sTok }, b || {}));
@@ -240,7 +240,7 @@ t('TC-12.9 không nghiêm túc → không tính; lượt 3 cùng đề → tính
   assert.strictEqual(out.chuoi.so, 3);
 });
 
-t('TC-12.9b đề luyện nghiêm túc (kho giả) là ngày học; luyện đúng < 1/3 thì không', () => {
+t('TC-12.9b đề luyện nghiêm túc (kho giả) là ngày học, kể cả đúng < 1/3 (soát N-1)', () => {
   const w = world();
   const g = w.g;
   const k = K.install(g, {});
@@ -256,11 +256,12 @@ t('TC-12.9b đề luyện nghiêm túc (kho giả) là ngày học; luyện đú
     g._tua(4 * 60000);
     return ok(w.call('submitExam', { attemptToken: s.attemptToken, answers: ans }));
   };
+  // soát N-1: bài luyện làm đủ nửa số câu + 1/3 thời gian là ngày học, kể cả đúng < 1/3 (như đề thi)
   const bad = run((m) => (right(m) === 'A' ? 'B' : 'A'));
   assert.strictEqual(bad.xp.lyDo, 'IT_DUNG');
-  assert.strictEqual(bad.xp.chuoi, undefined);
+  assert.strictEqual(bad.xp.chuoi.so, 1);
   const good = run((m) => right(m));
-  assert.strictEqual(good.xp.chuoi.so, 1);
+  assert.strictEqual(good.xp.chuoi, undefined, 'bài thứ hai trong ngày');
 });
 
 t('TC-12.10 chỉ phân loại lỗi / ghi chú (GHI_CHU) → không tính ngày học', () => {
@@ -287,6 +288,7 @@ t('TC-12.11 ranh giới giờ VN: 23:59 và 00:01 là hai ngày học; 06:00 VN 
 
 t('TC-12.12 trạng thái đọc: lỡ 2 ngày, 0 thẻ → cuoi; lỡ 3 ngày, 0 thẻ → khep, so 0, khep.so; chỉ đọc không ghi Sheet', () => {
   const w = world();
+  w.toDow(3); // thứ Tư: mai không phải thứ Hai (thứ Hai có thẻ mới thì không còn là "ngày cuối")
   const g = w.g, wk = g.xpWeek_(w.now()), today = w.today();
   w.setCh('HS0001', { so: 9, max: 12, ngayHoc: add(g, today, -3), the: 0, tuanThe: wk, lich: {} });
   const snap = JSON.stringify(g._sheets.ThanhTich._data());
@@ -371,6 +373,28 @@ t('TC-12.15 hàng ThanhTich cũ (Pha 10, chưa có 7 cột) đọc được; l�
   assert.strictEqual(String(tt['Chuỗi hiện tại']), '1');
 });
 
+t('Soát G-2/G-3/G-7: khép thì lịch không tô thẻ; thứ Hai có thẻ mới / hôm nay nghỉ chung thì không phải "ngày cuối"; ô ngày bị Sheets đổi kiểu vẫn đọc được', () => {
+  const w = world();
+  const g = w.g;
+  w.toDow(0); // Chủ nhật
+  const today = w.today(), wk = g.xpWeek_(w.now());
+  w.setCh('HS0001', { so: 5, max: 5, ngayHoc: add(g, today, -3), the: 0, tuanThe: wk, lich: {} });
+  assert.strictEqual(ok(w.call('xpMe')).chuoi.trangThai, 'chay', 'mai thứ Hai có thẻ mới');
+  w.toDow(3);
+  const t2 = w.today(), wk2 = g.xpWeek_(w.now());
+  w.setCh('HS0001', { so: 5, max: 5, ngayHoc: add(g, t2, -3), the: 0, tuanThe: wk2, lich: {} });
+  assert.strictEqual(ok(w.call('xpMe')).chuoi.trangThai, 'cuoi');
+  w.set({ CHUOI_NGAY_NGHI: vnDate(t2) });
+  assert.strictEqual(ok(w.call('xpMe')).chuoi.trangThai, 'chay', 'hôm nay nghỉ chung');
+  w.set({ CHUOI_NGAY_NGHI: '' });
+  w.setCh('HS0001', { so: 5, max: 5, ngayHoc: add(g, t2, -6), the: 1, tuanThe: wk2, lich: {} });
+  const v = ok(w.call('xpMe')).chuoi;
+  assert.strictEqual(v.trangThai, 'khep');
+  assert.ok(!v.lich.some((x) => x.loai === 't'), 'không tô 🧊 khi chuỗi đã khép');
+  const p = g.chuoiParse_({ chuoi: 3, ngayHoc: '09/12/2026', tuanThe: '07/12/2026 00:00:00' });
+  assert.strictEqual(p.ngayHoc, '2026-12-09'); assert.strictEqual(p.tuanThe, '2026-12-07'); assert.strictEqual(p.so, 3);
+});
+
 t('TC-12.19 cột lichHoc hỏng JSON → nộp bài vẫn thành công, XP vẫn cộng, lịch dựng lại từ đầu', () => {
   const w = world();
   const eid = w.makeExam();
@@ -411,7 +435,7 @@ function lop(w) {
 }
 const setMoc = (w, d) => { w.g.PropertiesService.getScriptProperties().setProperty('THANH_TICH_TU', d); };
 
-t('TC-12.16 adminCanNhac: VANG 6 / VANG 5 (từ KetQua) / chưa làm bài nào; XP_THAP; KHEP 11; em học đều không có; không PIN, email; học sinh gọi → lỗi', () => {
+t('TC-12.16 adminCanNhac: VANG 5 / VANG 4 (từ KetQua) / chưa làm bài nào; XP_THAP; KHEP 11; em học đều không có; không PIN, email; học sinh gọi → lỗi', () => {
   const w = world();
   const ids = lop(w);
   setMoc(w, '2020-01-06');
@@ -420,8 +444,8 @@ t('TC-12.16 adminCanNhac: VANG 6 / VANG 5 (từ KetQua) / chưa làm bài nào; 
   const ly = (id) => Object.fromEntries(by[id].lyDo.map((l) => [l.ma, l.so]));
   assert.strictEqual(r.tong, 6);
   assert.deepStrictEqual(r.caiDat, { sauNgay: 3, xpTuan: 50, matChuoi: 5 });
-  assert.strictEqual(ly(ids.A).VANG, 6);
-  assert.strictEqual(ly(ids.B).VANG, 5);
+  assert.strictEqual(ly(ids.A).VANG, 5, 'đếm ngày đã qua (tới hôm qua) — soát G-5');
+  assert.strictEqual(ly(ids.B).VANG, 4);
   assert.strictEqual(ly(ids.C).VANG, null);
   assert.strictEqual(ly(ids.D).XP_THAP, 30);
   assert.strictEqual(ly(ids.D).VANG, undefined);

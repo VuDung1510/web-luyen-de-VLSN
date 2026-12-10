@@ -296,7 +296,8 @@
     const today = new Date().toLocaleDateString('sv-SE');
     const cal = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((t) => `<div class="h">${t}</div>`).join('') + d.lich.map((c) => {
       const p = c.ngay.split('-');
-      return `<div class="d ${L[c.loai] || ''}${c.ngay === today ? ' today' : ''}" title="${p[2]}/${p[1]}">${+p[2]}${c.loai === 't' ? '<i>🧊</i>' : ''}</div>`;
+      const lab = `${p[2]}/${p[1]}: ${{ h: 'có học', t: 'dùng thẻ giữ lửa', n: 'nghỉ chung', l: 'không học', f: 'chưa tới' }[c.loai] || 'chưa theo dõi'}`;
+      return `<div class="d ${L[c.loai] || ''}${c.ngay === today ? ' today' : ''}" role="img" aria-label="${lab}" title="${lab}">${+p[2]}${c.loai === 't' ? '<i>🧊</i>' : ''}</div>`;
     }).join('');
     const tt = { chay: 'đang giữ', cuoi: 'hôm nay là ngày cuối giữ', khep: 'đã khép', chua: 'chưa bắt đầu' };
     await modal(`<h2 style="margin:0">${esc(d.hoTen)} <span class="muted small">${esc(d.lop)}</span></h2>

@@ -816,7 +816,7 @@ textarea.todo { background: #fff3b0; border-color: #e0b100; }
 .gm-st-note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-bottom: 8px; border-left: 6px solid var(--accent); }
 .gm-st-note .f { font-size: 1.4rem; line-height: 1.1; }
 .gm-st-note p { margin: 2px 0 0; font-size: .88rem; }
-.gm-st-note .x { margin: -6px -6px 0 auto; flex: none; width: 36px; height: 36px; border: 0; background: none; color: var(--muted); font-size: 1.3rem; line-height: 1; cursor: pointer; border-radius: 8px; }
+.gm-st-note .x { margin: -8px -8px 0 auto; flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.3rem; line-height: 1; cursor: pointer; border-radius: 8px; }
 .gm-st-note .x:hover { background: var(--surface-2); }
 .gm-st-note.teach { border-left-color: var(--primary); }
 /* Thẻ Chuỗi ngày ở mục Thành tích */
