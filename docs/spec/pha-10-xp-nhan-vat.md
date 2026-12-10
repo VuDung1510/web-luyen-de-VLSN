@@ -134,6 +134,14 @@ Chỉ hiện khi `App.has('xp')` **và** `pub.thanhTich`. Ngược lại giao di
 2. Xem trang tính `LoiThoai`, sửa câu không hợp.
 3. Bật `CHO_THANH_TICH` ở tab Cài đặt khi muốn mở cho học sinh.
 
+## Ghi chú khi làm (09–10/12/2026, sau soát code)
+- **Hình nhân vật** là 70 file SVG riêng ở `assets/img/nhan-vat/<huong>-<cap>.svg` (không vẽ bằng mã trong `nhan-vat.js` như §2 dự kiến): trang chỉ tải hình đang dùng, giáo viên thay hình bằng cách thay file cùng tên. Giáo viên tạm duyệt 70 hình ngày 09/12/2026.
+- **Câu thoại mặc định** nằm trong `Code.gs` (`XP_THOAI_MAC_DINH`, chép vào trang tính `LoiThoai` khi `setup()`), không nằm trong `nhan-vat.js`.
+- **Ô mục tiêu** trước khi làm bài ghi "Đặt từ X điểm trở lên để nhận +15 XP" khi mục tiêu em gõ thấp hơn mức Q2 (máy chủ gửi `mucTieuSan` trong `xpMe`/`bootstrap`).
+- **`XP_TOI_DA_NGAY`** ngoài 50–1000 thì máy chủ dùng giá trị gần nhất trong khoảng (trang quản trị cũng chặn).
+- **`TIEN_BO`** so với bài thi ngay trước của em (không phải điểm cao nhất).
+- Thưởng `GHI_CHU` và `KHAC_PHUC` kiểm lại dấu "đã thưởng" trong khóa để hai lần lưu chồng nhau không cùng được thưởng. Code.gs **1.11.1**.
+
 ## Kiểm thử
 Backend (`tests/backend.test.js`, giả lập Sheet):
 - **TC-10.1** Nộp đề thi 28 câu, trả lời 28, dùng 41/50 phút, đúng 20, mục tiêu 7 (TB 3 bài trước 6,5), điểm 7,25 → `+20 NOP`, `+20 DUNG`, `+15 MUC_TIEU`, tổng 55; `ThanhTich.xp` tăng 55; `NhatKyXP` có 3 hàng.

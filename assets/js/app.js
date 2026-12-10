@@ -384,6 +384,20 @@
         const markChips = () => document.querySelectorAll('[data-goal]').forEach((c) => c.classList.toggle('sel', c.dataset.goal === goalIn.value));
         document.querySelectorAll('[data-goal]').forEach((c) => { c.onclick = () => { goalIn.value = c.dataset.goal; markChips(); }; });
         markChips();
+        // Pha 10 (Q2): mục tiêu thấp hơn mức tối thiểu thì không được +15 XP — ghi trước cho em biết
+        const san = xpGoalFloor();
+        const gx = document.getElementById('goalXp');
+        const showXp = () => {
+          const g = parseFloat(String(goalIn.value).replace(',', '.'));
+          const low = san != null && !isNaN(g) && g < san - 1e-9;
+          gx.textContent = low ? `Đặt từ ${fmtNum(san)} điểm trở lên để nhận +15 XP khi đạt mục tiêu.` : '';
+          gx.classList.toggle('hidden', !low);
+        };
+        if (gx && san != null) {
+          goalIn.addEventListener('input', showXp);
+          document.querySelectorAll('[data-goal]').forEach((c) => c.addEventListener('click', showXp));
+          showXp();
+        }
       }
       const b = document.getElementById('btnStart');
       nbExamReminder(b); // Pha 7b: "Điều cần nhớ" từ sổ tay, phải tick "Em đã đọc" mới bắt đầu được
@@ -423,7 +437,8 @@
       <div class="muted small">${hist}</div>
       <div class="row" style="margin-top:8px"><input id="goal" class="goal-input" inputmode="decimal" autocomplete="off" placeholder="VD: 8" value="${suggest}" aria-describedby="goalHint"><span class="muted">/ 10 điểm</span></div>
       <div class="chips" style="margin-top:8px">${['5', '6,5', '8', '9', '10'].map((v) => `<button type="button" class="chip goal-chip" data-goal="${v}">${v}</button>`).join('')}</div>
-      <div class="muted small" id="goalHint" style="margin-top:6px">Sau khi nộp bài, bạn sẽ thấy mình đã đạt mục tiêu chưa.</div></div>`;
+      <div class="muted small" id="goalHint" style="margin-top:6px">Sau khi nộp bài, bạn sẽ thấy mình đã đạt mục tiêu chưa.</div>
+      <div class="small hidden" id="goalXp" style="margin-top:4px;color:var(--primary)"></div></div>`;
   }
 
   function runExam(att) {
@@ -1547,7 +1562,7 @@
     const map = { ten: xpTen(), nhanVat: NV.tenCap(h, td.cap) };
     if (td.den != null) { map.xpCon = xpInt(td.con); map.capSau = NV.tenCap(h, td.cap + 1); }
     let bad = false;
-    const out = String(cau).replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : (bad = true, m)));
+    const out = String(cau).replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(map, k) ? map[k] : (bad = true, m)));
     return bad ? '' : out;
   }
   function xpBarHtml(xp) {
@@ -1581,6 +1596,14 @@
     const c = document.getElementById('gmChao');
     if (c) c.remove();
   });
+
+  /** Mục tiêu tối thiểu để được +15 XP (Q2), lấy từ dữ liệu trang chủ đã lưu; không có thì null (không ghi gì). */
+  function xpGoalFloor() {
+    if (!xpOn()) return null;
+    const c = App.cacheGet('home');
+    const x = c && c.d && c.d.xp;
+    return x && x.bat && typeof x.mucTieuSan === 'number' ? x.mucTieuSan : null;
+  }
 
   async function xpGuard() {
     if (xpOn()) return true;
@@ -1657,7 +1680,12 @@
     draw();
     $app.onclick = (e) => {
       const b = e.target.closest('[data-gmh]');
-      if (b) { sel = b.dataset.gmh; const y = window.scrollY; draw(); window.scrollTo(0, y); return; }
+      if (b) {
+        sel = b.dataset.gmh; const y = window.scrollY; draw(); window.scrollTo(0, y);
+        const nb = $app.querySelector(`[data-gmh="${sel}"]`);
+        if (nb) nb.focus({ preventScroll: true });
+        return;
+      }
       const c = e.target.closest('#gmChon');
       if (!c) return;
       withBusy(c, async () => {
@@ -1687,13 +1715,16 @@
     const d = document.createElement('div');
     d.className = 'gm-dim';
     d.id = 'gmLevelUp';
-    d.innerHTML = `<div class="gm-modal" role="dialog" aria-modal="true" aria-labelledby="gmLvT"><div class="big">${NV.img(h, k, 170, '')}</div>
-      <div class="gm-burst">✦ LÊN CẤP ${k} ✦</div><h2 id="gmLvT">${esc(NV.tenCap(h, k))}</h2>
+    const big = x.nhanVat ? NV.img(h, k, 170, '') : '<span class="gm-gift" style="width:170px;height:170px;font-size:4rem">?</span>';
+    d.innerHTML = `<div class="gm-modal" role="dialog" aria-modal="true" aria-labelledby="gmLvT"><div class="big">${big}</div>
+      <div class="gm-burst">✦ LÊN CẤP ${k} ✦</div><h2 id="gmLvT">${x.nhanVat ? esc(NV.tenCap(h, k)) : 'Cấp ' + k}</h2>
+      ${x.nhanVat ? '' : '<p class="small" style="margin:2px 0 0"><a href="#/thanh-tich/chon" id="gmLvPick">Chọn bạn đồng hành →</a></p>'}
       ${cau ? `<p class="muted small" style="margin:4px 0 12px">${esc(cau)}</p>` : '<div style="height:10px"></div>'}
       <button class="btn btn-primary" style="width:100%" id="gmLvOk">Tuyệt vời!</button><div class="gm-note">${esc(sau)}</div></div>`;
-    const close = () => { d.remove(); document.removeEventListener('keydown', onKey); };
+    const back = document.activeElement;
+    const close = () => { d.remove(); document.removeEventListener('keydown', onKey); if (back && back.isConnected && back.focus) back.focus(); };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
-    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('#gmLvOk')) close(); });
+    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('#gmLvOk') || e.target.closest('#gmLvPick')) close(); });
     document.addEventListener('keydown', onKey);
     document.body.appendChild(d);
     d.querySelector('#gmLvOk').focus();
@@ -1724,8 +1755,8 @@
     card.innerHTML = `<h3>${tong ? 'Em nhận được <span id="gmXpTong">+' + xpInt(tong) + ' XP</span>' : 'XP bài này <span id="gmXpTong">+0</span>'}</h3>
       ${cong.length ? `<ul class="gm-rows">${cong.map((c) => `<li><span>${esc(label(c))}</span><b>+${xpInt(c.xp)}</b></li>`).join('')}</ul>` : ''}
       ${why.map((t) => `<p class="gm-why">${esc(t)}</p>`).join('')}
-      ${cau ? `<div class="gm-hero" style="margin-top:10px"><div class="art" style="width:64px;height:64px">${NV.img(h, x.capSau, 64, '')}</div>
-        <div class="gm-say" id="gmXpSay">${esc(cau)} <span class="muted small">— ${esc(NV.tenCap(h, x.capSau))}</span></div></div>` : ''}
+      ${cau ? `<div class="gm-hero" style="margin-top:10px"><div class="art" style="width:64px;height:64px">${x.nhanVat ? NV.img(h, x.capSau, 64, '') : '<span class="gm-gift" style="width:64px;height:64px">?</span>'}</div>
+        <div class="gm-say" id="gmXpSay">${esc(cau)}${x.nhanVat ? ` <span class="muted small">— ${esc(NV.tenCap(h, x.capSau))}</span>` : ''}</div></div>` : ''}
       <div class="gm-sub" style="margin-top:8px"><span>Tổng ${xpInt(x.sau)} XP · cấp ${x.capSau}</span><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>
       ${!x.nhanVat ? '<div style="margin-top:8px"><a href="#/thanh-tich/chon">Chọn bạn đồng hành →</a></div>' : ''}
       ${wrong && notebookAllowed() && !v.luyenTap ? '<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> <a href="#/so-tay">Mở Sổ tay</a> — sửa mỗi câu sai được +5 XP.</div>' : ''}`;

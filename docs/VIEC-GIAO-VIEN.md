@@ -2,7 +2,7 @@
 
 ## Đợt A (game hóa Pha 10–13): dán Code.gs 1.11.0 trở lên MỘT LẦN, sau khi xong Pha 13 và đã gộp vào `main` — CHƯA ĐẾN LÚC
 
-Đây là đợt dán đầu tiên của phần game hóa (QUYET-DINH mục 8). Pha 10 đặt số **1.11.0**; các pha 11–13 có thể tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Nếu thầy chưa dán 1.10.0 (Pha 8 + 9, mục bên dưới) thì dán thẳng bản của đợt A là đủ, không cần dán 1.10.0 trước.
+Đây là đợt dán đầu tiên của phần game hóa (QUYET-DINH mục 8). Pha 10 đặt số **1.11.0** (sửa sau soát code: **1.11.1**); các pha 11–13 có thể tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Nếu thầy chưa dán 1.10.0 (Pha 8 + 9, mục bên dưới) thì dán thẳng bản của đợt A là đủ, không cần dán 1.10.0 trước.
 
 - ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn, không mất dữ liệu). Sau khi chạy:
   - có thêm 3 trang tính `ThanhTich` (XP, nhân vật của từng học sinh), `NhatKyXP` (nhật ký cộng XP), `LoiThoai` (câu thoại nhân vật) — tổng cộng 14 trang tính của web;
@@ -11,6 +11,7 @@
 - ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
 - ☐ Mở trang tính `LoiThoai`, đọc và sửa câu thoại không hợp (cột "Bật" ghi KHONG để tắt một câu).
 - ☐ Khi muốn mở cho học sinh: trang quản trị → **Cài đặt** → khung **Thành tích** → bật. Trước đó XP vẫn được tính âm thầm từ lúc dán máy chủ mới.
+- ☐ (Claude làm cùng thầy, soát Pha 10 N-2) Một buổi cả lớp nộp đề cùng lúc: xem trang quản trị có bài nộp nào chậm hoặc báo lỗi không. Mỗi lần nộp nay có thêm bước cộng XP; nếu chậm, Claude sẽ gộp bước này vào lần ghi kết quả.
 
 ## Pha 8 + Pha 9 — Soát câu hỏi và Phòng thi: dán Code.gs 1.10.0 MỘT LẦN, sau khi cả hai đã gộp vào `main` — CHƯA LÀM
 

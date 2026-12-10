@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.11.0';
+var APP_VERSION = '1.11.1';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -597,7 +597,7 @@ function apiMe_(req) {
 /** Gộp các lần gọi khi học sinh mở trang: thông tin của em, cấu hình, danh sách đề, kết quả (không có đáp án). */
 function apiBootstrap_(req) {
   var st = requireStudent_(req);
-  return { me: publicStudent_(st), pub: apiPublicConfig_(), exams: apiListExams_(req), results: apiMyResults_(req), v: APP_VERSION, xp: xpSummary_(st) };
+  return { me: publicStudent_(st), pub: apiPublicConfig_(), exams: apiListExams_(req), results: apiMyResults_(req), v: APP_VERSION, xp: xpSummarySafe_(st) };
 }
 
 function apiListExams_(req) {
@@ -4910,7 +4910,7 @@ function thanhTichOn_() { return yes_(getSetting_('CHO_THANH_TICH')); }
 function xpTran_() {
   var v = str_(getSetting_('XP_TOI_DA_NGAY'));
   var n = /^\d+$/.test(v) ? +v : 0;
-  return n > 0 ? n : XP_TRAN_MAC_DINH;
+  return n > 0 ? Math.max(50, Math.min(1000, n)) : XP_TRAN_MAC_DINH; // soát Pha 10 G-5: giữ trong 50–1000 như trang quản trị
 }
 /** Cấp 1…10 theo tổng XP. */
 function xpLevel_(xp) {
@@ -4972,6 +4972,8 @@ function xpAward_(st, evs, now, opts) {
       var cache = opts.once ? scriptCache_() : null;
       var onceKey = opts.once ? 'xpo_' + opts.once : '';
       if (cache && cache.get(onceKey)) evs = [];
+      // soát Pha 10 N-1: kiểm lại điều kiện trong khóa (hai lần lưu chồng nhau của cùng một câu không cùng được thưởng)
+      if (opts.filter && (evs || []).length) evs = opts.filter(evs);
       var row = xpRowOf_(st.id, true);
       var s = xpState_(row, now);
       var tran = xpTran_(), truoc = s.xp;
@@ -5027,8 +5029,7 @@ function xpForExam_(st, e, a, graded, result, prev, now) {
   if (!lyDo && lanTruoc >= XP_LUOT_DE) lyDo = 'HET_LUOT_DE';
   var evs = [];
   var goal = a.goal == null ? null : num_(a.goal);
-  var gan = prev.slice(-3).map(function (r) { return num_(r.diem); });
-  var san = gan.length ? round2_(gan.reduce(function (x, y) { return x + y; }, 0) / gan.length) : XP_MUC_TIEU_SAN;
+  var san = xpGoalFloor_(prev);
   var datMT = goal != null && num_(result.diem) >= goal - 1e-9;
   var mtThap = false;
   if (!lyDo) {
@@ -5040,8 +5041,9 @@ function xpForExam_(st, e, a, graded, result, prev, now) {
   if (!out) return null;
   if (lyDo) out.lyDo = lyDo;
   if (mtThap) out.mucTieuSan = san;
-  var best = prev.reduce(function (m, r) { return Math.max(m, num_(r.diem)); }, -1);
-  out.tinhHuong = datMT ? 'DAT_MUC_TIEU' : best >= 0 && num_(result.diem) > best ? 'TIEN_BO' : 'CO_GANG';
+  // TIEN_BO: điểm cao hơn bài thi trước của em (đặc tả §3; soát Pha 10 G-6)
+  var truocDo = prev.length ? num_(prev[prev.length - 1].diem) : null;
+  out.tinhHuong = datMT ? 'DAT_MUC_TIEU' : truocDo != null && num_(result.diem) > truocDo ? 'TIEN_BO' : 'CO_GANG';
   return out;
 }
 
@@ -5062,6 +5064,14 @@ function xpForPractice_(st, p, graded, result, out, now) {
   }
   var res = xpAward_(st, evs.concat(kp), now, {
     once: 'p_' + p.pid,
+    filter: function (list) {
+      var fresh = xpNbFresh_(st);
+      return list.filter(function (e) {
+        if (e.ma !== 'KHAC_PHUC') return true;
+        var da = parseJson_(fresh[e.nguon] && fresh[e.nguon].xp, {}) || {};
+        return (XP_MAU[e.mau] || 0) > (XP_MAU[da.k] || 0);
+      });
+    },
     after: function (got) {
       var marks = got.filter(function (e) { return e.ma === 'KHAC_PHUC'; });
       if (marks.length) xpMarkNotebook_(st, marks.map(function (e) { return { key: e.nguon, set: { k: e.mau } }; }));
@@ -5071,6 +5081,12 @@ function xpForPractice_(st, p, graded, result, out, now) {
   if (lyDo) res.lyDo = lyDo;
   res.tinhHuong = res.cong.some(function (c) { return c.ma === 'KHAC_PHUC'; }) ? 'KHAC_PHUC' : 'LUYEN_XONG';
   return res;
+}
+
+/** Đọc lại SoTay của em (bỏ bản nhớ trong lần chạy) — dùng trong khóa để kiểm dấu "đã thưởng" mới nhất. */
+function xpNbFresh_(st) {
+  delete MEMO_['__rw_SoTay\u0001studentId\u0001' + st.id];
+  return nbRows_(st);
 }
 
 /** Ghi dấu "đã thưởng" vào cột xp của SoTay (gọi trong khóa). marks [{key, set:{g?|k?}}]. */
@@ -5100,6 +5116,10 @@ function xpForNotes_(st, keys) {
     });
     if (!evs.length) return null;
     return xpAward_(st, evs, Date.now(), {
+      filter: function (list) {
+        var fresh = xpNbFresh_(st);
+        return list.filter(function (e) { return !(parseJson_(fresh[e.nguon] && fresh[e.nguon].xp, {}) || {}).g; });
+      },
       after: function (got) { xpMarkNotebook_(st, got.map(function (e) { return { key: e.nguon, set: { g: 1 } }; })); }
     });
   } catch (e) { return null; }
@@ -5138,6 +5158,20 @@ function xpView_(res) {
   return v;
 }
 
+/** Mục tiêu tối thiểu để được +15 (Q2): TB 3 bài thi gần nhất, chưa có bài thì 5. prev: các hàng KetQua của em theo thứ tự trang tính. */
+function xpGoalFloor_(prev) {
+  var gan = prev.slice(-3).map(function (r) { return num_(r.diem); });
+  return gan.length ? round2_(gan.reduce(function (x, y) { return x + y; }, 0) / gan.length) : XP_MUC_TIEU_SAN;
+}
+
+/** bootstrap: lỗi khi đọc XP không làm hỏng trang chủ (soát Pha 10 G-9). */
+function xpSummarySafe_(st) {
+  try { return xpSummary_(st); } catch (e) {
+    try { console.error('xpSummary_: ' + (e && e.message || e)); } catch (x) { /* bỏ qua */ }
+    return { bat: false };
+  }
+}
+
 /** Tóm tắt cho trang chủ (bootstrap) và mục Thành tích. */
 function xpSummary_(st) {
   if (!thanhTichOn_()) return { bat: false };
@@ -5146,6 +5180,7 @@ function xpSummary_(st) {
   return {
     bat: true, nhanVat: s.nhanVat, xp: s.xp, cap: xpLevel_(s.xp), homNay: s.xpNgay, xpTuan: s.xpTuan, tran: xpTran_(),
     nguong: XP_CAP.slice(), luat: XP_LUAT, gioiHan: XP_GIOI_HAN,
+    mucTieuSan: xpGoalFloor_(readTable_('KetQua').filter(function (r) { return r.studentId === st.id; })),
     thoai: { CHAO: xpPick_(xpLines_(h, 'CHAO'), 5) }
   };
 }

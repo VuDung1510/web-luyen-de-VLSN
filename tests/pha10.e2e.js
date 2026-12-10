@@ -47,11 +47,17 @@ async function freshHome(page) {
   await page.waitForTimeout(400);
 }
 /** Làm đề đang mở đầu tiên: trả lời mọi câu, tua máy chủ 40 phút (≥ 1/3 thời gian), nộp. */
-async function doExam(page, goal) {
+async function doExam(page, goal, checkGoalXp) {
   await page.goto(BASE + '/#/');
   await page.waitForSelector('.exam-card a.btn-primary'); // "Bắt đầu làm bài" hoặc "Làm lại"
   await page.click('.exam-card a.btn-primary');
   await page.waitForSelector('#btnStart');
+  if (checkGoalXp) {
+    // Q2 (soát N-3a): em chưa có bài nào → mức tối thiểu 5; gõ mục tiêu 3 thì ô mục tiêu ghi trước "Đặt từ 5 điểm…"
+    await page.fill('#goal', '3');
+    const hint = await page.$eval('#goalXp', (e) => (e.classList.contains('hidden') ? '' : e.textContent)).catch(() => '');
+    check('Q2 ô mục tiêu ghi "Đặt từ 5 điểm trở lên để nhận +15 XP"', /Đặt từ 5 điểm trở lên/.test(hint), hint);
+  }
   if (await page.$('[data-goal]')) await page.click(`[data-goal="${goal}"]`);
   await page.click('#btnStart');
   await page.waitForSelector('.timer');
@@ -125,7 +131,7 @@ async function doExam(page, goal) {
   await shot(page, '05-trang-chu-meo.png', false);
 
   // ---------- TC-10.22: nộp một đề đủ điều kiện ----------
-  await doExam(page, '5');
+  await doExam(page, '5', true);
   const xpCard = await page.$('#gmXp');
   check('TC-10.22 trang kết quả có ô XP', !!xpCard);
   if (xpCard) {

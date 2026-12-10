@@ -1640,10 +1640,10 @@
           store.del('ld_pub_t');
           if (!(await refreshPub())) { store.del('ld_pub'); }
           toast('Đã lưu cài đặt', 'ok');
-          if (document.getElementById('xpWeek')) xpWeekLoad();
+          if (document.getElementById('xpWeek')) xpWeekLoad(ov.sheetUrl);
         } catch (err) { toast(err.message, 'err'); }
       });
-      if (document.getElementById('xpWeek')) xpWeekLoad();
+      if (document.getElementById('xpWeek')) xpWeekLoad(ov.sheetUrl);
       document.getElementById('btnPw').onclick = (e) => withBusy(e.currentTarget, async () => {
         const a = document.getElementById('newPw').value, b = document.getElementById('newPw2').value;
         if (a.length < 6) return toast('Mật khẩu cần ít nhất 6 kí tự', 'err');
@@ -1654,13 +1654,16 @@
   }
 
   /* Pha 10: bảng XP tuần theo lớp (tab Cài đặt). Em có XP tuần = 0 tô nhạt (Pha 12 dùng cho danh sách "Cần nhắc"). */
-  async function xpWeekLoad() {
+  let xpSheetUrl = '';
+  async function xpWeekLoad(sheetUrl) {
+    if (sheetUrl) xpSheetUrl = sheetUrl;
     const body = document.getElementById('xpWeekBody');
     if (!body) return;
     try {
       const sts = await getStudents();
       const classes = [...new Set(sts.map((s) => s.lop))].sort((a, b) => a.localeCompare(b, 'vi'));
-      const lop = store.get('ld_xp_lop', classes[0] || '');
+      let lop = store.get('ld_xp_lop', classes[0] || '');
+      if (classes.indexOf(lop) < 0) lop = classes[0] || '';
       body.innerHTML = `<div class="row" style="margin-bottom:10px"><label for="xpLop">Lớp</label><select id="xpLop" style="width:auto">${classes.map((c) => `<option ${c === lop ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div><div id="xpWeekTbl">${loadingHtml()}</div>`;
       document.getElementById('xpLop').onchange = (e) => { store.set('ld_xp_lop', e.target.value); xpWeekLoad(); };
       const d = await api('adminXpLop', { lop });
@@ -1673,7 +1676,7 @@
         + (d.hocSinh.length ? `<div class="table-wrap"><table class="gm-tbl"><thead><tr><th>Học sinh</th><th>Cấp</th><th class="n">XP tuần này</th><th class="n">XP tuần trước</th><th class="n">Tổng XP</th></tr></thead><tbody>
           ${d.hocSinh.map((r) => `<tr class="${r.xpTuan ? '' : 'gm-zero'}"><td>${esc(r.hoTen)}</td><td class="nowrap">${esc(capText(r))}</td><td class="n">${n(r.xpTuan)}</td><td class="n">${n(r.xpTuanTruoc)}</td><td class="n">${n(r.xp)}</td></tr>`).join('')}</tbody></table></div>`
           : '<div class="empty">Lớp này chưa có học sinh.</div>')
-        + `<div class="muted small" style="margin-top:6px">Trần ${n(d.tran)} XP/ngày · Câu thoại: ${d.soCauThoai ? n(d.soCauThoai) + ' câu trong trang tính LoiThoai' : 'đang dùng câu mặc định (trang tính LoiThoai trống)'}. Tuần tính từ thứ Hai.</div>`;
+        + `<div class="muted small" style="margin-top:6px">Trần ${n(d.tran)} XP/ngày · Câu thoại: ${d.soCauThoai ? n(d.soCauThoai) + ' câu trong trang tính LoiThoai' : 'đang dùng câu mặc định (trang tính LoiThoai trống)'}. Tuần tính từ thứ Hai.${xpSheetUrl ? ` <a href="${esc(xpSheetUrl)}" target="_blank" rel="noopener" id="xpOpenSheet">Mở Sheet để sửa câu thoại (trang LoiThoai) ↗</a>` : ''}</div>`;
     } catch (e) {
       const tbl = document.getElementById('xpWeekTbl') || body;
       tbl.innerHTML = `<div class="notice err">${esc(e.message)}</div>`;

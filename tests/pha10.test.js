@@ -416,4 +416,24 @@ t('LoiThoai: giáo viên tắt câu (Bật = KHONG) và câu theo hướng riên
   assert.ok(J(g.xpLines_('luongTu', 'CHAO')).length >= 1, 'không có câu riêng → câu mặc định');
 });
 
+t('Soát N-1: hai lần lưu ghi chú chồng nhau của cùng một câu → chỉ +2 một lần (kiểm lại trong khóa)', () => {
+  const w = withBank(world({ clock: false }));
+  w.practice({ TN: 5 }, (m) => w.wrong(m));
+  const A = ok(w.call('notebook')).items[0].key;
+  ok(w.call('notebookTag', { items: [{ key: A, ma: 'DOC_DE' }] }));
+  // Lần lưu thứ hai chạy xen vào đúng lúc lần thứ nhất đã kiểm điều kiện (ngoài khóa) và đang chờ khóa
+  const g = w.g, realLock = g.withLock_;
+  // khóa thứ 1 của notebookNote = ghi chữ; khóa thứ 2 = cộng XP (sau khi đã kiểm "chưa thưởng" ở ngoài khóa)
+  let inner = null, calls = 0;
+  g.withLock_ = function (fn) {
+    if (++calls === 2) { g.withLock_ = realLock; inner = w.call('notebookNote', { key: A, text: 'Lần lưu thứ hai chen vào' }); }
+    return realLock(fn);
+  };
+  const outer = ok(w.call('notebookNote', { key: A, text: 'Đọc sót chữ "không" trong đề' }));
+  g.withLock_ = realLock;
+  const got = [outer.xp, ok(inner).xp].filter((x) => x && congOf(x).GHI_CHU).length;
+  assert.strictEqual(got, 1, 'chỉ một lần được +2');
+  assert.strictEqual(w.table('NhatKyXP').filter((x) => x['Loại'] === 'GHI_CHU').length, 1);
+});
+
 console.log(`\n${passed} kiểm thử đạt.`);
