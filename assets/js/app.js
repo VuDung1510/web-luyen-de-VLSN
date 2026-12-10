@@ -307,7 +307,6 @@
         Còn khoảng ${fmtClock((pending.endAt - Date.now()) / 1000)}. <a href="${resumeHref(pending)}">Tiếp tục làm bài →</a></div>`;
     }
     h += xpHomeHtml(d.xp);
-    h += nvHomeHtml(d.xp); // Pha 11
     h += `<div class="stats stats-home">
       <div class="stat"><b>${results.length}</b><span>Bài đã làm</span></div>
       <div class="stat"><b>${avg == null ? '—' : fmtNum(avg)}</b><span>Điểm trung bình</span></div>
@@ -1584,14 +1583,14 @@
     const nums = td.den == null ? `${xpInt(xp)} XP · cấp cao nhất` : `${xpInt(xp)} / ${xpInt(td.den)} XP`;
     if (!x.nhanVat) {
       return `<div class="card gm-card gm-mini" id="gmHome"><a class="gm-link" href="#/thanh-tich/chon"><div class="gm-ava"><span class="gm-gift" aria-hidden="true">?</span></div>
-        <div class="gm-main"><div class="gm-top"><b>Chọn bạn đồng hành →</b><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a></div>`;
+        <div class="gm-main"><div class="gm-top"><b>Chọn bạn đồng hành →</b><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a>${nvHomeHtml(x)}</div>`;
     }
     let say = '';
     for (const c of (x.thoai && x.thoai.CHAO) || []) { say = xpFill(c, h, xp); if (say) break; }
     // thu gọn một dòng (giáo viên duyệt 10/12): nút "Bắt đầu làm bài" nằm trong màn hình đầu; câu chào bấm 💬 mới hiện
     return `<div class="card gm-card gm-mini" id="gmHome"><a class="gm-link" href="#/thanh-tich" title="${esc(nums)} · Thành tích"><div class="gm-ava">${NV.img(h, td.cap, 40, '')}</div>
       <div class="gm-main"><div class="gm-top"><b>Cấp ${td.cap} · ${esc(NV.tenCap(h, td.cap))}</b><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a>
-      ${say ? `<button class="gm-talk${store.get('ld_chao_off', '') === xpToday() ? '' : ' moi'}" id="gmTalk" aria-expanded="false" aria-controls="gmChao" aria-label="Xem lời chào hôm nay" title="Lời chào hôm nay">💬</button>` : ''}</div>
+      ${say ? `<button class="gm-talk${store.get('ld_chao_off', '') === xpToday() ? '' : ' moi'}" id="gmTalk" aria-expanded="false" aria-controls="gmChao" aria-label="Xem lời chào hôm nay" title="Lời chào hôm nay">💬</button>` : ''}${nvHomeHtml(x)}</div>
       ${say ? `<div class="gm-chao hidden" id="gmChao"><div class="gm-say">${esc(say)}</div></div>` : ''}`;
   }
   document.addEventListener('click', (e) => {
@@ -1833,16 +1832,19 @@
       ${t.xong ? `<span class="nv-xp">+${xpInt((opt.luat || {}).NV || 10)}</span>`
         : `<span class="nv-so">${t.da}/${t.can}</span>${opt.nogo ? '' : `<button type="button" class="nv-go" ${data}>${esc(g[1])} →</button>`}`}</li>`;
   }
-  /** Trang chủ: ô "Nhiệm vụ hôm nay" ngay dưới ô nhân vật; xong hết thì thu còn một dòng. */
+  /** Trang chủ: một dòng nhiệm vụ nằm trong ô nhân vật (giáo viên duyệt thu gọn 10/12 — nút "Bắt đầu làm bài" vẫn trong màn hình đầu).
+   *  Chỉ hiện việc tiếp theo; danh sách đủ, Vì sao, đổi nhiệm vụ ở Thành tích → Nhiệm vụ. Xong hết thì dòng báo xong. */
   function nvHomeHtml(x) {
     const nv = x && x.bat && x.nv;
     if (!nvOn() || !nv || !nv.ds || !nv.ds.length) return '';
     const k = nvDone(nv), n = nv.ds.length;
     if (nv.du || k === n) {
-      return `<a class="card nv-done" id="nvHome" href="#/thanh-tich/nhiem-vu">${nvMini(n, n)}<span style="flex:1"><b>Xong ${n === 3 ? 'cả 3' : 'hết'} nhiệm vụ hôm nay!</b> <span class="muted small">+${xpInt(nvBonus(nv))} XP · mai có nhiệm vụ mới</span></span><span class="nv-go">Xem →</span></a>`;
+      return `<a class="nv-strip nv-done" id="nvHome" href="#/thanh-tich/nhiem-vu">${nvMini(n, n)}<b>Xong hết nhiệm vụ hôm nay!</b><span class="nv-so">+${xpInt(nvBonus(nv))} XP</span></a>`;
     }
-    return `<div class="card nv-box" id="nvHome"><div class="nv-head"><b><a href="#/thanh-tich/nhiem-vu">Nhiệm vụ hôm nay ${k}/${n}</a></b><span>Xong ${n === 3 ? 'cả 3' : 'hết'}: +${xpInt(nvBonus(nv))} XP</span></div>
-      <ul class="nv-list">${nv.ds.map((t) => nvRowHtml(t, { luat: nv.luat })).join('')}</ul></div>`;
+    const t = nv.ds.find((y) => !y.xong), g = NV_GOI[t.ma] || ['', 'Làm ngay'], goi = t.goi || {};
+    const data = `data-nvgo="${esc(t.ma)}"${goi.examId ? ` data-exam="${esc(goi.examId)}"` : ''}${goi.bai ? ` data-bai="${esc(goi.bai)}"` : ''}${goi.loi ? ` data-loi="${esc(goi.loi)}"` : ''}`;
+    return `<div class="nv-strip" id="nvHome"><a class="nv-sh" href="#/thanh-tich/nhiem-vu" title="Xem cả ${n} nhiệm vụ hôm nay"><b>Nhiệm vụ ${k}/${n}</b></a>
+      <span class="nv-st" data-nvma="${esc(t.ma)}">${esc(t.chu)}</span><button type="button" class="nv-go" ${data}>${esc(g[1])} →</button></div>`;
   }
   /** Ô XP trang kết quả: mỗi nhiệm vụ vừa xong một dòng "✓ Nhiệm vụ: …". */
   function xpRowsHtml(cong, x, label) {

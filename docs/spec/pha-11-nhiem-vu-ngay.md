@@ -29,6 +29,7 @@ Khớp 6/7 (M1–M6). Không khớp M7 (Pha 18 "nước rút" sẽ dùng lại b
 2. (09/12/2026) Trang chủ chỉ có một ô gọn cho nhân vật, chuỗi ngày, nhiệm vụ hôm nay; nút Làm đề nổi bật nhất (QUYET-DINH mục 4, Bổ sung 1).
 3. Luật "nghiêm túc" và XP gốc giữ như Pha 10 (≥ 1/2 số câu, ≥ 1/3 thời gian, đúng ≥ 1/3 số câu từ 10/12; ghi chú ≥ 3 từ khác nhau; trần ngày `XP_TOI_DA_NGAY`).
 4. (10/12/2026) Giáo viên chốt Q1–Q6 theo đề xuất: XP nhiệm vụ ngoài trần; +10 / +15; đổi 1 việc/ngày cùng nhóm; 3 câu; ngày thiếu việc thì giao ít hơn; chuỗi ngày không bắt buộc nhiệm vụ.
+5. (10/12/2026) Giáo viên chọn **thu gọn** trang chủ: nhiệm vụ chỉ là **một dòng trong ô nhân vật** ("Nhiệm vụ k/n · việc tiếp theo · nút đi làm"), nút "Bắt đầu làm bài" phải nằm trong màn hình đầu (390 × 844) như Pha 10. Danh sách đủ, gợi ý, Vì sao, đổi nhiệm vụ ở Thành tích → Nhiệm vụ. Thay mục 7.1, 7.2 và TC-11.18 bên dưới.
 
 ## Câu hỏi cho giáo viên
 - **Q1. XP nhiệm vụ có tính vào trần 250 XP/ngày không?** Đề xuất: **không tính vào trần** (vẫn cộng vào "XP hôm nay" để em thấy). Lý do: nhiệm vụ đã tự giới hạn (tối đa 45 XP/ngày, 3 việc cố định); em chăm nhất, đã chạm trần, mà xong nhiệm vụ lại nhận 0 XP thì rất hụt hẫng và dạy em "làm thêm không có ích". Trần 250 vẫn chặn cày các việc lặp lại.
@@ -122,7 +123,7 @@ Chạy **một lần mỗi ngày** (lần đầu em mở web trong ngày, giờ 
 
 ### 7. Giao diện học sinh (theo trang mẫu)
 Chỉ hiện khi `App.has('nhiemVu')` **và** `pub.thanhTich` **và** `pub.nhiemVu` **và** `xp.nv.ds` có ít nhất 1 nhiệm vụ.
-1. **Trang chủ** (màn `#s1`): ô `.nv-box` ngay dưới ô nhân vật `.gm-card`, trên `.stats`. Tiêu đề "Nhiệm vụ hôm nay k/n", bên phải "Xong cả n: +45 XP". Mỗi dòng: vòng tròn (xanh ✓ khi xong), chữ nhiệm vụ, dòng nhỏ gợi ý, "da/can", nút "Làm ngay →" đi thẳng:
+1. **Trang chủ** (màn `#s1`) — *đã thay bằng quyết định 5: một dòng `.nv-strip` trong ô nhân vật, chỉ hiện việc tiếp theo*: ô `.nv-box` ngay dưới ô nhân vật `.gm-card`, trên `.stats`. Tiêu đề "Nhiệm vụ hôm nay k/n", bên phải "Xong cả n: +45 XP". Mỗi dòng: vòng tròn (xanh ✓ khi xong), chữ nhiệm vụ, dòng nhỏ gợi ý, "da/can", nút "Làm ngay →" đi thẳng:
    - `DE_THI` → trang làm đề của đề gợi ý; `DE_NHANH` → luyện tập, mở sẵn đề nhanh của bài gợi ý; `LUYEN_DE` → trang Luyện tập; `CAU_SAI` → bắt đầu "Luyện câu đã sai"; `SUA_CAU` → Sổ tay lọc câu đỏ/vàng; `GHI_CHU` → Sổ tay lọc câu chưa phân loại; `ON_LOI` → đề khắc phục mẫu `MOT_LOI` với loại lỗi gợi ý.
    - Dòng đã xong: gạch chữ, hiện "+10" thay cho nút.
 2. **Xong hết** (màn `#s2`): ô thu lại còn **một dòng** "Xong cả 3 nhiệm vụ hôm nay! +45 XP · mai có nhiệm vụ mới", chạm vào → `#/thanh-tich/nhiem-vu`.
@@ -170,7 +171,7 @@ Backend (`tests/backend.test.js`, giả lập Sheet):
 - **TC-11.17** Kết quả chọn nhiệm vụ không ngẫu nhiên: cùng dữ liệu, gọi `nvPick_` hai lần → giống hệt.
 
 E2E (`tests/e2e.js`, dev-server, 390 × 844 và 1280 × 800; chạy cả máy chủ mới và `SERVER_COMPAT`):
-- **TC-11.18** Bật công tắc: trang chủ có ô "Nhiệm vụ hôm nay" ngay dưới ô nhân vật, trên các ô thống kê; nút "Bắt đầu làm bài" vẫn thấy sau tối đa một lần cuộn ở 390 × 844.
+- **TC-11.18** (sửa theo quyết định 5) Bật công tắc: trang chủ có dòng "Nhiệm vụ k/n" trong ô nhân vật, trên các ô thống kê, chỉ một nút (việc đầu tiên chưa xong); nút "Bắt đầu làm bài" nằm trong màn hình đầu ở 390 × 844.
 - **TC-11.19** Bấm "Làm ngay →" của từng loại nhiệm vụ → mở đúng trang (đề nhanh đúng bài, Sổ tay đúng bộ lọc, đề khắc phục đúng loại lỗi).
 - **TC-11.20** Làm đề nhanh đủ điều kiện → trang kết quả có "✓ Nhiệm vụ … +10" và khung tiến độ; quay lại trang chủ → dòng đó đã xanh.
 - **TC-11.21** Xong cả 3 → khung "Xong cả 3 nhiệm vụ!" hiện một lần; ô trang chủ thu còn một dòng; tải lại trang không hiện lại khung.
