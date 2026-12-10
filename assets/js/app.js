@@ -1844,7 +1844,7 @@
     const t = nv.ds.find((y) => !y.xong), g = NV_GOI[t.ma] || ['', 'Làm ngay'], goi = t.goi || {};
     const data = `data-nvgo="${esc(t.ma)}"${goi.examId ? ` data-exam="${esc(goi.examId)}"` : ''}${goi.bai ? ` data-bai="${esc(goi.bai)}"` : ''}${goi.loi ? ` data-loi="${esc(goi.loi)}"` : ''}`;
     return `<div class="nv-strip" id="nvHome"><a class="nv-sh" href="#/thanh-tich/nhiem-vu" title="Xem cả ${n} nhiệm vụ hôm nay"><b>Nhiệm vụ ${k}/${n}</b></a>
-      <span class="nv-st" data-nvma="${esc(t.ma)}">${esc(t.chu)}</span><button type="button" class="nv-go" ${data}>${esc(g[1])} →</button></div>`;
+      <span class="nv-st" data-nvma="${esc(t.ma)}" title="${esc(t.chu)}">${esc(t.chu)}</span><button type="button" class="nv-go" ${data}>${esc(g[1])} →</button></div>`;
   }
   /** Ô XP trang kết quả: mỗi nhiệm vụ vừa xong một dòng "✓ Nhiệm vụ: …". */
   function xpRowsHtml(cong, x, label) {
@@ -1954,6 +1954,7 @@
   }
   /** Bảng đổi nhiệm vụ (Q3): chọn nhiệm vụ chưa bắt đầu → việc cùng nhóm. */
   async function nvDoiSheet(x) {
+    if (document.getElementById('nvSheet')) return;
     const ds = x.nv.ds.filter((t) => t.coDoi);
     let cur = ds[0], sel = null, chon = [];
     const back = document.activeElement;
@@ -1968,7 +1969,7 @@
     };
     const draw = () => {
       d.innerHTML = `<div class="nv-sheet" role="dialog" aria-modal="true" aria-labelledby="nvSheetT">
-        ${ds.length > 1 ? `<div class="seg" role="group" aria-label="Nhiệm vụ muốn đổi" style="margin-bottom:8px">${ds.map((t) => `<button data-nvcur="${esc(t.ma)}" class="${t === cur ? 'active' : ''}">${NV_NHOM_TEN[t.nh]}</button>`).join('')}</div>` : ''}
+        ${ds.length > 1 ? `<div class="seg" role="group" aria-label="Nhiệm vụ muốn đổi" style="margin-bottom:8px">${ds.map((t) => `<button data-nvcur="${esc(t.ma)}" class="${t === cur ? 'active' : ''}" aria-pressed="${t === cur}">${NV_NHOM_TEN[t.nh]}</button>`).join('')}</div>` : ''}
         <b id="nvSheetT">Đổi nhiệm vụ "${esc(cur.chu)}"</b><div class="muted small">Chọn một việc khác cùng nhóm ${esc(NV_NHOM_TEN[cur.nh])}. Mỗi ngày đổi được 1 lần.</div>
         ${chon.length ? chon.map((c) => `<button type="button" class="nv-opt${c.ma === sel ? ' sel' : ''}" data-nvmoi="${esc(c.ma)}" aria-pressed="${c.ma === sel}"><span class="nv-ck"></span><span class="nv-tx"><b>${esc(c.chu)}</b><small>${esc(c.vs || '')}</small></span></button>`).join('')
           : '<p class="muted small">Nhóm này hôm nay không còn việc nào khác.</p>'}
@@ -1996,7 +1997,18 @@
         });
       }
     };
-    d.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    // kiểm thử Pha 11 G-1: Esc ở đâu cũng đóng; Tab vòng trong bảng; không mở chồng bảng thứ hai
+    const onKey = (e) => {
+      if (!document.body.contains(d)) return document.removeEventListener('keydown', onKey, true);
+      if (e.key === 'Escape') { e.preventDefault(); return close(); }
+      if (e.key !== 'Tab') return;
+      const f = Array.from(d.querySelectorAll('button:not([disabled])'));
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+    };
+    document.addEventListener('keydown', onKey, true);
     document.body.appendChild(d);
     load();
   }

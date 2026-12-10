@@ -162,6 +162,15 @@ async function submit(page) {
     await page.waitForSelector('#nvSheet .nv-opt, #nvSheet p');
     await page.waitForTimeout(300);
     await shot(page, '06-bang-doi.png');
+    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+    check('Kiểm thử G-1: Tab vòng trong bảng đổi', await page.evaluate(() => !!document.activeElement.closest('#nvSheet')));
+    await page.keyboard.press('Escape');
+    check('Kiểm thử G-1: Esc đóng bảng đổi', !(await page.$('#nvSheet')));
+    await page.click('#nvDoiBtn');
+    await page.waitForSelector('#nvSheet .nv-opt, #nvSheet p');
+    await page.evaluate(() => document.getElementById('nvDoiBtn').click());
+    await page.waitForTimeout(300);
+    check('Kiểm thử G-1: không mở chồng bảng thứ hai', (await page.$$('#nvSheet')).length === 1);
     // chọn nhóm có việc khác để đổi
     let ok = !!(await page.$('#nvSheet .nv-opt'));
     for (const b of await page.$$('#nvSheet [data-nvcur]')) {
