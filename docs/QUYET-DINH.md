@@ -186,3 +186,4 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 10/12/2026 — Claude Code: giáo viên duyệt 3 đề xuất sau khách hàng dùng thử Pha 10 (mục 4, ý 9): thưởng nộp đề / luyện tập chỉ khi đúng từ 1/3 số câu, ghi chú lỗi từ 3 từ khác nhau, thu gọn ô nhân vật ở trang chủ. Code.gs 1.11.2.
 - 10/12/2026 — Claude Code: giáo viên duyệt thiết kế + đặc tả Pha 11 Nhiệm vụ ngày, chốt Q1–Q6 theo đề xuất (mục 4). Bắt đầu làm: phần máy chủ trước.
 - 10/12/2026 — Claude Code: xong giao diện Pha 11; giáo viên chọn thu gọn nhiệm vụ trên trang chủ thành một dòng trong ô nhân vật (mục 4, Pha 11 ý 7).
+- 10/12/2026 — Claude Code: Pha 11 xong soát code, kiểm thử, khách hàng dùng thử; báo cáo docs/bao-cao/pha-11.md (Code.gs 1.12.2). Chờ giáo viên trả lời 3 câu hỏi: ghi chú "Đoán mò" có tính nhiệm vụ Ghi chú không, chọn bài yếu theo câu còn đỏ/vàng, giữ "một bài xong nhiều nhiệm vụ".
