@@ -1,6 +1,6 @@
 # Pha 13 — Bạn đồng hành A: nhóm học
 
-**Trạng thái: Chờ thầy duyệt** (thiết kế `docs/spec/mau/pha-13.html` 8 màn + đặc tả này). Soạn 10/12/2026.
+**Trạng thái: Đã duyệt 10/12/2026** (thiết kế `docs/spec/mau/pha-13.html` 8 màn + đặc tả này; Q1–Q8 theo đề xuất). Soạn 10/12/2026.
 Nguồn: QUYET-DINH mục 4 "Game hóa — bổ sung (3)" (nhóm 2–4 bạn, tự lập bằng mã mời hoặc thầy xếp, lửa nhóm không đứt vì một bạn, mục tiêu tuần chung, nhóm không thấy điểm của nhau, thầy xem và đổi thành viên). Phần "phòng học chung, câu cả nhóm hay sai, hỏi đáp theo câu" là **Pha 16**.
 
 ## Tóm tắt cho giáo viên
@@ -23,6 +23,9 @@ Nguồn: QUYET-DINH mục 4 "Game hóa — bổ sung (3)" (nhóm 2–4 bạn, t�
 | M7 ôn cao điểm | Nhóm giữ nhịp học đều trong giai đoạn nước rút; ngày nghỉ chung của thầy áp cho cả lửa nhóm. |
 
 Khớp 5/7 (M1, M3, M4, M6, M7). Không khớp trực tiếp M2, M5 (M5: giữ nguyên trang chủ gọn).
+
+## Quyết định đã chốt
+10/12/2026 giáo viên duyệt thiết kế + đặc tả, chốt Q1–Q8 theo đề xuất: (1) em tự lập nhóm bằng mã mời (cùng lớp) và thầy xếp/sửa, công tắc `NHOM_TU_LAP`; (2) tên nhóm chọn từ danh sách 30 tên Vật lý; (3) ngày giữ lửa nhóm khi ≥ một nửa số bạn học, lỡ 2 ngày vẫn giữ, nhóm không có thẻ, nhóm 1 bạn chưa có lửa; (4) mục tiêu tuần 3 loại, thưởng +30 XP mỗi bạn có góp, không thưởng thẻ; (5) bạn thấy tên, nhân vật + cấp, đã học hôm nay chưa, đóng góp tuần — không thấy điểm, XP, chuỗi cá nhân, câu sai; (6) cổ vũ 4 câu có sẵn, 3 lượt/ngày, mỗi bạn 1 lượt; (7) trang chủ cách A, không thêm dòng; (8) em đổi nhóm tối đa 1 lần/tuần, thầy không giới hạn. Code.gs 1.14.0, dán ở đợt A.
 
 ## Phạm vi
 **Làm:** nhóm (tạo, vào bằng mã, rời, đổi mã), lửa nhóm, mục tiêu tuần + thưởng XP, cổ vũ, mục "Gần đây" của nhóm; thẻ **Nhóm** trong mục Thành tích; ô thông báo cổ vũ / đạt mục tiêu ở trang chủ; dòng nhóm ở trang kết quả; trang quản trị: phần **Nhóm học** trong tab Học sinh (xem, tạo, sửa, xóa, xếp tự động), 3 cài đặt.
