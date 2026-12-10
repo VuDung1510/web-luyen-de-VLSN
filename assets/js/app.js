@@ -1936,18 +1936,20 @@
   }
   const stKhepKey = () => 'ld_st_khep_' + ((user && user.id) || ''); // kiểm thử G-K1: máy dùng chung
   const stLuc = (s) => { const m = /^(\d{2})\/(\d{2})\/\d{4} (\d{2}):(\d{2})/.exec(String(s || '')); return m ? `${m[3]}:${m[4]} ngày ${m[1]}/${m[2]}` : ''; };
+  /** Khách hàng Pha 12: lối đi thẳng tới luyện tập từ ô thông báo (chỉ khi luyện tập đang mở). */
+  const stGoHtml = () => (practiceAllowed() ? '<a class="gm-st-go" href="#/luyen-tap">Làm đề nhanh →</a>' : '');
   /** Ô thông báo trên ô nhân vật: tối đa MỘT ô, lời nhắc của thầy trước, rồi "chuỗi đã khép" (một lần). */
   function stNoteHtml(x) {
     if (!stOn(x)) return '';
     if (x.nhac && x.nhac.id) {
       return `<div class="card gm-st-note teach" id="stNote" role="status"><span class="f" aria-hidden="true">📣</span><div><b>Lời nhắc của thầy</b><p>${esc(x.nhac.noiDung)}</p>
-        ${stLuc(x.nhac.luc) ? `<div class="muted small">Gửi lúc ${esc(stLuc(x.nhac.luc))}</div>` : ''}</div>
+        ${stLuc(x.nhac.luc) ? `<div class="muted small">Gửi lúc ${esc(stLuc(x.nhac.luc))}</div>` : ''}${stGoHtml()}</div>
         <button class="x" type="button" data-stx="nhac" data-id="${esc(x.nhac.id)}" aria-label="Đã đọc, ẩn lời nhắc">×</button></div>`;
     }
     const c = x.chuoi, k = c.khep;
     if (c.trangThai === 'khep' && k && k.so > 0 && store.get(stKhepKey(), '') !== k.ngay) {
       return `<div class="card gm-st-note" id="stNote" role="status"><span class="f" aria-hidden="true">🌙</span><div><b>Chuỗi ${xpInt(k.so)} ngày đã khép lại</b>
-        <p>Kỷ lục ${xpInt(c.kyLuc)} ngày vẫn là của em. Làm một đề nhanh để bắt đầu chuỗi mới nhé.</p></div>
+        <p>Kỷ lục ${xpInt(c.kyLuc)} ngày vẫn là của em. Làm một đề nhanh để bắt đầu chuỗi mới nhé.</p>${stGoHtml()}</div>
         <button class="x" type="button" data-stx="khep" data-ngay="${esc(k.ngay)}" aria-label="Ẩn thông báo">×</button></div>`;
     }
     return '';
