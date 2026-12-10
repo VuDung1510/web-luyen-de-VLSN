@@ -183,11 +183,11 @@
   const CN_MAU = [
     'Mấy hôm nay chưa thấy {ten} luyện đề. Làm một đề nhanh 10 phút hôm nay nhé, thầy chờ.',
     '{ten} ơi, Sổ tay còn mấy câu đỏ. Sửa vài câu là lên màu ngay.',
-    'Chuỗi cũ khép lại rồi thì mình mở chuỗi mới, {ten} nhé. Một đề nhanh là đủ cho hôm nay.'
+    'Lửa tắt rồi thì mình nhóm lại, {ten} nhé. Một đề nhanh là đủ cho hôm nay.'
   ];
   const cnDay = (d) => { const p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : '—'; };
   const cnLyDo = (l) => l.ma === 'VANG' ? (l.so == null ? 'Chưa làm bài nào' : l.so + ' ngày chưa học')
-    : l.ma === 'KHEP' ? 'Vừa khép chuỗi ' + l.so + ' ngày' : l.ma === 'XP_THAP' ? 'Tuần trước ' + l.so + ' XP' : l.ma;
+    : l.ma === 'KHEP' ? 'Vừa tắt lửa ' + l.so + ' ngày' : l.ma === 'XP_THAP' ? 'Tuần trước ' + l.so + ' XP' : l.ma;
   const cnCls = { VANG: 'vang', KHEP: 'mat', XP_THAP: 'xp' };
   /** Đã nhắc trong 3 ngày? (nhacLuc dạng dd/MM/yyyy HH:mm:ss) */
   function cnGanDay(r) {
@@ -218,7 +218,7 @@
       cnData = d;
       const rows = d.hocSinh.filter((r) => !(an && cnGanDay(r)));
       const cd = d.caiDat || {};
-      body.innerHTML = `<div class="muted small">Em chưa học từ ${cd.sauNgay} ngày${cd.xpTuan ? `, XP tuần trước dưới ${cd.xpTuan}` : ''}, hoặc vừa khép chuỗi từ ${cd.matChuoi} ngày trở lên. Chỉ thầy thấy danh sách này. Ngưỡng sửa ở tab Cài đặt.</div>
+      body.innerHTML = `<div class="muted small">Em chưa học từ ${cd.sauNgay} ngày${cd.xpTuan ? `, XP tuần trước dưới ${cd.xpTuan}` : ''}, hoặc vừa tắt lửa sau chuỗi từ ${cd.matChuoi} ngày trở lên. Chỉ thầy thấy danh sách này. Ngưỡng sửa ở tab Cài đặt.</div>
         <div class="gm-st-bar"><select id="cnLop" aria-label="Lớp">${classes.map((c) => `<option value="${esc(c)}" ${c === lop ? 'selected' : ''}>Lớp ${esc(c)}</option>`).join('')}<option value="" ${lop === '' ? 'selected' : ''}>Tất cả lớp</option></select>
           <label class="small"><input type="checkbox" id="cnAn" ${an ? 'checked' : ''}> Ẩn em đã nhắc trong 3 ngày</label><span style="flex:1"></span>
           <button class="btn btn-sm" id="cnCopyList" ${rows.length ? '' : 'disabled'}>Chép danh sách</button>
@@ -299,7 +299,7 @@
       const lab = `${p[2]}/${p[1]}: ${{ h: 'có học', t: 'dùng thẻ giữ lửa', n: 'nghỉ chung', l: 'không học', f: 'chưa tới' }[c.loai] || 'chưa theo dõi'}`;
       return `<div class="d ${L[c.loai] || ''}${c.ngay === today ? ' today' : ''}" role="img" aria-label="${lab}" title="${lab}">${+p[2]}${c.loai === 't' ? '<i>🧊</i>' : ''}</div>`;
     }).join('');
-    const tt = { chay: 'đang giữ', cuoi: 'hôm nay là ngày cuối giữ', khep: 'đã khép', chua: 'chưa bắt đầu' };
+    const tt = { chay: 'đang giữ', cuoi: 'hôm nay là ngày cuối giữ', khep: 'lửa đã tắt', chua: 'chưa bắt đầu' };
     await modal(`<h2 style="margin:0">${esc(d.hoTen)} <span class="muted small">${esc(d.lop)}</span></h2>
       <div class="gm-st-facts"><span>🔥 Chuỗi ${d.chuoi} ngày (${tt[d.trangThai] || ''})</span><span>🏆 Kỷ lục ${d.kyLuc}</span><span>🧊 Thẻ ${d.theCon}</span></div>
       <div class="gm-st-cal" style="margin-top:10px">${cal}</div>
@@ -1732,7 +1732,7 @@
     CHUOI_NGAY_NGHI: { label: 'Chuỗi ngày: ngày nghỉ chung', feat: 'chuoi', def: '', wide: true, hint: 'Những ngày này không tính là lỡ chuỗi cho mọi em. Cách nhau dấu phẩy, khoảng ngày dùng gạch nối. Ví dụ: 20/11/2026, 05/02/2027-12/02/2027. Luật cố định: lỡ 2 ngày liền vẫn giữ chuỗi; từ ngày thứ 3 tự dùng thẻ giữ lửa (mỗi thứ Hai 1 thẻ, giữ tối đa 2); không trừ XP.' },
     NHAC_SAU_NGAY: { label: 'Cần nhắc: chưa học từ … ngày', feat: 'chuoi', def: '3', num: [2, 14], step: 1, hint: 'Từ 2 đến 14. Mặc định 3.' },
     NHAC_XP_TUAN: { label: 'Cần nhắc: XP tuần trước dưới', feat: 'chuoi', def: '50', num: [0, 1000], step: 10, hint: 'Một đề thi nghiêm túc khoảng 45 XP. 0 = không xét.' },
-    NHAC_MAT_CHUOI: { label: 'Cần nhắc: vừa khép chuỗi từ … ngày', feat: 'chuoi', def: '5', num: [2, 365], step: 1, hint: 'Chuỗi khép trong 7 ngày gần đây. Mặc định 5.' }
+    NHAC_MAT_CHUOI: { label: 'Cần nhắc: vừa tắt lửa sau chuỗi từ … ngày', feat: 'chuoi', def: '5', num: [2, 365], step: 1, hint: 'Lửa tắt trong 7 ngày gần đây. Mặc định 5.' }
   };
 
   async function viewSettings() {

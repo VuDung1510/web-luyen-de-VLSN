@@ -89,7 +89,7 @@ t('Cấu hình: features có "chuoi", 7 cột cuối ThanhTich, trang LoiNhac, 4
   assert.ok(p.features.includes('chuoi'));
   assert.match(p.version, /^1\.13\./);
   const h = w.g._sheets.ThanhTich._data()[0];
-  assert.deepStrictEqual(h.slice(-8), ['Nhiệm vụ (JSON)', 'Chuỗi hiện tại', 'Kỷ lục chuỗi', 'Ngày học cuối', 'Lịch học (JSON)', 'Thẻ giữ lửa còn', 'Tuần đã phát thẻ', 'Chuỗi vừa khép (JSON)']);
+  assert.deepStrictEqual(h.slice(-8), ['Nhiệm vụ (JSON)', 'Chuỗi hiện tại', 'Kỷ lục chuỗi', 'Ngày học cuối', 'Lịch học (JSON)', 'Thẻ giữ lửa còn', 'Tuần đã phát thẻ', 'Chuỗi vừa tắt lửa (JSON)']);
   assert.deepStrictEqual(w.g._sheets.LoiNhac._data()[0], ['Mã', 'Lúc gửi', 'Mã HS', 'Mã lý do', 'Lời nhắc', 'Kênh', 'Lúc em bấm ×']);
   const cd = Object.fromEntries(w.table('CaiDat').map((r) => [r['Khóa'], r['Giá trị']]));
   assert.strictEqual(cd.CHUOI_NGAY_NGHI, '');
@@ -366,7 +366,7 @@ t('TC-12.15 hàng ThanhTich cũ (Pha 10, chưa có 7 cột) đọc được; l�
   w.exam(eid);
   const h = g._sheets.ThanhTich._data()[0];
   assert.deepStrictEqual(h.slice(0, 10), ['Mã HS', 'Nhân vật', 'Tổng XP', 'Ngày', 'XP trong ngày', 'Bộ đếm ngày (JSON)', 'Tuần (thứ Hai)', 'XP tuần này', 'XP tuần trước', 'Cập nhật']);
-  assert.deepStrictEqual(h.slice(-7), ['Chuỗi hiện tại', 'Kỷ lục chuỗi', 'Ngày học cuối', 'Lịch học (JSON)', 'Thẻ giữ lửa còn', 'Tuần đã phát thẻ', 'Chuỗi vừa khép (JSON)']);
+  assert.deepStrictEqual(h.slice(-7), ['Chuỗi hiện tại', 'Kỷ lục chuỗi', 'Ngày học cuối', 'Lịch học (JSON)', 'Thẻ giữ lửa còn', 'Tuần đã phát thẻ', 'Chuỗi vừa tắt lửa (JSON)']);
   const tt = w.tt();
   assert.strictEqual(tt['Nhân vật'], 'meo');
   assert.ok(+tt['Tổng XP'] > 120);

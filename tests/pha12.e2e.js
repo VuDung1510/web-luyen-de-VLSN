@@ -13,7 +13,8 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const errors = [];
 const results = [];
 const check = (name, cond, info) => { results.push((cond ? '✓ ' : '✗ ') + name + (cond || !info ? '' : ' — ' + info)); if (!cond) errors.push(name + (info ? ': ' + info : '')); };
-const hook = (q) => fetch(BASE + '/__' + q).then((r) => r.json());
+let TUA = 0; // tổng thời gian đã tua đồng hồ máy chủ: ngày của máy chủ = ngày thật + TUA (gần nửa đêm có thể lệch 1 ngày)
+const hook = (q) => { const m = /^tua\?ms=(\d+)/.exec(q); if (m) TUA += +m[1]; return fetch(BASE + '/__' + q).then((r) => r.json()); };
 const shot = (p, name, full) => p.screenshot({ path: path.join(SHOTS, name), fullPage: !!full });
 
 async function newPage(browser, vp, dark) {
@@ -71,7 +72,7 @@ async function doExam(page) {
   await page.waitForSelector('.score-ring', { timeout: 15000 });
   await page.waitForTimeout(500);
 }
-const vnDay = (off) => { const d = new Date(Date.now() + 7 * 3600e3 + off * 86400e3); return d.toISOString().slice(0, 10); };
+const vnDay = (off) => { const d = new Date(Date.now() + TUA + 7 * 3600e3 + off * 86400e3); return d.toISOString().slice(0, 10); };
 const vnText = (iso) => iso.split('-').reverse().join('/');
 function finish(browser) {
   console.log(results.join('\n'));
@@ -129,7 +130,11 @@ function finish(browser) {
 
   // chuỗi 9 ngày, hôm nay chưa học, dùng 1 thẻ hôm -5 → dòng kết quả "Chuỗi 10 ngày học!"
   await hook('ch?sid=HS0001&so=9&max=12&the=1&hoc=-1,-2,-3,-4,-8,-9,-10,-12,-13&dung=-5');
-  await hook(`set?k=CHUOI_NGAY_NGHI&v=${encodeURIComponent(vnText(vnDay(-11)))}`);
+  // ngày nghỉ = hôm nay của MÁY CHỦ − 11 (đồng hồ máy chủ đã tua; gần nửa đêm có thể khác ngày của máy chạy kiểm thử)
+  const lichSv = await page.evaluate(() => App.api('xpMe', {}, { tokenKey: App.tokenKey }).then((r) => r.chuoi.lich).catch(() => []));
+  const hqSv = lichSv.filter((o) => o.loai === 'h').map((o) => o.ngay).sort().pop(); // hoc=-1 → hôm qua của máy chủ
+  const ngayNghi = hqSv ? new Date(Date.parse(hqSv + 'T00:00:00Z') - 10 * 86400e3).toISOString().slice(0, 10) : vnDay(-11);
+  await hook(`set?k=CHUOI_NGAY_NGHI&v=${encodeURIComponent(vnText(ngayNghi))}`);
   await freshHome(page);
   check('TC-12.20 hôm nay chưa học: viên nhạt "🔥 9 ngày"', !!(await page.$('#stPill.off')) && /9 ngày/.test(await page.textContent('#stPill')));
   await shot(page, '03-trang-chu-chuoi-9.png');
@@ -156,8 +161,8 @@ function finish(browser) {
   await hook('ch?sid=HS0001&so=9&max=12&the=0&hoc=-4,-5,-6');
   await freshHome(page);
   const note = await page.textContent('#stNote').catch(() => '');
-  check('TC-12.22 ô "Chuỗi 9 ngày đã khép lại", không có chữ "mất"', /Chuỗi 9 ngày đã khép lại/.test(note) && !/mất/i.test(note), note);
-  check('TC-12.22 viên "🔥 Bắt đầu lại"', /Bắt đầu lại/.test(await page.textContent('#stPill')));
+  check('TC-12.22 ô "Ngọn lửa 9 ngày đã tắt", không có chữ "mất"', /Ngọn lửa 9 ngày đã tắt/.test(note) && !/mất/i.test(note), note);
+  check('TC-12.22 viên "🔥 Nhóm lửa lại"', /Nhóm lửa lại/.test(await page.textContent('#stPill')));
   await shot(page, '06-trang-chu-khep.png');
   await page.click('#stNote [data-stx]');
   await freshHome(page);

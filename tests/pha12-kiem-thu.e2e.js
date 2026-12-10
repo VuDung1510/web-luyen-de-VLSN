@@ -107,7 +107,7 @@ function finish(browser) {
     ['chay-da-hoc', 'so=365&max=365&the=2&hoc=0', /365 ngày/],
     ['chay-chua-hoc', 'so=12&max=20&the=1&hoc=-1', /12 ngày/],
     ['cuoi', 'so=1234&max=1234&the=0&hoc=-3', /1234 · học hôm nay/],
-    ['khep', 'so=9&max=12&the=0&hoc=-4', /Bắt đầu lại/]
+    ['khep', 'so=9&max=12&the=0&hoc=-4', /Nhóm lửa lại/]
   ];
   for (const vp of ['mb', 'pc']) {
     const ctx = await newCtx(browser, vp);
@@ -186,13 +186,13 @@ function finish(browser) {
     await p.goto(BASE + '/'); await p.evaluate(() => localStorage.clear());
     await login(p, 'HS0001');
     const nA = await p.textContent('#stNote').catch(() => '');
-    check('máy chung: em A thấy "Chuỗi 9 ngày đã khép lại"', /Chuỗi 9 ngày đã khép lại/.test(nA), nA.replace(/\s+/g, ' ').slice(0, 80));
+    check('máy chung: em A thấy "Ngọn lửa 9 ngày đã tắt"', /Ngọn lửa 9 ngày đã tắt/.test(nA), nA.replace(/\s+/g, ' ').slice(0, 80));
     await p.click('#stNote [data-stx]');
     await logout(p);
     await login(p, 'HS0002');
     const nB = await p.textContent('#stNote').catch(() => '');
     // Đặc tả §7.3 chỉ nói "nhớ localStorage theo khep.ngay" → khóa chung cho cả máy. Ghi nhận (G), không tính KHÔNG ĐẠT.
-    results.push((/Chuỗi 6 ngày đã khép lại/.test(nB) ? '✓ ' : '• (ghi nhận G) ') + 'máy chung: em B (chuỗi 6 khép cùng ngày) thấy ô "đã khép" của mình — ' + (nB ? nB.replace(/\s+/g, ' ').slice(0, 80) : '(không có ô)'));
+    results.push((/Ngọn lửa 6 ngày đã tắt/.test(nB) ? '✓ ' : '• (ghi nhận G) ') + 'máy chung: em B (chuỗi 6 khép cùng ngày) thấy ô "đã khép" của mình — ' + (nB ? nB.replace(/\s+/g, ' ').slice(0, 80) : '(không có ô)'));
     await shot(p, 'mb-may-chung-em-B.png');
     await ctx.close();
   }

@@ -1929,7 +1929,7 @@
     const c = x.chuoi, so = +c.so || 0;
     let cls = 'gm-st-pill', t, tip;
     if (c.trangThai === 'chua') { cls += ' off'; t = '🔥 Bắt đầu'; tip = 'Nộp một bài làm nghiêm túc để có ngày học đầu tiên'; }
-    else if (c.trangThai === 'khep') { cls += ' off'; t = '🔥 Bắt đầu lại'; tip = 'Chuỗi cũ đã khép lại. Một đề nhanh là bắt đầu chuỗi mới'; }
+    else if (c.trangThai === 'khep') { cls += ' off'; t = '🔥 Nhóm lửa lại'; tip = 'Ngọn lửa cũ đã tắt. Một đề nhanh là nhóm lại ngọn lửa mới'; }
     else if (c.trangThai === 'cuoi') { cls += ' warn'; t = `🔥 ${so} · học hôm nay`; tip = `Hôm nay là ngày cuối giữ chuỗi ${so} ngày: nộp một bài làm nghiêm túc để giữ`; }
     else { if (!c.homNay) cls += ' off'; t = `🔥 ${so} ngày`; tip = c.homNay ? `Chuỗi ${so} ngày học — hôm nay em đã học` : `Chuỗi ${so} ngày học — hôm nay em chưa học`; }
     return `<a class="${cls}" id="stPill" href="#/thanh-tich/chuoi" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(t)}${c.trangThai === 'cuoi' ? '<i class="gm-st-xg"> để giữ</i>' : ''}</a>`; // đặc tả: "học hôm nay để giữ"; màn hẹp bỏ "để giữ"
@@ -1948,8 +1948,8 @@
     }
     const c = x.chuoi, k = c.khep;
     if (c.trangThai === 'khep' && k && k.so > 0 && store.get(stKhepKey(), '') !== k.ngay) {
-      return `<div class="card gm-st-note" id="stNote" role="status"><span class="f" aria-hidden="true">🌙</span><div><b>Chuỗi ${xpInt(k.so)} ngày đã khép lại</b>
-        <p>Kỷ lục ${xpInt(c.kyLuc)} ngày vẫn là của em. Làm một đề nhanh để bắt đầu chuỗi mới nhé.</p>${stGoHtml()}</div>
+      return `<div class="card gm-st-note" id="stNote" role="status"><span class="f" aria-hidden="true">🌙</span><div><b>Ngọn lửa ${xpInt(k.so)} ngày đã tắt</b>
+        <p>Kỷ lục ${xpInt(c.kyLuc)} ngày vẫn là của em. Làm một đề nhanh để nhóm lửa lại nhé.</p>${stGoHtml()}</div>
         <button class="x" type="button" data-stx="khep" data-ngay="${esc(k.ngay)}" aria-label="Ẩn thông báo">×</button></div>`;
     }
     return '';
@@ -1989,7 +1989,7 @@
     const today = new Date().toLocaleDateString('sv-SE');
     let tit, sub;
     if (c.trangThai === 'chua') { tit = 'Bắt đầu chuỗi đầu tiên'; sub = 'Nộp một bài làm nghiêm túc hôm nay là có ngày học đầu tiên.'; }
-    else if (c.trangThai === 'khep') { tit = `Chuỗi ${xpInt(c.khep ? c.khep.so : 0)} ngày đã khép lại`; sub = `Kỷ lục ${xpInt(c.kyLuc)} ngày vẫn là của em. Làm một đề nhanh để bắt đầu chuỗi mới.`; }
+    else if (c.trangThai === 'khep') { tit = `Ngọn lửa ${xpInt(c.khep ? c.khep.so : 0)} ngày đã tắt`; sub = `Kỷ lục ${xpInt(c.kyLuc)} ngày vẫn là của em. Làm một đề nhanh để nhóm lửa lại.`; }
     else if (c.trangThai === 'cuoi') { tit = 'Hôm nay là ngày cuối giữ chuỗi'; sub = `Nộp một bài làm nghiêm túc hôm nay để giữ chuỗi ${xpInt(so)} ngày.`; }
     else if (c.homNay) { tit = 'Chuỗi đang cháy 🔥'; sub = 'Hôm nay em đã học. Hẹn gặp em ngày mai.'; }
     else if (+c.lo > 0) { tit = 'Chuỗi đang đứng yên'; sub = `Em đã lỡ ${xpInt(c.lo)} ngày, chuỗi vẫn giữ. Học hôm nay để đi tiếp.`; }
@@ -2011,7 +2011,7 @@
         <li><b>Ngày học</b> = ngày em nộp ít nhất một bài làm nghiêm túc (đề thi hoặc đề luyện, làm ≥ nửa số câu và ≥ 1/3 thời gian). Chỉ đăng nhập hay chỉ ghi chú Sổ tay thì chưa tính.</li>
         <li>Lỡ <b>1–${lo} ngày</b> liền: chuỗi đứng yên, không mất.</li>
         <li>Lỡ từ <b>ngày thứ ${lo + 1}</b>: mỗi ngày tự dùng 1 <b>thẻ giữ lửa</b> 🧊. Mỗi thứ Hai được 1 thẻ, giữ tối đa ${xpInt(c.theToiDa || 2)} thẻ.</li>
-        <li>Hết thẻ mà vẫn lỡ thì chuỗi khép lại. Kỷ lục vẫn giữ.</li>
+        <li>Hết thẻ mà vẫn lỡ thì lửa tắt, chuỗi về 0. Kỷ lục vẫn giữ.</li>
         <li>Ngày nghỉ chung thầy đặt (Tết, nghỉ lễ) không tính là lỡ.</li>
       </ul><div class="muted small" style="margin-top:6px">Chuỗi không cộng vào điểm thật. Chỉ em và thầy thấy chuỗi của em.</div></div>`;
   }

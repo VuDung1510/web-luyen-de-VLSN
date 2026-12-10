@@ -4,9 +4,9 @@ Mục tiêu khớp: **M1** (mỗi ngày nộp ít nhất một bài thật), **M
 
 ## Tóm tắt (cho giáo viên)
 - **Chuỗi ngày** đếm số ngày học liên tiếp. Ngày học = ngày em nộp ít nhất một bài làm nghiêm túc (đủ nửa số câu, ≥ 1/3 thời gian). Chỉ đăng nhập thì không tính.
-- Luật mềm (thầy chốt Q1–Q8): lỡ 2 ngày chuỗi vẫn giữ; từ ngày lỡ thứ 3 tự dùng **thẻ giữ lửa** 🧊 (1 thẻ mỗi thứ Hai, giữ tối đa 2); hết thẻ thì chuỗi khép, **kỷ lục vẫn giữ**, không trừ XP. Ngày nghỉ chung do thầy đặt trong Cài đặt.
-- **Học sinh:** viên "🔥 9 ngày" trong ô nhân vật (ô không cao thêm; nút làm bài vẫn trong màn hình đầu), dòng chuỗi ở trang kết quả, **Thành tích → Chuỗi ngày** (lịch 4 tuần, thẻ, cách giữ chuỗi), ô lời nhắc của thầy và ô "chuỗi đã khép" có nút **Làm đề nhanh →**.
-- **Giáo viên:** Tổng quan có ô **⚠️ Cần nhắc** (chưa học 3 ngày / XP tuần trước < 50 / vừa khép chuỗi ≥ 5 ngày), chọn em rồi **gửi trên web** hoặc **chép để gửi Zalo**; bấm tên em để xem nhanh lịch 4 tuần. 4 cài đặt mới.
+- Luật mềm (thầy chốt Q1–Q8): lỡ 2 ngày chuỗi vẫn giữ; từ ngày lỡ thứ 3 tự dùng **thẻ giữ lửa** 🧊 (1 thẻ mỗi thứ Hai, giữ tối đa 2); hết thẻ thì **lửa tắt**, chuỗi về 0, **kỷ lục vẫn giữ**, không trừ XP. Ngày nghỉ chung do thầy đặt trong Cài đặt.
+- **Học sinh:** viên "🔥 9 ngày" trong ô nhân vật (ô không cao thêm; nút làm bài vẫn trong màn hình đầu), dòng chuỗi ở trang kết quả, **Thành tích → Chuỗi ngày** (lịch 4 tuần, thẻ, cách giữ chuỗi), ô lời nhắc của thầy và ô "Ngọn lửa … ngày đã tắt" có nút **Làm đề nhanh →**.
+- **Giáo viên:** Tổng quan có ô **⚠️ Cần nhắc** (chưa học 3 ngày / XP tuần trước < 50 / vừa tắt lửa sau chuỗi ≥ 5 ngày), chọn em rồi **gửi trên web** hoặc **chép để gửi Zalo**; bấm tên em để xem nhanh lịch 4 tuần. 4 cài đặt mới.
 - Cần **Code.gs 1.13.1**, **chưa dán bây giờ**: dán một lần ở đợt A sau Pha 13 (`docs/VIEC-GIAO-VIEN.md`).
 - Soát code: **ĐẠT có điều kiện** → đã sửa. Kiểm thử độc lập: **ĐẠT** (27/27 ca). Khách hàng: **"Dùng được nhưng nên sửa"** → đã sửa phần nhẹ; còn **5 câu hỏi cho thầy** (cuối báo cáo).
 
@@ -16,7 +16,7 @@ Mục tiêu khớp: **M1** (mỗi ngày nộp ít nhất một bài thật), **M
 |---|---|---|
 | ![](anh/pha-12/03-trang-chu-chuoi-9.jpg) | ![](anh/pha-12/05-ket-qua-chuoi-10.jpg) | ![](anh/pha-12/04-thanh-tich-chuoi.jpg) |
 
-| Lời nhắc của thầy | Chuỗi đã khép | Quản trị: Cần nhắc |
+| Lời nhắc của thầy | Lửa đã tắt | Quản trị: Cần nhắc |
 |---|---|---|
 | ![](anh/pha-12/09-trang-chu-loi-nhac.jpg) | ![](anh/pha-12/06-trang-chu-khep.jpg) | ![](anh/pha-12/07-quan-tri-can-nhac.jpg) |
 
@@ -36,15 +36,18 @@ Thêm: hộp gửi nhắc (`08`), cài đặt (`10`), chế độ tối (`11`–
 ## Khách hàng đánh giá (`docs/bao-cao/pha-12-khach-hang.md`)
 Điểm: M1 3 · M2 2 · M3 — · M4 3 · M5 4 · M6 4 · M7 4. Kết luận **"Dùng được nhưng nên sửa"**.
 - Thích: luật mềm, khung "Cách giữ chuỗi" đọc là hiểu; lời lẽ không trách ("Kỷ lục … vẫn là của em", "🌱 Chuỗi mới… bước khó nhất"); lịch 4 tuần dễ đọc, lúc làm bài không thấy chuỗi chen ngang; lời nhắc của thầy "thấy được quan tâm, không bị soi".
-- Đã sửa: thêm nút **Làm đề nhanh →** vào ô lời nhắc và ô chuỗi đã khép.
+- Đã sửa: thêm nút **Làm đề nhanh →** vào ô lời nhắc và ô lửa đã tắt.
 - **Nặng:** bấm bừa 5/9 câu, chờ 3 phút 25 giây, được 0/9 vẫn có "🔥 Ngày học đầu tiên!" (ảnh `khach-hang/10`). XP thì không cày được. → câu 1.
 
 ## Câu hỏi cho giáo viên
 1. **Bấm bừa giữ chuỗi.** Hiện nay đề luyện/đề nhanh làm đủ nửa số câu và 1/3 thời gian thì tính ngày học, **kể cả khi đúng dưới 1/3** (đổi lúc soát code, để em làm chương khó mà sai nhiều không bị mất ngày). Khách hàng: luật này công bằng với người làm thật, nhưng mở cửa cho bấm bừa (< 4 phút). **Đề xuất:** bài đúng dưới 1/3 chỉ tính ngày học khi em **làm ≥ 80% số câu và ở lại ≥ 1/2 thời gian**; không đủ thì không tính và trang kết quả ghi lý do. Bài đúng từ 1/3 trở lên giữ luật cũ. Thầy đồng ý không?
 2. **"N ngày chưa học" đếm tới hôm qua** (đổi lúc soát): em học lần cuối 6 ngày trước hiện "5 ngày chưa học", vì hôm nay em còn kịp học. **Đề xuất: giữ.**
-3. **Em đã học lại thì rời danh sách Cần nhắc** dù vừa khép chuỗi (đổi lúc soát). **Đề xuất: giữ** — em đã quay lại thì không cần nhắc nữa.
-4. **Ô "Chuỗi đã khép" trên trang chủ:** đặc tả ghi "hiện một lần"; hiện nay ô ở lại tới khi em bấm × hoặc học lại. **Đề xuất: giữ như hiện nay** (em lướt qua lần đầu vẫn thấy lại).
+3. **Em đã học lại thì rời danh sách Cần nhắc** dù vừa tắt lửa (đổi lúc soát). **Đề xuất: giữ** — em đã quay lại thì không cần nhắc nữa.
+4. **Ô "Ngọn lửa … ngày đã tắt" trên trang chủ:** đặc tả ghi "hiện một lần"; hiện nay ô ở lại tới khi em bấm × hoặc học lại. **Đề xuất: giữ như hiện nay** (em lướt qua lần đầu vẫn thấy lại).
 5. **Câu thoại "Luyện đều thế này…" (Pha 10)** vẫn hiện khi bài luyện chỉ đúng 1/9. **Đề xuất:** bài đúng dưới 1/3 thì nhân vật không nói câu khen (không hiện câu thoại). Thầy đồng ý không?
+
+## Đổi tên theo ý thầy (10/12, Code.gs 1.13.2)
+Thầy thấy "chuỗi đã khép" khó hiểu → đổi thành **"lửa đã tắt"**, khớp hình ngọn lửa 🔥: ô trang chủ "🌙 Ngọn lửa 9 ngày đã tắt — Kỷ lục 12 ngày vẫn là của em. Làm một đề nhanh để nhóm lửa lại nhé.", viên "🔥 Nhóm lửa lại", luật "Hết thẻ mà vẫn lỡ thì lửa tắt, chuỗi về 0". Trang quản trị: lý do "Vừa tắt lửa 9 ngày", cài đặt "Cần nhắc: vừa tắt lửa sau chuỗi từ … ngày", lời nhắc mẫu "Lửa tắt rồi thì mình nhóm lại, {ten} nhé." Không có chữ "mất".
 
 ## Việc giáo viên cần làm
 Không có việc ngay. Ở đợt A (sau Pha 13): dán Code.gs bản cuối, chạy `setup` (thêm trang `LoiNhac`, 7 cột `ThanhTich`), đặt ngày nghỉ chung nếu có (`docs/VIEC-GIAO-VIEN.md`).

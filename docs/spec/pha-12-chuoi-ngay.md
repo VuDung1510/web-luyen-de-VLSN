@@ -4,10 +4,10 @@
 
 ## Tóm tắt cho giáo viên
 - **Chuỗi ngày** đếm số **ngày học** liên tiếp của em. Ngày học là ngày em **nộp ít nhất một bài làm nghiêm túc** (đề thi hoặc đề luyện, làm ≥ nửa số câu và ≥ 1/3 thời gian — đúng điều kiện nhận XP của Pha 10). Chỉ đăng nhập thì **không** tính.
-- Luật mềm, không gây áp lực: lỡ **1–2 ngày** liền thì chuỗi **đứng yên**, không mất. Từ ngày lỡ thứ 3, web **tự dùng thẻ giữ lửa** 🧊 (mỗi thứ Hai được 1 thẻ, giữ tối đa 2). Hết thẻ mà vẫn lỡ thì chuỗi **khép lại**, kỷ lục vẫn giữ. **Không trừ XP**.
+- Luật mềm, không gây áp lực: lỡ **1–2 ngày** liền thì chuỗi **đứng yên**, không mất. Từ ngày lỡ thứ 3, web **tự dùng thẻ giữ lửa** 🧊 (mỗi thứ Hai được 1 thẻ, giữ tối đa 2). Hết thẻ mà vẫn lỡ thì **lửa tắt** (chuỗi về 0), kỷ lục vẫn giữ. **Không trừ XP**.
 - Thầy đặt **ngày nghỉ chung** (Tết, nghỉ lễ): những ngày đó không tính là lỡ cho mọi em.
 - Học sinh thấy: viên **"🔥 9 ngày"** ở góc ô nhân vật trang chủ (ô **không cao thêm**), một dòng chuỗi ở trang kết quả của bài đầu tiên trong ngày, và thẻ **Chuỗi ngày** trong mục Thành tích (lịch 4 tuần, kỷ lục, số thẻ). **Không có bảng xếp hạng chuỗi**: chỉ em và thầy thấy chuỗi của em.
-- Thầy thấy danh sách **"⚠️ Cần nhắc"** ở trang Tổng quan: em **chưa học từ 3 ngày**, em **XP tuần trước dưới 50**, em **vừa khép chuỗi từ 5 ngày trở lên**. Thầy chọn các em rồi **gửi lời nhắc trên web** (em thấy ở trang chủ lần vào tới) hoặc **chép lời nhắc** để gửi riêng qua Zalo.
+- Thầy thấy danh sách **"⚠️ Cần nhắc"** ở trang Tổng quan: em **chưa học từ 3 ngày**, em **XP tuần trước dưới 50**, em **vừa tắt lửa sau chuỗi từ 5 ngày trở lên**. Thầy chọn các em rồi **gửi lời nhắc trên web** (em thấy ở trang chủ lần vào tới) hoặc **chép lời nhắc** để gửi riêng qua Zalo.
 - Mọi thứ phía học sinh nằm sau công tắc **`CHO_THANH_TICH`** (Pha 10). Công tắc tắt thì chuỗi vẫn được tính âm thầm, như XP.
 - Code.gs tăng số phụ (dự kiến **1.13.0** nếu Pha 11 dùng 1.12.0). Thầy dán chung ở **đợt A** (sau Pha 13).
 
@@ -33,6 +33,8 @@ Khớp 5/7 (M1, M4, M5, M6, M7). Không khớp trực tiếp M2, M3.
 7. (Q7) Ngưỡng Cần nhắc: chưa học 3 ngày · XP tuần trước < 50 · vừa khép chuỗi ≥ 5 ngày; chỉnh trong Cài đặt. Tiêu chí điểm giảm để pha sau.
 8. (Q8) Lời nhắc mẫu xưng "thầy"; ai dùng thì sửa trong hộp trước khi gửi (không thêm cài đặt xưng hô).
 Code.gs **1.13.0** (Pha 11 đã dùng tới 1.12.3), dán ở đợt A.
+
+9. (10/12/2026) Thầy đổi tên: chữ hiển thị "chuỗi đã khép" → **"lửa đã tắt"** ("Ngọn lửa N ngày đã tắt", "🔥 Nhóm lửa lại", "Vừa tắt lửa N ngày"). Tên trong code (`khep`, `KHEP`) giữ nguyên. Code.gs 1.13.2.
 
 ## Phạm vi
 **Làm:**

@@ -461,7 +461,7 @@ t('G JSON hỏng ở chuoiMat / tuanThe / ngayHoc sai dạng → đọc vẫn đ
   w.exam(eid); w.next();
   const data = w.g._sheets.ThanhTich._data();
   const H = data[0], row = data.find((r) => r[0] === 'HS0001');
-  row[H.indexOf('Chuỗi vừa khép (JSON)')] = '{so:';
+  row[H.indexOf('Chuỗi vừa tắt lửa (JSON)')] = '{so:';
   row[H.indexOf('Tuần đã phát thẻ')] = 'thứ hai';
   row[H.indexOf('Ngày học cuối')] = '09/12/2026';
   row[H.indexOf('Thẻ giữ lửa còn')] = 'nhiều';

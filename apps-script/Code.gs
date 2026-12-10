@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.13.1';
+var APP_VERSION = '1.13.2';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -96,7 +96,7 @@ var SCHEMA = {
     ['nhiemVu', 'Nhiệm vụ (JSON)'], // Pha 11
     // Pha 12: chuỗi ngày học
     ['chuoi', 'Chuỗi hiện tại'], ['chuoiMax', 'Kỷ lục chuỗi'], ['ngayHoc', 'Ngày học cuối'], ['lichHoc', 'Lịch học (JSON)'],
-    ['theGiu', 'Thẻ giữ lửa còn'], ['tuanThe', 'Tuần đã phát thẻ'], ['chuoiMat', 'Chuỗi vừa khép (JSON)']
+    ['theGiu', 'Thẻ giữ lửa còn'], ['tuanThe', 'Tuần đã phát thẻ'], ['chuoiMat', 'Chuỗi vừa tắt lửa (JSON)']
   ],
   // Pha 10: nhật ký cộng XP — chỉ ghi thêm; luồng học sinh không đọc trang này
   NhatKyXP: [
@@ -142,7 +142,7 @@ var DEFAULT_SETTINGS = [
   ['CHUOI_NGAY_NGHI', '', 'Pha 12: ngày nghỉ chung, không tính là lỡ chuỗi. Cách nhau dấu phẩy, khoảng ngày dùng gạch nối. VD: 20/11/2026, 05/02/2027-12/02/2027'],
   ['NHAC_SAU_NGAY', '3', 'Pha 12: học sinh chưa học từ ngần này ngày trở lên thì vào danh sách Cần nhắc (2–14)'],
   ['NHAC_XP_TUAN', '50', 'Pha 12: XP tuần trước dưới mức này thì vào danh sách Cần nhắc (0 = không xét)'],
-  ['NHAC_MAT_CHUOI', '5', 'Pha 12: chuỗi vừa khép (trong 7 ngày) dài từ ngần này ngày trở lên thì vào danh sách Cần nhắc']
+  ['NHAC_MAT_CHUOI', '5', 'Pha 12: chuỗi vừa tắt lửa (trong 7 ngày) dài từ ngần này ngày trở lên thì vào danh sách Cần nhắc']
 ];
 
 var TEXT_SHEETS = ['HocSinh', 'DeThi', 'CauHoi', 'CaiDat'];
