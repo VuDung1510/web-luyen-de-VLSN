@@ -75,7 +75,7 @@ td.c{text-align:center;white-space:nowrap}
 <header class="band">
  <div class="wrap top">
   <div>
-   <h1>Game hóa web luyện đề: thiết kế Pha 10 chờ thầy duyệt</h1>
+   <h1>Game hóa web luyện đề: Pha 10 xong, chờ thầy trả lời 3 câu hỏi</h1>
    <p class="lead">Mỗi pha làm một chức năng và đi qua 8 bước: thiết kế → đặc tả → thầy duyệt → làm → soát code → kiểm thử → khách hàng dùng thử → báo cáo. Ô vàng là chỗ đang chờ thầy.</p>
   </div>
   <div class="wait" id="wait"></div>
@@ -133,7 +133,7 @@ const STEPS=['Thiết kế','Đặc tả','Thầy duyệt','Làm','Soát code','
 const GOALS=[['M1','Làm đề tốt hơn'],['M2','Cải thiện điểm số'],['M3','Luyện đề chân thật, sửa lỗi sai nhanh'],['M4','Đánh giá đúng năng lực để tư vấn'],['M5','Dễ dùng, không rối lần đầu'],['M6','Hứng thú, giữ thói quen học'],['M7','Ôn luyện mùa cao điểm trước thi']];
 // st: số bước đã xong; go: bước đang làm (chỉ số) hoặc -1; m: mục tiêu khớp
 const P=[
- {n:10,t:'XP và nhân vật đồng hành',d:'XP chủ yếu đến từ việc học thật: làm đủ đề, sửa câu sai trong Sổ tay, đạt mục tiêu. 7 hướng nhân vật: Tinh tú, Tu tiên, Phi hành gia, Lượng tử, Năng lượng, Tốc độ, Mèo Schrödinger. Một ô gọn trên trang chủ.',m:['M1','M3','M4','M5','M6'],st:4,go:4,rel:'A'},
+ {n:10,t:'XP và nhân vật đồng hành',d:'XP chủ yếu đến từ việc học thật: làm đủ đề, sửa câu sai trong Sổ tay, đạt mục tiêu. 7 hướng nhân vật: Tinh tú, Tu tiên, Phi hành gia, Lượng tử, Năng lượng, Tốc độ, Mèo Schrödinger. Một ô gọn trên trang chủ.',m:['M1','M3','M4','M5','M6'],st:7,go:7,rel:'A'},
  {n:11,t:'Nhiệm vụ ngày theo điểm yếu',d:'3 việc nhỏ mỗi ngày chọn từ chủ đề hay sai và Sổ tay của chính em.',m:['M1','M2','M3','M4','M6','M7'],st:2,go:2,rel:'A'},
  {n:12,t:'Chuỗi ngày',d:'Giữ lửa mỗi ngày, ngày lười, xin bận, thẻ giữ lửa. Thầy có danh sách "Cần nhắc".',m:['M1','M4','M5','M6','M7'],st:2,go:2,rel:'A'},
  {n:13,t:'Bạn đồng hành A: nhóm học',d:'Nhóm 2–4 bạn, lửa nhóm, mục tiêu tuần chung, cổ vũ. Nhóm không thấy điểm cụ thể của nhau.',m:['M4','M6','M7'],st:0,go:-1,rel:'A'},
@@ -145,9 +145,10 @@ const P=[
  {n:19,t:'Thử thách tháng và thử thách lớp',d:'21 ngày liền mạch trong tháng; cả lớp cùng đạt mốc (ví dụ khắc phục 200 câu) thì mở phần thưởng.',m:['M3','M6','M7'],st:0,go:-1,rel:'C'}
 ];
 const REL={A:'Đợt A (sau Pha 13)',B:'Đợt B (sau Pha 17)',C:'Đợt C (sau Pha 19)'};
-const WAIT=['Đọc 187 câu thoại mặc định (docs/spec/pha-10-loi-thoai.md), gạch câu không hợp — thầy hẹn 10/12','Duyệt thiết kế + đặc tả Pha 11 Nhiệm vụ ngày (docs/spec/mau/pha-11.html, docs/spec/pha-11-nhiem-vu-ngay.md), chốt Q1–Q6','Duyệt thiết kế + đặc tả Pha 12 Chuỗi ngày + Cần nhắc (docs/spec/mau/pha-12.html, docs/spec/pha-12-chuoi-ngay.md), chốt Q1–Q8'];
-const RES=[{img:'anh/pha-10-giao-dien.jpg',cap:'Pha 10 — Giao diện đã làm (09/12): ① trang chủ có ô nhân vật + câu chào ② chọn bạn đồng hành ③ kết quả bài thi kèm +XP ④ lên cấp ⑤ Thành tích. Ảnh chụp trên máy chủ thử, điện thoại 390 px.'},{img:'anh/pha-10-nhan-vat.jpg',cap:'Pha 10 — 70 hình nhân vật (7 hướng × 10 cấp). Hai hàng đầu chép từ web thói quen, 5 hàng dưới vẽ mới. Thầy góp ý hình nào cần sửa.'},{img:'anh/pha-10-thiet-ke.jpg',cap:'Pha 10 — Thiết kế (09/12): ① trang chủ có ô nhân vật gọn ② chọn nhân vật lần đầu ③ kết quả bài thi kèm XP ④ lên cấp ⑤ Thành tích → Nhân vật ⑥ cài đặt của thầy. Trang mẫu: docs/spec/mau/pha-10.html'},{img:'anh/ban-dong-hanh.jpg',cap:'Phác thảo Bạn đồng hành (Pha 13, 16): nhóm của em; học cùng nhau.'}];
+const WAIT=['Pha 10 — trả lời 3 câu hỏi (docs/bao-cao/pha-10.md): ① +20/+10 XP chỉ khi đúng từ 1/3 số câu? ② ghi chú cần ít nhất 3 từ khác nhau mới +2 XP? ③ thu gọn ô nhân vật để nút Bắt đầu làm bài nằm trong màn hình đầu?','Đọc 187 câu thoại mặc định (docs/spec/pha-10-loi-thoai.md), gạch câu không hợp — thầy hẹn 10/12','Duyệt thiết kế + đặc tả Pha 11 Nhiệm vụ ngày (docs/spec/mau/pha-11.html, docs/spec/pha-11-nhiem-vu-ngay.md), chốt Q1–Q6','Duyệt thiết kế + đặc tả Pha 12 Chuỗi ngày + Cần nhắc (docs/spec/mau/pha-12.html, docs/spec/pha-12-chuoi-ngay.md), chốt Q1–Q8'];
+const RES=[{img:'anh/pha-10-giao-dien.jpg',cap:'Pha 10 — Giao diện bản cuối (10/12): ① trang chủ có ô nhân vật + câu chào ② chọn bạn đồng hành ③ kết quả bài thi kèm +XP ④ lên cấp ⑤ Thành tích. Ảnh chụp trên máy chủ thử, điện thoại 390 px.'},{img:'anh/pha-10-nhan-vat.jpg',cap:'Pha 10 — 70 hình nhân vật (7 hướng × 10 cấp). Hai hàng đầu chép từ web thói quen, 5 hàng dưới vẽ mới. Thầy góp ý hình nào cần sửa.'},{img:'anh/pha-10-thiet-ke.jpg',cap:'Pha 10 — Thiết kế (09/12): ① trang chủ có ô nhân vật gọn ② chọn nhân vật lần đầu ③ kết quả bài thi kèm XP ④ lên cấp ⑤ Thành tích → Nhân vật ⑥ cài đặt của thầy. Trang mẫu: docs/spec/mau/pha-10.html'},{img:'anh/ban-dong-hanh.jpg',cap:'Phác thảo Bạn đồng hành (Pha 13, 16): nhóm của em; học cùng nhau.'}];
 const LOG=[
+ ['10/12/2026','Pha 10 — xong soát code (sửa 1 lỗi cộng XP hai lần, 9 góp ý; Code.gs 1.11.1), kiểm thử đạt với 20 học sinh mẫu, khách hàng dùng thử chấm M5, M6 = 4/5 nhưng M1 3/5, M4 2/5 vì bấm bừa vẫn có XP. Đã sửa ngay 5 góp ý nhỏ. Báo cáo: docs/bao-cao/pha-10.md, chờ thầy trả lời 3 câu hỏi.'],
  ['10/12/2026','Xong thiết kế (7 màn) + đặc tả Pha 12 Chuỗi ngày và danh sách Cần nhắc, làm song song; chờ thầy duyệt cùng Pha 11.'],
  ['09/12/2026','Thầy tạm duyệt 70 hình nhân vật (sửa lại sau được, chỉ cần thay file hình); câu thoại thầy đọc vào 10/12. Chạy song song: thiết kế + đặc tả Pha 11 đã xong, chờ thầy duyệt; Pha 12 đang thiết kế.'],
  ['09/12/2026','Pha 10 — xong giao diện: ô nhân vật ở trang chủ, chọn bạn đồng hành, mục Thành tích, ô +XP ở trang kết quả, bảng lên cấp, cài đặt + XP tuần ở trang quản trị. 27 kiểm thử giao diện đạt, cả với 20 học sinh mẫu và với máy chủ cũ. Đang soát code và cho khách hàng dùng thử.'],
