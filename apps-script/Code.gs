@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.11.1';
+var APP_VERSION = '1.11.2';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -4901,6 +4901,8 @@ var XP_GIOI_HAN = { LUYEN: 5, KHAC_PHUC: 20, GHI_CHU: 20 }; // số lần tối 
 var XP_LUOT_DE = 2;              // chỉ lượt 1 và 2 của mỗi đề thi được XP
 var XP_TRAN_MAC_DINH = 250;      // XP_TOI_DA_NGAY trống / không hợp lệ
 var XP_GHI_CHU_MIN = 10;         // ghi chú ≥ 10 ký tự (bỏ khoảng trắng) mới tính
+var XP_GHI_CHU_TU = 3;           // …và ≥ 3 từ khác nhau (giáo viên duyệt 10/12/2026: chặn ghi chú rác "aaaa")
+var XP_TI_LE_DUNG = 3;           // +NOP / +LUYEN chỉ khi đúng ≥ 1/3 số câu (giáo viên duyệt 10/12/2026)
 var XP_MUC_TIEU_SAN = 5;         // chưa có bài thi nào: mục tiêu ≥ 5 mới được +15
 var XP_MAU = { '': 0, do: 0, vang: 1, xanh: 2 };
 var XP_TINH_HUONG = ['CHAO', 'DAT_MUC_TIEU', 'TIEN_BO', 'CO_GANG', 'LUYEN_XONG', 'KHAC_PHUC', 'LEN_CAP', 'CHON', 'CHAM_TRAN'];
@@ -5022,6 +5024,25 @@ function xpSerious_(items, usedSec, durSec) {
   return '';
 }
 
+/** Đúng ≥ 1/3 số câu? (chặn bấm bừa lấy XP nộp đề — khách hàng Pha 10) */
+function xpDuDung_(items) {
+  var n = items.length, c = items.filter(function (g) { return g.correct; }).length;
+  return n > 0 && c * XP_TI_LE_DUNG >= n;
+}
+/** Số câu đúng tối thiểu để nhận XP nộp đề. */
+function xpCanDung_(items) { return Math.ceil(items.length / XP_TI_LE_DUNG); }
+
+/** Ghi chú đủ để thưởng: ≥ XP_GHI_CHU_MIN ký tự và ≥ XP_GHI_CHU_TU từ khác nhau. */
+function xpGhiChuDu_(text) {
+  var t = String(text || '');
+  if (t.replace(/\s+/g, '').length < XP_GHI_CHU_MIN) return false;
+  var seen = {}, n = 0;
+  t.toLowerCase().split(/[\s.,;:!?…()\[\]{}"'“”‘’\-–—\/\\+=*<>|_~`^%#@&]+/).forEach(function (w) {
+    if (w && !seen[w]) { seen[w] = 1; n++; }
+  });
+  return n >= XP_GHI_CHU_TU;
+}
+
 /** XP của một bài thi vừa ghi. prev = các bài thi TRƯỚC đó của em (mọi đề, theo thứ tự trang tính). */
 function xpForExam_(st, e, a, graded, result, prev, now) {
   var lyDo = xpSerious_(graded.items, result.thoiGianGiay, a.dur);
@@ -5031,15 +5052,16 @@ function xpForExam_(st, e, a, graded, result, prev, now) {
   var goal = a.goal == null ? null : num_(a.goal);
   var san = xpGoalFloor_(prev);
   var datMT = goal != null && num_(result.diem) >= goal - 1e-9;
-  var mtThap = false;
+  var mtThap = false, itDung = false;
   if (!lyDo) {
-    evs.push({ ma: 'NOP', nguon: result.id });
+    if (xpDuDung_(graded.items)) evs.push({ ma: 'NOP', nguon: result.id }); else itDung = true;
     if (graded.correctCount) evs.push({ ma: 'DUNG', nguon: result.id, so: graded.correctCount });
     if (datMT) { if (goal >= san - 1e-9) evs.push({ ma: 'MUC_TIEU', nguon: result.id }); else mtThap = true; }
   }
   var out = xpAward_(st, evs, now, { once: 'a_' + a.aid });
   if (!out) return null;
   if (lyDo) out.lyDo = lyDo;
+  else if (itDung) { out.lyDo = 'IT_DUNG'; out.canDung = xpCanDung_(graded.items); }
   if (mtThap) out.mucTieuSan = san;
   // TIEN_BO: điểm cao hơn bài thi trước của em (đặc tả §3; soát Pha 10 G-6)
   var truocDo = prev.length ? num_(prev[prev.length - 1].diem) : null;
@@ -5051,6 +5073,7 @@ function xpForExam_(st, e, a, graded, result, prev, now) {
 /** XP của một bài luyện vừa ghi (kèm KHAC_PHUC cho câu gốc lên màu). */
 function xpForPractice_(st, p, graded, result, out, now) {
   var lyDo = xpSerious_(graded.items, result.thoiGianGiay, p.dur);
+  if (!lyDo && !xpDuDung_(graded.items)) lyDo = 'IT_DUNG';
   var evs = lyDo ? [] : [{ ma: 'LUYEN', nguon: result.id }];
   var kp = [];
   if (Array.isArray(out.khacPhuc) && out.khacPhuc.length) {
@@ -5080,6 +5103,7 @@ function xpForPractice_(st, p, graded, result, out, now) {
   });
   if (!res) return null;
   if (lyDo) res.lyDo = lyDo;
+  if (lyDo === 'IT_DUNG') res.canDung = xpCanDung_(graded.items);
   res.tinhHuong = res.cong.some(function (c) { return c.ma === 'KHAC_PHUC'; }) ? 'KHAC_PHUC' : 'LUYEN_XONG';
   return res;
 }
@@ -5111,7 +5135,7 @@ function xpForNotes_(st, keys) {
       if (!r || k === NB_CHUNG) return;
       var ma = str_(r.loai);
       if (!NB_LOAI[ma] || ma === 'CHUA_RO' || str_(r.nguon) !== 'HS') return;
-      if (String(r.ghiChu || '').replace(/\s+/g, '').length < XP_GHI_CHU_MIN) return;
+      if (!xpGhiChuDu_(r.ghiChu)) return;
       if ((parseJson_(r.xp, {}) || {}).g) return;
       evs.push({ ma: 'GHI_CHU', nguon: k });
     });
@@ -5153,6 +5177,7 @@ function xpView_(res) {
   };
   if (res.lyDo) v.lyDo = res.lyDo;
   if (res.mucTieuSan != null) v.mucTieuSan = res.mucTieuSan;
+  if (res.canDung != null) v.canDung = res.canDung;
   var th = res.chamTran && !res.cong.length ? 'CHAM_TRAN' : res.tinhHuong;
   if (th) { v.tinhHuong = th; v.thoai[th] = xpPick_(xpLines_(h, th), 1)[0] || ''; }
   if (v.capSau > v.capTruoc) v.thoai.LEN_CAP = xpPick_(xpLines_(h, 'LEN_CAP'), 1)[0] || '';

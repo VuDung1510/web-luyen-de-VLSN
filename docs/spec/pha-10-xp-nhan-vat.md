@@ -42,12 +42,12 @@ Khớp 5/7 (M1, M3, M4, M5, M6). Không khớp M2 trực tiếp, M7 (Pha 18 lo).
 ### 1. Quy tắc XP
 | Mã | Việc | XP | Điều kiện | Giới hạn |
 |---|---|---|---|---|
-| `NOP` | Nộp đề thi | 20 | Trả lời ≥ 1/2 số câu **và** dùng ≥ 1/3 thời gian đề (`thoiGianGiay ≥ dur/3`) | Chỉ lượt 1 và 2 của mỗi đề (đếm hàng `KetQua` cùng em, cùng đề, trước bài này) |
-| `DUNG` | Mỗi câu đúng trong đề thi | 1/câu | Bài đủ điều kiện `NOP` | Như `NOP`. Câu Phần II tính đúng khi đúng cả 4 ý (`g.correct`) |
+| `NOP` | Nộp đề thi | 20 | Trả lời ≥ 1/2 số câu **và** dùng ≥ 1/3 thời gian đề (`thoiGianGiay ≥ dur/3`) **và** đúng ≥ 1/3 số câu (sửa đặc tả 10/12/2026; thiếu thì lý do `IT_DUNG`, trả `canDung`) | Chỉ lượt 1 và 2 của mỗi đề (đếm hàng `KetQua` cùng em, cùng đề, trước bài này) |
+| `DUNG` | Mỗi câu đúng trong đề thi | 1/câu | Bài làm ≥ 1/2 số câu và ≥ 1/3 thời gian (vẫn tính khi đúng < 1/3) | Như `NOP`. Câu Phần II tính đúng khi đúng cả 4 ý (`g.correct`) |
 | `MUC_TIEU` | Đạt mục tiêu điểm | 15 | Bài đủ điều kiện `NOP`, có mục tiêu, `diem ≥ mucTieu`, mục tiêu ≥ ngưỡng ở Q2 | Như `NOP` |
-| `LUYEN` | Xong đề luyện tập / đề nhanh / đề khắc phục | 10 | ≥ 1/2 số câu, ≥ 1/3 thời gian (Q3) | 5 đề/ngày |
+| `LUYEN` | Xong đề luyện tập / đề nhanh / đề khắc phục | 10 | ≥ 1/2 số câu, ≥ 1/3 thời gian (Q3), đúng ≥ 1/3 số câu (sửa đặc tả 10/12/2026) | 5 đề/ngày (đề không được XP không tính) |
 | `KHAC_PHUC` | Một câu Sổ tay lên màu (đỏ → vàng, vàng → xanh, đỏ → xanh) sau bài khắc phục | 5 | Câu gốc trong `out.khacPhuc` có màu sau tốt hơn màu trước | 20 câu/ngày; chỉ thưởng khi màu mới **cao hơn màu tốt nhất đã được thưởng** của câu đó (đỏ → xanh một lần là 5; đã thưởng xanh rồi thì về đỏ, lên vàng không thưởng nữa) |
-| `GHI_CHU` | Phân loại lỗi và ghi chú một câu sai | 2 | Câu có loại lỗi do em chọn (`nguon = HS`) **và** ghi chú ≥ 10 ký tự (sau khi bỏ khoảng trắng) | 20 câu/ngày; mỗi câu một lần duy nhất |
+| `GHI_CHU` | Phân loại lỗi và ghi chú một câu sai | 2 | Câu có loại lỗi do em chọn (`nguon = HS`) **và** ghi chú ≥ 10 ký tự (sau khi bỏ khoảng trắng) **và** ≥ 3 từ khác nhau (sửa đặc tả 10/12/2026) | 20 câu/ngày; mỗi câu một lần duy nhất |
 
 - **Trần ngày**: tổng XP mỗi ngày ≤ `XP_TOI_DA_NGAY` (CaiDat, mặc định 250, giá trị không hợp lệ thì dùng 250). Phần vượt trần bị cắt, ghi nhật ký với `xp` thực nhận và `ghiChu = "chạm trần ngày"`.
 - "Ngày" tính theo giờ Việt Nam (`TZ`), theo **lúc nộp**.
@@ -182,3 +182,9 @@ Khách hàng (agent `khach-hang`, sau Kiểm thử): chấm M1–M7, đặc bi�
 3. Câu thoại mặc định (khoảng 200 câu) — gửi giáo viên đọc trước khi chép vào `setup()`.
 4. Giao diện học sinh (5 màn), giao diện giáo viên, CSS.
 5. Soát code → Kiểm thử → Khách hàng → Báo cáo (`docs/bao-cao/pha-10.md`, ảnh `docs/bao-cao/anh/pha-10/`).
+
+## Sửa đặc tả 10/12/2026 (giáo viên duyệt sau khách hàng dùng thử)
+- `NOP` (+20) và `LUYEN` (+10) cần thêm: đúng ≥ 1/3 số câu (`XP_TI_LE_DUNG`). Đề thi đúng ít hơn vẫn được `DUNG` (+1/câu); kết quả có `lyDo = IT_DUNG`, `canDung` = số câu đúng tối thiểu. Trang kết quả ghi "Đúng từ N câu trở lên mới nhận +20 XP nộp đề" (luyện tập: "+10 XP luyện tập").
+- `GHI_CHU` cần ghi chú ≥ 3 từ khác nhau (`XP_GHI_CHU_TU`), ngoài điều kiện ≥ 10 ký tự: "aaaaaaaaaaaa", "sai sai sai" không được thưởng.
+- Trang chủ: ô nhân vật một dòng (hình 40 px, tên cấp, "Hôm nay +N XP", thanh XP); câu chào ẩn, bấm nút 💬 mới hiện (chấm xanh khi chưa xem hôm nay). Trên điện thoại (≤ 640 px) 4 ô số liệu trang chủ xếp một hàng. Nút "Bắt đầu làm bài" của đề đầu tiên nằm trong màn hình 390 × 844 (e2e kiểm).
+- Code.gs **1.11.2**. Kiểm thử thêm: 3 trong `tests/pha10.test.js`, 3 trong `tests/pha10.e2e.js`.

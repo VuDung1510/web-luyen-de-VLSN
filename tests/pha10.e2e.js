@@ -128,6 +128,14 @@ async function doExam(page, goal, checkGoalXp) {
   await page.goto(BASE + '/#/');
   await page.waitForSelector('#gmHome');
   check('TC-10.21 ô trang chủ đổi hình, tên cấp đúng', /Cấp 1 · Mèo trong hộp/.test(await page.$eval('#gmHome', (e) => e.textContent)) && !!(await page.$('#gmHome img[src*="meo-1.svg"]')));
+  {
+    const bt = await page.$eval('.exam-card a.btn-primary', (e) => e.getBoundingClientRect().bottom);
+    check('Duyệt 10/12: nút làm bài nằm trong màn hình đầu (844 px)', bt <= 844, Math.round(bt) + ' px');
+    const hid = async () => page.$eval('#gmChao', (e) => e.classList.contains('hidden'));
+    const h0 = await hid();
+    await page.click('#gmTalk');
+    check('Duyệt 10/12: câu chào ẩn, bấm 💬 mới hiện', h0 && !(await hid()));
+  }
   await shot(page, '05-trang-chu-meo.png', false);
 
   // ---------- TC-10.22: nộp một đề đủ điều kiện ----------
@@ -140,6 +148,7 @@ async function doExam(page, goal, checkGoalXp) {
     check('TC-10.22 "+N XP" = tổng các dòng', tong === '+' + sum + ' XP' && sum > 0, tong + ' / ' + sum);
     const say = await page.$eval('#gmXp', (e) => e.textContent);
     check('TC-10.22 câu thoại không chứa {…}', !/\{\w+\}/.test(say));
+    check('Duyệt 10/12: đúng < 1/3 → không +20, ghi lý do "Đúng từ 2 câu…"', !/Nộp đề/.test(say) && /Đúng từ 2 câu trở lên mới nhận \+20 XP nộp đề/.test(say), say.slice(0, 160));
     const order = await page.evaluate(() => { const a = document.getElementById('gmXp'), b = document.getElementById('nbResult'); return !b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); });
     check('TC-10.22 ô XP nằm trước ô Sổ tay', order);
     await (await page.$('#gmXp')).screenshot({ path: path.join(SHOTS, '06-o-xp.png') });
@@ -153,7 +162,7 @@ async function doExam(page, goal, checkGoalXp) {
 
   // ---------- TC-10.23: vượt ngưỡng cấp → bảng lên cấp một lần ----------
   // (dev-server chỉ có một học sinh mẫu: đặt XP của em về 140, lượt 2 của đề vẫn được XP → vượt 150)
-  await hook('xp?sid=HS0001&xp=140&nhanVat=tinhTu');
+  await hook('xp?sid=HS0001&xp=149&nhanVat=tinhTu');  // 1 câu đúng (+1; bấm A hết → đúng < 1/3 nên không có +20 nộp đề) là đủ 150
   const p2 = page;
   await freshHome(p2);
   await doExam(p2, '5');

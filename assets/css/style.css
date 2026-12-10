@@ -728,3 +728,20 @@ textarea.todo { background: #fff3b0; border-color: #e0b100; }
 .gm-tbl td.n, .gm-tbl th.n { text-align: right; white-space: nowrap; }
 .gm-tbl td.n { font-weight: 700; color: var(--primary); }
 .gm-tbl tr.gm-zero td { opacity: .5; }
+
+/* Pha 10 — duyệt 10/12/2026: ô nhân vật một dòng, ô số liệu trang chủ một hàng trên điện thoại (nút "Bắt đầu làm bài" trong màn hình đầu) */
+.gm-mini { padding: 8px 10px 8px 12px; gap: 8px; margin-bottom: 10px; }
+.gm-mini .gm-link { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; text-decoration: none; color: inherit; }
+.gm-mini .gm-ava, .gm-mini .gm-gift { width: 40px; height: 40px; font-size: 1.2rem; border-radius: 10px; }
+.gm-mini .gm-top b { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-mini .gm-top span { color: var(--primary); font-weight: 700; }
+.gm-mini .gm-bar { height: 8px; margin: 5px 0 0; }
+.gm-talk { position: relative; flex: none; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; width: 40px; height: 40px; font-size: 1.1rem; cursor: pointer; }
+.gm-talk.moi::after { content: ''; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); }
+#gmChao { margin-top: -4px; }
+@media (max-width: 640px) {
+  .stats-home { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .stats-home .stat { padding: 8px 6px; text-align: center; }
+  .stats-home .stat b { font-size: 1.15rem; }
+  .stats-home .stat span { font-size: .7rem; line-height: 1.2; display: block; }
+}

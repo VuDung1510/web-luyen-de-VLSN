@@ -164,6 +164,39 @@ t('TC-10.3 dùng 9/30 phút (< 1/3) → không XP, lý do IT_GIO; đúng 10 phú
   assert.strictEqual(congOf(r2.xp).NOP, 20);
 });
 
+t('Duyệt 10/12: đề thi đúng 2/8 (< 1/3) → không +20, vẫn +2 câu đúng, lý do IT_DUNG, cần 3 câu; đúng 3/8 → có +20', () => {
+  const w = world();
+  const eid = w.makeExam();
+  const r = w.exam(eid, { dung: 2 });
+  assert.deepStrictEqual(congOf(r.xp), { DUNG: 2 });
+  assert.strictEqual(r.xp.lyDo, 'IT_DUNG');
+  assert.strictEqual(r.xp.canDung, 3);
+  const r2 = w.exam(eid, { dung: 3 });
+  assert.deepStrictEqual(congOf(r2.xp), { NOP: 20, DUNG: 3 });
+  assert.ok(!r2.xp.lyDo);
+});
+
+t('Duyệt 10/12: đề luyện sai hết → không +10, lý do IT_DUNG, không tính vào 5 đề/ngày', () => {
+  const w = withBank(world());
+  const r = w.practice({ TN: 6 }, (m) => w.wrong(m)).res;
+  assert.ok(!r.xp.cong.some((c) => c.ma === 'LUYEN'));
+  assert.strictEqual(r.xp.lyDo, 'IT_DUNG');
+  assert.strictEqual(r.xp.canDung, 2);
+  const r2 = w.practice({ TN: 6 }, (m, i) => (i < 2 ? w.right(m) : w.wrong(m))).res;
+  assert.strictEqual(congOf(r2.xp).LUYEN, 10);
+});
+
+t('Duyệt 10/12: ghi chú rác (1–2 từ khác nhau) → 0; ≥ 3 từ khác nhau → +2', () => {
+  const w = withBank(world({ clock: false }));
+  w.practice({ TN: 5 }, (m) => w.wrong(m));
+  const [A, B, C] = ok(w.call('notebook')).items.map((x) => x.key);
+  ok(w.call('notebookTag', { items: [{ key: A, ma: 'DOC_DE' }, { key: B, ma: 'DOC_DE' }, { key: C, ma: 'DOC_DE' }] }));
+  assert.ok(!ok(w.call('notebookNote', { key: A, text: 'aaaaaaaaaaaa' })).xp);
+  assert.ok(!ok(w.call('notebookNote', { key: B, text: 'sai sai sai sai, sai!' })).xp);
+  assert.strictEqual(congOf(ok(w.call('notebookNote', { key: C, text: 'quên đổi đơn vị' })).xp).GHI_CHU, 2);
+  assert.strictEqual(congOf(ok(w.call('notebookNote', { key: A, text: 'đọc sót chữ không' })).xp).GHI_CHU, 2, 'sửa thành ghi chú thật → được thưởng');
+});
+
 t('TC-10.4 lượt 3 của cùng đề → không XP, lý do HET_LUOT_DE (lượt 1, 2 có XP)', () => {
   const w = world();
   const eid = w.makeExam();

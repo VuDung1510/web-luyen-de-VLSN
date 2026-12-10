@@ -7,8 +7,8 @@ Mục tiêu khớp: **M1** (thưởng câu đúng, đạt mục tiêu), **M3** (
 - Lần đầu vào, trang chủ có ô **"? Chọn bạn đồng hành"**. Em chọn 1 trong 7 hướng nhân vật (70 hình, 10 cấp mỗi hướng). Nhân vật nói câu thoại ở trang chủ, trang kết quả và khi lên cấp.
 - Mục **Thành tích** (menu) có thanh cấp, hành trình 10 cấp, bảng "Cách nhận XP".
 - Trang quản trị: công tắc **"Cho học sinh thấy Thành tích"** (mặc định KHÔNG), ô **trần XP/ngày** (50–1000), bảng **XP tuần theo lớp** và liên kết mở Sheet để sửa câu thoại (trang `LoiThoai`).
-- Cần **Code.gs 1.11.1**, nhưng **chưa dán bây giờ**: dán một lần ở đợt A sau Pha 13 (`docs/VIEC-GIAO-VIEN.md`). Trước khi dán, web tự ẩn mọi phần XP.
-- Khách hàng (học sinh dùng thử) chấm **"Dùng được nhưng nên sửa"**: thích nhân vật và ô XP, nhưng chỉ ra **bấm bừa vẫn có XP**. Có 3 câu hỏi cho thầy ở cuối báo cáo.
+- Cần **Code.gs 1.11.2**, nhưng **chưa dán bây giờ**: dán một lần ở đợt A sau Pha 13 (`docs/VIEC-GIAO-VIEN.md`). Trước khi dán, web tự ẩn mọi phần XP.
+- Khách hàng (học sinh dùng thử) chấm **"Dùng được nhưng nên sửa"**: thích nhân vật và ô XP, nhưng chỉ ra **bấm bừa vẫn có XP**. Thầy đã duyệt 3 đề xuất sửa (10/12), em đã làm xong (mục "Sửa theo duyệt 10/12").
 
 ## Ảnh
 
@@ -26,7 +26,7 @@ Mục tiêu khớp: **M1** (thưởng câu đúng, đạt mục tiêu), **M3** (
 
 ## Người làm
 **Đã làm:**
-- `apps-script/Code.gs` 1.11.1: trang `ThanhTich`, `NhatKyXP`, `LoiThoai`; hành động `xpMe`, `xpChon`, `adminXpLop`; trường `xp` trong kết quả nộp bài và ghi chú Sổ tay; cờ tính năng `xp`.
+- `apps-script/Code.gs` 1.11.2: trang `ThanhTich`, `NhatKyXP`, `LoiThoai`; hành động `xpMe`, `xpChon`, `adminXpLop`; trường `xp` trong kết quả nộp bài và ghi chú Sổ tay; cờ tính năng `xp`.
 - `assets/js/nhan-vat.js` + 70 file `assets/img/nhan-vat/*.svg`.
 - `assets/js/app.js`: ô nhân vật ở trang chủ, màn chọn, mục Thành tích, ô XP ở kết quả, bảng lên cấp, thông báo "+N XP" ở Sổ tay, câu nhắc mức mục tiêu dưới ô mục tiêu.
 - `assets/js/admin.js`: 2 cài đặt, bảng XP tuần theo lớp. `assets/css/style.css`: khối `.gm-*` (chỉ dùng màu trong bảng màu Pha 5).
@@ -55,22 +55,23 @@ Báo cáo `docs/bao-cao/pha-10-khach-hang.md`.
 - **Thích:** ô XP ghi rõ từng dòng và lý do không được XP; con mèo và câu thoại; trang chủ không rối.
 - **Đã sửa ngay theo góp ý:** câu nhắc mức mục tiêu hiện ngay dưới ô mục tiêu (trước đây chỉ hiện sau khi nộp); mục tiêu thấp thì mèo không nói "XP về túi" nữa; chữ "Nộp đề đầy đủ" đổi thành "Nộp đề (làm từ nửa số câu)"; khung chọn nhân vật tự đóng khi chuyển trang bằng menu; chưa chọn nhân vật thì không ký tên nhân vật.
 - Mục "Thành tích" bị khuất bên phải menu trên điện thoại: thầy đã chốt menu ☰ (10/12, mục 6), làm ở nhánh khác, sẽ hết khi gộp.
-- **Chưa sửa, chờ thầy quyết** (3 câu hỏi dưới đây).
+- 3 việc còn lại thầy duyệt 10/12, đã làm (mục dưới).
 
-## Câu hỏi cho giáo viên
-1. **Chống bấm bừa lấy XP (M1, M4).** Hiện chỉ cần làm nửa số câu và ngồi đủ 1/3 thời gian là có +20 (đề thi) hoặc +10 (luyện). Khách hàng đúng 1/6 câu vẫn được +21, và bấm bừa đứng đầu bảng XP tuần của lớp.
-   - Đề xuất: +20/+10 chỉ khi **đúng ít nhất 1/3 số câu**; dưới mức đó chỉ có XP theo câu đúng.
-   - Thầy chọn: (a) đồng ý 1/3, (b) mức khác, (c) giữ như cũ.
-2. **Ghi chú rác vẫn +2 XP (M3).** Gõ "aaaaaaaaaaaa" vẫn được thưởng.
-   - Đề xuất: chỉ thưởng khi ghi chú có **ít nhất 3 từ khác nhau**.
-   - Thầy chọn: đồng ý / giữ như cũ.
-3. **Nút "Bắt đầu làm bài" bị đẩy xuống dưới màn hình đầu** trên điện thoại (khoảng 926 px trên màn 844). Đặc tả cho phép cuộn một lần.
-   - Đề xuất: thu gọn ô nhân vật ở trang chủ còn 1 dòng (hình nhỏ + thanh XP), câu thoại bấm mới hiện.
-   - Thầy chọn: thu gọn / giữ như cũ.
+## Sửa theo duyệt 10/12 (Code.gs 1.11.2)
+Thầy duyệt cả 3 đề xuất. Đã làm:
+1. **Chống bấm bừa:** +20 nộp đề thi và +10 đề luyện chỉ khi đúng ít nhất 1/3 số câu. Dưới mức đó đề thi vẫn được +1 mỗi câu đúng, và trang kết quả ghi "Đúng từ N câu trở lên mới nhận +20 XP nộp đề". Đề luyện không được XP thì không tính vào 5 đề/ngày.
+2. **Ghi chú rác:** phải có ít nhất 3 từ khác nhau mới được +2. "aaaaaaaaaaaa" hay "sai sai sai" không được; "quên đổi đơn vị" thì được.
+3. **Trang chủ trên điện thoại:**
+   - Ô nhân vật thu còn một dòng. Câu chào ẩn đi, bấm 💬 mới hiện; nút có chấm xanh khi em chưa xem lời chào hôm nay.
+   - 4 ô số liệu xếp thành một hàng.
+   - Nút "Bắt đầu làm bài" từ 929 px lên 720 px, nằm trong màn hình đầu (844 px).
 
-Thầy trả lời được thì em sửa luôn trong Pha 10 (cùng bản Code.gs của đợt A, không thêm lần dán).
+| Trang chủ thu gọn | Ô XP khi đúng < 1/3 |
+|---|---|
+| ![](anh/pha-10/05-trang-chu-meo.png) | ![](anh/pha-10/06c-ket-qua-o-xp.png) |
+
+Kiểm thử: `pha10.test.js` 25/25 (thêm 3), `pha10.e2e.js` đạt tất cả với 20 học sinh mẫu (thêm 3 khẳng định), `e2e.js`, `pha5` (bảng màu), `pha6`, `backend`, `importer` đạt.
 
 ## Việc giáo viên cần làm
-- Trả lời 3 câu hỏi trên.
 - Đọc 187 câu thoại (thầy hẹn 10/12) — sửa thẳng trong Sheet trang `LoiThoai` sau khi dán, hoặc báo em sửa câu mặc định.
 - Không dán Code.gs bây giờ: chờ đợt A (sau Pha 13).

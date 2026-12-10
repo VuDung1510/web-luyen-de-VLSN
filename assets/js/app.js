@@ -307,7 +307,7 @@
         Còn khoảng ${fmtClock((pending.endAt - Date.now()) / 1000)}. <a href="${resumeHref(pending)}">Tiếp tục làm bài →</a></div>`;
     }
     h += xpHomeHtml(d.xp);
-    h += `<div class="stats">
+    h += `<div class="stats stats-home">
       <div class="stat"><b>${results.length}</b><span>Bài đã làm</span></div>
       <div class="stat"><b>${avg == null ? '—' : fmtNum(avg)}</b><span>Điểm trung bình</span></div>
       <div class="stat"><b>${scores.length ? fmtNum(Math.max(...scores)) : '—'}</b><span>Điểm cao nhất</span></div>
@@ -1538,14 +1538,14 @@
 
   /* ---------- Thành tích: XP và nhân vật đồng hành (Pha 10) — docs/spec/pha-10-xp-nhan-vat.md, mẫu docs/spec/mau/pha-10.html ---------- */
   const NV = window.NhanVat;
-  const XP_TEN = { NOP: 'Nộp đề (làm từ nửa số câu)', MUC_TIEU: 'Đạt mục tiêu điểm', LUYEN: 'Làm xong đề luyện tập' };
+  const XP_TEN = { NOP: 'Nộp đề (đúng từ 1/3 số câu)', MUC_TIEU: 'Đạt mục tiêu điểm', LUYEN: 'Làm xong đề luyện tập' };
   const XP_LUAT_TEXT = [
-    ['NOP', 'Nộp đề thi (làm ít nhất nửa số câu, dùng đủ 1/3 thời gian)', '2 lượt đầu mỗi đề'],
+    ['NOP', 'Nộp đề thi: làm ít nhất nửa số câu, dùng đủ 1/3 thời gian và đúng từ 1/3 số câu', '2 lượt đầu mỗi đề'],
     ['DUNG', 'Mỗi câu đúng trong đề thi', ''],
     ['MUC_TIEU', 'Đạt mục tiêu điểm đã đặt (mục tiêu không thấp hơn điểm trung bình 3 bài gần nhất)', ''],
-    ['LUYEN', 'Làm xong đề luyện tập / đề nhanh (cũng cần nửa số câu, 1/3 thời gian)', 'đề/ngày'],
+    ['LUYEN', 'Làm xong đề luyện tập / đề nhanh (cũng cần nửa số câu, 1/3 thời gian, đúng từ 1/3 số câu)', 'đề/ngày'],
     ['KHAC_PHUC', 'Khắc phục một câu trong Sổ tay (câu lên màu)', 'câu/ngày'],
-    ['GHI_CHU', 'Phân loại lỗi và ghi chú (từ 10 ký tự) một câu sai', 'câu/ngày']
+    ['GHI_CHU', 'Phân loại lỗi và ghi chú một câu sai (ghi chú từ 3 từ trở lên, nói rõ em sai ở đâu)', 'câu/ngày']
   ];
   /** Mục Thành tích hiện cho học sinh: máy chủ có tính năng "xp" VÀ giáo viên bật CHO_THANH_TICH. */
   function xpOn(p) {
@@ -1576,25 +1576,27 @@
     const xp = +x.xp || 0, td = NV.tienDo(xp);
     const h = NV.huong(x.nhanVat);
     const nums = td.den == null ? `${xpInt(xp)} XP · cấp cao nhất` : `${xpInt(xp)} / ${xpInt(td.den)} XP`;
-    const sub = `<div class="gm-sub"><span>${nums}</span><em>Hôm nay +${xpInt(x.homNay)} XP</em></div>`;
     if (!x.nhanVat) {
-      return `<a class="card gm-card" id="gmHome" href="#/thanh-tich/chon"><div class="gm-ava"><span class="gm-gift" aria-hidden="true">?</span></div>
-        <div class="gm-main"><div class="gm-top"><b>Chọn bạn đồng hành →</b><span>Cấp ${td.cap}</span></div>${xpBarHtml(xp)}${sub}</div></a><div class="gm-chao"></div>`;
+      return `<div class="card gm-card gm-mini" id="gmHome"><a class="gm-link" href="#/thanh-tich/chon"><div class="gm-ava"><span class="gm-gift" aria-hidden="true">?</span></div>
+        <div class="gm-main"><div class="gm-top"><b>Chọn bạn đồng hành →</b><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a></div>`;
     }
     let say = '';
-    if (store.get('ld_chao_off', '') !== xpToday()) {
-      const lines = (x.thoai && x.thoai.CHAO) || [];
-      for (const c of lines) { say = xpFill(c, h, xp); if (say) break; }
-    }
-    return `<a class="card gm-card" id="gmHome" href="#/thanh-tich"><div class="gm-ava">${NV.img(h, td.cap, 56, '')}</div>
-      <div class="gm-main"><div class="gm-top"><b>Cấp ${td.cap} · ${esc(NV.tenCap(h, td.cap))}</b><span>Thành tích →</span></div>${xpBarHtml(xp)}${sub}</div></a>
-      ${say ? `<div class="gm-chao" id="gmChao"><div class="gm-say">${esc(say)}</div><button class="gm-x" id="gmChaoX" aria-label="Ẩn câu chào hôm nay" title="Ẩn hôm nay">×</button></div>` : '<div class="gm-chao"></div>'}`;
+    for (const c of (x.thoai && x.thoai.CHAO) || []) { say = xpFill(c, h, xp); if (say) break; }
+    // thu gọn một dòng (giáo viên duyệt 10/12): nút "Bắt đầu làm bài" nằm trong màn hình đầu; câu chào bấm 💬 mới hiện
+    return `<div class="card gm-card gm-mini" id="gmHome"><a class="gm-link" href="#/thanh-tich" title="${esc(nums)} · Thành tích"><div class="gm-ava">${NV.img(h, td.cap, 40, '')}</div>
+      <div class="gm-main"><div class="gm-top"><b>Cấp ${td.cap} · ${esc(NV.tenCap(h, td.cap))}</b><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a>
+      ${say ? `<button class="gm-talk${store.get('ld_chao_off', '') === xpToday() ? '' : ' moi'}" id="gmTalk" aria-expanded="false" aria-controls="gmChao" aria-label="Xem lời chào hôm nay" title="Lời chào hôm nay">💬</button>` : ''}</div>
+      ${say ? `<div class="gm-chao hidden" id="gmChao"><div class="gm-say">${esc(say)}</div></div>` : ''}`;
   }
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('#gmChaoX')) return;
-    store.set('ld_chao_off', xpToday());
+    const b = e.target.closest('#gmTalk');
+    if (!b) return;
     const c = document.getElementById('gmChao');
-    if (c) c.remove();
+    if (!c) return;
+    const open = c.classList.toggle('hidden') === false;
+    b.setAttribute('aria-expanded', String(open));
+    b.classList.remove('moi');
+    store.set('ld_chao_off', xpToday()); // đã xem lời chào hôm nay → bỏ chấm báo mới
   });
 
   /** Mục tiêu tối thiểu để được +15 XP (Q2), lấy từ dữ liệu trang chủ đã lưu; không có thì null (không ghi gì). */
@@ -1747,6 +1749,7 @@
       : c.ma === 'GHI_CHU' ? `Ghi chú ${c.so} câu sai` : (XP_TEN[c.ma] || c.ma);
     const why = [];
     if (x.lyDo === 'IT_CAU' || x.lyDo === 'IT_GIO') why.push('Làm ít nhất nửa số câu và dùng 1/3 thời gian để nhận XP.');
+    if (x.lyDo === 'IT_DUNG') why.push(`Đúng từ ${xpInt(x.canDung)} câu trở lên mới nhận ${v.luyenTap ? '+10 XP luyện tập' : '+20 XP nộp đề'}.`);
     if (x.lyDo === 'HET_LUOT_DE') why.push('Em đã nhận XP ở 2 lượt đầu của đề này.');
     if (x.mucTieuSan != null) why.push(`Đặt mục tiêu từ ${fmtNum(x.mucTieuSan)} điểm trở lên để nhận +15 XP.`);
     if ((x.hetLuot || []).indexOf('LUYEN') >= 0) why.push('Hôm nay em đã nhận XP của đủ 5 đề luyện tập.');
