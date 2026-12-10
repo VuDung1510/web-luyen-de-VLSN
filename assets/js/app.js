@@ -152,7 +152,7 @@
       case 'lam-bai': return viewExamIntro(decodeURIComponent(arg || ''));
       case 'ket-qua': setNav(''); return viewResult(decodeURIComponent(arg || ''));
       case 'luyen-tap': setNav('practice'); return viewPractice(arg || '');
-      case 'so-tay': setNav('notebook'); return viewNotebook();
+      case 'so-tay': setNav('notebook'); return viewNotebook(arg || '');
       case 'lich-su': setNav('history'); return viewHistory();
       case 'thong-ke': setNav('stats'); return viewStats();
       case 'bang-xep-hang': setNav('board'); return viewBoard(decodeURIComponent(arg || ''));
@@ -307,6 +307,7 @@
         Còn khoảng ${fmtClock((pending.endAt - Date.now()) / 1000)}. <a href="${resumeHref(pending)}">Tiếp tục làm bài →</a></div>`;
     }
     h += xpHomeHtml(d.xp);
+    h += nvHomeHtml(d.xp); // Pha 11
     h += `<div class="stats stats-home">
       <div class="stat"><b>${results.length}</b><span>Bài đã làm</span></div>
       <div class="stat"><b>${avg == null ? '—' : fmtNum(avg)}</b><span>Điểm trung bình</span></div>
@@ -789,12 +790,15 @@
     return d;
   }
 
-  function viewNotebook() {
+  function viewNotebook(arg) {
     // Vòng 2 (R-6): giáo viên đã tắt sổ tay thì không vẽ bản lưu cũ trên máy
     if (!notebookAllowed()) { App.cacheDel('notebook'); $app.innerHTML = notebookOffHtml(); refreshPub(); return; }
     nb.open = new Set(); nb.detail = {}; nb.loading = {}; nb.tools = {}; nb.fix = new Set();
     nb.filter = NB_EMPTY();
     nb.tab = 'sotay'; // Vòng 2 (R-7): điện thoại luôn mở tab Sổ tay trước
+    // Pha 11: "Làm ngay →" của nhiệm vụ Sửa lỗi / Ghi chú mở Sổ tay đã lọc sẵn (tab danh sách câu)
+    if (arg === 'nv-sua') { nb.filter = Object.assign(NB_EMPTY(), { chuaXanh: 1, from: 'Câu đỏ/vàng (nhiệm vụ Sửa lỗi)' }); nb.tab = 'cau'; }
+    if (arg === 'nv-ghichu') { nb.filter = Object.assign(NB_EMPTY(), { chuaPL: 1, from: 'Câu chưa tự phân loại lỗi (nhiệm vụ Ghi chú)' }); nb.tab = 'cau'; }
     return cached('notebook', () => api('notebook'), renderNotebook, { skeleton: () => { $app.innerHTML = App.skeletonHtml('table'); } })
       .catch((e) => {
         if (e.unsupported || /tắt sổ tay/.test(e.message)) {
@@ -888,6 +892,8 @@
     if (f.loai === 'HONG' ? !(it.loi.ma === 'HONG_KT' || it.loi.ma === 'DOAN_MO') : f.loai && it.loi.ma !== f.loai) return false;
     if (f.src && nbSrcId(it) !== f.src) return false;
     if (f.mau && it.mau !== f.mau) return false;
+    if (f.chuaXanh && (it.mau === 'xanh' || it.go)) return false; // Pha 11
+    if (f.chuaPL && it.loi.nguon === 'HS') return false; // Pha 11
     if (f.chuong && (it.chuong !== f.chuong || nbGroupOf(it) === 'ngoo')) return false;
     if (f.q) {
       const hay = (it.bai + ' ' + it.chuong + ' ' + it.nguon.tieuDe).toLowerCase();
@@ -1626,6 +1632,7 @@
     if (App.currentView() !== my) return;
     if (!x.bat) { location.hash = '#/'; return; }
     if (arg === 'chon') return renderPick(x);
+    if (arg === 'nhiem-vu') { if (nvOn() && x.nv) return renderNvTab(x); history.replaceState(null, '', '#/thanh-tich'); }
     renderAchieve(x);
   }
 
@@ -1653,7 +1660,7 @@
       else if (lim && gh[ma]) l = 'Tối đa ' + gh[ma] + ' ' + lim;
       return `<tr><td>${esc(t)}${l ? `<br><span class="muted small">${esc(l)}</span>` : ''}</td><td class="n">+${xpInt(luat[ma] != null ? luat[ma] : 0)}</td></tr>`;
     }).join('');
-    $app.innerHTML = `<h1>Thành tích</h1>
+    $app.innerHTML = `<h1>Thành tích</h1>${nvTabsHtml(x, 'nhanVat')}
       <div class="card" id="gmHero">${hero}</div>
       <div class="card"><b>Hành trình 10 cấp${x.nhanVat ? '' : ' (xem trước: ' + esc(H.ten) + ')'}</b><ul class="gm-path" id="gmPath">${path}</ul></div>
       <div class="card"><b>Cách nhận XP</b><table class="gm-tbl" id="gmRules"><tbody>${rows}</tbody></table>
@@ -1746,7 +1753,7 @@
     const h = NV.huong(x.nhanVat), cong = x.cong || [];
     const tong = cong.reduce((s, c) => s + (+c.xp || 0), 0);
     const label = (c) => c.ma === 'DUNG' ? `${c.so} câu đúng` : c.ma === 'KHAC_PHUC' ? `Khắc phục ${c.so} câu trong Sổ tay`
-      : c.ma === 'GHI_CHU' ? `Ghi chú ${c.so} câu sai` : (XP_TEN[c.ma] || c.ma);
+      : c.ma === 'GHI_CHU' ? `Ghi chú ${c.so} câu sai` : c.ma === 'NV_DU' ? '★ Xong hết nhiệm vụ hôm nay' : (XP_TEN[c.ma] || c.ma);
     const why = [];
     if (x.lyDo === 'IT_CAU' || x.lyDo === 'IT_GIO') why.push('Làm ít nhất nửa số câu và dùng 1/3 thời gian để nhận XP.');
     if (x.lyDo === 'IT_DUNG') why.push(`Đúng từ ${xpInt(x.canDung)} câu trở lên mới nhận ${v.luyenTap ? '+10 XP luyện tập' : '+20 XP nộp đề'}.`);
@@ -1755,19 +1762,22 @@
     if ((x.hetLuot || []).indexOf('LUYEN') >= 0) why.push('Hôm nay em đã nhận XP của đủ 5 đề luyện tập.');
     if ((x.hetLuot || []).indexOf('KHAC_PHUC') >= 0) why.push('Hôm nay em đã nhận XP khắc phục đủ 20 câu.');
     if (x.chamTran) why.push(`Hôm nay em đã đạt ${xpInt(x.tran)} XP, mai tiếp nhé.`);
-    const cau = xpFill(x.thoai && x.thoai[x.tinhHuong], h, x.sau);
+    const nvAll = nvAllNow(x);
+    const cau = xpFill(x.thoai && x.thoai[nvAll ? 'NV_XONG' : x.tinhHuong], h, x.sau) || xpFill(x.thoai && x.thoai[x.tinhHuong], h, x.sau);
     const wrong = (v.items || []).some((it) => !(it.score >= it.max - 1e-9 && it.max > 0));
     const card = document.createElement('div');
     card.className = 'card gm-xp no-print';
     card.id = 'gmXp';
     card.innerHTML = `<h3>${tong ? 'Em nhận được <span id="gmXpTong">+' + xpInt(tong) + ' XP</span>' : 'XP bài này <span id="gmXpTong">+0</span>'}</h3>
-      ${cong.length ? `<ul class="gm-rows">${cong.map((c) => `<li><span>${esc(label(c))}</span><b>+${xpInt(c.xp)}</b></li>`).join('')}</ul>` : ''}
+      ${cong.length ? `<ul class="gm-rows">${xpRowsHtml(cong, x, label)}</ul>` : ''}
       ${why.map((t) => `<p class="gm-why">${esc(t)}</p>`).join('')}
+      ${nvResHtml(x)}
       ${cau ? `<div class="gm-hero" style="margin-top:10px"><div class="art" style="width:64px;height:64px">${x.nhanVat ? NV.img(h, x.capSau, 64, '') : '<span class="gm-gift" style="width:64px;height:64px">?</span>'}</div>
         <div class="gm-say" id="gmXpSay">${esc(cau)}${x.nhanVat ? ` <span class="muted small">— ${esc(NV.tenCap(h, x.capSau))}</span>` : ''}</div></div>` : ''}
       <div class="gm-sub" style="margin-top:8px"><span>Tổng ${xpInt(x.sau)} XP · cấp ${x.capSau}</span><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>
       ${!x.nhanVat ? '<div style="margin-top:8px"><a href="#/thanh-tich/chon">Chọn bạn đồng hành →</a></div>' : ''}
-      ${wrong && notebookAllowed() && !v.luyenTap ? '<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> <a href="#/so-tay">Mở Sổ tay</a> — sửa mỗi câu sai được +5 XP.</div>' : ''}`;
+      ${nvNextHtml(x) || (wrong && notebookAllowed() && !v.luyenTap ? '<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> <a href="#/so-tay">Mở Sổ tay</a> — sửa mỗi câu sai được +5 XP.</div>' : '')}`;
+    if (x.nv) { App.cacheDel('home'); homeInflight = null; }
     const goal = $app.querySelector('.goal-card');
     const after = goal || $app.querySelector('.card');
     if (after && after.parentNode) after.parentNode.insertBefore(card, after.nextSibling); else $app.prepend(card);
@@ -1785,8 +1795,207 @@
     if (!tong) return;
     App.cacheDel('home');
     homeInflight = null;
-    toast(`+${xpInt(tong)} XP — cảm ơn em đã ghi chú lỗi sai`, 'ok');
-    if (x.capSau > x.capTruoc) xpLevelUp(x);
+    const xong = ((x.nv && x.nv.moiXong) || []).map((ma) => nvTask(x.nv, ma)).filter(Boolean);
+    toast(`+${xpInt(tong)} XP — ` + (xong.length ? '✓ Nhiệm vụ: ' + xong.map((t) => t.chu).join(', ') : 'cảm ơn em đã ghi chú lỗi sai'), 'ok');
+    if (nvAllNow(x)) nvAllModal(x);
+    else if (x.capSau > x.capTruoc) xpLevelUp(x);
+  }
+
+
+  /* ---------- Pha 11: nhiệm vụ ngày theo điểm yếu — docs/spec/pha-11-nhiem-vu-ngay.md, mẫu docs/spec/mau/pha-11.html ---------- */
+  /** Nhiệm vụ hiện cho học sinh: có Thành tích + máy chủ có "nhiemVu" + giáo viên không tắt CHO_NHIEM_VU. */
+  function nvOn(p) {
+    p = p || pub;
+    return xpOn(p) && App.has('nhiemVu') && !!(p && p.nhiemVu !== false);
+  }
+  const NV_NHOM_TEN = { A: 'Làm đề', B: 'Sửa lỗi', C: 'Hiểu lỗi' };
+  const NV_GOI = {
+    DE_THI: ['làm ít nhất nửa số câu và 1/3 thời gian', 'Làm đề'],
+    DE_NHANH: ['đề 10 phút, đúng từ 1/3 số câu', 'Làm ngay'],
+    LUYEN_DE: ['đề tự tạo, đề nhanh hay câu đã sai đều được', 'Luyện tập'],
+    SUA_CAU: ['làm đề khắc phục, câu làm lại đúng sẽ lên màu', 'Mở Sổ tay'],
+    CAU_SAI: ['làm lại các câu sai gần đây', 'Làm ngay'],
+    GHI_CHU: ['chọn loại lỗi + viết vì sao sai (từ 3 từ)', 'Ghi chú'],
+    ON_LOI: ['5 câu · 7 phút', 'Làm ngay']
+  };
+  const nvTask = (nv, ma) => ((nv && nv.ds) || []).find((t) => t.ma === ma);
+  const nvDone = (nv) => nv.ds.filter((t) => t.xong).length;
+  const nvBonus = (nv) => { const l = nv.luat || { NV: 10, NV_DU: 15 }; return nv.ds.length * l.NV + l.NV_DU; };
+  const nvMini = (k, n) => `<span class="nv-mini" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</span>`;
+  /** Một dòng nhiệm vụ. opt: { why, lbl, nogo } */
+  function nvRowHtml(t, opt) {
+    opt = opt || {};
+    const g = NV_GOI[t.ma] || ['', 'Làm ngay'];
+    const goi = t.goi || {};
+    const data = `data-nvgo="${esc(t.ma)}"${goi.examId ? ` data-exam="${esc(goi.examId)}"` : ''}${goi.bai ? ` data-bai="${esc(goi.bai)}"` : ''}${goi.loi ? ` data-loi="${esc(goi.loi)}"` : ''}`;
+    return `<li class="nv-it${t.xong ? ' xong' : ''}" data-nvma="${esc(t.ma)}"><span class="nv-ck" aria-hidden="true">${t.xong ? '✓' : ''}</span>
+      <span class="nv-tx">${esc(t.chu)}${opt.lbl ? `<span class="nv-lbl ${t.nh.toLowerCase()}">${NV_NHOM_TEN[t.nh] || ''}</span>` : ''}<small>${esc(g[0])}</small>${opt.why && t.vs ? `<span class="nv-why">Vì sao: ${esc(t.vs)}</span>` : ''}</span>
+      ${t.xong ? `<span class="nv-xp">+${xpInt((opt.luat || {}).NV || 10)}</span>`
+        : `<span class="nv-so">${t.da}/${t.can}</span>${opt.nogo ? '' : `<button type="button" class="nv-go" ${data}>${esc(g[1])} →</button>`}`}</li>`;
+  }
+  /** Trang chủ: ô "Nhiệm vụ hôm nay" ngay dưới ô nhân vật; xong hết thì thu còn một dòng. */
+  function nvHomeHtml(x) {
+    const nv = x && x.bat && x.nv;
+    if (!nvOn() || !nv || !nv.ds || !nv.ds.length) return '';
+    const k = nvDone(nv), n = nv.ds.length;
+    if (nv.du || k === n) {
+      return `<a class="card nv-done" id="nvHome" href="#/thanh-tich/nhiem-vu">${nvMini(n, n)}<span style="flex:1"><b>Xong ${n === 3 ? 'cả 3' : 'hết'} nhiệm vụ hôm nay!</b> <span class="muted small">+${xpInt(nvBonus(nv))} XP · mai có nhiệm vụ mới</span></span><span class="nv-go">Xem →</span></a>`;
+    }
+    return `<div class="card nv-box" id="nvHome"><div class="nv-head"><b><a href="#/thanh-tich/nhiem-vu">Nhiệm vụ hôm nay ${k}/${n}</a></b><span>Xong ${n === 3 ? 'cả 3' : 'hết'}: +${xpInt(nvBonus(nv))} XP</span></div>
+      <ul class="nv-list">${nv.ds.map((t) => nvRowHtml(t, { luat: nv.luat })).join('')}</ul></div>`;
+  }
+  /** Ô XP trang kết quả: mỗi nhiệm vụ vừa xong một dòng "✓ Nhiệm vụ: …". */
+  function xpRowsHtml(cong, x, label) {
+    const out = [];
+    cong.forEach((c) => {
+      if (c.ma === 'NV' && x.nv && (x.nv.moiXong || []).length) {
+        const per = Math.round(c.xp / x.nv.moiXong.length);
+        x.nv.moiXong.forEach((ma) => { const t = nvTask(x.nv, ma); out.push(`<li class="nv-row"><span>✓ Nhiệm vụ: ${esc(t ? t.chu : ma)}</span><b>+${xpInt(per)}</b></li>`); });
+      } else out.push(`<li><span>${esc(label(c))}</span><b>+${xpInt(c.xp)}</b></li>`);
+    });
+    return out.join('');
+  }
+  /** Xong hết nhiệm vụ ở lần nộp này: chỉ hiện khung chúc mừng một lần mỗi ngày (ghi nhớ trong máy). */
+  function nvAllNow(x) {
+    if (!x || !x.nv || !x.nv.duMoi || !nvOn()) return false;
+    const k = 'ld_nv_all_' + xpToday();
+    if (x._nvAll != null) return x._nvAll;
+    x._nvAll = !store.get(k, false);
+    store.set(k, true);
+    return x._nvAll;
+  }
+  function nvResHtml(x) {
+    const nv = x && x.nv;
+    if (!nv || !nvOn() || !nv.ds || !nv.ds.length) return '';
+    const n = nv.ds.length, k = nvDone(nv);
+    if (nv.du) {
+      return x._nvAll ? `<div class="nv-all" id="nvAll"><div class="st">✦ ✦ ✦</div><div class="big">Xong ${n === 3 ? 'cả 3' : 'hết'} nhiệm vụ!</div>
+        <div class="muted small">${nv.ds.map((t) => NV_NHOM_TEN[t.nh]).join(' · ')} — một ngày học trọn vẹn.</div>${nvMini(n, n)}</div>` : '';
+    }
+    return `<div class="nv-res" id="nvRes"><div class="nv-head"><b>Nhiệm vụ hôm nay ${k}/${n}</b>${nvMini(k, n)}</div>
+      <ul class="nv-list">${nv.ds.map((t) => nvRowHtml(t, { nogo: t.xong })).join('')}</ul>
+      <div class="muted small" style="margin-top:4px">Còn ${n - k} nhiệm vụ nữa là nhận thêm +${xpInt((nv.luat || {}).NV_DU || 15)} XP.</div></div>`;
+  }
+  /** "Tiếp theo": ưu tiên nhiệm vụ còn lại. */
+  function nvNextHtml(x) {
+    const nv = x && x.nv;
+    if (!nv || !nvOn() || nv.du) return '';
+    const t = nv.ds.find((y) => !y.xong);
+    return t ? `<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> ${esc(t.chu)} — xong là +${xpInt((nv.luat || {}).NV || 10)} XP.</div>` : '';
+  }
+  /** Sổ tay: xong nhiệm vụ cuối bằng ghi chú → khung chúc mừng (một lần mỗi ngày). */
+  function nvAllModal(x) {
+    if (!NV) return;
+    const h = NV.huong(x.nhanVat), n = x.nv.ds.length;
+    const cau = xpFill(x.thoai && x.thoai.NV_XONG, h, x.sau);
+    const back = document.activeElement;
+    const d = document.createElement('div');
+    d.className = 'gm-dim'; d.id = 'nvAllDlg';
+    d.innerHTML = `<div class="gm-modal" role="dialog" aria-modal="true" aria-labelledby="nvAllT"><div class="nv-all" style="margin-top:0"><div class="st">✦ ✦ ✦</div>
+      <div class="big" id="nvAllT">Xong ${n === 3 ? 'cả 3' : 'hết'} nhiệm vụ!</div><div class="muted small">+${xpInt((x.nv.luat || {}).NV_DU || 15)} XP thưởng · mai có nhiệm vụ mới</div>${nvMini(n, n)}</div>
+      ${cau ? `<p class="gm-say" style="margin-top:10px">${esc(cau)}</p>` : ''}<button class="btn btn-primary" id="nvAllOk" style="width:100%;margin-top:12px">Tuyệt vời!</button></div>`;
+    document.body.appendChild(d);
+    const close = () => { d.remove(); if (back && back.focus) back.focus(); };
+    d.querySelector('#nvAllOk').onclick = close;
+    d.onclick = (e) => { if (e.target === d) close(); };
+    d.querySelector('#nvAllOk').focus();
+  }
+  window.addEventListener('hashchange', () => { ['nvAllDlg', 'nvSheet'].forEach((id) => { const d = document.getElementById(id); if (d) d.remove(); }); });
+  /** "Làm ngay →": đi thẳng tới việc cần làm. */
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-nvgo]');
+    if (!b) return;
+    e.preventDefault();
+    const ma = b.dataset.nvgo;
+    if (ma === 'DE_THI') location.hash = '#/lam-bai/' + encodeURIComponent(b.dataset.exam || '');
+    else if (ma === 'LUYEN_DE') location.hash = '#/luyen-tap';
+    else if (ma === 'SUA_CAU') location.hash = '#/so-tay/nv-sua';
+    else if (ma === 'GHI_CHU') location.hash = '#/so-tay/nv-ghichu';
+    else if (ma === 'DE_NHANH') startPractice(b, { kieu: 'NHANH', bai: [b.dataset.bai] });
+    else if (ma === 'CAU_SAI') startPractice(b, { kieu: 'CAU_SAI' });
+    else if (ma === 'ON_LOI') startPractice(b, { kieu: 'KHAC_PHUC', mau: 'MOT_LOI', ma: b.dataset.loi });
+  });
+  /** Thanh thẻ "Nhân vật | Nhiệm vụ" của mục Thành tích. */
+  function nvTabsHtml(x, on) {
+    if (!nvOn() || !x.nv) return '';
+    return `<div class="gm-tabs" role="tablist"><a href="#/thanh-tich" role="tab" aria-selected="${on === 'nv' ? 'false' : 'true'}" class="${on === 'nv' ? '' : 'on'}">Nhân vật</a>
+      <a href="#/thanh-tich/nhiem-vu" role="tab" aria-selected="${on === 'nv' ? 'true' : 'false'}" class="${on === 'nv' ? 'on' : ''}">Nhiệm vụ</a></div>`;
+  }
+  const NV_THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  /** #/thanh-tich/nhiem-vu: hôm nay (Vì sao), đổi 1 nhiệm vụ, 7 ngày qua, cách chọn + bảng thưởng. */
+  function renderNvTab(x) {
+    const nv = x.nv, n = nv.ds.length, k = nvDone(nv), l = nv.luat || { NV: 10, NV_DU: 15 };
+    const today = new Date();
+    const ngay = `${NV_THU[today.getDay()] === 'CN' ? 'Chủ nhật' : 'Thứ ' + (today.getDay() + 1)} ${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}`;
+    const coDoi = nv.ds.some((t) => t.coDoi);
+    const week = (nv.lich7 || []).map((d, i, a) => {
+      const v = d.v, dt = new Date(d.ngay + 'T00:00:00');
+      const cls = !v || !v[1] ? '' : v[0] >= v[1] ? 'd3' : v[0] * 3 >= v[1] * 2 ? 'd2' : v[0] ? 'd1' : '';
+      return `<div class="${cls}${i === a.length - 1 ? ' today' : ''}"><b>${v ? v[0] + '/' + v[1] : '–'}</b>${NV_THU[dt.getDay()]}</div>`;
+    }).join('');
+    $app.innerHTML = `<h1>Thành tích</h1>${nvTabsHtml(x, 'nv')}
+      <div class="card" id="nvToday"><div class="nv-head"><b>Hôm nay · ${esc(ngay)}</b><span>${k}/${n} xong</span></div>
+        ${n ? `<ul class="nv-list">${nv.ds.map((t) => nvRowHtml(t, { why: 1, lbl: 1, luat: l })).join('')}</ul>` : '<p class="muted small">Hôm nay chưa có việc nào phù hợp để giao. Em cứ làm đề như thường nhé.</p>'}
+        ${coDoi ? `<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn btn-sm" id="nvDoiBtn">⇄ Đổi 1 nhiệm vụ</button><span class="muted small">Còn 1 lần đổi hôm nay</span></div>`
+          : nv.doi ? '<div class="muted small" style="margin-top:6px">Hôm nay em đã đổi 1 nhiệm vụ.</div>' : ''}</div>
+      <div class="card"><b>7 ngày qua</b><div class="nv-week" id="nvWeek" style="margin-top:8px">${week}</div>
+        <div class="muted small" style="margin-top:6px">Tuần này: ${xpInt(nv.duTuan)} ngày xong đủ nhiệm vụ.</div></div>
+      <div class="card"><b>Nhiệm vụ được chọn thế nào?</b><ul class="muted small" style="margin:6px 0 0;padding-left:18px">
+        <li>Mỗi ngày tối đa 3 việc: <b>Làm đề</b>, <b>Sửa lỗi</b>, <b>Hiểu lỗi</b>. Ngày nào thiếu việc phù hợp thì giao ít hơn.</li>
+        <li>Máy chọn theo chỗ em đang yếu: bài em sai nhiều, câu còn đỏ trong Sổ tay, lỗi em hay lặp lại.</li>
+        <li>Chỉ tính khi làm nghiêm túc: làm ít nhất nửa số câu, 1/3 thời gian và đúng từ 1/3 số câu; câu Sổ tay phải lên màu thật; ghi chú từ 3 từ.</li></ul>
+        <table class="gm-tbl" style="margin-top:8px"><tbody><tr><td>Xong mỗi nhiệm vụ</td><td class="n">+${xpInt(l.NV)}</td></tr><tr><td>Xong hết nhiệm vụ trong ngày</td><td class="n">+${xpInt(l.NV_DU)}</td></tr></tbody></table>
+        <div class="muted small" style="margin-top:6px">Nhiệm vụ mới lúc 0 giờ mỗi ngày. XP nhiệm vụ không tính vào trần ${xpInt(x.tran)} XP/ngày và không cộng vào điểm thật.</div></div>`;
+    const btn = document.getElementById('nvDoiBtn');
+    if (btn) btn.onclick = () => nvDoiSheet(x);
+  }
+  /** Bảng đổi nhiệm vụ (Q3): chọn nhiệm vụ chưa bắt đầu → việc cùng nhóm. */
+  async function nvDoiSheet(x) {
+    const ds = x.nv.ds.filter((t) => t.coDoi);
+    let cur = ds[0], sel = null, chon = [];
+    const back = document.activeElement;
+    const d = document.createElement('div');
+    d.className = 'nv-dim'; d.id = 'nvSheet';
+    const close = () => { d.remove(); if (back && back.focus) back.focus(); };
+    const load = async () => {
+      d.innerHTML = `<div class="nv-sheet" role="dialog" aria-modal="true" aria-label="Đổi nhiệm vụ">${loadingHtml()}</div>`;
+      try { chon = (await api('nvDoi', { ma: cur.ma })).chon || []; } catch (e) { toast(e.message, 'err'); close(); return; }
+      sel = chon[0] ? chon[0].ma : null;
+      draw();
+    };
+    const draw = () => {
+      d.innerHTML = `<div class="nv-sheet" role="dialog" aria-modal="true" aria-labelledby="nvSheetT">
+        ${ds.length > 1 ? `<div class="seg" role="group" aria-label="Nhiệm vụ muốn đổi" style="margin-bottom:8px">${ds.map((t) => `<button data-nvcur="${esc(t.ma)}" class="${t === cur ? 'active' : ''}">${NV_NHOM_TEN[t.nh]}</button>`).join('')}</div>` : ''}
+        <b id="nvSheetT">Đổi nhiệm vụ "${esc(cur.chu)}"</b><div class="muted small">Chọn một việc khác cùng nhóm ${esc(NV_NHOM_TEN[cur.nh])}. Mỗi ngày đổi được 1 lần.</div>
+        ${chon.length ? chon.map((c) => `<button type="button" class="nv-opt${c.ma === sel ? ' sel' : ''}" data-nvmoi="${esc(c.ma)}" aria-pressed="${c.ma === sel}"><span class="nv-ck"></span><span class="nv-tx"><b>${esc(c.chu)}</b><small>${esc(c.vs || '')}</small></span></button>`).join('')
+          : '<p class="muted small">Nhóm này hôm nay không còn việc nào khác.</p>'}
+        <div style="display:flex;gap:10px;margin-top:14px"><button class="btn" style="flex:1" id="nvKeep">Giữ nguyên</button><button class="btn btn-primary" style="flex:2" id="nvSwap"${sel ? '' : ' disabled'}>Đổi nhiệm vụ</button></div>
+        <div class="nv-note">Chỉ đổi được nhiệm vụ chưa bắt đầu.</div></div>`;
+      const f = d.querySelector('[data-nvmoi].sel') || d.querySelector('#nvKeep');
+      if (f) f.focus();
+    };
+    d.onclick = async (e) => {
+      if (e.target === d || e.target.closest('#nvKeep')) return close();
+      const c = e.target.closest('[data-nvcur]');
+      if (c) { cur = ds.find((t) => t.ma === c.dataset.nvcur) || cur; return load(); }
+      const o = e.target.closest('[data-nvmoi]');
+      if (o) { sel = o.dataset.nvmoi; return draw(); }
+      const sw = e.target.closest('#nvSwap');
+      if (sw && sel) {
+        withBusy(sw, async () => {
+          try {
+            const r = await api('nvDoi', { ma: cur.ma, moi: sel });
+            close();
+            App.cacheDel('home'); homeInflight = null;
+            toast('Đã đổi nhiệm vụ.', 'ok');
+            renderNvTab(Object.assign({}, x, { nv: r.nv }));
+          } catch (err) { toast(err.message, 'err'); }
+        });
+      }
+    };
+    d.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    document.body.appendChild(d);
+    load();
   }
 
   /* ---------- lịch sử ---------- */

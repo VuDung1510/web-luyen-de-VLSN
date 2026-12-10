@@ -1594,7 +1594,8 @@
     TU_KHOA_CAN_SOAT: { label: 'Soát câu: cụm chữ cần giáo viên kiểm tra', feat: 'review', wide: true, def: 'CẦN GV KIỂM TRA; thầy kiểm tra giúp; Chưa tách được phương án', hint: 'Cách nhau dấu ;. Câu có cụm này trong Lời giải hoặc cột "Ghi chú phân loại" của kho vào nhóm "Ghi chú cần kiểm tra".' },
     // Pha 10: Thành tích (game hóa)
     CHO_THANH_TICH: { label: 'Thành tích (XP, nhân vật đồng hành) cho học sinh', yesno: ['Bật', 'Tắt'], feat: 'xp', def: 'KHONG', hint: 'Tắt thì học sinh không thấy ô nhân vật và mục Thành tích; XP vẫn được tính âm thầm. Câu thoại: sửa ở trang tính LoiThoai.' },
-    XP_TOI_DA_NGAY: { label: 'Thành tích: XP tối đa mỗi ngày', feat: 'xp', def: '250', num: [50, 1000], hint: 'Từ 50 đến 1000. Mặc định 250.' }
+    XP_TOI_DA_NGAY: { label: 'Thành tích: XP tối đa mỗi ngày', feat: 'xp', def: '250', num: [50, 1000], hint: 'Từ 50 đến 1000. Mặc định 250.' },
+    CHO_NHIEM_VU: { label: 'Nhiệm vụ ngày', yesno: ['Bật', 'Tắt'], feat: 'nhiemVu', def: 'CO', hint: 'Chỉ có tác dụng khi Thành tích đang bật. Mỗi em tối đa 3 nhiệm vụ/ngày theo điểm yếu. XP nhiệm vụ: +10 mỗi nhiệm vụ, +15 khi xong hết (không tính vào trần ngày).' }
   };
 
   async function viewSettings() {
@@ -1672,9 +1673,10 @@
       const NV = window.NhanVat;
       const capText = (r) => r.cap + (NV && r.nhanVat ? ' · ' + NV.tenCap(r.nhanVat, r.cap) : '');
       const n = (x) => Math.round(+x || 0).toLocaleString('vi-VN');
+      const nvCol = App.has('nhiemVu') && !!d.nhiemVu; // Pha 11 (giáo viên tắt CHO_NHIEM_VU → ẩn 2 cột)
       tbl.innerHTML = (d.bat ? '' : '<div class="notice" style="margin-bottom:10px">Học sinh chưa thấy mục Thành tích (công tắc đang tắt); XP vẫn được tính âm thầm.</div>')
-        + (d.hocSinh.length ? `<div class="table-wrap"><table class="gm-tbl"><thead><tr><th>Học sinh</th><th>Cấp</th><th class="n">XP tuần này</th><th class="n">XP tuần trước</th><th class="n">Tổng XP</th></tr></thead><tbody>
-          ${d.hocSinh.map((r) => `<tr class="${r.xpTuan ? '' : 'gm-zero'}"><td>${esc(r.hoTen)}</td><td class="nowrap">${esc(capText(r))}</td><td class="n">${n(r.xpTuan)}</td><td class="n">${n(r.xpTuanTruoc)}</td><td class="n">${n(r.xp)}</td></tr>`).join('')}</tbody></table></div>`
+        + (d.hocSinh.length ? `<div class="table-wrap"><table class="gm-tbl"><thead><tr><th>Học sinh</th><th>Cấp</th><th class="n">XP tuần này</th><th class="n">XP tuần trước</th><th class="n">Tổng XP</th>${nvCol ? '<th class="n" title="Số nhiệm vụ xong / được giao hôm nay">NV hôm nay</th><th class="n" title="Số ngày trong tuần xong đủ nhiệm vụ">Ngày đủ NV</th>' : ''}</tr></thead><tbody>
+          ${d.hocSinh.map((r) => `<tr class="${r.xpTuan ? '' : 'gm-zero'}"><td>${esc(r.hoTen)}</td><td class="nowrap">${esc(capText(r))}</td><td class="n">${n(r.xpTuan)}</td><td class="n">${n(r.xpTuanTruoc)}</td><td class="n">${n(r.xp)}</td>${nvCol ? `<td class="n">${r.nvHomNay ? r.nvHomNay[0] + '/' + r.nvHomNay[1] : '–'}</td><td class="n">${n(r.nvTuan || 0)}/7</td>` : ''}</tr>`).join('')}</tbody></table></div>`
           : '<div class="empty">Lớp này chưa có học sinh.</div>')
         + `<div class="muted small" style="margin-top:6px">Trần ${n(d.tran)} XP/ngày · Câu thoại: ${d.soCauThoai ? n(d.soCauThoai) + ' câu trong trang tính LoiThoai' : 'đang dùng câu mặc định (trang tính LoiThoai trống)'}. Tuần tính từ thứ Hai.${xpSheetUrl ? ` <a href="${esc(xpSheetUrl)}" target="_blank" rel="noopener" id="xpOpenSheet">Mở Sheet để sửa câu thoại (trang LoiThoai) ↗</a>` : ''}</div>`;
     } catch (e) {

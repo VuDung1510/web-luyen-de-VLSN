@@ -5512,25 +5512,26 @@ function seedLoiThoai_() {
 
 /** Câu thoại mặc định [hướng, tình huống, câu]. Chỗ thay: {ten} {xpCon} {capSau} {nhanVat}. */
 var XP_THOAI_MAC_DINH = [
-  // Pha 11: xong hết nhiệm vụ hôm nay (NV_XONG) — giáo viên đọc lại trong trang LoiThoai
+  // Pha 11: xong hết nhiệm vụ hôm nay (NV_XONG) — giáo viên đọc lại trong trang LoiThoai.
+  // Ngày có thể chỉ có 1–2 nhiệm vụ → câu thoại không được nói "ba việc".
   ["TAT_CA", "NV_XONG", "Xong hết nhiệm vụ hôm nay! {ten} đúng là có kỷ luật."],
-  ["TAT_CA", "NV_XONG", "Ba việc nhỏ, một ngày ra trò. Mai gặp lại nha {ten}."],
+  ["TAT_CA", "NV_XONG", "Việc nhỏ mỗi ngày, cộng lại ra trò. Mai gặp lại nha {ten}."],
   ["TAT_CA", "NV_XONG", "Nhiệm vụ: hoàn thành. Câu sai: bớt đi. Mình: vui hẳn."],
-  ["TAT_CA", "NV_XONG", "Hôm nay {ten} vừa làm đề vừa sửa lỗi. Combo chuẩn bài!"],
+  ["TAT_CA", "NV_XONG", "Hôm nay {ten} học đúng chỗ cần học. Chuẩn bài!"],
   ["TAT_CA", "NV_XONG", "Đủ cả rồi! Giờ nghỉ ngơi cho não nạp lại năng lượng nhé."],
   ["TAT_CA", "NV_XONG", "Không cần học nhiều, chỉ cần học đúng chỗ yếu. Hôm nay {ten} làm đúng thế."],
   ["TAT_CA", "NV_XONG", "Tick xanh hết luôn. Nhìn đã mắt ghê!"],
   ["TAT_CA", "NV_XONG", "Thêm một ngày học thật. Điểm thi đang ghi nhận đó."],
   ["TAT_CA", "NV_XONG", "Xong nhiệm vụ rồi! Mai mình chọn tiếp chỗ {ten} cần luyện nhé."],
   ["TAT_CA", "NV_XONG", "Ngày hôm nay được 10 điểm chăm chỉ. Còn điểm thi thì đang lên dần."],
-  ["TAT_CA", "NV_XONG", "Làm đề, sửa lỗi, hiểu lỗi. Đủ bộ ba rồi, {ten} giỏi quá."],
+  ["TAT_CA", "NV_XONG", "Xong hết việc hôm nay rồi, {ten} giỏi quá."],
   ["TAT_CA", "NV_XONG", "Mỗi ngày một chút như này là đến công chuyện luôn."],
   ["TAT_CA", "NV_XONG", "Hết việc rồi, mình đi ngủ trưa được chưa?"],
   ["TAT_CA", "NV_XONG", "Nhiệm vụ hôm nay đã xong. {ten} giữ phong độ nha."],
   ["TAT_CA", "NV_XONG", "Chỗ yếu hôm nay đã được vá. Mai vá tiếp chỗ khác."],
   ["TAT_CA", "NV_XONG", "Hôm nay {ten} không học dồn, chỉ học đều. Đúng bài luôn."],
   ["TAT_CA", "NV_XONG", "Xong cả rồi! Ai bảo ôn thi là khổ?"],
-  ["TAT_CA", "NV_XONG", "Đã xong ba việc. Cảm giác này xứng đáng một cốc trà sữa đó."],
+  ["TAT_CA", "NV_XONG", "Xong hết việc rồi. Cảm giác này xứng đáng một cốc trà sữa đó."],
   ["TAT_CA", "NV_XONG", "Mình ghi nhận: hôm nay {ten} chăm và đúng hướng."],
   ["TAT_CA", "NV_XONG", "Hết nhiệm vụ rồi. Muốn làm thêm thì cứ làm, mình vẫn theo dõi XP đó."],
   ["TAT_CA", "CHAO", "Chào {ten}! Hôm nay làm một đề cho ấm tay nhé."],

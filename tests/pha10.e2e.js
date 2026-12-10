@@ -91,6 +91,7 @@ async function doExam(page, goal, checkGoalXp) {
 
   // ---------- bật công tắc ----------
   await hook('set?k=CHO_THANH_TICH&v=CO');
+  await hook('set?k=CHO_NHIEM_VU&v=KHONG'); // Pha 11 có e2e riêng (tests/pha11.e2e.js); ở đây kiểm bố cục Pha 10 một mình
   await freshHome(page);
 
   // TC-10.21: chưa chọn nhân vật
