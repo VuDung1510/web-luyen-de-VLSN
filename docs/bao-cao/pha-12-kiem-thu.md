@@ -112,3 +112,19 @@ Không có K.
 ## 5. Kết luận
 **ĐẠT.** Tất cả TC-12.1 → TC-12.27 đạt trên bản `aeb6144`, kể cả các ca biên thầy quan tâm: lỡ ngày, thẻ, ngày nghỉ, giờ VN, công tắc, Sheet cũ, quyền, lời nhắc độc hại. Không hồi quy Pha 5, 6, 10, 11.
 Trước khi gộp, nên đưa N-K1 (3 luật đổi sau soát) vào báo cáo pha để thầy chốt và ghi vào đặc tả. Các G làm sau, hoặc ghi lý do giữ nguyên. G-K1 và G-K6 sửa nhanh.
+
+## Đã sửa sau kiểm thử (10/12/2026, Code.gs 1.13.1)
+
+| Mã | Đã sửa |
+|----|--------|
+| N-K1 | Đặc tả §1, §5, TC-12.9, TC-12.16 ghi 3 luật đổi sau soát, đánh dấu "chờ thầy chốt"; đưa vào báo cáo Pha 12 |
+| G-K1 | Khóa ẩn ô "chuỗi đã khép" gắn mã học sinh (`ld_st_khep_<mã>`) — máy dùng chung không ẩn ô của bạn khác |
+| G-K2 | Viên ngày cuối ghi đủ "học hôm nay để giữ"; màn ≤ 480 px bỏ "để giữ" để tên cấp không bị cắt |
+| G-K3 | Chỉ bỏ thẻ HTML; "1<2 >" giữ nguyên (giao diện luôn thoát ký tự) |
+| G-K5 | Thông báo sau khi gửi nêu đúng lý do bỏ qua của từng nhóm |
+| G-K6 | `APP_VERSION` 1.13.1, VIEC-GIAO-VIEN cập nhật |
+| G-K7 | Gửi nhắc trên web thì xóa đệm số "Cần nhắc" ở Tổng quan |
+
+Để lại: G-K4 (hộp xem nhanh lấy "hôm nay" theo giờ máy thầy — chỉ lệch khi máy thầy sai múi giờ), G-K8 (bấm bừa giữ chuỗi — để khách hàng chấm và hỏi thầy, cùng G-1 của soát).
+
+Chạy lại: pha12 24, pha12-kiem-thu 49, pha6 10, pha11 26, pha10 25, pha6-kiem-thu 106, backend 13, cache 17; e2e pha12 36 + compat 4, pha12-kiem-thu 66 + compat 8, pha11 đều ĐẠT.
