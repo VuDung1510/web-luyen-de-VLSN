@@ -121,7 +121,7 @@ function bmp(w, h) {
   await ad.goto(BASE + '/admin.html');
   await ad.fill('#pw', process.env.ADMIN_PW);
   await ad.click('#btnLogin');
-  await ad.waitForSelector('#nav:not(.hidden)');
+  await ad.waitForSelector('#nav:not(.hidden)', { state: 'attached' });
   await ad.goto(BASE + '/admin.html#/de-thi/moi');
   await ad.waitForSelector('#eTitle');
   await ad.click('#btnImport');
@@ -231,7 +231,7 @@ function bmp(w, h) {
   await mp.goto(BASE + '/admin.html');
   await mp.fill('#pw', process.env.ADMIN_PW);
   await mp.click('#btnLogin');
-  await mp.waitForSelector('#nav:not(.hidden)');
+  await mp.waitForSelector('#nav:not(.hidden)', { state: 'attached' });
   await mp.goto(BASE + '/admin.html#/de-thi/moi');
   await mp.waitForSelector('#btnImport');
   await mp.click('#btnImport');
@@ -258,7 +258,7 @@ function bmp(w, h) {
     await fp.goto(BASE + '/admin.html');
     await fp.fill('#pw', process.env.ADMIN_PW);
     await fp.click('#btnLogin');
-    await fp.waitForSelector('#nav:not(.hidden)');
+    await fp.waitForSelector('#nav:not(.hidden)', { state: 'attached' });
     await fp.goto(BASE + '/admin.html#/de-thi/moi');
     await fp.waitForSelector('#btnImport');
     await fp.click('#btnImport');
@@ -279,7 +279,7 @@ function bmp(w, h) {
   await bp.goto(BASE + '/admin.html');
   await bp.fill('#pw', process.env.ADMIN_PW);
   await bp.click('#btnLogin');
-  await bp.waitForSelector('#nav:not(.hidden)');
+  await bp.waitForSelector('#nav:not(.hidden)', { state: 'attached' });
   await bp.goto(BASE + '/admin.html#/de-thi/moi');
   await bp.waitForSelector('#btnImport');
   await bp.click('#btnImport');

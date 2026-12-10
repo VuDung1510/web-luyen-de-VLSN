@@ -9,6 +9,7 @@
 // main (PORT_MAIN 8792), bản sao logo ngang (PORT_WIDE 8793). Ảnh: docs/bao-cao/anh/pha-5/kt-*.png.
 // Không có MAIN_DIR thì bỏ phần so bố cục; không có WIDE_DIR thì bỏ phần logo ngang; không có FONTS_DIR thì chỉ đo khi Google Fonts bị chặn.
 const { chromium } = require('playwright');
+const { navClick } = require('./nav-helper');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -290,7 +291,7 @@ async function tour(browser, o) {
   await page.selectOption('#selStudent', 'HS0001');
   await page.fill('#pin', '0101');
   await page.click('#btnLogin');
-  await page.waitForSelector('a[href="#/lich-su"]', { timeout: 15000 });
+  await page.waitForSelector('#nav:not(.hidden) a[href="#/lich-su"]', { state: 'attached', timeout: 15000 });
   // 2. trang chủ
   await step('trang-chu', 600);
   if (o.checks) {
@@ -313,7 +314,7 @@ async function tour(browser, o) {
   // 3. Luyện tập (máy chủ mới)
   const hasPractice = await page.evaluate(() => [...document.querySelectorAll('a[href="#/luyen-tap"]')].some((a) => a.offsetParent !== null));
   if (hasPractice) {
-    await page.click('#nav a[href="#/luyen-tap"]').catch(() => page.goto(B + '/#/luyen-tap'));
+    await navClick(page, '#nav a[href="#/luyen-tap"]').catch(() => page.goto(B + '/#/luyen-tap'));
     await page.waitForSelector('#ptTree', { timeout: 10000 }).catch(() => {});
     await step('luyen-tap', 500);
   } else if (o.compat && o.checks) verdict('1.0.0: không có Luyện tập', true, `${o.tag}: không có mục Luyện tập (máy chủ 1.0.0)`);
@@ -408,7 +409,7 @@ async function tour(browser, o) {
   // ngân hàng
   await page.goto('about:blank'); await page.goto(B + '/admin.html#/');
   await page.waitForSelector('text=Bài nộp mới nhất', { timeout: 15000 });
-  await page.click('a[data-nav="bank"]');
+  await navClick(page, 'a[data-nav="bank"]');
   await page.waitForTimeout(LAT + 900);
   await step('qt-ngan-hang', 600);
   if (o.compat && o.checks) { const t = await page.$eval('main', (e) => e.textContent); verdict('1.0.0: Ngân hàng', /Cần cập nhật máy chủ/.test(t), `${o.tag}: tab Ngân hàng "${t.replace(/\s+/g, ' ').trim().slice(0, 90)}"`); }
@@ -544,10 +545,10 @@ async function pillCheck(browser) {
       await p.selectOption('#selClass', '12A1');
       await p.waitForSelector('#selStudent option[value="HS0001"]', { state: 'attached', timeout: 20000 });
       await p.selectOption('#selStudent', 'HS0001'); await p.fill('#pin', '0101'); await p.click('#btnLogin');
-      await p.waitForSelector('a[href="#/lich-su"]', { timeout: 30000 }); await p.waitForTimeout(3500);
+      await p.waitForSelector('#nav:not(.hidden) a[href="#/lich-su"]', { state: 'attached', timeout: 30000 }); await p.waitForTimeout(3500);
       const found = [];
       for (const h of ['#/lich-su', '#/', '#/thong-ke', '#/lich-su', '#/']) {
-        await p.click(`#nav a[href="${h}"]`).catch(() => p.evaluate((x) => { location.hash = x; }, h));
+        await navClick(p, `#nav a[href="${h}"]`).catch(() => p.evaluate((x) => { location.hash = x; }, h));
         // trong lúc làm mới nền: lấy mẫu vài lần
         for (let i = 0; i < 8; i++) {
           await p.waitForTimeout(150);

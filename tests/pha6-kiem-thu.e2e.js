@@ -80,7 +80,7 @@ async function studentLogin(page, base, lop, name, pin) {
   if ((await page.$eval('#selStudent', (s) => s.value)) !== val) { await page.selectOption('#selClass', lop); await page.waitForTimeout(LAT + 300); await page.selectOption('#selStudent', val); }
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  try { await page.waitForSelector('a[href="#/lich-su"]', { timeout: 15000 }); } catch (e) {
+  try { await page.waitForSelector('#nav:not(.hidden) a[href="#/lich-su"]', { state: 'attached', timeout: 15000 }); } catch (e) {
     const toast = await page.$$eval('.toast', (ts) => ts.map((t) => t.textContent.trim())).catch(() => []);
     await page.screenshot({ path: path.join(process.env.TMPSHOT || SHOTS, 'loi-dang-nhap.png') });
     throw new Error('đăng nhập học sinh không vào được; toast: ' + toast.join(' | ') + '; ' + e.message.split('\n')[0]);
@@ -315,7 +315,7 @@ async function runSwitch(browser) {
       await st.reload(); await settle(st); await st.waitForTimeout(1000);
       // dev-server mới có khóa ký phiên khác (Apps Script thật giữ Script Properties nên phiên cũ vẫn dùng được) → đăng nhập lại nếu cần
       if (await st.$('#selClass:visible')) { relog++; await studentLogin(st, srv.base, '12A1', 'Học Sinh Mẫu', '0101'); }
-      await st.waitForSelector('a[href="#/lich-su"]', { timeout: 15000 }); await settle(st); await st.waitForTimeout(1500);
+      await st.waitForSelector('#nav:not(.hidden) a[href="#/lich-su"]', { state: 'attached', timeout: 15000 }); await settle(st); await st.waitForTimeout(1500);
       seen.push(await hasButton(st, /Đổi PIN/));
       if (seen[seen.length - 1]) break;
     }

@@ -5,6 +5,7 @@
 // Luồng máy chủ mới: lọc → ma trận 18–4–6 → Tạo đề → trình soạn → Lưu (mở đề) → học sinh làm → kết quả;
 // lấy đề gốc có cảnh báo thiếu; [BẢNG] hiển thị thành bảng 2 cột, 5 hàng; câu có hình.
 const { chromium } = require('playwright');
+const { navClick } = require('./nav-helper');
 const path = require('path');
 const fs = require('fs');
 
@@ -46,17 +47,17 @@ function check(cond, msg) { if (!cond) throw new Error('KHÔNG ĐẠT: ' + msg);
   await ad.goto(BASE + '/admin.html');
   await ad.fill('#pw', process.env.ADMIN_PW);
   await ad.click('#btnLogin');
-  await ad.waitForSelector('#nav:not(.hidden)');
+  await ad.waitForSelector('#nav:not(.hidden)', { state: 'attached' });
   await ad.waitForTimeout(500);
   check(await ad.isVisible('[data-nav="bank"]'), 'menu có mục Ngân hàng');
 
   if (COMPAT) {
-    await ad.click('[data-nav="bank"]');
+    await navClick(ad, '[data-nav="bank"]');
     await ad.waitForSelector('#bankNeedUpdate');
     check(/Cần cập nhật máy chủ/.test(await ad.textContent('#bankNeedUpdate')), 'máy chủ 1.0.0: tab Ngân hàng hiện "Cần cập nhật máy chủ"');
     await ad.screenshot({ path: path.join(SHOTS, '09-ngan-hang-may-chu-cu.png') });
     for (const nav of ['home', 'exams', 'students', 'results', 'gradebook', 'settings']) {
-      await ad.click(`[data-nav="${nav}"]`);
+      await navClick(ad, `[data-nav="${nav}"]`);
       await ad.waitForTimeout(400);
       const txt = await ad.textContent('#app');
       check(!/Có lỗi/.test(txt) && !/Không có chức năng/.test(txt), 'tab ' + nav + ' không lỗi');
@@ -75,24 +76,24 @@ function check(cond, msg) { if (!cond) throw new Error('KHÔNG ĐẠT: ' + msg);
     if (slow.test(r.request().postData() || '')) await new Promise((res) => setTimeout(res, 2500));
     r.continue();
   });
-  await ad.click('[data-nav="bank"]');
+  await navClick(ad, '[data-nav="bank"]');
   await ad.waitForTimeout(300);
   await ad.evaluate(() => { location.hash = '#/de-thi/moi'; });
   await ad.waitForSelector('#eTitle');
   await ad.fill('#eTitle', 'Đang soạn dở');
   await ad.waitForTimeout(3500);
   check((await ad.$('#eTitle')) && (await ad.inputValue('#eTitle')) === 'Đang soạn dở', 'R-1: kho đọc xong muộn không vẽ đè trình soạn đang gõ');
-  await ad.click('[data-nav="bank"]'); // rời trình soạn (hộp xác nhận được chấp nhận)
+  await navClick(ad, '[data-nav="bank"]'); // rời trình soạn (hộp xác nhận được chấp nhận)
   await ad.waitForSelector('#bkReload');
   await ad.click('#bkReload');
   await ad.waitForTimeout(200);
-  await ad.click('[data-nav="home"]');
+  await navClick(ad, '[data-nav="home"]');
   await ad.waitForTimeout(3500);
   check(!(await ad.$('#bkReload')) && /Tổng quan/.test(await ad.textContent('#app h1')), 'R-1: "Đọc lại kho" xong muộn không vẽ đè Tổng quan');
   await ad.unroute('**/exec');
 
   // ---- tab Ngân hàng ----
-  await ad.click('[data-nav="bank"]');
+  await navClick(ad, '[data-nav="bank"]');
   await ad.waitForSelector('.bank-item');
   check(/dùng được/.test(await ad.textContent('#bkInfo')), 'có dòng thống kê kho');
   await ad.screenshot({ path: path.join(SHOTS, '01-ngan-hang.png') });
