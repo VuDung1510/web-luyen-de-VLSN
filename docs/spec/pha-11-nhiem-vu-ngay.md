@@ -1,6 +1,6 @@
 # Pha 11 — Nhiệm vụ ngày theo điểm yếu
 
-**Trạng thái: Chờ giáo viên duyệt** (thiết kế + đặc tả, 09/12/2026). Trang mẫu: `docs/spec/mau/pha-11.html` (7 màn, đổi màn bằng `#s1` … `#s7`).
+**Trạng thái: Đã duyệt 10/12/2026** — giáo viên chốt Q1–Q6 theo đề xuất (thiết kế + đặc tả 09/12/2026). Trang mẫu: `docs/spec/mau/pha-11.html` (7 màn, đổi màn bằng `#s1` … `#s7`).
 
 ## Tóm tắt cho giáo viên
 - Mỗi ngày mỗi em có **3 nhiệm vụ**, đều là **việc học thật**: một việc **Làm đề**, một việc **Sửa lỗi**, một việc **Hiểu lỗi**.
@@ -27,7 +27,8 @@ Khớp 6/7 (M1–M6). Không khớp M7 (Pha 18 "nước rút" sẽ dùng lại b
 ## Quyết định đã chốt
 1. (09/12/2026) Thứ tự pha: Pha 11 là "Nhiệm vụ ngày theo điểm yếu"; nằm sau công tắc `CHO_THANH_TICH`; dán Code.gs ở đợt A (QUYET-DINH mục 8).
 2. (09/12/2026) Trang chủ chỉ có một ô gọn cho nhân vật, chuỗi ngày, nhiệm vụ hôm nay; nút Làm đề nổi bật nhất (QUYET-DINH mục 4, Bổ sung 1).
-3. Luật "nghiêm túc" và XP gốc giữ như Pha 10 (≥ 1/2 số câu, ≥ 1/3 thời gian; trần ngày `XP_TOI_DA_NGAY`).
+3. Luật "nghiêm túc" và XP gốc giữ như Pha 10 (≥ 1/2 số câu, ≥ 1/3 thời gian, đúng ≥ 1/3 số câu từ 10/12; ghi chú ≥ 3 từ khác nhau; trần ngày `XP_TOI_DA_NGAY`).
+4. (10/12/2026) Giáo viên chốt Q1–Q6 theo đề xuất: XP nhiệm vụ ngoài trần; +10 / +15; đổi 1 việc/ngày cùng nhóm; 3 câu; ngày thiếu việc thì giao ít hơn; chuỗi ngày không bắt buộc nhiệm vụ.
 
 ## Câu hỏi cho giáo viên
 - **Q1. XP nhiệm vụ có tính vào trần 250 XP/ngày không?** Đề xuất: **không tính vào trần** (vẫn cộng vào "XP hôm nay" để em thấy). Lý do: nhiệm vụ đã tự giới hạn (tối đa 45 XP/ngày, 3 việc cố định); em chăm nhất, đã chạm trần, mà xong nhiệm vụ lại nhận 0 XP thì rất hụt hẫng và dạy em "làm thêm không có ích". Trần 250 vẫn chặn cày các việc lặp lại.
