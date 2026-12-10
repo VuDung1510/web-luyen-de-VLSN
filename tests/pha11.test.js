@@ -174,7 +174,7 @@ t('TC-11.2 không có đề mở, Sổ tay có bài sai nhiều nhất → DE_NH
   const nv = nvOf(w);
   assert.strictEqual(nv.ds[0].ma, 'DE_NHANH');
   assert.strictEqual(nv.ds[0].goi.bai, top);
-  assert.match(nv.ds[0].vs, /Bài em sai nhiều nhất trong Sổ tay \(\d+ câu\)/);
+  assert.match(nv.ds[0].vs, /Bài em còn nhiều câu đỏ\/vàng nhất trong Sổ tay \(\d+ câu\)/);
   const w2 = withBank(world());
   w2.set({ BAT_SO_TAY: 'KHONG' });
   wrongs(w2);
@@ -528,6 +528,40 @@ t('Khách hàng: câu sai từ đề thi còn mở, chưa công bố lời giả
   resetNv(w);
   assert.ok(taskOf(nvOf(w), 'SUA_CAU'), 'đề đã đóng, có lời giải → làm lại được → có SUA_CAU');
   assert.ok(w.call('practiceStart', { kieu: 'KHAC_PHUC', mau: 'MUOI_CAU' }).ok);
+});
+
+t('Duyệt 10/12 Q1: ghi chú loại "Đoán mò" vẫn +2 XP nhưng không tính nhiệm vụ Ghi chú; loại khác thì tính', () => {
+  const w = withBank(world());
+  wrongs(w);
+  resetNv(w);
+  assert.ok(taskOf(nvOf(w), 'GHI_CHU'));
+  const [A, B] = ok(w.call('notebook')).items.map((x) => x.key);
+  ok(w.call('notebookTag', { items: [{ key: A, ma: 'DOAN_MO' }, { key: B, ma: 'DOC_DE' }] }));
+  const r1 = ok(w.call('notebookNote', { key: A, text: 'tại mình vội quá nên chọn bừa' }));
+  assert.strictEqual(congOf(r1.xp).GHI_CHU, 2);
+  assert.strictEqual(taskOf(nvOf(w), 'GHI_CHU').da, 0);
+  ok(w.call('notebookNote', { key: B, text: 'Đọc sót chữ không trong đề' }));
+  assert.strictEqual(taskOf(nvOf(w), 'GHI_CHU').da, 1);
+});
+
+t('Duyệt 10/12 Q2: bài yếu cho đề nhanh chỉ đếm câu còn đỏ/vàng từ bài làm nghiêm túc (bấm bừa không đếm)', () => {
+  const w = withBank(world());
+  const bais = Array.from(new Set(w.g.practiceCandidates_(w.st()).map((c) => c.bai))).filter(Boolean);
+  assert.ok(bais.length >= 2, bais.join(','));
+  const [b1, b2] = bais;
+  const r1 = quick(w, b1, 6);               // nghiêm túc: đúng 6, sai phần còn lại, có XP LUYEN
+  assert.ok(congOf(r1.xp).LUYEN, 'bài 1 có XP');
+  const r2 = quick(w, b2, 0);               // bấm bừa: sai hết → không XP
+  assert.ok(!congOf(r2.xp).LUYEN, 'bài 2 không XP');
+  resetNv(w);
+  const its = ok(w.call('notebook')).items;
+  const nt = its.filter((x) => x.nguon.resultId === r1.id), bb = its.filter((x) => x.nguon.resultId === r2.id);
+  assert.ok(nt.length && bb.length > nt.length, 'bài bấm bừa sai nhiều câu hơn: ' + nt.length + ' / ' + bb.length);
+  const baiNT = nt[0].bai;
+  const nv = nvOf(w);
+  const t = taskOf(nv, 'DE_NHANH');
+  assert.ok(t, mas(nv).join(','));
+  assert.strictEqual(t.goi.bai, baiNT, 'chọn bài làm nghiêm túc, không chọn bài bấm bừa dù sai nhiều hơn');
 });
 
 console.log(`\n${passed} kiểm thử đạt.`);

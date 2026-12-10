@@ -1946,8 +1946,8 @@
         <div class="muted small" style="margin-top:6px">Tuần này: ${xpInt(nv.duTuan)} ngày xong đủ nhiệm vụ.</div></div>
       <div class="card"><b>Nhiệm vụ được chọn thế nào?</b><ul class="muted small" style="margin:6px 0 0;padding-left:18px">
         <li>Mỗi ngày tối đa 3 việc: <b>Làm đề</b>, <b>Sửa lỗi</b>, <b>Hiểu lỗi</b>. Ngày nào thiếu việc phù hợp thì giao ít hơn.</li>
-        <li>Máy chọn theo chỗ em đang yếu: bài em sai nhiều, câu còn đỏ trong Sổ tay, lỗi em hay lặp lại.</li>
-        <li>Chỉ tính khi làm nghiêm túc: làm ít nhất nửa số câu, 1/3 thời gian và đúng từ 1/3 số câu; câu Sổ tay phải lên màu thật; ghi chú từ 3 từ.</li>
+        <li>Máy chọn theo chỗ em đang yếu: bài còn nhiều câu đỏ/vàng (chỉ tính bài làm nghiêm túc), câu còn đỏ trong Sổ tay, lỗi em hay lặp lại.</li>
+        <li>Chỉ tính khi làm nghiêm túc: làm ít nhất nửa số câu, 1/3 thời gian và đúng từ 1/3 số câu; câu Sổ tay phải lên màu thật; ghi chú từ 3 từ, câu loại "Đoán mò" không tính nhiệm vụ Ghi chú.</li>
         <li>Mỗi ngày chỉ 5 đề luyện đầu tiên có XP và được tính nhiệm vụ — làm nhiệm vụ trước rồi luyện thêm.</li></ul>
         <table class="gm-tbl" style="margin-top:8px"><tbody><tr><td>Xong mỗi nhiệm vụ</td><td class="n">+${xpInt(l.NV)}</td></tr><tr><td>Xong hết nhiệm vụ trong ngày</td><td class="n">+${xpInt(l.NV_DU)}</td></tr></tbody></table>
         <div class="muted small" style="margin-top:6px">Nhiệm vụ mới lúc 0 giờ mỗi ngày. XP nhiệm vụ không tính vào trần ${xpInt(x.tran)} XP/ngày và không cộng vào điểm thật.</div></div>`;

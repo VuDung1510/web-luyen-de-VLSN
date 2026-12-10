@@ -55,5 +55,12 @@ Mục tiêu khớp: **M1** (mỗi ngày một việc làm đề), **M2** (quay l
 
 Thầy cũng đọc giúp 2 câu thoại khách hàng thấy chưa hợp: "Hết việc rồi, mình đi ngủ trưa được chưa?" và "Thêm một ngày học thật. Điểm thi đang ghi nhận đó." (sửa được sau ở trang tính LoiThoai).
 
+## Duyệt 10/12 (Code.gs 1.12.3)
+Thầy duyệt cả 3 đề xuất. Đã làm:
+1. Câu loại **"Đoán mò"** vẫn +2 XP ghi chú nhưng không tính nhiệm vụ Ghi chú (thẻ Nhiệm vụ ghi rõ luật này).
+2. Đề nhanh chọn bài theo **câu còn đỏ/vàng** từ **bài làm nghiêm túc**; "Vì sao" ghi "Bài em còn nhiều câu đỏ/vàng nhất trong Sổ tay (k câu)". Bấm bừa không còn làm một bài bị chọn mãi.
+3. Một bài xong nhiều nhiệm vụ: giữ như hiện tại.
+Kiểm thử: `pha11.test` 26/26 (thêm 2 kiểm thử cho mục 1, 2), e2e Pha 11, Pha 10, e2e chính đạt. **Pha 11 xong.**
+
 ## Việc giáo viên cần làm
 Không có việc ngay. Ở đợt A (sau Pha 13): dán Code.gs bản cuối, chạy `setup`, đọc câu thoại mới trong `LoiThoai` (`docs/VIEC-GIAO-VIEN.md`).

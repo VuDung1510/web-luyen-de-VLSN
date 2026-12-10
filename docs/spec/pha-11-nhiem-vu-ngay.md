@@ -30,6 +30,7 @@ Khớp 6/7 (M1–M6). Không khớp M7 (Pha 18 "nước rút" sẽ dùng lại b
 3. Luật "nghiêm túc" và XP gốc giữ như Pha 10 (≥ 1/2 số câu, ≥ 1/3 thời gian, đúng ≥ 1/3 số câu từ 10/12; ghi chú ≥ 3 từ khác nhau; trần ngày `XP_TOI_DA_NGAY`).
 4. (10/12/2026) Giáo viên chốt Q1–Q6 theo đề xuất: XP nhiệm vụ ngoài trần; +10 / +15; đổi 1 việc/ngày cùng nhóm; 3 câu; ngày thiếu việc thì giao ít hơn; chuỗi ngày không bắt buộc nhiệm vụ.
 5. (10/12/2026) Giáo viên chọn **thu gọn** trang chủ: nhiệm vụ chỉ là **một dòng trong ô nhân vật** ("Nhiệm vụ k/n · việc tiếp theo · nút đi làm"), nút "Bắt đầu làm bài" phải nằm trong màn hình đầu (390 × 844) như Pha 10. Danh sách đủ, gợi ý, Vì sao, đổi nhiệm vụ ở Thành tích → Nhiệm vụ. Thay mục 7.1, 7.2 và TC-11.18 bên dưới.
+6. (10/12/2026) Sau khách hàng dùng thử, giáo viên duyệt: `GHI_CHU` không tính câu loại `DOAN_MO` (vẫn +2 XP ghi chú); `DE_NHANH` chọn bài theo số câu hổng kiến thức **còn đỏ/vàng** từ **bài làm nghiêm túc** (bài có XP NOP/DUNG/LUYEN/MUC_TIEU; bài trước khi có nhật ký XP thì tính); `SUA_CAU` chỉ giao khi đề khắc phục dựng được (câu gốc làm lại được hoặc kho có câu cùng bài/chương); một sự kiện vẫn đếm cho mọi nhiệm vụ khớp (giữ §3).
 
 ## Câu hỏi cho giáo viên
 - **Q1. XP nhiệm vụ có tính vào trần 250 XP/ngày không?** Đề xuất: **không tính vào trần** (vẫn cộng vào "XP hôm nay" để em thấy). Lý do: nhiệm vụ đã tự giới hạn (tối đa 45 XP/ngày, 3 việc cố định); em chăm nhất, đã chạm trần, mà xong nhiệm vụ lại nhận 0 XP thì rất hụt hẫng và dạy em "làm thêm không có ích". Trần 250 vẫn chặn cày các việc lặp lại.

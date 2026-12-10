@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.12.2';
+var APP_VERSION = '1.12.3';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -5159,7 +5159,7 @@ function xpForNotes_(st, keys) {
       if (!NB_LOAI[ma] || ma === 'CHUA_RO' || str_(r.nguon) !== 'HS') return;
       if (!xpGhiChuDu_(r.ghiChu)) return;
       if ((parseJson_(r.xp, {}) || {}).g) return;
-      evs.push({ ma: 'GHI_CHU', nguon: k });
+      evs.push({ ma: 'GHI_CHU', nguon: k, loai: ma });
     });
     if (!evs.length) return null;
     nvEnsureSafe_(st, Date.now());
@@ -5251,14 +5251,20 @@ function nvCands_(st, now) {
     cand = practiceCandidates_(st);
     var coBai = {};
     cand.forEach(function (x) { coBai[x.bai] = 1; });
-    var ch = nb.tongHop.hongKT.chuong.filter(function (c) { return c.mau !== 'xanh'; });
-    for (var i = 0; i < ch.length; i++) {
-      var bais = ch[i].bai.filter(function (b) { return coBai[b.bai]; }).sort(function (a, b) { return b.so - a.so; });
-      if (bais.length) {
-        out.A.push({ ma: 'DE_NHANH', can: 1, goi: { bai: bais[0].bai }, chu: 'Làm 1 đề nhanh 10 phút · ' + bais[0].bai,
-          vs: 'Bài em sai nhiều nhất trong Sổ tay (' + bais[0].so + ' câu)' });
-        break;
-      }
+    // giáo viên duyệt 10/12 (Q2 sau khách hàng): chỉ đếm câu hổng kiến thức CÒN đỏ/vàng, từ bài làm nghiêm túc
+    var nghiemTuc = nvSerious_(st);
+    var byCh = {}, chList = [];
+    nb.items.forEach(function (x) {
+      if (x.mau === 'xanh' || x.go || !coBai[x.bai] || !NB_LOAI[x.loi.ma] || NB_LOAI[x.loi.ma].nhom === 'SAI_NGOO' || !nghiemTuc(x)) return;
+      var c = byCh[x.chuong] || (byCh[x.chuong] = { so: 0, bai: {}, ten: x.chuong });
+      if (!c.so) chList.push(c);
+      c.so++; c.bai[x.bai] = (c.bai[x.bai] || 0) + 1;
+    });
+    chList.sort(function (a, b) { return (b.so - a.so) || sortVi_(a.ten, b.ten); });
+    if (chList.length) {
+      var c0 = chList[0], b0 = Object.keys(c0.bai).sort(function (a, b) { return (c0.bai[b] - c0.bai[a]) || sortVi_(a, b); })[0];
+      out.A.push({ ma: 'DE_NHANH', can: 1, goi: { bai: b0 }, chu: 'Làm 1 đề nhanh 10 phút · ' + b0,
+        vs: 'Bài em còn nhiều câu đỏ/vàng nhất trong Sổ tay (' + c0.bai[b0] + ' câu)' });
     }
   }
   if (pOn) out.A.push({ ma: 'LUYEN_DE', can: 1, chu: 'Làm 1 đề luyện tập', vs: 'Mỗi ngày một đề giữ tay quen đề' });
@@ -5319,6 +5325,23 @@ function nvTask_(t, nh) {
 }
 
 /** Nhiệm vụ hôm nay của em: tạo một lần mỗi ngày (chọn ngoài khóa, ghi trong khóa, kiểm lại ngày). */
+/** Câu Sổ tay đến từ bài làm nghiêm túc? (bài có XP NOP/DUNG/LUYEN/MUC_TIEU; bài trước khi có nhật ký XP của em thì tính là nghiêm túc) */
+function nvSerious_(st) {
+  var ok = {}, first = Infinity;
+  try {
+    rowsWhere_('NhatKyXP', 'studentId', st.id).forEach(function (l) {
+      var t = timeOf_(l.luc);
+      if (t && t < first) first = t;
+      if (['NOP', 'DUNG', 'LUYEN', 'MUC_TIEU'].indexOf(str_(l.ma)) >= 0) ok[str_(l.nguon)] = 1;
+    });
+  } catch (e) { return function () { return true; }; }
+  return function (x) {
+    var src = x.nguon || {}, rid = str_(src.resultId);
+    if (!rid || ok[rid]) return true;
+    var t = timeOf_(src.nopLuc);
+    return !t || t < first;
+  };
+}
 /** Soát Pha 11 N-1: nộp bài / ghi chú trước khi mở trang chủ trong ngày vẫn được đếm cho nhiệm vụ hôm nay. Lỗi không làm hỏng việc chính. */
 function nvEnsureSafe_(st, now, ms) {
   if (!nvOn_()) return null;
@@ -5353,7 +5376,7 @@ function nvMatch_(t, e) {
     case 'CAU_SAI': return e.ma === 'LUYEN' && e.kieu === 'CAU_SAI';
     case 'ON_LOI': return e.ma === 'LUYEN' && e.kieu === 'KHAC_PHUC';
     case 'SUA_CAU': return e.ma === 'KHAC_PHUC';
-    case 'GHI_CHU': return e.ma === 'GHI_CHU';
+    case 'GHI_CHU': return e.ma === 'GHI_CHU' && e.loai !== 'DOAN_MO'; // giáo viên duyệt 10/12 (Q1): đoán mò không tính nhiệm vụ Ghi chú
   }
   return false;
 }
