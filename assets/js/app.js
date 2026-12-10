@@ -1538,7 +1538,7 @@
 
   /* ---------- Thành tích: XP và nhân vật đồng hành (Pha 10) — docs/spec/pha-10-xp-nhan-vat.md, mẫu docs/spec/mau/pha-10.html ---------- */
   const NV = window.NhanVat;
-  const XP_TEN = { NOP: 'Nộp đề đầy đủ', MUC_TIEU: 'Đạt mục tiêu điểm', LUYEN: 'Làm xong đề luyện tập' };
+  const XP_TEN = { NOP: 'Nộp đề (làm từ nửa số câu)', MUC_TIEU: 'Đạt mục tiêu điểm', LUYEN: 'Làm xong đề luyện tập' };
   const XP_LUAT_TEXT = [
     ['NOP', 'Nộp đề thi (làm ít nhất nửa số câu, dùng đủ 1/3 thời gian)', '2 lượt đầu mỗi đề'],
     ['DUNG', 'Mỗi câu đúng trong đề thi', ''],
@@ -1694,11 +1694,16 @@
           App.cacheDel('home');
           homeInflight = null;
           const cau = xpFill(r.cau, sel, xp);
+          // đổi màn bằng menu khi khung còn mở → đóng khung (khách hàng Pha 10: khung đè lên trang chủ)
+          let closeChon = null;
+          const offHash = () => { if (closeChon) closeChon(null); };
+          window.addEventListener('hashchange', offHash, { once: true });
           await modal(`<div style="text-align:center"><div style="width:120px;height:120px;margin:0 auto">${NV.img(sel, k, 120, '')}</div>
             <h2 style="margin:8px 0 2px">${esc(NV.tenCap(sel, k))}</h2><div class="muted small">${esc(NV.HUONG[sel].ten)} · cấp ${k}</div>
             ${cau ? `<p class="gm-say" id="gmChonSay" style="margin:12px 0 0">${esc(cau)}</p>` : ''}</div>
-            <div class="modal-actions"><button class="btn btn-primary" data-close="ok" style="width:100%">Bắt đầu thôi!</button></div>`);
-          location.hash = '#/thanh-tich';
+            <div class="modal-actions"><button class="btn btn-primary" data-close="ok" style="width:100%">Bắt đầu thôi!</button></div>`, { onOpen(m, close) { closeChon = close; } });
+          window.removeEventListener('hashchange', offHash);
+          if (/^#\/thanh-tich\/chon/.test(location.hash)) location.hash = '#/thanh-tich';
         } catch (err) {
           toast(err.message, 'err');
           if (/tắt/.test(err.message)) { refreshPub(); location.hash = '#/'; }

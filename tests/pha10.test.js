@@ -183,7 +183,7 @@ t('TC-10.5 mục tiêu thấp hơn TB 3 bài gần nhất → có NOP, DUNG, kh�
   assert.strictEqual(c.NOP, 20); assert.strictEqual(c.DUNG, 8);
   assert.ok(!c.MUC_TIEU, 'mục tiêu 7 < 7,5');
   assert.strictEqual(r.xp.mucTieuSan, 7.5);
-  assert.strictEqual(r.xp.tinhHuong, 'DAT_MUC_TIEU', 'vẫn là đạt mục tiêu (câu thoại), chỉ không +15');
+  assert.notStrictEqual(r.xp.tinhHuong, 'DAT_MUC_TIEU', 'mục tiêu thấp: không dùng câu "đạt mục tiêu" (có câu nói về XP) khi không có +15');
   const r2 = w.exam(e3, { dung: 8, goal: 9 }); // 3 bài gần nhất 7,5 · 7,5 · 10 → TB 8,33
   assert.strictEqual(congOf(r2.xp).MUC_TIEU, 15);
 });

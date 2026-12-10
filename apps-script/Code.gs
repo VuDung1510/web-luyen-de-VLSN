@@ -5043,7 +5043,8 @@ function xpForExam_(st, e, a, graded, result, prev, now) {
   if (mtThap) out.mucTieuSan = san;
   // TIEN_BO: điểm cao hơn bài thi trước của em (đặc tả §3; soát Pha 10 G-6)
   var truocDo = prev.length ? num_(prev[prev.length - 1].diem) : null;
-  out.tinhHuong = datMT ? 'DAT_MUC_TIEU' : truocDo != null && num_(result.diem) > truocDo ? 'TIEN_BO' : 'CO_GANG';
+  // mục tiêu thấp hơn mức Q2 thì không dùng câu "đạt mục tiêu" (khách hàng Pha 10: mèo nói "XP về túi" mà không có +15)
+  out.tinhHuong = datMT && !mtThap ? 'DAT_MUC_TIEU' : truocDo != null && num_(result.diem) > truocDo ? 'TIEN_BO' : 'CO_GANG';
   return out;
 }
 

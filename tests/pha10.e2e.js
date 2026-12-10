@@ -143,7 +143,6 @@ async function doExam(page, goal, checkGoalXp) {
     const order = await page.evaluate(() => { const a = document.getElementById('gmXp'), b = document.getElementById('nbResult'); return !b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); });
     check('TC-10.22 ô XP nằm trước ô Sổ tay', order);
     await (await page.$('#gmXp')).screenshot({ path: path.join(SHOTS, '06-o-xp.png') });
-    await shot(page, '06b-ket-qua.png');
     await page.evaluate(() => document.getElementById('gmXp').scrollIntoView({ block: 'center' }));
     await shot(page, '06c-ket-qua-o-xp.png', false);
     // máy chủ khớp: mục Thành tích hiện đúng tổng vừa nhận (em bắt đầu từ 0)
