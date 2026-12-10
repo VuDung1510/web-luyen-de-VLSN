@@ -2,16 +2,17 @@
 
 ## Đợt A (game hóa Pha 10–13): dán Code.gs 1.11.0 trở lên MỘT LẦN, sau khi xong Pha 13 và đã gộp vào `main` — CHƯA ĐẾN LÚC
 
-Đây là đợt dán đầu tiên của phần game hóa (QUYET-DINH mục 8). Pha 10 đặt số **1.11.0** (sửa sau soát code: **1.11.1**; luật chống bấm bừa và ghi chú rác thầy duyệt 10/12: **1.11.2**; Pha 11 nhiệm vụ ngày: **1.12.0**, sửa sau soát code: **1.12.1**, sửa sau khách hàng dùng thử: **1.12.2**, thầy duyệt 10/12: **1.12.3**); các pha 11–13 có thể tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Nếu thầy chưa dán 1.10.0 (Pha 8 + 9, mục bên dưới) thì dán thẳng bản của đợt A là đủ, không cần dán 1.10.0 trước.
+Đây là đợt dán đầu tiên của phần game hóa (QUYET-DINH mục 8). Pha 10 đặt số **1.11.0** (sửa sau soát code: **1.11.1**; luật chống bấm bừa và ghi chú rác thầy duyệt 10/12: **1.11.2**; Pha 11 nhiệm vụ ngày: **1.12.0**, sửa sau soát code: **1.12.1**, sửa sau khách hàng dùng thử: **1.12.2**, thầy duyệt 10/12: **1.12.3**; Pha 12 chuỗi ngày + Cần nhắc: **1.13.0**); các pha 11–13 có thể tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Nếu thầy chưa dán 1.10.0 (Pha 8 + 9, mục bên dưới) thì dán thẳng bản của đợt A là đủ, không cần dán 1.10.0 trước.
 
 - ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn, không mất dữ liệu). Sau khi chạy:
-  - có thêm 3 trang tính `ThanhTich` (XP, nhân vật của từng học sinh), `NhatKyXP` (nhật ký cộng XP), `LoiThoai` (câu thoại nhân vật) — tổng cộng 14 trang tính của web;
+  - có thêm 4 trang tính `ThanhTich` (XP, nhân vật của từng học sinh), `NhatKyXP` (nhật ký cộng XP), `LoiThoai` (câu thoại nhân vật), và (Pha 12) `LoiNhac` (lời nhắc thầy gửi học sinh) — tổng cộng 15 trang tính của web;
   - trang `SoTay` có thêm cột cuối "Đã thưởng XP";
-  - trang `ThanhTich` có cột cuối "Nhiệm vụ (JSON)" (Pha 11, máy tự ghi — thầy không sửa tay);
-  - trang `CaiDat` có thêm `CHO_THANH_TICH` (mặc định KHONG) và `XP_TOI_DA_NGAY` (mặc định 250), `CHO_NHIEM_VU` (Pha 11, mặc định CO: nhiệm vụ ngày hiện cùng lúc với Thành tích).
+  - trang `ThanhTich` có cột "Nhiệm vụ (JSON)" (Pha 11) và 7 cột cuối của chuỗi ngày (Pha 12: Chuỗi hiện tại, Kỷ lục chuỗi, Ngày học cuối, Lịch học, Thẻ giữ lửa còn, Tuần đã phát thẻ, Chuỗi vừa khép) — máy tự ghi, thầy không sửa tay;
+  - trang `CaiDat` có thêm `CHO_THANH_TICH` (mặc định KHONG) và `XP_TOI_DA_NGAY` (mặc định 250), `CHO_NHIEM_VU` (Pha 11, mặc định CO: nhiệm vụ ngày hiện cùng lúc với Thành tích), và 4 dòng Pha 12: `CHUOI_NGAY_NGHI` (ngày nghỉ chung, mặc định trống), `NHAC_SAU_NGAY` (3), `NHAC_XP_TUAN` (50), `NHAC_MAT_CHUOI` (5).
 - ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
 - ☐ Mở trang tính `LoiThoai`, đọc và sửa câu thoại không hợp (cột "Bật" ghi KHONG để tắt một câu). Pha 11 thêm 20 câu cho tình huống em xong hết nhiệm vụ trong ngày — nếu trang tính đã có câu thoại từ trước, `setup` chỉ thêm 20 câu này, không đụng câu thầy đã sửa.
 - ☐ Khi muốn mở cho học sinh: trang quản trị → **Cài đặt** → khung **Thành tích** → bật. Muốn mở Thành tích nhưng chưa mở nhiệm vụ ngày thì đặt **Nhiệm vụ ngày** = Tắt. Trước đó XP vẫn được tính âm thầm từ lúc dán máy chủ mới.
+- ☐ (Pha 12) Trang quản trị → **Cài đặt** → khung **Chuỗi ngày**: nhập ngày nghỉ chung (Tết 2027, nghỉ lễ…), xem lại 3 ngưỡng của danh sách **Cần nhắc**. Mỗi tuần một lần xem khung **⚠️ Cần nhắc** ở **Tổng quan**; nhắc riêng từng em (gửi trên web hoặc chép gửi Zalo), không đăng danh sách vào nhóm lớp.
 - ☐ (Claude làm cùng thầy, soát Pha 10 N-2) Một buổi cả lớp nộp đề cùng lúc: xem trang quản trị có bài nộp nào chậm hoặc báo lỗi không. Mỗi lần nộp nay có thêm bước cộng XP; nếu chậm, Claude sẽ gộp bước này vào lần ghi kết quả.
 
 ## Pha 8 + Pha 9 — Soát câu hỏi và Phòng thi: dán Code.gs 1.10.0 MỘT LẦN, sau khi cả hai đã gộp vào `main` — CHƯA LÀM

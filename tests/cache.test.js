@@ -27,7 +27,7 @@ console.log('Pha 1 — đệm máy chủ và ghi an toàn:');
 t('publicConfig có features; bootstrap/adminBootstrap trả đủ, không lộ đáp án', () => {
   const { g, tTok, sTok } = fresh();
   const p = ok(g.call('publicConfig'));
-  assert.deepStrictEqual(p.features, ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu']);
+  assert.deepStrictEqual(p.features, ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi']);
   assert.strictEqual(p.version, CUR_VERSION);
   const b = ok(g.call('bootstrap', { token: sTok }));
   assert.strictEqual(b.me.id, 'HS0001');

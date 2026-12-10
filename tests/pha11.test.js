@@ -143,7 +143,7 @@ t('Cấu hình: features có "nhiemVu", publicConfig.nhiemVu, CaiDat CHO_NHIEM_V
   assert.strictEqual(p.nhiemVu, true);
   assert.strictEqual(w.table('CaiDat').find((r) => r['Khóa'] === 'CHO_NHIEM_VU')['Giá trị'], 'CO');
   const h = w.g._sheets.ThanhTich._data()[0];
-  assert.strictEqual(h[h.length - 1], 'Nhiệm vụ (JSON)');
+  assert.strictEqual(h[h.indexOf('Cập nhật') + 1], 'Nhiệm vụ (JSON)', 'ngay sau cột Pha 10 (Pha 12 thêm cột sau nữa)');
   assert.ok(w.table('LoiThoai').filter((r) => r['Tình huống'] === 'NV_XONG' || Object.values(r).includes('NV_XONG')).length >= 15);
 });
 
