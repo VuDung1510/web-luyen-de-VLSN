@@ -1,6 +1,6 @@
 # Pha 12 — Chuỗi ngày học + danh sách Cần nhắc
 
-**Trạng thái: Chờ giáo viên duyệt** (thiết kế `docs/spec/mau/pha-12.html` 7 màn + đặc tả này + câu hỏi Q1–Q8). Soạn 09/12/2026.
+**Trạng thái: Đã duyệt 10/12/2026** (thiết kế `docs/spec/mau/pha-12.html` 7 màn + đặc tả này; Q1–Q8 theo đề xuất). Soạn 09/12/2026.
 
 ## Tóm tắt cho giáo viên
 - **Chuỗi ngày** đếm số **ngày học** liên tiếp của em. Ngày học là ngày em **nộp ít nhất một bài làm nghiêm túc** (đề thi hoặc đề luyện, làm ≥ nửa số câu và ≥ 1/3 thời gian — đúng điều kiện nhận XP của Pha 10). Chỉ đăng nhập thì **không** tính.
@@ -23,7 +23,16 @@
 Khớp 5/7 (M1, M4, M5, M6, M7). Không khớp trực tiếp M2, M3.
 
 ## Quyết định đã chốt
-_(chưa có — chờ giáo viên duyệt thiết kế và Q1–Q8)_
+10/12/2026 giáo viên duyệt thiết kế + đặc tả, chốt Q1–Q8 theo đề xuất:
+1. (Q1) Lỡ **2 ngày** liền vẫn giữ chuỗi; từ ngày lỡ thứ 3 tự dùng thẻ giữ lửa; **1 thẻ mỗi thứ Hai, giữ tối đa 2**; **không trừ XP**.
+2. (Q2) Chỉ phân loại lỗi / ghi chú Sổ tay **không** tính ngày học; sửa câu qua đề khắc phục (một bài nộp) thì tính.
+3. (Q3) Nhiệm vụ ngày (Pha 11) không có luật riêng: nhiệm vụ kèm bài nộp nghiêm túc tự tính qua bài nộp đó. **Không** thưởng thẻ giữ lửa cho nhiệm vụ (Pha 11 không thêm). Ô trên trang chủ: ô nhân vật (viên 🔥, dòng nhiệm vụ Pha 11 nằm trong ô) → ô thống kê.
+4. (Q4) Không có nút "xin bận" / "ngày lười".
+5. (Q5) Danh sách Cần nhắc dùng được cả khi `CHO_THANH_TICH` tắt; chỉ nút "Gửi trên web" cần công tắc bật.
+6. (Q6) Kênh nhắc: "Gửi trên web" + "Chép để gửi Zalo" từng em. Không email tự động, không nhắn phụ huynh, không thêm cột liên hệ.
+7. (Q7) Ngưỡng Cần nhắc: chưa học 3 ngày · XP tuần trước < 50 · vừa khép chuỗi ≥ 5 ngày; chỉnh trong Cài đặt. Tiêu chí điểm giảm để pha sau.
+8. (Q8) Lời nhắc mẫu xưng "thầy"; ai dùng thì sửa trong hộp trước khi gửi (không thêm cài đặt xưng hô).
+Code.gs **1.13.0** (Pha 11 đã dùng tới 1.12.3), dán ở đợt A.
 
 ## Phạm vi
 **Làm:**
