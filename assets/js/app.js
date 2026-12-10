@@ -306,7 +306,7 @@
       h += `<div class="notice warn" style="margin-bottom:16px"><b>Bạn đang làm dở ${pending.practice ? 'bài luyện' : 'đề'} "${esc(pending.exam.tieuDe)}".</b>
         Còn khoảng ${fmtClock((pending.endAt - Date.now()) / 1000)}. <a href="${resumeHref(pending)}">Tiếp tục làm bài →</a></div>`;
     }
-    h += xpHomeHtml(d.xp);
+    h += stNoteHtml(d.xp) + xpHomeHtml(d.xp);
     h += `<div class="stats stats-home">
       <div class="stat"><b>${results.length}</b><span>Bài đã làm</span></div>
       <div class="stat"><b>${avg == null ? '—' : fmtNum(avg)}</b><span>Điểm trung bình</span></div>
@@ -1584,13 +1584,13 @@
     const nums = td.den == null ? `${xpInt(xp)} XP · cấp cao nhất` : `${xpInt(xp)} / ${xpInt(td.den)} XP`;
     if (!x.nhanVat) {
       return `<div class="card gm-card gm-mini" id="gmHome"><a class="gm-link" href="#/thanh-tich/chon"><div class="gm-ava"><span class="gm-gift" aria-hidden="true">?</span></div>
-        <div class="gm-main"><div class="gm-top"><b>Chọn bạn đồng hành →</b><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a>${nvHomeHtml(x)}</div>`;
+        <div class="gm-main"><div class="gm-top"><b>Chọn bạn đồng hành →</b><span title="Hôm nay +${xpInt(x.homNay)} XP"><i class="gm-hn">Hôm nay </i>+${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a>${stPillHtml(x)}${nvHomeHtml(x)}</div>`;
     }
     let say = '';
     for (const c of (x.thoai && x.thoai.CHAO) || []) { say = xpFill(c, h, xp); if (say) break; }
     // thu gọn một dòng (giáo viên duyệt 10/12): nút "Bắt đầu làm bài" nằm trong màn hình đầu; câu chào bấm 💬 mới hiện
     return `<div class="card gm-card gm-mini" id="gmHome"><a class="gm-link" href="#/thanh-tich" title="${esc(nums)} · Thành tích"><div class="gm-ava">${NV.img(h, td.cap, 40, '')}</div>
-      <div class="gm-main"><div class="gm-top"><b>Cấp ${td.cap} · ${esc(NV.tenCap(h, td.cap))}</b><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a>
+      <div class="gm-main"><div class="gm-top"><b>Cấp ${td.cap} · ${esc(NV.tenCap(h, td.cap))}</b><span title="Hôm nay +${xpInt(x.homNay)} XP"><i class="gm-hn">Hôm nay </i>+${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a>${stPillHtml(x)}
       ${say ? `<button class="gm-talk${store.get('ld_chao_off', '') === xpToday() ? '' : ' moi'}" id="gmTalk" aria-expanded="false" aria-controls="gmChao" aria-label="Xem lời chào hôm nay" title="Lời chào hôm nay">💬</button>` : ''}${nvHomeHtml(x)}</div>
       ${say ? `<div class="gm-chao hidden" id="gmChao"><div class="gm-say">${esc(say)}</div></div>` : ''}`;
   }
@@ -1633,6 +1633,7 @@
     if (!x.bat) { location.hash = '#/'; return; }
     if (arg === 'chon') return renderPick(x);
     if (arg === 'nhiem-vu') { if (nvOn() && x.nv) return renderNvTab(x); history.replaceState(null, '', '#/thanh-tich'); }
+    if (arg === 'chuoi') { if (stOn(x)) return renderStTab(x); history.replaceState(null, '', '#/thanh-tich'); }
     renderAchieve(x);
   }
 
@@ -1771,7 +1772,7 @@
     card.innerHTML = `<h3>${tong ? 'Em nhận được <span id="gmXpTong">+' + xpInt(tong) + ' XP</span>' : 'XP bài này <span id="gmXpTong">+0</span>'}</h3>
       ${cong.length ? `<ul class="gm-rows">${xpRowsHtml(cong, x, label)}</ul>` : ''}
       ${why.map((t) => `<p class="gm-why">${esc(t)}</p>`).join('')}
-      ${nvResHtml(x)}
+      ${nvResHtml(x)}${stResHtml(x)}
       ${cau ? `<div class="gm-hero" style="margin-top:10px"><div class="art" style="width:64px;height:64px">${x.nhanVat ? NV.img(h, x.capSau, 64, '') : '<span class="gm-gift" style="width:64px;height:64px">?</span>'}</div>
         <div class="gm-say" id="gmXpSay">${esc(cau)}${x.nhanVat ? ` <span class="muted small">— ${esc(NV.tenCap(h, x.capSau))}</span>` : ''}</div></div>` : ''}
       <div class="gm-sub" style="margin-top:8px"><span>Tổng ${xpInt(x.sau)} XP · cấp ${x.capSau}</span><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>
@@ -1919,11 +1920,106 @@
     else if (ma === 'CAU_SAI') startPractice(b, { kieu: 'CAU_SAI' });
     else if (ma === 'ON_LOI') startPractice(b, { kieu: 'KHAC_PHUC', mau: 'MOT_LOI', ma: b.dataset.loi });
   });
+  /* ---------- Pha 12: chuỗi ngày học — docs/spec/pha-12-chuoi-ngay.md, mẫu docs/spec/mau/pha-12.html ---------- */
+  /** Chuỗi hiện cho học sinh: có Thành tích + máy chủ có "chuoi" + dữ liệu chuỗi. */
+  function stOn(x) { return xpOn() && App.has('chuoi') && !!(x && x.chuoi); }
+  /** Viên "🔥 N ngày" ở góc ô nhân vật (một dòng với tên, ô không cao thêm). */
+  function stPillHtml(x) {
+    if (!stOn(x)) return '';
+    const c = x.chuoi, so = +c.so || 0;
+    let cls = 'gm-st-pill', t, tip;
+    if (c.trangThai === 'chua') { cls += ' off'; t = '🔥 Bắt đầu'; tip = 'Nộp một bài làm nghiêm túc để có ngày học đầu tiên'; }
+    else if (c.trangThai === 'khep') { cls += ' off'; t = '🔥 Bắt đầu lại'; tip = 'Chuỗi cũ đã khép lại. Một đề nhanh là bắt đầu chuỗi mới'; }
+    else if (c.trangThai === 'cuoi') { cls += ' warn'; t = `🔥 ${so} · học hôm nay`; tip = `Hôm nay là ngày cuối giữ chuỗi ${so} ngày: nộp một bài làm nghiêm túc để giữ`; }
+    else { if (!c.homNay) cls += ' off'; t = `🔥 ${so} ngày`; tip = c.homNay ? `Chuỗi ${so} ngày học — hôm nay em đã học` : `Chuỗi ${so} ngày học — hôm nay em chưa học`; }
+    return `<a class="${cls}" id="stPill" href="#/thanh-tich/chuoi" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(t)}</a>`;
+  }
+  const stKhepKey = 'ld_st_khep';
+  const stLuc = (s) => { const m = /^(\d{2})\/(\d{2})\/\d{4} (\d{2}):(\d{2})/.exec(String(s || '')); return m ? `${m[3]}:${m[4]} ngày ${m[1]}/${m[2]}` : ''; };
+  /** Ô thông báo trên ô nhân vật: tối đa MỘT ô, lời nhắc của thầy trước, rồi "chuỗi đã khép" (một lần). */
+  function stNoteHtml(x) {
+    if (!stOn(x)) return '';
+    if (x.nhac && x.nhac.id) {
+      return `<div class="card gm-st-note teach" id="stNote" role="status"><span class="f" aria-hidden="true">📣</span><div><b>Lời nhắc của thầy</b><p>${esc(x.nhac.noiDung)}</p>
+        ${stLuc(x.nhac.luc) ? `<div class="muted small">Gửi lúc ${esc(stLuc(x.nhac.luc))}</div>` : ''}</div>
+        <button class="x" type="button" data-stx="nhac" data-id="${esc(x.nhac.id)}" aria-label="Đã đọc, ẩn lời nhắc">×</button></div>`;
+    }
+    const c = x.chuoi, k = c.khep;
+    if (c.trangThai === 'khep' && k && k.so > 0 && store.get(stKhepKey, '') !== k.ngay) {
+      return `<div class="card gm-st-note" id="stNote" role="status"><span class="f" aria-hidden="true">🌙</span><div><b>Chuỗi ${xpInt(k.so)} ngày đã khép lại</b>
+        <p>Kỷ lục ${xpInt(c.kyLuc)} ngày vẫn là của em. Làm một đề nhanh để bắt đầu chuỗi mới nhé.</p></div>
+        <button class="x" type="button" data-stx="khep" data-ngay="${esc(k.ngay)}" aria-label="Ẩn thông báo">×</button></div>`;
+    }
+    return '';
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-stx]');
+    if (!b) return;
+    const note = b.closest('#stNote');
+    if (b.dataset.stx === 'khep') store.set(stKhepKey, b.dataset.ngay);
+    else api('nhacDaXem', { id: b.dataset.id }).catch(() => { /* lỗi mạng: lần sau lời nhắc hiện lại, không sao */ });
+    if (note) note.remove();
+    App.cacheDel('home'); homeInflight = null;
+  });
+  /** Dòng chuỗi ở ô XP trang kết quả — chỉ bài nghiêm túc đầu tiên trong ngày. */
+  function stResHtml(x) {
+    const c = x && x.chuoi;
+    if (!c || !c.moi || !App.has('chuoi')) return '';
+    const so = +c.so || 0;
+    let f = '🔥', b, more = '';
+    if (c.khepCu > 0) { f = '🌱'; b = `<b>Chuỗi mới: 1 ngày.</b> Bắt đầu lại là bước khó nhất, em làm được rồi.`; }
+    else if (!(c.truoc > 0)) { b = `<b>Ngày học đầu tiên!</b> Mai nộp thêm một bài nghiêm túc là có chuỗi 2 ngày.`; }
+    else if (c.dungThe > 0) { f = '🧊'; b = `<b>Chuỗi ${xpInt(so)} ngày học!</b> Em lỡ ${xpInt(c.lo)} ngày nên đã dùng ${xpInt(c.dungThe)} thẻ giữ lửa. Còn ${xpInt(c.theCon)} thẻ.`; }
+    else b = `<b>Chuỗi ${xpInt(so)} ngày học!</b> Bài đầu tiên hôm nay đã giữ lửa.`;
+    if (!c.khepCu && c.truoc > 0) {
+      const con = (+c.kyLuc || 0) - so + 1;
+      if (c.kyLucMoi) more = '🏆 Kỷ lục mới!';
+      else if (con > 0 && con <= 3) more = `Kỷ lục của em: ${xpInt(c.kyLuc)} ngày. Còn ${xpInt(con)} ngày nữa là phá kỷ lục.`;
+      else if (c.kyLuc > so) more = `Kỷ lục của em: ${xpInt(c.kyLuc)} ngày.`;
+    }
+    return `<div class="gm-st-line" id="stRes"><span class="f" aria-hidden="true">${f}</span><div>${b}${more ? `<div class="muted small">${more}</div>` : ''}</div></div>`;
+  }
+  const ST_LOAI = { h: ['hoc', 'có học'], t: ['the', 'dùng thẻ giữ lửa'], n: ['nghi', 'nghỉ chung'], l: ['', 'không học'], f: ['sau', ''], '': ['', ''] };
+  /** #/thanh-tich/chuoi: số chuỗi, kỷ lục, thẻ, lịch 4 tuần, cách giữ chuỗi. */
+  function renderStTab(x) {
+    const c = x.chuoi, so = +c.so || 0, lo = +c.loToiDa || 2;
+    const today = new Date().toLocaleDateString('sv-SE');
+    let tit, sub;
+    if (c.trangThai === 'chua') { tit = 'Bắt đầu chuỗi đầu tiên'; sub = 'Nộp một bài làm nghiêm túc hôm nay là có ngày học đầu tiên.'; }
+    else if (c.trangThai === 'khep') { tit = `Chuỗi ${xpInt(c.khep ? c.khep.so : 0)} ngày đã khép lại`; sub = `Kỷ lục ${xpInt(c.kyLuc)} ngày vẫn là của em. Làm một đề nhanh để bắt đầu chuỗi mới.`; }
+    else if (c.trangThai === 'cuoi') { tit = 'Hôm nay là ngày cuối giữ chuỗi'; sub = `Nộp một bài làm nghiêm túc hôm nay để giữ chuỗi ${xpInt(so)} ngày.`; }
+    else if (c.homNay) { tit = 'Chuỗi đang cháy 🔥'; sub = 'Hôm nay em đã học. Hẹn gặp em ngày mai.'; }
+    else if (+c.lo > 0) { tit = 'Chuỗi đang đứng yên'; sub = `Em đã lỡ ${xpInt(c.lo)} ngày, chuỗi vẫn giữ. Học hôm nay để đi tiếp.`; }
+    else { tit = 'Chuỗi đang giữ'; sub = 'Hôm nay em chưa học. Một đề nhanh là đủ giữ lửa.'; }
+    const cells = (c.lich || []).map((d) => {
+      const L = ST_LOAI[d.loai] || ST_LOAI[''];
+      const p = String(d.ngay).split('-');
+      const isToday = d.ngay === today;
+      const lab = `${p[2]}/${p[1]}${isToday ? ' (hôm nay)' : ''}${L[1] ? ': ' + L[1] : ''}`;
+      return `<div class="d ${L[0]}${isToday ? ' today' : ''}" role="img" aria-label="${esc(lab)}" title="${esc(lab)}">${+p[2]}${d.loai === 't' ? '<i aria-hidden="true">🧊</i>' : ''}</div>`;
+    }).join('');
+    $app.innerHTML = `<h1>Thành tích</h1>${nvTabsHtml(x, 'chuoi')}
+      <div class="card" id="stHero"><div class="gm-st-hero"><div class="gm-st-big"><div><b>${xpInt(so)}</b><span>ngày học</span></div></div>
+        <div><h2 style="margin:0">${esc(tit)}</h2><div class="muted small">${esc(sub)}</div>
+        <div class="gm-st-facts"><span>🏆 Kỷ lục ${xpInt(c.kyLuc)} ngày</span><span>🧊 Thẻ giữ lửa: ${xpInt(c.theCon)}/${xpInt(c.theToiDa || 2)}</span><span>📅 Tháng này ${xpInt(c.thangNay)} ngày học</span></div></div></div></div>
+      <div class="card"><b>4 tuần gần đây</b><div class="gm-st-cal" id="stCal">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((t) => `<div class="h">${t}</div>`).join('')}${cells}</div>
+        <div class="gm-st-leg"><span><i class="hoc"></i>Có học</span><span><i class="the"></i>🧊 Dùng thẻ</span><span><i class="nghi"></i>Nghỉ chung</span><span><i></i>Không học</span></div></div>
+      <div class="card"><b>Cách giữ chuỗi</b><ul class="gm-st-rule">
+        <li><b>Ngày học</b> = ngày em nộp ít nhất một bài làm nghiêm túc (đề thi hoặc đề luyện, làm ≥ nửa số câu và ≥ 1/3 thời gian). Chỉ đăng nhập hay chỉ ghi chú Sổ tay thì chưa tính.</li>
+        <li>Lỡ <b>1–${lo} ngày</b> liền: chuỗi đứng yên, không mất.</li>
+        <li>Lỡ từ <b>ngày thứ ${lo + 1}</b>: mỗi ngày tự dùng 1 <b>thẻ giữ lửa</b> 🧊. Mỗi thứ Hai được 1 thẻ, giữ tối đa ${xpInt(c.theToiDa || 2)} thẻ.</li>
+        <li>Hết thẻ mà vẫn lỡ thì chuỗi khép lại. Kỷ lục vẫn giữ.</li>
+        <li>Ngày nghỉ chung thầy đặt (Tết, nghỉ lễ) không tính là lỡ.</li>
+      </ul><div class="muted small" style="margin-top:6px">Chuỗi không cộng vào điểm thật. Chỉ em và thầy thấy chuỗi của em.</div></div>`;
+  }
   /** Thanh thẻ "Nhân vật | Nhiệm vụ" của mục Thành tích. */
   function nvTabsHtml(x, on) {
-    if (!nvOn() || !x.nv) return '';
-    return `<div class="gm-tabs" role="tablist"><a href="#/thanh-tich" role="tab" aria-selected="${on === 'nv' ? 'false' : 'true'}" class="${on === 'nv' ? '' : 'on'}">Nhân vật</a>
-      <a href="#/thanh-tich/nhiem-vu" role="tab" aria-selected="${on === 'nv' ? 'true' : 'false'}" class="${on === 'nv' ? 'on' : ''}">Nhiệm vụ</a></div>`;
+    const tabs = [['nhanVat', '#/thanh-tich', 'Nhân vật']];
+    if (nvOn() && x.nv) tabs.push(['nv', '#/thanh-tich/nhiem-vu', 'Nhiệm vụ']);
+    if (stOn(x)) tabs.push(['chuoi', '#/thanh-tich/chuoi', 'Chuỗi ngày']); // Pha 12
+    if (tabs.length < 2) return '';
+    return `<div class="gm-tabs" role="tablist">${tabs.map(([k, href, ten]) =>
+      `<a href="${href}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${ten}</a>`).join('')}</div>`;
   }
   const NV_THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   /** #/thanh-tich/nhiem-vu: hôm nay (Vì sao), đổi 1 nhiệm vụ, 7 ngày qua, cách chọn + bảng thưởng. */

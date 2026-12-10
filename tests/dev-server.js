@@ -137,9 +137,23 @@ const server = http.createServer((req, res) => {
   }
   // Pha 10 (kiểm thử): /__tua?ms=N tua đồng hồ của máy chủ giả (bài thi cần ≥ 1/3 thời gian mới có XP);
   // /__xp?sid=HS0002&xp=140[&nhanVat=meo] đặt sẵn XP của một em; /__set?k=CHO_THANH_TICH&v=CO ghi CaiDat như sửa tay trên Sheet.
-  if (!COMPAT && /^\/__(tua|xp|set)\?/.test(req.url)) {
+  // Pha 12: /__ch?sid=HS0002&so=9&max=12&the=1&hoc=-1,-2&dung=-5[&mat=11] đặt sẵn chuỗi (ngày tính theo hôm nay, âm = trước).
+  if (!COMPAT && /^\/__(tua|xp|set|ch)\?/.test(req.url)) {
     const q = new URL(req.url, 'http://x').searchParams;
     if (req.url.startsWith('/__tua')) g._tua(+q.get('ms') || 0);
+    else if (req.url.startsWith('/__ch')) {
+      const sid = q.get('sid'), now = g.Date.now(), today = g.dayOf_(now);
+      const row = g.xpRowOf_(sid, true), s = g.xpState_(row, now);
+      const off = (k) => String(q.get(k) || '').split(',').filter(Boolean).map((n) => g.nvAddDays_(today, +n));
+      const lich = {};
+      off('dung').forEach((d) => { lich[d] = 't'; });
+      off('hoc').forEach((d) => { lich[d] = 'h'; });
+      const hoc = off('hoc').sort();
+      s.ch = Object.assign(g.chuoiParse_(null), { so: +q.get('so') || 0, max: +q.get('max') || 0, the: +q.get('the') || 0,
+        tuanThe: g.xpWeek_(now), ngayHoc: hoc[hoc.length - 1] || '', lich, mat: null });
+      g.xpSave_(sid, row, s, now);
+      g.__MEMO();
+    }
     else if (req.url.startsWith('/__set')) { require('./fixtures/kho-gia').setSetting(g, { [q.get('k')]: q.get('v') }); g.__MEMO(); }
     else {
       const sid = q.get('sid'), now = Date.now();

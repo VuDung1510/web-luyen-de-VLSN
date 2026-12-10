@@ -171,9 +171,140 @@
         <div class="stat"><b>${d.counts.openExams}/${d.counts.exams}</b><span>Đề đang mở / tổng</span></div>
         <div class="stat"><b>${d.counts.results}</b><span>Lượt nộp bài</span></div>
         <div class="stat"><b>${d.counts.today}</b><span>Bài nộp hôm nay</span></div>
-        <div class="stat"><b>${d.avg == null ? '—' : fmtNum(d.avg)}</b><span>Điểm TB toàn bộ</span></div></div>
+        <div class="stat"><b>${d.avg == null ? '—' : fmtNum(d.avg)}</b><span>Điểm TB toàn bộ</span></div>
+        ${App.has('chuoi') && d.canNhac != null ? `<a class="stat" href="#cnCard" id="cnStat"><b>${d.canNhac}</b><span>⚠️ Cần nhắc</span></a>` : ''}</div>
+      ${App.has('chuoi') ? `<div class="card" id="cnCard"><h2 style="margin:0">⚠️ Cần nhắc</h2><div id="cnBody">${loadingHtml()}</div></div>` : ''}
       <div class="card-title"><h2 style="margin:0">Bài nộp mới nhất</h2><a href="#/ket-qua">Xem tất cả →</a></div>
       ${resultsTable(d.recent, false)}`;
+    if (App.has('chuoi')) cnLoad();
+  }
+
+  /* ---------- Pha 12: danh sách Cần nhắc (docs/spec/pha-12-chuoi-ngay.md §5, mẫu màn 5–6) ---------- */
+  const CN_MAU = [
+    'Mấy hôm nay chưa thấy {ten} luyện đề. Làm một đề nhanh 10 phút hôm nay nhé, thầy chờ.',
+    '{ten} ơi, Sổ tay còn mấy câu đỏ. Sửa vài câu là lên màu ngay.',
+    'Chuỗi cũ khép lại rồi thì mình mở chuỗi mới, {ten} nhé. Một đề nhanh là đủ cho hôm nay.'
+  ];
+  const cnDay = (d) => { const p = String(d || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : '—'; };
+  const cnLyDo = (l) => l.ma === 'VANG' ? (l.so == null ? 'Chưa làm bài nào' : l.so + ' ngày chưa học')
+    : l.ma === 'KHEP' ? 'Vừa khép chuỗi ' + l.so + ' ngày' : l.ma === 'XP_THAP' ? 'Tuần trước ' + l.so + ' XP' : l.ma;
+  const cnCls = { VANG: 'vang', KHEP: 'mat', XP_THAP: 'xp' };
+  /** Đã nhắc trong 3 ngày? (nhacLuc dạng dd/MM/yyyy HH:mm:ss) */
+  function cnGanDay(r) {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(r.nhacLuc || '');
+    if (!m) return false;
+    return Date.now() - Date.UTC(+m[3], +m[2] - 1, +m[1]) < 3.5 * 86400e3;
+  }
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+      const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      ta.remove(); return ok;
+    }
+  }
+  let cnData = null;
+  async function cnLoad() {
+    const body = document.getElementById('cnBody');
+    if (!body) return;
+    try {
+      const sts = await getStudents();
+      const classes = [...new Set(sts.map((x) => x.lop))].sort((a, b) => a.localeCompare(b, 'vi'));
+      let lop = store.get('ld_cn_lop', classes[0] || '');
+      if (lop !== '' && classes.indexOf(lop) < 0) lop = classes[0] || '';
+      const an = !!store.get('ld_cn_an', false);
+      const d = await api('adminCanNhac', { lop });
+      if (!document.getElementById('cnBody')) return;
+      cnData = d;
+      const rows = d.hocSinh.filter((r) => !(an && cnGanDay(r)));
+      const cd = d.caiDat || {};
+      body.innerHTML = `<div class="muted small">Em chưa học từ ${cd.sauNgay} ngày${cd.xpTuan ? `, XP tuần trước dưới ${cd.xpTuan}` : ''}, hoặc vừa khép chuỗi từ ${cd.matChuoi} ngày trở lên. Chỉ thầy thấy danh sách này. Ngưỡng sửa ở tab Cài đặt.</div>
+        <div class="gm-st-bar"><select id="cnLop" aria-label="Lớp">${classes.map((c) => `<option value="${esc(c)}" ${c === lop ? 'selected' : ''}>Lớp ${esc(c)}</option>`).join('')}<option value="" ${lop === '' ? 'selected' : ''}>Tất cả lớp</option></select>
+          <label class="small"><input type="checkbox" id="cnAn" ${an ? 'checked' : ''}> Ẩn em đã nhắc trong 3 ngày</label><span style="flex:1"></span>
+          <button class="btn btn-sm" id="cnCopyList" ${rows.length ? '' : 'disabled'}>Chép danh sách</button>
+          <button class="btn btn-sm btn-primary" id="cnSend" disabled>📣 Nhắc 0 em đã chọn</button></div>
+        ${rows.length ? `<div class="table-wrap"><table class="gm-tbl" id="cnTbl"><thead><tr><th><input type="checkbox" id="cnAll" aria-label="Chọn tất cả"></th><th>Học sinh</th><th>Lý do</th><th class="n">Học lần cuối</th><th class="n">Chuỗi</th><th>Đã nhắc</th></tr></thead><tbody>
+          ${rows.map((r) => `<tr><td><input type="checkbox" data-cn="${esc(r.id)}" ${cnGanDay(r) ? '' : 'checked'} aria-label="Chọn ${esc(r.hoTen)}"></td>
+            <td><button class="linklike" data-cnxem="${esc(r.id)}"><b>${esc(r.hoTen)}</b></button><div class="muted small">${esc(r.lop)}</div></td>
+            <td><div class="gm-st-tags">${r.lyDo.map((l) => `<span class="gm-st-tag ${cnCls[l.ma] || ''}">${esc(cnLyDo(l))}</span>`).join('')}</div></td>
+            <td class="n">${cnDay(r.ngayHocCuoi)}</td><td class="n">${r.chuoi}</td>
+            <td class="gm-st-done">${r.nhacLuc ? esc(r.nhacLuc.slice(0, 5)) + (r.nhacKenh === 'WEB' ? ' · web' : ' · Zalo') : '—'}</td></tr>`).join('')}</tbody></table></div>`
+          : `<div class="empty">Không có em nào cần nhắc${an ? ' (đã ẩn em được nhắc trong 3 ngày)' : ''}.</div>`}
+        <div class="muted small" style="margin-top:8px">${d.tong} em${lop ? ' lớp ' + esc(lop) : ''} · ${d.hocHomNay} em đã học hôm nay. Nhắc riêng từng em, không đăng danh sách vào nhóm lớp.</div>`;
+      const sel = () => [...body.querySelectorAll('[data-cn]:checked')].map((x) => x.dataset.cn);
+      const upd = () => { const n = sel().length; const b = document.getElementById('cnSend'); b.disabled = !n; b.textContent = `📣 Nhắc ${n} em đã chọn`; };
+      upd();
+      document.getElementById('cnLop').onchange = (e) => { store.set('ld_cn_lop', e.target.value); cnLoad(); };
+      document.getElementById('cnAn').onchange = (e) => { store.set('ld_cn_an', e.target.checked); cnLoad(); };
+      const all = document.getElementById('cnAll');
+      if (all) all.onchange = () => { body.querySelectorAll('[data-cn]').forEach((x) => { x.checked = all.checked; }); upd(); };
+      body.onchange = (e) => { if (e.target.matches('[data-cn]')) upd(); };
+      body.onclick = (e) => { const b = e.target.closest('[data-cnxem]'); if (b) cnXem(b.dataset.cnxem); };
+      document.getElementById('cnCopyList').onclick = async () => {
+        const t = rows.map((r) => `${r.hoTen} (${r.lop}): ${r.lyDo.map(cnLyDo).join('; ')}`).join('\n');
+        toast((await copyText(t)) ? `Đã chép danh sách ${rows.length} em` : 'Không chép được, thầy chọn và chép tay nhé', 'ok');
+      };
+      document.getElementById('cnSend').onclick = () => cnNhac(sel().map((id) => rows.find((r) => r.id === id)).filter(Boolean), !!d.bat);
+    } catch (e) {
+      const b = document.getElementById('cnBody');
+      if (b) b.innerHTML = `<div class="notice err">${esc(e.message)}</div>`;
+    }
+  }
+  /** Hộp gửi lời nhắc (màn 6): 3 mẫu + tự viết; "Chép để gửi Zalo" hoặc "Gửi trên web". */
+  function cnNhac(list, bat) {
+    if (!list.length) return;
+    const mauDau = list.some((r) => r.lyDo.some((l) => l.ma === 'KHEP')) && !list.some((r) => r.lyDo.some((l) => l.ma === 'VANG')) ? 2 : 0;
+    return modal(`<h2 style="margin:0 0 4px">📣 Nhắc ${list.length} em</h2><div class="muted small">${list.map((r) => esc(r.hoTen)).join(', ')}</div>
+      <div class="gm-st-tpl" role="radiogroup" aria-label="Mẫu lời nhắc">${CN_MAU.map((m, i) => `<label><input type="radio" name="cnMau" value="${i}" ${i === mauDau ? 'checked' : ''}><span>${esc(m)}</span></label>`).join('')}
+        <label><input type="radio" name="cnMau" value="tu"><span>Tự viết…</span></label></div>
+      <textarea id="cnText" maxlength="300" aria-label="Lời nhắc" rows="4">${esc(CN_MAU[mauDau])}</textarea>
+      <div class="muted small" style="margin:6px 0 0">{ten} tự đổi thành tên gọi của từng em. Tối đa 300 ký tự. Em thấy lời nhắc ở trang chủ lần vào web tới; mỗi em nhận tối đa 1 lời nhắc trên web mỗi ngày.</div>
+      ${bat ? '' : '<div class="notice" style="margin-top:8px">Bật Thành tích (tab Cài đặt) để gửi trên web. Thầy vẫn chép lời nhắc để gửi riêng qua Zalo được.</div>'}
+      <div class="modal-actions"><button class="btn" data-close="">Hủy</button><button class="btn" id="cnChep">Chép để gửi Zalo</button>
+        <button class="btn btn-primary" id="cnWeb" ${bat ? '' : 'disabled title="Bật Thành tích để gửi trên web"'}>Gửi trên web</button></div>`, {
+      onOpen: (m, close) => {
+        const ta = m.querySelector('#cnText');
+        m.querySelectorAll('[name=cnMau]').forEach((r) => { r.onchange = () => { ta.value = r.value === 'tu' ? '' : CN_MAU[+r.value]; ta.focus(); }; });
+        const send = (kenh) => async (e) => {
+          const noiDung = ta.value.trim();
+          if (!noiDung) return toast('Lời nhắc đang trống', 'err');
+          await withBusy(e.currentTarget, async () => {
+            try {
+              const r = await api('adminNhac', { ids: list.map((x) => x.id), noiDung, kenh });
+              if (kenh === 'CHEP') {
+                const t = r.ds.map((x) => `${x.hoTen}:\n${x.noiDung}`).join('\n\n');
+                const ok = await copyText(t);
+                toast(ok ? `Đã chép lời nhắc cho ${r.ds.length} em — dán vào Zalo riêng từng em` : 'Không chép được, thầy thử lại', ok ? 'ok' : 'err');
+              } else {
+                toast(`Đã gửi trên web cho ${r.gui} em` + (r.boQua.length ? ` · bỏ qua ${r.boQua.length} em (đã nhắc hôm nay)` : ''), 'ok');
+              }
+              close('ok');
+              cnLoad();
+            } catch (err) { toast(err.message, 'err'); }
+          });
+        };
+        m.querySelector('#cnChep').onclick = send('CHEP');
+        m.querySelector('#cnWeb').onclick = send('WEB');
+      }
+    });
+  }
+  /** Hộp xem nhanh một em: lịch 4 tuần, chuỗi/kỷ lục, 3 bài thi gần nhất. */
+  async function cnXem(id) {
+    let d;
+    try { d = await api('adminHocSinhChuoi', { id }); } catch (e) { return toast(e.message, 'err'); }
+    const L = { h: 'hoc', t: 'the', n: 'nghi', f: 'sau' };
+    const today = new Date().toLocaleDateString('sv-SE');
+    const cal = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((t) => `<div class="h">${t}</div>`).join('') + d.lich.map((c) => {
+      const p = c.ngay.split('-');
+      return `<div class="d ${L[c.loai] || ''}${c.ngay === today ? ' today' : ''}" title="${p[2]}/${p[1]}">${+p[2]}${c.loai === 't' ? '<i>🧊</i>' : ''}</div>`;
+    }).join('');
+    const tt = { chay: 'đang giữ', cuoi: 'hôm nay là ngày cuối giữ', khep: 'đã khép', chua: 'chưa bắt đầu' };
+    await modal(`<h2 style="margin:0">${esc(d.hoTen)} <span class="muted small">${esc(d.lop)}</span></h2>
+      <div class="gm-st-facts"><span>🔥 Chuỗi ${d.chuoi} ngày (${tt[d.trangThai] || ''})</span><span>🏆 Kỷ lục ${d.kyLuc}</span><span>🧊 Thẻ ${d.theCon}</span></div>
+      <div class="gm-st-cal" style="margin-top:10px">${cal}</div>
+      <h3 style="margin:14px 0 4px">3 bài thi gần nhất</h3>
+      ${d.diemGanDay.length ? `<table class="gm-tbl"><tbody>${d.diemGanDay.map((r) => `<tr><td>${esc(r.tieuDe)}<div class="muted small">${esc(r.nopLuc)}</div></td><td class="n"><span class="badge ${App.scoreClass(r.diem)}">${fmtNum(r.diem)}</span></td></tr>`).join('')}</tbody></table>` : '<div class="muted">Chưa có bài thi nào.</div>'}
+      <div class="modal-actions"><button class="btn" data-close="">Đóng</button></div>`);
   }
 
   function resultsTable(rs, withDelete) {
@@ -1595,7 +1726,12 @@
     // Pha 10: Thành tích (game hóa)
     CHO_THANH_TICH: { label: 'Thành tích (XP, nhân vật đồng hành) cho học sinh', yesno: ['Bật', 'Tắt'], feat: 'xp', def: 'KHONG', hint: 'Tắt thì học sinh không thấy ô nhân vật và mục Thành tích; XP vẫn được tính âm thầm. Câu thoại: sửa ở trang tính LoiThoai.' },
     XP_TOI_DA_NGAY: { label: 'Thành tích: XP tối đa mỗi ngày', feat: 'xp', def: '250', num: [50, 1000], hint: 'Từ 50 đến 1000. Mặc định 250.' },
-    CHO_NHIEM_VU: { label: 'Nhiệm vụ ngày', yesno: ['Bật', 'Tắt'], feat: 'nhiemVu', def: 'CO', hint: 'Chỉ có tác dụng khi Thành tích đang bật. Mỗi em tối đa 3 nhiệm vụ/ngày theo điểm yếu. XP nhiệm vụ: +10 mỗi nhiệm vụ, +15 khi xong hết (không tính vào trần ngày).' }
+    CHO_NHIEM_VU: { label: 'Nhiệm vụ ngày', yesno: ['Bật', 'Tắt'], feat: 'nhiemVu', def: 'CO', hint: 'Chỉ có tác dụng khi Thành tích đang bật. Mỗi em tối đa 3 nhiệm vụ/ngày theo điểm yếu. XP nhiệm vụ: +10 mỗi nhiệm vụ, +15 khi xong hết (không tính vào trần ngày).' },
+    // Pha 12: chuỗi ngày + Cần nhắc
+    CHUOI_NGAY_NGHI: { label: 'Chuỗi ngày: ngày nghỉ chung', feat: 'chuoi', def: '', wide: true, hint: 'Những ngày này không tính là lỡ chuỗi cho mọi em. Cách nhau dấu phẩy, khoảng ngày dùng gạch nối. Ví dụ: 20/11/2026, 05/02/2027-12/02/2027. Luật cố định: lỡ 2 ngày liền vẫn giữ chuỗi; từ ngày thứ 3 tự dùng thẻ giữ lửa (mỗi thứ Hai 1 thẻ, giữ tối đa 2); không trừ XP.' },
+    NHAC_SAU_NGAY: { label: 'Cần nhắc: chưa học từ … ngày', feat: 'chuoi', def: '3', num: [2, 14], step: 1, hint: 'Từ 2 đến 14. Mặc định 3.' },
+    NHAC_XP_TUAN: { label: 'Cần nhắc: XP tuần trước dưới', feat: 'chuoi', def: '50', num: [0, 1000], step: 10, hint: 'Một đề thi nghiêm túc khoảng 45 XP. 0 = không xét.' },
+    NHAC_MAT_CHUOI: { label: 'Cần nhắc: vừa khép chuỗi từ … ngày', feat: 'chuoi', def: '5', num: [2, 365], step: 1, hint: 'Chuỗi khép trong 7 ngày gần đây. Mặc định 5.' }
   };
 
   async function viewSettings() {
@@ -1613,7 +1749,7 @@
             const u = SETTING_UI[k];
             const v = k in val ? val[k] : (u.def || '');
             const input = u.yesno ? `<select data-k="${k}"><option value="CO">${u.yesno[0]}</option><option value="KHONG" ${yes(v) ? '' : 'selected'}>${u.yesno[1]}</option></select>`
-              : u.num ? `<input data-k="${k}" type="number" inputmode="numeric" min="${u.num[0]}" max="${u.num[1]}" step="10" value="${esc(v || '')}">`
+              : u.num ? `<input data-k="${k}" type="number" inputmode="numeric" min="${u.num[0]}" max="${u.num[1]}" step="${u.step || 10}" value="${esc(v || '')}">`
               : `<input data-k="${k}" value="${esc(v || '')}">`;
             return `<div class="field" ${k === 'GOOGLE_CLIENT_ID' || k === 'EMAIL_GIAO_VIEN' || u.wide ? 'style="grid-column:1/-1"' : ''}><label>${u.label}</label>${input}${u.hint ? `<span class="hint">${u.hint}</span>` : ''}</div>`;
           }).join('')}</div>

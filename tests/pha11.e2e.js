@@ -263,7 +263,8 @@ async function submit(page) {
   check('TC-11.23 tắt CHO_NHIEM_VU: ô nhân vật Pha 10 vẫn còn', !!(await page.$('#gmHome')));
   await page.goto(BASE + '/#/thanh-tich/nhiem-vu');
   await page.waitForSelector('#gmHero');
-  check('TC-11.23 #/thanh-tich/nhiem-vu về #/thanh-tich, không có thẻ', (await hash(page)) === '#/thanh-tich' && !(await page.$('.gm-tabs')), await hash(page));
+  // Pha 12: thanh thẻ vẫn có "Nhân vật | Chuỗi ngày", chỉ không còn thẻ "Nhiệm vụ"
+  check('TC-11.23 #/thanh-tich/nhiem-vu về #/thanh-tich, không có thẻ Nhiệm vụ', (await hash(page)) === '#/thanh-tich' && !/Nhiệm vụ/.test(await page.$eval('.gm-tabs', (e) => e.textContent).catch(() => '')), await hash(page));
   await shot(page, '09-tat-nhiem-vu.png', true);
   return finish(browser);
 })().catch((e) => { console.error(e); finish(null, 1); });
