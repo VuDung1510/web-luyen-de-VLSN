@@ -276,7 +276,7 @@
                 const ok = await copyText(t);
                 toast(ok ? `Đã chép lời nhắc cho ${r.ds.length} em — dán vào Zalo riêng từng em` : 'Không chép được, thầy thử lại', ok ? 'ok' : 'err');
               } else {
-                toast(`Đã gửi trên web cho ${r.gui} em` + (r.boQua.length ? ` · bỏ qua ${r.boQua.length} em (đã nhắc hôm nay)` : ''), 'ok');
+                toast(`Đã gửi trên web cho ${r.gui} em` + (r.boQua.length ? ` · bỏ qua ${r.boQua.length} em: ` + [...new Set(r.boQua.map((x) => x.lyDo))].join('; ').toLowerCase() : ''), 'ok');
               }
               close('ok');
               cnLoad();

@@ -56,6 +56,7 @@ Code.gs **1.13.0** (Pha 11 đã dùng tới 1.12.3), dán ở đợt A.
   - nộp **đề luyện / đề nhanh / đề khắc phục** đạt điều kiện nghiêm túc, **kể cả** khi đã hết 5 lượt XP luyện của ngày, **kể cả** khi đã chạm trần XP ngày.
 - **Không tính:** đăng nhập, mở đề, xem lại bài, bài không nghiêm túc, chỉ phân loại lỗi/ghi chú Sổ tay (`GHI_CHU`; xem Q2), sự kiện nhiệm vụ ngày Pha 11 không kèm bài nộp (xem Q3).
 - Cài đặt: trong `xpForExam_` và `xpForPractice_`, đặt `hoc = (lyDo === '' || lyDo === 'HET_LUOT_DE')` và truyền `opts.hoc = true` vào `xpAward_`. `xpAward_` cập nhật chuỗi **trong cùng khóa** và cùng lần ghi hàng `ThanhTich` (không thêm lần ghi Sheet).
+- **Đổi sau soát code (10/12, chờ thầy chốt — xem báo cáo Pha 12):** đề luyện/nhanh/khắc phục làm đủ nửa số câu và 1/3 thời gian nhưng **đúng dưới 1/3** (lý do `IT_DUNG`, không có XP) **vẫn tính ngày học** (`hoc = xpSerious_(...) === ''`). Lý do: em đã làm thật, chỉ làm sai nhiều — đúng lúc cần giữ em ở lại.
 - Khóa chống trùng `xpo_<mã lượt>` của Pha 10 áp luôn cho chuỗi; dù vậy cập nhật chuỗi tự an toàn khi gọi hai lần trong ngày (ngày đã học thì không đổi gì).
 
 ### 2. Luật chuỗi
@@ -106,7 +107,9 @@ Mỗi em đang học (`activeStudents_`) của lớp được chọn có thể c
 |---|---|---|
 | `VANG` | "6 ngày chưa học" | Số ngày từ `ngayHoc` tới hôm nay (bỏ ngày nghỉ chung) ≥ `NHAC_SAU_NGAY`. Em chưa có `ngayHoc` thì lấy ngày nộp bài gần nhất trong `KetQua`/`KetQuaLuyenTap`; không có bài nào → nhãn "Chưa làm bài nào". |
 | `XP_THAP` | "Tuần trước 30 XP" | `xpTuanTruoc < NHAC_XP_TUAN`. Chỉ xét khi XP đã chạy trọn tuần trước (ngày bắt đầu tính XP, lưu ở `ScriptProperties` `THANH_TICH_TU` lần đầu `xpAward_` chạy, ≤ thứ Hai tuần trước) — tránh tuần đầu cả lớp đều "0 XP". |
-| `KHEP` | "Vừa khép chuỗi 11 ngày" | Chuỗi khép trong 7 ngày qua (tính lười §2 hoặc `chuoiMat.ngay`) và dài ≥ `NHAC_MAT_CHUOI`. |
+| `KHEP` | "Vừa khép chuỗi 11 ngày" | Chuỗi khép trong 7 ngày qua (tính lười §2) và dài ≥ `NHAC_MAT_CHUOI`. |
+
+**Đổi sau soát code (10/12, chờ thầy chốt):** (a) `VANG` đếm **số ngày đã qua không học, tới hết hôm qua** (hôm nay em còn kịp học): em học lần cuối cách đây 6 ngày → "5 ngày chưa học"; (b) `KHEP` chỉ hiện khi chuỗi **vẫn đang khép** — em đã học lại (bắt đầu chuỗi mới) thì không còn vào Cần nhắc vì "vừa khép chuỗi".
 - Sắp xếp: `VANG` lâu nhất trước, rồi `KHEP`, rồi `XP_THAP`. Mỗi hàng kèm `ngayHocCuoi`, `chuoi`, `xpTuanTruoc`, lần nhắc gần nhất (`nhacLuc`, `kenh`) trong 7 ngày.
 - Lọc "Ẩn em đã nhắc trong 3 ngày" (mặc định tắt).
 - **Gửi trên web** (`kenh = WEB`): em thấy ô "Lời nhắc của thầy" ở trang chủ tới khi bấm × hoặc sau 7 ngày. Mỗi em tối đa **1 lời nhắc web mỗi ngày** (gửi lần hai trong ngày thì máy chủ bỏ qua em đó và báo "đã nhắc hôm nay"). Chỉ gửi được khi `CHO_THANH_TICH` bật (tắt thì nút mờ, ghi "Bật Thành tích để gửi trên web").
@@ -192,14 +195,14 @@ Backend (`tests/backend.test.js`, giả lập Sheet; "hôm nay" giả lập theo
 - **TC-12.6** Học, lỡ 4 ngày khi chỉ có 1 thẻ → khép: `chuoi = 1`, `chuoiMat.so` = chuỗi cũ, `chuoiMax` giữ.
 - **TC-12.7** Phát thẻ: qua 1 thứ Hai `+1`; qua 3 thứ Hai vẫn tối đa 2.
 - **TC-12.8** Ngày nghỉ chung `CHUOI_NGAY_NGHI = "10/12/2026-14/12/2026"`: học 09/12, không học 10–14, học 15/12 → `chuoi + 1`, không dùng thẻ. Giá trị sai ("abc", "31/02/2027") bị bỏ qua, không lỗi.
-- **TC-12.9** Bài **không** nghiêm túc (13/28 câu, hoặc < 1/3 thời gian) → chuỗi không đổi. Lượt 3 của cùng đề (nghiêm túc, 0 XP) → **có** tính ngày học. Đề luyện thứ 6 trong ngày (hết lượt XP) → tính (nếu là bài đầu ngày). Chạm trần XP → vẫn tính.
+- **TC-12.9** Bài **không** nghiêm túc (13/28 câu, hoặc < 1/3 thời gian) → chuỗi không đổi; đề luyện nghiêm túc nhưng đúng < 1/3 → **có** tính (đổi sau soát). Lượt 3 của cùng đề (nghiêm túc, 0 XP) → **có** tính ngày học. Đề luyện thứ 6 trong ngày (hết lượt XP) → tính (nếu là bài đầu ngày). Chạm trần XP → vẫn tính.
 - **TC-12.10** Chỉ phân loại lỗi + ghi chú (`GHI_CHU`) → không tính ngày học (Q2).
 - **TC-12.11** Ranh giới giờ VN: nộp 23:59 và 00:01 (giờ VN) là hai ngày học; nộp 06:00 giờ VN (23:00 UTC hôm trước) tính đúng ngày VN.
 - **TC-12.12** Trạng thái đọc (`xpSummary_`): lỡ 2 ngày, 0 thẻ, hôm nay chưa học → `trangThai = 'cuoi'`; lỡ 3 ngày, 0 thẻ → `'khep'`, `so = 0`, `khep.so` đúng; không ghi Sheet khi chỉ đọc.
 - **TC-12.13** `lich` trả đúng 28 ô từ thứ Hai 3 tuần trước, loại `h/t/n/l/f` đúng; `lichHoc` chỉ giữ 42 ngày gần nhất.
 - **TC-12.14** Công tắc tắt: nộp bài vẫn cập nhật chuỗi; `bootstrap` không có `chuoi`, `nhac`; `nhacDaXem` báo lỗi. Bật lên: chuỗi đúng như đã tích.
 - **TC-12.15** Hàng `ThanhTich` cũ (10 cột Pha 10) vẫn đọc được; lần ghi đầu thêm 7 cột ở cuối, không đổi cột cũ.
-- **TC-12.16** `adminCanNhac`: em 6 ngày không học → `VANG` so 6; em chưa có `ngayHoc` nhưng có bài `KetQua` 5 ngày trước → `VANG` so 5; em không có bài nào → "Chưa làm bài nào"; em `xpTuanTruoc = 30` → `XP_THAP` (và **không** có `XP_THAP` khi `THANH_TICH_TU` mới trong tuần này); em vừa khép chuỗi 11 ngày → `KHEP`; em học đều → không có trong danh sách. Không trả PIN, email. Học sinh gọi → lỗi quyền.
+- **TC-12.16** `adminCanNhac`: em học lần cuối 6 ngày trước → `VANG` so 5 (đếm tới hôm qua, đổi sau soát); em chưa có `ngayHoc` nhưng có bài `KetQua` 5 ngày trước → `VANG` so 4; em không có bài nào → "Chưa làm bài nào"; em `xpTuanTruoc = 30` → `XP_THAP` (và **không** có `XP_THAP` khi `THANH_TICH_TU` mới trong tuần này); em vừa khép chuỗi 11 ngày → `KHEP`; em học đều → không có trong danh sách. Không trả PIN, email. Học sinh gọi → lỗi quyền.
 - **TC-12.17** `adminNhac` kênh `WEB`: ghi `LoiNhac`, `{ten}` được thay; gửi lần hai cùng ngày cho cùng em → `boQua`; 61 em → lỗi; nội dung > 300 ký tự bị cắt, thẻ HTML bị bỏ; công tắc tắt → lỗi với `WEB`, `CHEP` vẫn ghi được.
 - **TC-12.18** `bootstrap` của em có lời nhắc chưa xem → `nhac` đúng; `nhacDaXem` → lần sau `nhac = null`; em A gọi `nhacDaXem` với id lời nhắc của em B → lỗi, không ghi. Lời nhắc cũ hơn 7 ngày không hiện.
 - **TC-12.19** Lỗi khi tính chuỗi (giả lập cột `lichHoc` hỏng JSON) → nộp bài vẫn thành công, XP vẫn cộng, lịch được dựng lại từ đầu.

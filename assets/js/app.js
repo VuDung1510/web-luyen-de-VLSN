@@ -1932,9 +1932,9 @@
     else if (c.trangThai === 'khep') { cls += ' off'; t = '🔥 Bắt đầu lại'; tip = 'Chuỗi cũ đã khép lại. Một đề nhanh là bắt đầu chuỗi mới'; }
     else if (c.trangThai === 'cuoi') { cls += ' warn'; t = `🔥 ${so} · học hôm nay`; tip = `Hôm nay là ngày cuối giữ chuỗi ${so} ngày: nộp một bài làm nghiêm túc để giữ`; }
     else { if (!c.homNay) cls += ' off'; t = `🔥 ${so} ngày`; tip = c.homNay ? `Chuỗi ${so} ngày học — hôm nay em đã học` : `Chuỗi ${so} ngày học — hôm nay em chưa học`; }
-    return `<a class="${cls}" id="stPill" href="#/thanh-tich/chuoi" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(t)}</a>`;
+    return `<a class="${cls}" id="stPill" href="#/thanh-tich/chuoi" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(t)}${c.trangThai === 'cuoi' ? '<i class="gm-st-xg"> để giữ</i>' : ''}</a>`; // đặc tả: "học hôm nay để giữ"; màn hẹp bỏ "để giữ"
   }
-  const stKhepKey = 'ld_st_khep';
+  const stKhepKey = () => 'ld_st_khep_' + ((user && user.id) || ''); // kiểm thử G-K1: máy dùng chung
   const stLuc = (s) => { const m = /^(\d{2})\/(\d{2})\/\d{4} (\d{2}):(\d{2})/.exec(String(s || '')); return m ? `${m[3]}:${m[4]} ngày ${m[1]}/${m[2]}` : ''; };
   /** Ô thông báo trên ô nhân vật: tối đa MỘT ô, lời nhắc của thầy trước, rồi "chuỗi đã khép" (một lần). */
   function stNoteHtml(x) {
@@ -1945,7 +1945,7 @@
         <button class="x" type="button" data-stx="nhac" data-id="${esc(x.nhac.id)}" aria-label="Đã đọc, ẩn lời nhắc">×</button></div>`;
     }
     const c = x.chuoi, k = c.khep;
-    if (c.trangThai === 'khep' && k && k.so > 0 && store.get(stKhepKey, '') !== k.ngay) {
+    if (c.trangThai === 'khep' && k && k.so > 0 && store.get(stKhepKey(), '') !== k.ngay) {
       return `<div class="card gm-st-note" id="stNote" role="status"><span class="f" aria-hidden="true">🌙</span><div><b>Chuỗi ${xpInt(k.so)} ngày đã khép lại</b>
         <p>Kỷ lục ${xpInt(c.kyLuc)} ngày vẫn là của em. Làm một đề nhanh để bắt đầu chuỗi mới nhé.</p></div>
         <button class="x" type="button" data-stx="khep" data-ngay="${esc(k.ngay)}" aria-label="Ẩn thông báo">×</button></div>`;
@@ -1956,7 +1956,7 @@
     const b = e.target.closest('[data-stx]');
     if (!b) return;
     const note = b.closest('#stNote');
-    if (b.dataset.stx === 'khep') store.set(stKhepKey, b.dataset.ngay);
+    if (b.dataset.stx === 'khep') store.set(stKhepKey(), b.dataset.ngay);
     else api('nhacDaXem', { id: b.dataset.id }).catch(() => { /* lỗi mạng: lần sau lời nhắc hiện lại, không sao */ });
     if (note) note.remove();
     const f = document.querySelector('#gmHome .gm-link'); if (f) f.focus(); // soát G-9: không mất chỗ focus

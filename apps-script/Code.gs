@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.13.0';
+var APP_VERSION = '1.13.1';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -5913,7 +5913,8 @@ function apiAdminNhac_(req) {
   ids = ids.filter(function (x, i) { return ids.indexOf(x) === i; });
   if (!ids.length) throw new Error('Chưa chọn học sinh nào.');
   if (ids.length > NHAC_MAX_EM) throw new Error('Mỗi lần nhắc tối đa ' + NHAC_MAX_EM + ' em.');
-  var mau = String(req.noiDung || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+  var mau = String(req.noiDung || '').replace(/<\/?[a-zA-Z!][^>]*>/g, '') // chỉ bỏ thẻ HTML; "1<2" giữ nguyên (giao diện luôn thoát ký tự)
+    .replace(/\s+/g, ' ').trim();
   if (!mau) throw new Error('Lời nhắc đang trống.');
   var now = Date.now(), today = dayOf_(now);
   var hs = {};
@@ -5936,6 +5937,7 @@ function apiAdminNhac_(req) {
       ds.push({ id: id, hoTen: s.hoTen, noiDung: nd });
     });
     if (rows.length) appendRows_('LoiNhac', rows);
+    try { var ca = scriptCache_(); if (ca && rows.length) ca.remove('canNhacDem'); } catch (e) { /* đệm: bỏ qua */ }
     return { gui: rows.length, boQua: boQua, ds: ds };
   });
 }

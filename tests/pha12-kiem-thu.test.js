@@ -575,12 +575,13 @@ t('I 60 em → được (id không tồn tại vào boQua); 61 em → lỗi; ids
   assert.strictEqual(r2.gui, 1);
 });
 
-t('I HTML bị bỏ: <script>, <img onerror>, thẻ lồng, ký tự < > lẻ; {ten} thay mọi chỗ; 300 ký tự tính SAU khi thay tên', () => {
+t('I HTML bị bỏ: <script>, <img onerror>, thẻ lồng; ký tự < > lẻ giữ nguyên (sau sửa G-K3); {ten} thay mọi chỗ; 300 ký tự tính SAU khi thay tên', () => {
   const w = world();
   const g = w.g;
   ok(w.admin('adminNhac', { ids: ['HS0001'], noiDung: '<script>alert(1)</script>{ten} <img src=x onerror=alert(2)>ơi, {ten} nhé <b>x</b> 1<2 >', kenh: 'CHEP' }));
   const nd = w.table('LoiNhac').slice(-1)[0]['Lời nhắc'];
-  assert.ok(!/[<>]/.test(nd), 'không còn < >: ' + nd);
+  assert.ok(!/<[a-z\/]/i.test(nd), 'không còn thẻ: ' + nd);
+  assert.ok(/1<2 >/.test(nd), 'G-K3: chữ thường "1<2 >" giữ nguyên: ' + nd);
   assert.ok(!/onerror|<script/i.test(nd), nd);
   assert.ok(!/\{ten\}/.test(nd), 'thay hết {ten}: ' + nd);
   console.log('      (ghi nhận) sau lọc: "' + nd + '"');
