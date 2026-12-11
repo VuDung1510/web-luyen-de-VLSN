@@ -2036,13 +2036,12 @@
   function nhNoteHtml(x) {
     if (!nhOn() || !x) return '';
     const g = x.nhom;
-    const homNay = g && g.n >= 2 && g.homNay != null ? `Nhóm ${esc(g.ten)} hôm nay ${xpInt(g.homNay)}/${xpInt(g.n)} bạn đã học.` : '';
     if (x.coVu && x.coVu.ids && x.coVu.ids.length) {
       const cv = x.coVu, cau = NH_COVU[cv.loai] || cv.cau || '';
       const tu = cv.tu && cv.tu.length ? nhTenDs(cv.tu) : 'Bạn trong nhóm';
       const f = cau.split(' ')[0] || '💪';
-      return `<div class="card gm-st-note gm-nh-note" id="stNote" role="status"><span class="f" aria-hidden="true">${f}</span><div><b>${esc(tu)} cổ vũ em: "${esc(cau.replace(/^\S+\s/, ''))}"</b>
-        ${homNay ? `<p>${homNay}${g.homNay < g.n ? ' Em vào học cùng nhé?' : ''}</p>` : ''}${stGoHtml()}</div>
+      return `<div class="card gm-st-note gm-nh-note" id="stNote" role="status"><span class="f" aria-hidden="true">${f}</span><div><b>${esc(tu)} cổ vũ em</b>
+        <p>"${esc(cau.replace(/^\S+\s/, ''))}"${g && g.n >= 2 && g.homNay != null ? ` · nhóm ${xpInt(g.homNay)}/${xpInt(g.n)} bạn đã học` : ''}</p>${stGoHtml()}</div>
         <button class="x" type="button" data-stx="covu" data-ids="${esc(cv.ids.join(','))}" aria-label="Đã xem, ẩn lời cổ vũ">×</button></div>`;
     }
     const daAn = store.get(nhThuongKey(), []);
@@ -2088,13 +2087,11 @@
     const run = (btn, fn) => withBusy(btn, async () => { try { draw(await fn()); } catch (e) { toast(e.message, 'err'); } });
     const head = `<h1>Thành tích</h1>${nvTabsHtml(x, 'nhom')}`;
     if (!v.coNhom) {
-      $app.innerHTML = head + `<div class="card" id="nhIntro"><h3 style="margin-top:0">👥 Học cùng bạn</h3>
-        <p>Lập nhóm 2–${xpInt(v.toiDa || 4)} bạn cùng lớp. Mỗi ngày cả nhóm cùng giữ <b>lửa nhóm</b>, mỗi tuần cùng làm một <b>mục tiêu chung</b>, và cổ vũ nhau.</p>
-        <ul class="gm-st-rule"><li>Bạn trong nhóm <b>không thấy điểm</b>, XP, chuỗi ngày hay câu sai của em; chỉ thấy em đã học hôm nay chưa.</li>
-        <li>Lửa nhóm giữ khi một nửa số bạn học trong ngày, nên không tắt vì một bạn lỡ ngày.</li></ul>
-        ${v.tuLap ? `<div class="gm-nh-acts"><button class="btn btn-primary" id="nhTaoBtn">Tạo nhóm mới</button><button class="btn" id="nhVaoBtn">Vào nhóm bằng mã</button></div>
-          <div class="muted small" style="margin-top:10px">Thầy cũng có thể xếp em vào nhóm.</div>`
-          : '<p class="muted" style="margin-bottom:0"><b>Thầy sẽ xếp nhóm cho em.</b> Khi có nhóm, em sẽ thấy ở đây.</p>'}</div>
+      $app.innerHTML = head + `<div class="card" id="nhIntro"><h2 style="margin-top:0">👥 Học cùng bạn</h2>
+        <div class="gm-nh-tiles"><div class="gm-nh-tile"><b>🔥</b><span>cùng giữ lửa nhóm mỗi ngày</span></div><div class="gm-nh-tile"><b>🎯</b><span>chung mục tiêu tuần</span></div><div class="gm-nh-tile"><b>💪</b><span>cổ vũ nhau</span></div></div>
+        <div class="gm-nh-hint">Nhóm 2–${xpInt(v.toiDa || 4)} bạn cùng lớp. 🔒 Bạn không thấy điểm của nhau.</div>
+        ${v.tuLap ? `<div class="gm-nh-acts"><button class="btn btn-primary" id="nhTaoBtn">Tạo nhóm mới</button><button class="btn" id="nhVaoBtn">Vào nhóm bằng mã</button></div>`
+          : '<p style="margin-bottom:0"><b>Thầy sẽ xếp nhóm cho em.</b></p>'}</div>
         <div id="nhForm"></div>`;
       const form = document.getElementById('nhForm');
       const tao = document.getElementById('nhTaoBtn'), vao = document.getElementById('nhVaoBtn');
@@ -2123,38 +2120,33 @@
       return;
     }
     const lua = v.lua, mt = v.mucTieu, n = +v.n || 0;
-    const hero = lua
-      ? `<div class="gm-st-hero"><div class="gm-st-big"><div><b>${xpInt(lua.so)}</b><span>ngày lửa nhóm</span></div></div>
-        <div><h2 style="margin:0">👥 ${esc(v.ten)}</h2><div class="muted small">${esc(v.lop)} · ${xpInt(n)} bạn${lua.max > lua.so ? ` · kỷ lục ${xpInt(lua.max)} ngày` : ''}</div>
-        <p style="margin:6px 0 0"><b>Hôm nay ${xpInt(lua.homNay)}/${xpInt(n)} bạn đã học</b> — ${lua.datHomNay ? `đủ giữ lửa nhóm (cần ${xpInt(lua.can)} bạn) ✓` : `cần ${xpInt(lua.can)} bạn để giữ lửa nhóm.`}</p>
-        ${lua.tat ? '<div class="muted small">Lửa nhóm đã tắt. Hôm nay đủ bạn học là nhóm lại.</div>' : lua.cuoi && !lua.datHomNay ? '<div class="small" style="color:var(--warn)">Hôm nay là ngày cuối giữ lửa nhóm.</div>' : ''}</div></div>`
-      : `<h2 style="margin:0">👥 ${esc(v.ten)}</h2><div class="muted small">${esc(v.lop)} · 1 bạn</div>
-        <p style="margin:6px 0 0"><b>Nhóm đang chờ bạn vào.</b> Gửi mã mời bên dưới cho bạn cùng lớp. Có từ 2 bạn thì nhóm có lửa nhóm và mục tiêu tuần.</p>`;
+    // Thầy góp ý 10/12: bớt chữ, chia thành các ô có viền nổi
+    const tiles = lua ? `<div class="gm-nh-tiles">
+        <div class="gm-nh-tile"><b>🔥 ${xpInt(lua.so)}</b><span>ngày lửa nhóm</span></div>
+        <div class="gm-nh-tile${lua.datHomNay ? ' ok' : ''}"><b>${xpInt(lua.homNay)}/${xpInt(n)}</b><span>${lua.datHomNay ? 'đã học ✓' : `đã học · cần ${xpInt(lua.can)}`}</span></div>
+        ${mt ? `<div class="gm-nh-tile${mt.dat ? ' ok' : ''}"><b>${xpInt(mt.tienDo)}/${xpInt(mt.muc)}</b><span>mục tiêu tuần</span></div>` : ''}</div>
+        ${lua.tat ? '<div class="gm-nh-hint">Lửa nhóm đã tắt — hôm nay đủ bạn học là nhóm lại.</div>' : lua.cuoi && !lua.datHomNay ? '<div class="gm-nh-hint warn">Hôm nay là ngày cuối giữ lửa nhóm.</div>' : ''}`
+      : '<div class="gm-nh-hint">Nhóm đang chờ bạn vào. Có từ 2 bạn là có lửa nhóm và mục tiêu tuần.</div>';
     const mem = v.ban.map((m) => {
       const cv = m.toi ? '' : v.coVuCon > 0 && !m.daCoVu ? `<button type="button" class="gm-nh-cv" data-nhcv="${esc(m.id)}" data-ten="${esc(m.ten)}" data-hoc="${m.homNay ? 1 : ''}">${m.homNay ? '👏' : '💪'} Cổ vũ</button>`
         : m.daCoVu ? '<span class="gm-nh-cv done" title="Hôm nay em đã cổ vũ bạn này">✓ Đã cổ vũ</span>' : '';
-      const H = NV.HUONG[NV.huong(m.nhanVat)];
-      return `<li><span class="ava">${nhAva(m, 40)}</span><span class="who"><b>${esc(m.ten)}${m.toi ? ' (em)' : ''}</b><span>Cấp ${xpInt(m.cap)}${m.nhanVat && H ? ' · ' + esc(NV.tenCap(NV.huong(m.nhanVat), m.cap)) : ''}</span></span>
+      return `<li><span class="ava">${nhAva(m, 40)}</span><span class="who"><b>${esc(m.ten)}${m.toi ? ' (em)' : ''}</b><span>Cấp ${xpInt(m.cap)}</span></span>
         ${m.homNay ? '<span class="gm-nh-ok co">✓ Đã học</span>' : '<span class="gm-nh-ok chua">Chưa học</span>'}${cv}</li>`;
     }).join('');
-    const tuan = mt ? (() => { const p = String(mt.tuan).split('-'); const d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + 6)); return `${p[2]}/${p[1]} – ${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`; })() : '';
     const pct = mt ? Math.min(100, Math.round((100 * mt.tienDo) / Math.max(1, mt.muc))) : 0;
-    const goal = mt ? `<div class="card" id="nhGoal"><b>🎯 Mục tiêu tuần: cả nhóm ${xpInt(mt.muc)} ${esc(NH_LOAI[mt.loai])}</b>
-        <div class="muted small">Tuần ${esc(tuan)}${mt.conNgay > 0 ? ` · còn ${xpInt(mt.conNgay)} ngày` : ' · hôm nay là ngày cuối'}</div>
-        <div class="gm-nh-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${xpInt(mt.muc)}" aria-valuenow="${xpInt(Math.min(mt.tienDo, mt.muc))}" aria-label="Tiến độ mục tiêu tuần"><i style="width:${pct}%"></i></div>
-        <div class="gm-nh-tdo"><b>${xpInt(mt.tienDo)} / ${xpInt(mt.muc)} ${esc(NH_LOAI_NGAN[mt.loai])}</b><span class="muted">${mt.dat ? '✓ Đã đạt' : `Đạt: mỗi bạn có góp +${xpInt(v.thuong)} XP`}</span></div>
-        <div class="gm-nh-gop">${v.ban.map((m) => `<span>${esc(m.ten)} ${xpInt(m.gop)}</span>`).join('')}</div>
-        ${mt.doiDuoc ? `<div style="margin-top:10px"><div class="small"><b>Nhóm chọn loại mục tiêu tuần này</b> (đổi được khi tiến độ còn 0):</div>
-          <div class="seg" role="group" aria-label="Loại mục tiêu tuần" style="margin-top:6px">${Object.keys(NH_LOAI).map((k) => `<button type="button" data-nhmt="${k}" class="${k === mt.loai ? 'active' : ''}" aria-pressed="${k === mt.loai}">${esc(NH_LOAI_NGAN[k][0].toUpperCase() + NH_LOAI_NGAN[k].slice(1))} · ${xpInt((v.heSo || {})[k] * n)}</button>`).join('')}</div></div>`
-          : '<div class="muted small" style="margin-top:8px">Thứ Hai tuần sau nhóm chọn mục tiêu mới: ngày học · bài làm nghiêm túc · câu sửa trong Sổ tay.</div>'}</div>` : '';
-    const feed = (v.ganDay || []).length ? `<div class="card" id="nhFeed"><b>Gần đây</b><ul class="gm-nh-feed">${v.ganDay.map((f) => `<li>${esc(f.t)}<span>${esc(nhNgay(f.ngay, f.gio))}</span></li>`).join('')}</ul></div>` : '';
-    $app.innerHTML = head + `<div class="card" id="nhCard">${hero}<ul class="gm-nh-mem" id="nhMem">${mem}</ul>
-        ${n >= 2 ? `<div class="muted small" style="margin-top:6px">Hôm nay em còn ${xpInt(v.coVuCon)} lượt cổ vũ.</div>` : ''}</div>
+    const goal = mt ? `<div class="card" id="nhGoal"><div class="gm-nh-h"><b>🎯 Mục tiêu tuần: ${xpInt(mt.muc)} ${esc(NH_LOAI_NGAN[mt.loai])}</b><span>${mt.conNgay > 0 ? `còn ${xpInt(mt.conNgay)} ngày` : 'ngày cuối'}</span></div>
+        <div class="gm-nh-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${xpInt(mt.muc)}" aria-valuenow="${xpInt(Math.min(mt.tienDo, mt.muc))}" aria-label="Tiến độ mục tiêu tuần: cả nhóm ${xpInt(mt.muc)} ${esc(NH_LOAI[mt.loai])}"><i style="width:${pct}%"></i></div>
+        <div class="gm-nh-tdo"><b>${xpInt(mt.tienDo)} / ${xpInt(mt.muc)}</b><span>${mt.dat ? '✓ Đã đạt' : `Đạt: +${xpInt(v.thuong)} XP mỗi bạn có góp`}</span></div>
+        <div class="gm-nh-gop">${v.ban.map((m) => `<span>${esc(m.ten)} <b>${xpInt(m.gop)}</b></span>`).join('')}</div>
+        ${mt.doiDuoc ? `<div class="gm-nh-chon"><span class="small muted">Chọn loại:</span><div class="seg" role="group" aria-label="Loại mục tiêu tuần">${Object.keys(NH_LOAI).map((k) => `<button type="button" data-nhmt="${k}" class="${k === mt.loai ? 'active' : ''}" aria-pressed="${k === mt.loai}" title="Cả nhóm ${xpInt((v.heSo || {})[k] * n)} ${esc(NH_LOAI[k])}">${esc(NH_LOAI_NGAN[k][0].toUpperCase() + NH_LOAI_NGAN[k].slice(1))}</button>`).join('')}</div></div>` : ''}</div>` : '';
+    const feed = (v.ganDay || []).length ? `<div class="card" id="nhFeed"><div class="gm-nh-h"><b>Gần đây</b></div><ul class="gm-nh-feed">${v.ganDay.slice(0, 5).map((f) => `<li>${esc(f.t)}<span>${esc(nhNgay(f.ngay, f.gio))}</span></li>`).join('')}</ul></div>` : '';
+    $app.innerHTML = head + `<div class="card" id="nhCard"><div class="gm-nh-h"><h2 style="margin:0">👥 ${esc(v.ten)}</h2><span>${esc(v.lop)} · ${xpInt(n)} bạn</span></div>${tiles}</div>
+      <div class="card" id="nhBan"><div class="gm-nh-h"><b>Bạn trong nhóm</b>${n >= 2 ? `<span>còn ${xpInt(v.coVuCon)} lượt cổ vũ</span>` : ''}</div><ul class="gm-nh-mem" id="nhMem">${mem}</ul></div>
       ${goal}${feed}
-      <div class="card" id="nhMaCard"><b>Mã mời</b><div class="gm-nh-code"><b id="nhMa">${esc(v.ma)}</b><span style="display:flex;gap:6px"><button class="btn btn-sm" id="nhChep">Chép mã</button><button class="btn btn-sm" id="nhDoiMa" title="Đổi mã khi mã đã lộ ra ngoài">Đổi mã</button></span></div>
-        <div class="muted small" style="margin-top:8px">${n >= (v.toiDa || 4) ? 'Nhóm đã đủ ' + xpInt(v.toiDa || 4) + ' bạn, không ai vào thêm được.' : 'Bạn cùng lớp mở Thành tích → Nhóm → "Vào nhóm bằng mã". Nhóm tối đa ' + xpInt(v.toiDa || 4) + ' bạn.'}</div></div>
-      <div class="muted small">Bạn trong nhóm không thấy điểm, XP, chuỗi ngày hay câu sai của em.
-        ${v.roiDuoc ? '<button class="linklike" id="nhRoi" style="color:var(--primary)">Rời nhóm</button>' : 'Tuần này em đã đổi nhóm một lần, tuần sau mới rời được.'}</div>`;
+      <div class="card" id="nhMaCard"><div class="gm-nh-h"><b>Mã mời</b><span>${n >= (v.toiDa || 4) ? 'nhóm đã đủ ' + xpInt(v.toiDa || 4) + ' bạn' : 'gửi cho bạn cùng lớp'}</span></div>
+        <div class="gm-nh-code"><b id="nhMa">${esc(v.ma)}</b><span style="display:flex;gap:6px"><button class="btn btn-sm" id="nhChep">Chép mã</button><button class="btn btn-sm" id="nhDoiMa" title="Đổi mã khi mã đã lộ ra ngoài">Đổi mã</button></span></div></div>
+      <div class="gm-nh-foot"><span>🔒 Bạn trong nhóm không thấy điểm của nhau.</span>
+        ${v.roiDuoc ? '<button class="linklike" id="nhRoi">Rời nhóm</button>' : '<span>Tuần này em đã đổi nhóm.</span>'}</div>`;
     document.getElementById('nhChep').onclick = async () => {
       try { await navigator.clipboard.writeText(v.ma); toast('Đã chép mã ' + v.ma, 'ok'); } catch (e) { toast('Mã mời: ' + v.ma, 'ok'); }
     };

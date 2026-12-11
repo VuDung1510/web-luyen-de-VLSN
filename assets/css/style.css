@@ -876,8 +876,8 @@ a.stat { color: inherit; text-decoration: none; display: block; } a.stat:hover {
 .gm-nh-code { display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); margin-top: 8px; }
 .gm-nh-code > b { font-size: 1.4rem; letter-spacing: .18em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .gm-nh-mem { display: flex; flex-direction: column; margin: 8px 0 0; padding: 0; list-style: none; }
-.gm-nh-mem li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
-.gm-nh-mem li:last-child { border-bottom: 0; }
+.gm-nh-mem li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+.gm-nh-mem li:last-child { margin-bottom: 0; }
 .gm-nh-mem .ava { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--surface-2); overflow: hidden; display: grid; place-items: center; }
 .gm-nh-mem .ava img { width: 100%; height: 100%; display: block; }
 .gm-nh-mem .who { flex: 1; min-width: 64px; }
@@ -916,3 +916,19 @@ a.stat { color: inherit; text-decoration: none; display: block; } a.stat:hover {
 .gm-nh-seg a { padding: 6px 14px; font-size: .85rem; text-decoration: none; color: var(--text); }
 .gm-nh-seg a.on { background: var(--primary); color: var(--primary-ink); }
 .gm-nh-edit li select { width: auto; padding: 4px 6px; }
+/* Thầy góp ý 10/12: bớt chữ, chia ô có viền nổi */
+.gm-nh-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.gm-nh-h > span { font-size: .8rem; color: var(--muted); }
+.gm-nh-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gm-nh-tile { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); padding: 10px 6px; text-align: center; }
+.gm-nh-tile b { display: block; font-size: 1.35rem; line-height: 1.2; color: var(--warn); }
+.gm-nh-tile span { display: block; font-size: .74rem; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+.gm-nh-tile.ok { border-color: var(--primary); }
+.gm-nh-tile.ok b { color: var(--primary); }
+.gm-nh-hint { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); font-size: .85rem; }
+.gm-nh-hint.warn { color: var(--warn); font-weight: 600; }
+.gm-nh-tdo span { color: var(--muted); font-size: .8rem; }
+.gm-nh-gop b { font-weight: 800; }
+.gm-nh-chon { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.gm-nh-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); padding: 0 4px; }
+.gm-nh-foot .linklike { color: var(--primary); min-height: 44px; }

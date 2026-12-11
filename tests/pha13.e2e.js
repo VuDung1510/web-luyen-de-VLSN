@@ -127,7 +127,7 @@ function finish(browser) {
   await page.waitForSelector('#nhCard');
   const ma = (await page.textContent('#nhMa')).trim();
   check('TC-13.21 mã mời 6 ký tự', /^[A-Z2-9]{6}$/.test(ma), ma);
-  check('TC-13.21 nhóm 1 bạn: chờ bạn vào, chưa có lửa/mục tiêu', /chờ bạn vào/.test(await page.textContent('#nhCard')) && !(await page.$('#nhGoal')));
+  check('TC-13.21 nhóm 1 bạn: chờ bạn vào, chưa có lửa/mục tiêu', /chờ bạn vào/.test(await page.textContent('#nhCard')) && !(await page.$('#nhGoal')) && !(await page.$('.gm-nh-tile')));
   await page.click('#nhChep');
   await page.waitForTimeout(300);
   check('TC-13.21 Chép mã → clipboard', (await page.evaluate(() => navigator.clipboard.readText())) === ma);
@@ -162,18 +162,18 @@ function finish(browser) {
 
   // ---------- TC-13.22: thẻ Nhóm ----------
   await tabNhom(page);
-  const card = await page.textContent('#nhCard');
-  check('TC-13.22 hero: lửa nhóm + "Hôm nay 1/4 bạn đã học" + cần 2 bạn', /ngày lửa nhóm/.test(card) && /Hôm nay 1\/4 bạn đã học/.test(card) && /cần 2 bạn/.test(card), card.slice(0, 200));
+  const tiles = await page.$$eval('#nhCard .gm-nh-tile', (t) => t.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
+  check('TC-13.22 3 ô: lửa nhóm · 1/4 đã học, cần 2 · mục tiêu tuần 0/12', tiles.length === 3 && /ngày lửa nhóm/.test(tiles[0]) && /1\/4 đã học · cần 2/.test(tiles[1]) && /0\/12 mục tiêu tuần/.test(tiles[2]), tiles.join(' | '));
   check('TC-13.22 4 bạn, B "✓ Đã học"', (await page.$$('#nhMem li')).length === 4 && (await page.$$('#nhMem .gm-nh-ok.co')).length === 1);
-  check('TC-13.22 mục tiêu tuần mặc định 12 ngày học', /cả nhóm 12 ngày học/.test(await page.textContent('#nhGoal')));
+  check('TC-13.22 mục tiêu tuần mặc định 12 ngày học', /Mục tiêu tuần: 12 ngày học/.test(await page.textContent('#nhGoal')));
   check('TC-13.22 gần đây có "đã học hôm nay"', /đã học hôm nay/.test(await page.textContent('#nhFeed')));
-  const all = await page.textContent('#app');
-  check('TC-13.22 không lộ điểm / XP / chuỗi của bạn', !/điểm\b(?! của em)|\d+ XP\b(?! mỗi)|🔥 \d/.test(all.replace(/Đạt: mỗi bạn có góp \+\d+ XP/, '').replace(/không thấy điểm, XP/, '')), all.slice(0, 300));
+  const memTxt = await page.$$eval('#nhMem li', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' ')));
+  check('TC-13.22 dòng bạn chỉ có tên, cấp, đã học/chưa, cổ vũ — không điểm, XP, chuỗi', memTxt.every((t) => !/XP|điểm|🔥|\d+[,.]\d/.test(t.replace(/Cấp \d+/, ''))), memTxt.join(' | '));
   await shot(page, '04-nhom-cua-em.png', true);
 
   // mục tiêu: chọn BAI khi tiến độ 0
   await page.click('[data-nhmt="BAI"]');
-  await page.waitForFunction(() => /cả nhóm 16 bài làm nghiêm túc/.test((document.querySelector('#nhGoal') || {}).textContent || ''));
+  await page.waitForFunction(() => /Mục tiêu tuần: 16 bài/.test((document.querySelector('#nhGoal') || {}).textContent || ''));
   check('TC-13.22 chọn mục tiêu "Bài" → 16 bài (4 × 4)', true);
 
   // ---------- TC-13.23: cổ vũ ----------
@@ -188,10 +188,10 @@ function finish(browser) {
   await page.click(`[data-nhcv="${C.id}"]`);
   await page.click('#nhCvDlg [data-cvloai="COLEN"]');
   await page.waitForSelector(`#nhMem .gm-nh-cv.done`);
-  check('TC-13.23 gửi → "✓ Đã cổ vũ", còn 2 lượt', /còn 2 lượt/.test(await page.textContent('#nhCard')));
+  check('TC-13.23 gửi → "✓ Đã cổ vũ", còn 2 lượt', /còn 2 lượt/.test(await page.textContent('#nhBan')));
   await page.click(`[data-nhcv="${B.id}"]`); await page.click('#nhCvDlg [data-cvloai="GIULUA"]'); await page.waitForSelector('#nhCvDlg', { state: 'detached' }); await page.waitForTimeout(300);
   await page.click(`[data-nhcv="${D.id}"]`); await page.click('#nhCvDlg [data-cvloai="LAMDE"]'); await page.waitForSelector('#nhCvDlg', { state: 'detached' }); await page.waitForTimeout(300);
-  check('TC-13.23 hết lượt → không còn nút Cổ vũ, ghi "còn 0 lượt"', !(await page.$('[data-nhcv]')) && /còn 0 lượt/.test(await page.textContent('#nhCard')));
+  check('TC-13.23 hết lượt → không còn nút Cổ vũ, ghi "còn 0 lượt"', !(await page.$('[data-nhcv]')) && /còn 0 lượt/.test(await page.textContent('#nhBan')));
   // B cũng cổ vũ C → C thấy gộp tên
   await tabNhom(pB);
   await pB.click(`[data-nhcv="${C.id}"]`); await pB.click('#nhCvDlg [data-cvloai="HOCCUNG"]'); await pB.waitForSelector('#nhCvDlg', { state: 'detached' });
@@ -203,7 +203,7 @@ function finish(browser) {
   const note = await pC.$('#stNote.gm-nh-note');
   check('TC-13.20 C thấy ô cổ vũ trên trang chủ', !!note);
   const nt = note ? await note.textContent() : '';
-  check('TC-13.20 ô cổ vũ gộp tên 2 bạn + "Nhóm Lực hấp dẫn hôm nay"', / và /.test(nt) && /cổ vũ em/.test(nt) && /Nhóm Lực hấp dẫn hôm nay 1\/4 bạn đã học/.test(nt), nt);
+  check('TC-13.20 ô cổ vũ gộp tên 2 bạn + "nhóm k/n bạn đã học"', / và /.test(nt) && /cổ vũ em/.test(nt) && /nhóm 1\/4 bạn đã học/.test(nt), nt);
   await shot(pC, '06-trang-chu-co-vu.png');
   await pC.click('#stNote [data-stx="covu"]');
   check('TC-13.20 bấm × → ô mất', !(await pC.$('#stNote')));
