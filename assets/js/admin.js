@@ -1578,7 +1578,7 @@
     const draw = () => {
       const chua = d.chuaNhom || [];
       document.getElementById('nhaBody').innerHTML = `${!d.bat ? '<div class="notice warn small">Nhóm học đang tắt với học sinh (Cài đặt → Nhóm học, cần bật cả Thành tích). Thầy vẫn xếp nhóm trước được.</div>' : ''}
-        ${d.nhom.length ? d.nhom.map((g) => `<div class="gm-nh-grp" data-gid="${esc(g.id)}"><div class="t"><b>👥 ${esc(g.ten)} <span class="muted small">· ${g.ban.length} bạn${g.taoBoi === 'HS' ? ' · em tự lập' : ''}</span></b>
+        ${d.nhom.length ? d.nhom.map((g) => `<div class="gm-nh-grp" data-gid="${esc(g.id)}"><div class="t"><b>👥 ${esc(g.ten)} <span class="muted small">· ${g.ban.length} bạn${g.khoa ? ` + ${g.khoa} em bị khóa giữ chỗ` : ''}${g.taoBoi === 'HS' ? ' · em tự lập' : ''}</span></b>
             <span class="nowrap"><code class="small" title="Mã mời">${esc(g.ma)}</code> <button class="btn btn-sm" data-nhsua="${esc(g.id)}">Sửa</button></span></div>
           <div class="muted small">${g.lua ? `🔥 Lửa nhóm ${g.lua.tat ? 'đã tắt' : g.lua.so + ' ngày'} · hôm nay ${g.lua.homNay}/${g.lua.n} bạn đã học` : 'Nhóm 1 bạn: chưa có lửa nhóm'}${g.mucTieu ? ` · mục tiêu tuần ${g.mucTieu.tienDo}/${g.mucTieu.muc} ${NHA_LOAI[g.mucTieu.loai] || ''}` : ''}</div>
           <div>${g.ban.map((b) => `<span class="gm-nh-chip">${esc(b.hoTen)}</span>`).join('')}</div></div>`).join('') : '<p class="muted">Lớp này chưa có nhóm nào.</p>'}

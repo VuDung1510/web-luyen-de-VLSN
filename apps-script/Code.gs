@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.14.0';
+var APP_VERSION = '1.14.1';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -6365,9 +6365,16 @@ function nhomChot_(g, mems, now, doiBan, lichOf, them) {
     updateRow_('Nhom', g._row, o, 'id', g.id);
     Object.assign(g, o);
   }
+  if (doiBan) {
+    var wk = xpWeek_(now), pw = xpPrevWeek_(wk);
+    if (mems.length >= 2) nhomDat_(g, mems, wk, now, true);
+    var dTruoc = nhomDat_(g, mems, pw, now, true);
+    if (!dTruoc.dat && !dTruoc.mt.dong) { // khép tuần trước: bạn mới mang số tuần trước sang không làm nhóm "đạt" lùi (kiểm thử N-KT1)
+      var dg = nhomMtGon_(dTruoc.mt); dg.dong = 1;
+      nhomGhiMt_(g, dg, now);
+    }
+  }
   if (doiBan && mems.length >= 2) {
-    var wk = xpWeek_(now);
-    [wk, xpPrevWeek_(wk)].forEach(function (w) { nhomDat_(g, mems, w, now, true); });
     var mt = nhomMucTieu_(g, mems.length, wk);
     if (them && !mt.chon && !mt.dat && nhomTienDo_(mems, wk, mt.loai, now) > 0) { // nhóm đã bắt đầu tuần: bạn mới vào không làm mức mặc định tăng
       var rec = nhomMtGon_(mt); rec.macDinh = 1;
@@ -6381,16 +6388,17 @@ function nhomChot_(g, mems, now, doiBan, lichOf, them) {
 function nhomMucTieu_(g, n, wk) {
   var mt = parseJson_(g && g.mucTieu, null);
   var ok = function (x) { return x && typeof x === 'object' && NHOM_HE_SO[x.loai] && num_(x.muc) > 0; };
-  var ra = function (x) { return { tuan: wk, loai: x.loai, muc: Math.round(num_(x.muc)), n: Math.round(num_(x.n)) || n, chon: !x.macDinh, dat: chuoiNgay_(x.dat) }; };
+  var ra = function (x) { return { tuan: wk, loai: x.loai, muc: Math.round(num_(x.muc)), n: Math.round(num_(x.n)) || n, chon: !x.macDinh, dat: chuoiNgay_(x.dat), dong: !!x.dong }; };
   if (ok(mt) && str_(mt.tuan) === wk) return ra(mt);
   if (mt && ok(mt.truoc) && str_(mt.truoc.tuan) === wk) return ra(mt.truoc);
-  return { tuan: wk, loai: 'NGAY', muc: NHOM_HE_SO.NGAY * n, n: n, chon: false, dat: '' };
+  return { tuan: wk, loai: 'NGAY', muc: NHOM_HE_SO.NGAY * n, n: n, chon: false, dat: '', dong: false };
 }
 /** Bản ghi mục tiêu tuần (bỏ `truoc`). */
 function nhomMtGon_(x) {
   var o = { tuan: str_(x.tuan), loai: x.loai, muc: x.muc, n: x.n };
   if (x.macDinh || x.chon === false) o.macDinh = 1;
   if (str_(x.dat)) o.dat = str_(x.dat);
+  if (x.dong) o.dong = 1;
   return o;
 }
 /** Trong khóa: ghi mục tiêu tuần w (tuần này / tuần trước) vào ô mucTieu, giữ bản ghi tuần kia. */
@@ -6413,6 +6421,7 @@ function nhomDat_(g, mems, w, now, ghi, tnOf) {
   var mt = nhomMucTieu_(g, mems.length, w);
   var tong = nhomTienDo_(mems, w, mt.loai, now, tnOf);
   if (mt.dat) return { mt: mt, tong: tong, dat: true };
+  if (mt.dong) return { mt: mt, tong: tong, dat: false }; // tuần đã qua, đã đổi thành viên: không tính lùi theo bạn mới
   if (mems.length < 2 || tong < mt.muc) return { mt: mt, tong: tong, dat: false };
   if (ghi) {
     var rec = nhomMtGon_(mt);
@@ -6722,8 +6731,9 @@ function apiNhomMucTieu_(req) {
     if (!gid) throw new Error('Em chưa ở nhóm nào.');
     var g = ctx.byId[gid], mems = ctx.mem[gid] || [];
     if (mems.length < 2) throw new Error('Nhóm cần ít nhất 2 bạn mới có mục tiêu tuần.');
-    var cur = nhomMucTieu_(g, mems.length, wk);
-    if ((cur.dat || nhomTienDo_(mems, wk, cur.loai, now) > 0) && cur.loai !== loai) throw new Error('Nhóm đã bắt đầu làm mục tiêu tuần này. Thứ Hai tuần sau chọn lại nhé.');
+    var cur = nhomMucTieu_(g, mems.length, wk), batDau = cur.dat || nhomTienDo_(mems, wk, cur.loai, now) > 0;
+    if (cur.loai === loai && (cur.chon || batDau)) return nhomView_(st, ctx, now); // chọn lại đúng loại đang có: không đổi mức (kiểm thử G-KT1)
+    if (batDau) throw new Error('Nhóm đã bắt đầu làm mục tiêu tuần này. Thứ Hai tuần sau chọn lại nhé.');
     nhomDatMucTieu_(g, loai, cur.chon ? cur.n : mems.length, wk);
     return nhomView_(st, nhomCtx_(true), now);
   });
@@ -6778,6 +6788,7 @@ function nhomTomGv_(g, ctx, now) {
   return {
     id: gid, ten: str_(g.ten), lop: str_(g.lop), ma: str_(g.ma), taoBoi: str_(g.taoBoi) === 'GV' ? 'GV' : 'HS',
     ban: mems.map(function (m) { var h = ctx.hs[str_(m.studentId)]; return { id: str_(m.studentId), hoTen: h ? h.hoTen : '', lop: h ? str_(h.lop) : '' }; }),
+    khoa: Math.max(0, (ctx.soCho[gid] || 0) - mems.length), // em bị khóa tài khoản vẫn giữ chỗ (kiểm thử G-KT3)
     lua: mems.length >= 2 ? { so: lua.so, homNay: lua.homNay, can: lua.can, n: lua.n, tat: lua.tat } : null,
     mucTieu: mems.length >= 2 ? { loai: mt.loai, muc: mt.muc, tienDo: nhomTienDo_(mems, wk, mt.loai, now) } : null
   };
