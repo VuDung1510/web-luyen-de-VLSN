@@ -147,7 +147,8 @@ function finish(browser) {
   check('TC-13.21 bạn B vào bằng mã (chữ thường vẫn được) → thấy 2 bạn', (await pB.$$('#nhMem li')).length === 2);
   await tabNhom(page);
   check('TC-13.21 em A tải lại thấy B', (await page.$$('#nhMem li')).length === 2 && /\(em\)/.test(await page.textContent('#nhMem')));
-  // thêm C, D cho đủ 4 bạn
+  // thêm C, D cho đủ 4 bạn (nhóm chưa bắt đầu tuần → mức mặc định theo 4 bạn)
+  for (const X of ['HS0001', B.id, C.id, D.id]) await hook(`tn?sid=${X}&ngay=0&bai=0&sua=0`);
   for (const X of [C, D]) {
     const p = await newPage(browser);
     await login(p, X.id, X.pin);
@@ -166,7 +167,7 @@ function finish(browser) {
   check('TC-13.22 3 ô: lửa nhóm · 1/4 đã học, cần 2 · mục tiêu tuần 0/12', tiles.length === 3 && /ngày lửa nhóm/.test(tiles[0]) && /1\/4 đã học · cần 2/.test(tiles[1]) && /0\/12 mục tiêu tuần/.test(tiles[2]), tiles.join(' | '));
   check('TC-13.22 4 bạn, B "✓ Đã học"', (await page.$$('#nhMem li')).length === 4 && (await page.$$('#nhMem .gm-nh-ok.co')).length === 1);
   check('TC-13.22 mục tiêu tuần mặc định 12 ngày học', /Mục tiêu tuần: 12 ngày học/.test(await page.textContent('#nhGoal')));
-  check('TC-13.22 gần đây có "đã học hôm nay"', /đã học hôm nay/.test(await page.textContent('#nhFeed')));
+  check('TC-13.22 Gần đây không có dòng "đã học hôm nay" (thầy chốt 11/12: ô bạn đã cho biết)', !(await page.$('#nhFeed')) || !/đã học hôm nay/.test(await page.textContent('#nhFeed')));
   const memTxt = await page.$$eval('#nhMem li', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' ')));
   check('TC-13.22 dòng bạn chỉ có tên, cấp, đã học/chưa, cổ vũ — không điểm, XP, chuỗi', memTxt.every((t) => !/XP|điểm|🔥|\d+[,.]\d/.test(t.replace(/Cấp \d+/, ''))), memTxt.join(' | '));
   await shot(page, '04-nhom-cua-em.png', true);
@@ -175,6 +176,7 @@ function finish(browser) {
   await page.click('[data-nhmt="BAI"]');
   await page.waitForFunction(() => /Mục tiêu tuần: 16 bài/.test((document.querySelector('#nhGoal') || {}).textContent || ''));
   check('TC-13.22 chọn mục tiêu "Bài" → 16 bài (4 × 4)', true);
+  check('soát G-11: chọn loại xong focus vẫn ở nút "Bài"', await page.evaluate(() => document.activeElement && document.activeElement.dataset.nhmt === 'BAI'));
 
   // ---------- TC-13.23: cổ vũ ----------
   await page.click(`[data-nhcv="${C.id}"]`);
@@ -185,10 +187,21 @@ function finish(browser) {
   await shot(page, '05-bang-co-vu.png');
   await page.keyboard.press('Escape');
   check('TC-13.23 Esc đóng bảng', !(await page.$('#nhCvDlg')));
+  // soát G-4: đóng bảng bằng nút Quay lại (đổi địa chỉ) → phím Tab vẫn chạy
+  await page.click(`[data-nhcv="${C.id}"]`);
+  await page.waitForSelector('#nhCvDlg');
+  await page.evaluate(() => { location.hash = '#/thanh-tich'; });
+  await page.waitForSelector('#nhCvDlg', { state: 'detached' });
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+  check('soát G-4: đóng bảng cổ vũ bằng Quay lại, Tab vẫn chuyển ô', await page.evaluate(() => document.activeElement && document.activeElement !== document.body));
+  await tabNhom(page);
   await page.click(`[data-nhcv="${C.id}"]`);
   await page.click('#nhCvDlg [data-cvloai="COLEN"]');
   await page.waitForSelector(`#nhMem .gm-nh-cv.done`);
   check('TC-13.23 gửi → "✓ Đã cổ vũ", còn 2 lượt', /còn 2 lượt/.test(await page.textContent('#nhBan')));
+  check('soát G-11: gửi xong focus ở nút Cổ vũ kế tiếp, không rơi về đầu trang', await page.evaluate(() => !!document.activeElement.closest('#nhBan')));
+  check('Gần đây có dòng cổ vũ', /cổ vũ/.test(await page.textContent('#nhFeed')));
   await page.click(`[data-nhcv="${B.id}"]`); await page.click('#nhCvDlg [data-cvloai="GIULUA"]'); await page.waitForSelector('#nhCvDlg', { state: 'detached' }); await page.waitForTimeout(300);
   await page.click(`[data-nhcv="${D.id}"]`); await page.click('#nhCvDlg [data-cvloai="LAMDE"]'); await page.waitForSelector('#nhCvDlg', { state: 'detached' }); await page.waitForTimeout(300);
   check('TC-13.23 hết lượt → không còn nút Cổ vũ, ghi "còn 0 lượt"', !(await page.$('[data-nhcv]')) && /còn 0 lượt/.test(await page.textContent('#nhBan')));

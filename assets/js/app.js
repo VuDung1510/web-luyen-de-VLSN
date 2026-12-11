@@ -2083,8 +2083,14 @@
       try { v = await api('nhomCuaEm'); } catch (e) { if (App.currentView() === my) $app.innerHTML = `<h1>Thành tích</h1>${nvTabsHtml(x, 'nhom')}${errorBox(e)}`; return; }
       if (App.currentView() !== my) return;
     }
-    const draw = (vv) => { v = vv; App.cacheDel('home'); homeInflight = null; renderNhTab(x, my, vv); };
-    const run = (btn, fn) => withBusy(btn, async () => { try { draw(await fn()); } catch (e) { toast(e.message, 'err'); } });
+    // soát G-11: vẽ lại xong thì đưa focus về nút vừa bấm (nếu còn) hoặc thẻ đầu, không để rơi về đầu trang
+    const draw = (vv, sel) => {
+      v = vv; App.cacheDel('home'); homeInflight = null; renderNhTab(x, my, vv);
+      const f = (sel || '').split('|').map((q) => q && $app.querySelector(q)).find(Boolean) || $app.querySelector('#nhCard, #nhIntro');
+      if (f) { if (!f.matches('button, input, a')) f.tabIndex = -1; f.focus({ preventScroll: !sel }); }
+    };
+    const selOf = (b) => b.id ? '#' + b.id : b.dataset.nhmt ? `[data-nhmt="${b.dataset.nhmt}"]` : '';
+    const run = (btn, fn) => withBusy(btn, async () => { try { draw(await fn(), selOf(btn)); } catch (e) { toast(e.message, 'err'); } });
     const head = `<h1>Thành tích</h1>${nvTabsHtml(x, 'nhom')}`;
     if (!v.coNhom) {
       $app.innerHTML = head + `<div class="card" id="nhIntro"><h2 style="margin-top:0">👥 Học cùng bạn</h2>
@@ -2138,7 +2144,7 @@
         <div class="gm-nh-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${xpInt(mt.muc)}" aria-valuenow="${xpInt(Math.min(mt.tienDo, mt.muc))}" aria-label="Tiến độ mục tiêu tuần: cả nhóm ${xpInt(mt.muc)} ${esc(NH_LOAI[mt.loai])}"><i style="width:${pct}%"></i></div>
         <div class="gm-nh-tdo"><b>${xpInt(mt.tienDo)} / ${xpInt(mt.muc)}</b><span>${mt.dat ? '✓ Đã đạt' : `Đạt: +${xpInt(v.thuong)} XP mỗi bạn có góp`}</span></div>
         <div class="gm-nh-gop">${v.ban.map((m) => `<span>${esc(m.ten)} <b>${xpInt(m.gop)}</b></span>`).join('')}</div>
-        ${mt.doiDuoc ? `<div class="gm-nh-chon"><span class="small muted">Chọn loại:</span><div class="seg" role="group" aria-label="Loại mục tiêu tuần">${Object.keys(NH_LOAI).map((k) => `<button type="button" data-nhmt="${k}" class="${k === mt.loai ? 'active' : ''}" aria-pressed="${k === mt.loai}" title="Cả nhóm ${xpInt((v.heSo || {})[k] * n)} ${esc(NH_LOAI[k])}">${esc(NH_LOAI_NGAN[k][0].toUpperCase() + NH_LOAI_NGAN[k].slice(1))}</button>`).join('')}</div></div>` : ''}</div>` : '';
+        ${mt.doiDuoc ? `<div class="gm-nh-chon"><span class="small muted">Chọn loại:</span><div class="seg" role="group" aria-label="Loại mục tiêu tuần">${Object.keys(NH_LOAI).map((k) => `<button type="button" data-nhmt="${k}" class="${k === mt.loai ? 'active' : ''}" aria-pressed="${k === mt.loai}" title="Cả nhóm ${xpInt((v.heSo || {})[k] * (mt.n || n))} ${esc(NH_LOAI[k])}">${esc(NH_LOAI_NGAN[k][0].toUpperCase() + NH_LOAI_NGAN[k].slice(1))}</button>`).join('')}</div></div>` : ''}</div>` : '';
     const feed = (v.ganDay || []).length ? `<div class="card" id="nhFeed"><div class="gm-nh-h"><b>Gần đây</b></div><ul class="gm-nh-feed">${v.ganDay.slice(0, 5).map((f) => `<li>${esc(f.t)}<span>${esc(nhNgay(f.ngay, f.gio))}</span></li>`).join('')}</ul></div>` : '';
     $app.innerHTML = head + `<div class="card" id="nhCard"><div class="gm-nh-h"><h2 style="margin:0">👥 ${esc(v.ten)}</h2><span>${esc(v.lop)} · ${xpInt(n)} bạn</span></div>${tiles}</div>
       <div class="card" id="nhBan"><div class="gm-nh-h"><b>Bạn trong nhóm</b>${n >= 2 ? `<span>còn ${xpInt(v.coVuCon)} lượt cổ vũ</span>` : ''}</div><ul class="gm-nh-mem" id="nhMem">${mem}</ul></div>
@@ -2177,6 +2183,7 @@
       <button class="btn" style="width:100%;margin-top:10px" id="nhCvHuy">Để sau</button></div>`;
     const close = () => { d.remove(); document.removeEventListener('keydown', onKey, true); if (back && back.isConnected && back.focus) back.focus(); };
     const onKey = (e) => {
+      if (!d.isConnected) { document.removeEventListener('keydown', onKey, true); return; } // soát G-4: đóng bằng nút Quay lại
       if (e.key === 'Escape') { e.preventDefault(); return close(); }
       if (e.key !== 'Tab') return;
       const f = Array.from(d.querySelectorAll('button:not([disabled])'));
@@ -2189,7 +2196,7 @@
       const b = e.target.closest('[data-cvloai]');
       if (!b) return;
       withBusy(b, async () => {
-        try { const r = await api('nhomCoVu', { den, loai: b.dataset.cvloai }); close(); toast(`Đã gửi "${NH_COVU[b.dataset.cvloai]}" cho ${ten}.`, 'ok'); draw(r); }
+        try { const r = await api('nhomCoVu', { den, loai: b.dataset.cvloai }); close(); toast(`Đã gửi "${NH_COVU[b.dataset.cvloai]}" cho ${ten}.`, 'ok'); draw(r, '#nhBan [data-nhcv]|#nhBan'); }
         catch (err) { toast(err.message, 'err'); }
       });
     };

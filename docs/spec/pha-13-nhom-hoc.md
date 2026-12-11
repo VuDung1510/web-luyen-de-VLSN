@@ -58,7 +58,8 @@ Khớp 5/7 (M1, M3, M4, M6, M7). Không khớp trực tiếp M2, M5 (M5: giữ n
 | `NGAY` Ngày học (mặc định) | Ngày học của từng bạn trong tuần (ô `h`) | 3 × n |
 | `BAI` Bài làm nghiêm túc | Bài thi / bài luyện nộp có `hoc = true` (Pha 12), mỗi bài một lần | 4 × n |
 | `SUA` Câu sửa trong Sổ tay | Câu được +XP khắc phục (Pha 10, câu lên màu thật) | 6 × n |
-- **Chọn:** từ thứ Hai, bạn nào mở thẻ Nhóm trước thì chọn; đổi được khi tiến độ còn 0. Không ai chọn thì dùng `NGAY`. n chốt lúc chọn; bạn vào giữa tuần thì mức không tăng.
+- **Chọn:** từ thứ Hai, bạn nào mở thẻ Nhóm trước thì chọn; đổi được khi tiến độ còn 0. Không ai chọn thì dùng `NGAY`. n chốt lúc chọn; bạn vào giữa tuần (nhóm đã có tiến độ) thì mức không tăng. Nhóm đã đạt thì ghi ngày đạt vào `mucTieu`, nên bạn rời hoặc bạn vào sau đó không làm mất "đạt" (soát G-2).
+- **Đổi thành viên:** ghi `doiNgay` (cột "Ngày đổi thành viên" của `Nhom`); lửa nhóm chốt theo nhóm cũ tới lúc đổi, từ ngày đổi tính theo nhóm mới (soát G-1). Em bị khóa tài khoản vẫn giữ chỗ trong 4 chỗ.
 - **Đếm:** mỗi em có bộ đếm tuần `tuanNhom` `{tuan, ngay, bai, sua, d, dBai, dSua}` (d… = hôm nay, cho mục "Gần đây"), cập nhật **trong cùng khóa và cùng lần ghi** của `xpAward_` (như nhiệm vụ Pha 11). Đếm cả khi em chưa có nhóm (vào nhóm giữa tuần thì mang số của tuần theo). Tiến độ nhóm = tổng bộ đếm tuần của các bạn hiện tại.
 - **Thưởng:** nhóm đạt mức thì **mỗi bạn có đóng góp ≥ 1** được **`NHOM_XP_TUAN` = 30 XP** (sự kiện `NHOM_TUAN`, ngoài trần ngày như XP nhiệm vụ). Nhận **lười**: lần đầu em mở web (`xpSummary_`) hoặc nộp bài sau khi nhóm đạt, trong khóa, khóa chống trùng `nhom_<tuần>`; nhận được tới hết tuần sau. Bạn không góp gì thì không được (chống "ăn theo").
 
@@ -68,7 +69,7 @@ Khớp 5/7 (M1, M3, M4, M6, M7). Không khớp trực tiếp M2, M5 (M5: giữ n
 - Bạn nhận thấy ở **ô thông báo trang chủ** (một ô; thứ tự ưu tiên: lời nhắc của thầy → cổ vũ → nhóm đạt mục tiêu tuần → lửa đã tắt). Nhiều lượt chưa xem gộp: "Lan và Hùng cổ vũ em". Bấm × là đã xem.
 
 ### 5. Mục "Gần đây" của nhóm
-Tối đa 8 dòng, 7 ngày gần nhất, dựng khi đọc: bạn đã học hôm nay; bạn sửa k câu trong Sổ tay hôm nay (`dSua`); cổ vũ trong nhóm; mốc nhóm (lửa nhóm 3/7/14/30 ngày, đạt mục tiêu tuần). **Không** có điểm, XP, tên đề, câu sai.
+Tối đa 5 dòng (thầy duyệt bản gọn 10/12/2026), 7 ngày gần nhất, dựng khi đọc: bạn sửa k câu trong Sổ tay hôm nay (`dSua`); cổ vũ trong nhóm; mốc nhóm (lửa nhóm 3/7/14/30 ngày, đạt mục tiêu tuần). **Không** có điểm, XP, tên đề, câu sai. Không có dòng "bạn đã học hôm nay" (thầy chốt 11/12/2026: ô của từng bạn đã cho biết).
 
 ### 6. Dữ liệu
 - Trang mới **`Nhom`**: `id` · `ten` · `lop` · `ma` (mã mời) · `taoLuc` · `taoBoi` (mã HS hoặc `GV`) · `chuoi` · `chuoiMax` · `ngayDat` · `mucTieu` (JSON `{tuan, loai, muc, n}`) · `capNhat`.

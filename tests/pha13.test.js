@@ -109,7 +109,7 @@ t('Cấu hình: features có "nhom", 1.14.x, 3 cột cuối ThanhTich, trang Nho
   assert.ok(p.features.includes('nhom'));
   assert.match(p.version, /^1\.14\./);
   assert.deepStrictEqual(w.g._sheets.ThanhTich._data()[0].slice(-3), ['Mã nhóm', 'Tuần đổi nhóm gần nhất', 'Đếm tuần nhóm (JSON)']);
-  assert.deepStrictEqual(w.g._sheets.Nhom._data()[0], ['Mã nhóm', 'Tên nhóm', 'Lớp', 'Mã mời', 'Tạo lúc', 'Tạo bởi', 'Lửa nhóm', 'Kỷ lục lửa nhóm', 'Ngày đạt cuối', 'Mục tiêu tuần (JSON)', 'Cập nhật']);
+  assert.deepStrictEqual(w.g._sheets.Nhom._data()[0], ['Mã nhóm', 'Tên nhóm', 'Lớp', 'Mã mời', 'Tạo lúc', 'Tạo bởi', 'Lửa nhóm', 'Kỷ lục lửa nhóm', 'Ngày đạt cuối', 'Mục tiêu tuần (JSON)', 'Cập nhật', 'Ngày đổi thành viên']);
   assert.deepStrictEqual(w.g._sheets.CoVu._data()[0], ['Mã', 'Lúc', 'Từ (mã HS)', 'Đến (mã HS)', 'Mã nhóm', 'Câu', 'Lúc em xem']);
   const cd = Object.fromEntries(w.table('CaiDat').map((r) => [r['Khóa'], r['Giá trị']]));
   assert.strictEqual(cd.CHO_NHOM, 'CO'); assert.strictEqual(cd.NHOM_TU_LAP, 'CO'); assert.strictEqual(cd.NHOM_XP_TUAN, '30');
@@ -495,6 +495,112 @@ t('TC-13.12 xpAward_ ghi ThanhTich một lần; lỗi phần nhóm không chặn
   assert.ok(r2.xp.cong.length > 0, 'vẫn cộng XP');
   assert.strictEqual(r2.xp.chuoi.so, 2, 'vẫn tính chuỗi');
   assert.ok(!r2.xp.nhom);
+});
+
+/** Ghi thẳng bộ đếm tuần nhóm của một em. */
+function setTn(w, sid, o) {
+  const now = w.now(), row = w.g.xpRowOf_(sid, true), s = w.g.xpState_(row, now);
+  Object.assign(s.tn, o);
+  w.g.xpSave_(sid, row, s, now); clearCache(w.g);
+}
+
+t('TC-13.13 (soát G-1) ngày học một mình trước khi có bạn không tính; lửa đã tắt không sống lại khi thầy thêm bạn', () => {
+  const w = world();
+  ok(w.call('nhomTao', { ten: 'Photon' }));
+  const ma = ok(w.call('nhomCuaEm')).ma;
+  hoc(w, 'HS0001'); w.next(); hoc(w, 'HS0001'); w.next(); hoc(w, 'HS0001');
+  const b = w.hs('Bạn Vào Sau');
+  ok(w.call('nhomVao', { ma }, b.tok));
+  let v = ok(w.call('nhomCuaEm'));
+  assert.strictEqual(v.lua.so, 1, 'chỉ hôm nay (đổi thành viên) — không phải 3');
+  // lửa tắt: 3 ngày không ai học; một em ngoài nhóm học những ngày đó; thầy thêm em vào → vẫn tắt
+  const c = w.hs('Bạn Ngoài Nhóm');
+  w.next(); hoc(w, c.id); w.next(); hoc(w, c.id); w.next(); hoc(w, c.id); w.next();
+  w.relog(b);
+  assert.strictEqual(ok(w.call('nhomCuaEm')).lua.so, 0);
+  w.tTok = ok(w.g.call('loginAdminPassword', { password: pwOf(w.g) })).token;
+  ok(w.g.call('adminNhomLuu', { token: w.tTok, id: v.id, ten: 'Photon', ids: ['HS0001', b.id, c.id] }));
+  w.sTok = ok(w.g.call('loginPin', { studentId: 'HS0001', pin: '0101' })).token;
+  v = ok(w.call('nhomCuaEm'));
+  assert.strictEqual(v.lua.so, 0, 'không sống lại nhờ ngày cũ của bạn mới');
+  assert.strictEqual(w.table('Nhom')[0]['Ngày đổi thành viên'], w.today());
+});
+
+t('TC-13.14 (soát G-2, G-9) nhóm đã đạt mục tiêu tuần thì giữ: bạn mới vào / bạn rời không làm mất thưởng', () => {
+  const w = world();
+  w.toDow(2);
+  const { ma, ban } = nhom(w, 2);
+  const [b, c] = ban;
+  setTn(w, 'HS0001', { ngay: 4 }); setTn(w, b.id, { ngay: 5 });   // 9/9
+  const x = ok(w.call('xpMe'));
+  assert.ok(x.nhomThuong && x.nhomThuong.length === 1, 'em A nhận thưởng');
+  const mt = JSON.parse(w.table('Nhom')[0]['Mục tiêu tuần (JSON)']);
+  assert.strictEqual(mt.dat, w.today()); assert.strictEqual(mt.muc, 9);
+  w.next();
+  const d = w.hs('Bạn Thứ Tư');
+  ok(w.call('nhomVao', { ma }, d.tok));                              // mặc định giờ sẽ là 12
+  let v = ok(w.call('nhomCuaEm', {}, w.relog(b).tok));
+  assert.deepStrictEqual([v.mucTieu.dat, v.mucTieu.muc, v.mucTieu.n], [true, 9, 3]);
+  const gd = v.ganDay.find((r) => /đạt mục tiêu tuần/.test(r.t));
+  assert.ok(gd && gd.ngay === add(w.g, w.today(), -1), 'ngày đạt là ngày thật, không phải hôm nay');
+  assert.ok(ok(w.call('xpMe', {}, b.tok)).nhomThuong, 'B vẫn nhận +30');
+  assert.ok(!ok(w.call('xpMe', {}, w.relog(c).tok)).nhomThuong, 'C không góp: không có');
+  assert.ok(!v.ganDay.some((r) => /đã học hôm nay/.test(r.t)), 'Gần đây không còn dòng "đã học hôm nay"');
+});
+
+t('TC-13.14b (soát G-2) bạn góp rời nhóm trước khi ai nhận: "đạt" được chốt, bạn còn lại vẫn nhận', () => {
+  const w = world();
+  w.toDow(2);
+  const { ban } = nhom(w, 2);
+  const [b, c] = ban;
+  setTn(w, 'HS0001', { ngay: 2 }); setTn(w, b.id, { ngay: 7 });   // 9/9, chưa ai mở trang chủ
+  ok(w.call('nhomRoi', {}, b.tok));
+  assert.ok(JSON.parse(w.table('Nhom')[0]['Mục tiêu tuần (JSON)']).dat, 'chốt "đạt" khi đổi thành viên');
+  setTn(w, c.id, { ngay: 0 });
+  assert.ok(ok(w.call('xpMe')).nhomThuong, 'A vẫn nhận dù tổng còn lại 2/6');
+});
+
+t('TC-13.15 (soát G-7, G-8, G-10) lửa lưu ngay khi làm bài; em bị khóa vẫn giữ chỗ; cổ vũ cũ được dọn', () => {
+  const w = world();
+  const { ma, ban } = nhom(w, 3);
+  // G-7: B học hôm nay, A làm bài → ngày đạt lưu vào Nhom, không cần ai mở thẻ Nhóm
+  hoc(w, ban[0].id);
+  const eid = w.makeExam();
+  w.exam(eid);
+  assert.strictEqual(w.table('Nhom')[0]['Ngày đạt cuối'], w.today());
+  // G-8: khóa một em: nhóm vẫn đủ 4 chỗ
+  w.tTok = ok(w.g.call('loginAdminPassword', { password: pwOf(w.g) })).token;
+  const k = w.st(ban[2].id);
+  ok(w.g.call('adminSaveStudent', { token: w.tTok, student: { id: k.id, hoTen: k.hoTen, lop: k.lop, ngaySinh: '02/02/2008', trangThai: 'KHOA' } }));
+  clearCache(w.g);
+  const e = w.hs('Bạn Muốn Vào');
+  assert.match(err(w.call('nhomVao', { ma }, e.tok)), /đủ 4/);
+  const gid = w.table('Nhom')[0]['Mã nhóm'];
+  assert.match(err(w.g.call('adminNhomLuu', { token: w.tTok, id: gid, ten: 'Photon', ids: ['HS0001', ban[0].id, ban[1].id, e.id] })), /bị khóa/);
+  // G-10: 25 cổ vũ cũ hơn 30 ngày ở đầu trang → xóa khi có lượt cổ vũ mới
+  const sh = w.g._sheets.CoVu, cu = w.g.fmtDateTime_(new Date(w.now() - 40 * DAY));
+  for (let i = 0; i < 25; i++) sh._data().push(['Cx' + i, cu, ban[0].id, 'HS0001', gid, 'COLEN', '']);
+  clearCache(w.g); w.g.afterWrite_('CoVu');
+  w.sTok = ok(w.g.call('loginPin', { studentId: 'HS0001', pin: '0101' })).token;
+  ok(w.call('nhomCoVu', { den: ban[0].id, loai: 'COLEN' }));
+  const con = w.table('CoVu');
+  assert.strictEqual(con.length, 1); assert.notStrictEqual(con[0]['Mã'].slice(0, 2), 'Cx');
+});
+
+t('TC-13.14c bạn vào giữa tuần khi nhóm đã bắt đầu: mức mặc định không tăng; nhóm chưa bắt đầu thì mức theo số bạn', () => {
+  const w = world();
+  w.toDow(2);
+  const { ma } = nhom(w, 1);
+  const c = w.hs('Bạn Thứ Ba');
+  ok(w.call('nhomVao', { ma }, c.tok));                                // tiến độ 0: mức theo 3 bạn
+  assert.strictEqual(ok(w.call('nhomCuaEm')).mucTieu.muc, 9);
+  setTn(w, 'HS0001', { ngay: 2 });
+  const d = w.hs('Bạn Thứ Tư');
+  ok(w.call('nhomVao', { ma }, d.tok));                                // đã bắt đầu: giữ 9, không lên 12
+  const v = ok(w.call('nhomCuaEm'));
+  assert.deepStrictEqual([v.n, v.mucTieu.muc, v.mucTieu.n, v.mucTieu.chon], [4, 9, 3, false]);
+  w.toDow(1);
+  assert.strictEqual(ok(w.call('nhomCuaEm', {}, w.relog(d).tok)).mucTieu.muc, 12, 'tuần mới theo 4 bạn');
 });
 
 console.log(passed + ' ca đạt');

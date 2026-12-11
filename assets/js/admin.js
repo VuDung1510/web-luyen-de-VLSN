@@ -1647,7 +1647,7 @@
               await api('adminNhomLuu', { id: gid, ten: dich.ten, lop: dich.lop, ids: dich.ban.map((b) => b.id).concat(move[gid]) });
             }
             if (ids.length) await api('adminNhomLuu', { id: g ? g.id : '', ten, lop: g ? g.lop : lop, ids });
-            else await api('adminNhomXoa', { id: g.id });
+            else await api('adminNhomXoa', { id: g.id }).catch((e) => { if (!/Không tìm thấy nhóm/.test(e.message)) throw e; }); // soát G-5: chuyển hết em đi thì máy chủ đã tự xóa nhóm
             close('ok'); toast('Đã lưu nhóm.', 'ok'); reload();
           } catch (err) { toast(err.message, 'err'); }
         });
