@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.14.1';
+var APP_VERSION = '1.14.2';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -6476,6 +6476,9 @@ function nhomDem_(sid, s, passed, opts, chRes, now, dup) {
     loai: mt.loai, muc: mt.muc, tienDo: nhomTienDo_(mems, wk, mt.loai, now, function (m) { return str_(m.studentId) === sid ? s.tn : nhomTn_(m, now); }),
     hocMoi: !!(chRes && chRes.moi), thuong: thuong.map(function (x) { return { xp: x.xp, loai: x.loai, muc: x.muc, tuanTruoc: x.tuan !== wk }; })
   };
+  // khách hàng Pha 13: nhóm đạt lúc em đang làm bài, em đã nhận +30 trước đó (ví dụ khi trang chủ tải) → trang kết quả nói rõ
+  view.dat = !!mt.dat || view.tienDo >= mt.muc;
+  view.daNhan = view.dat && !thuong.some(function (x) { return x.tuan === wk; }) && s.tn.nhan.indexOf(wk) >= 0 ? nhomXp_() : 0;
   view.tang = (view.loai === 'NGAY' && chRes && chRes.moi) || (view.loai === 'BAI' && opts.hoc && !dup) || (view.loai === 'SUA' && sua > 0);
   if (!view.hocMoi && !view.tang && !thuong.length) view = null; // bài không đổi gì của nhóm: không hiện dòng nhóm
   return { doi: doi, thuong: thuong, view: view };

@@ -2058,7 +2058,7 @@
     const g = x && x.nhom;
     if (!g || !nhOn()) return '';
     const th = (g.thuong || [])[0];
-    const td = `Mục tiêu tuần: ${xpInt(g.tienDo)}/${xpInt(g.muc)} ${esc(NH_LOAI_NGAN[g.loai] || '')}.`;
+    const td = `Mục tiêu tuần: ${xpInt(g.tienDo)}/${xpInt(g.muc)} ${esc(NH_LOAI_NGAN[g.loai] || '')}.` + (g.dat ? ` ✓ Nhóm đã đạt${g.daNhan ? ` — em đã nhận +${xpInt(g.daNhan)} XP (đã tính vào tổng XP).` : '.'}` : '');
     if (th) {
       return `<div class="gm-st-line gm-nh-res" id="nhRes"><span class="f" aria-hidden="true">🎯</span><div><b>Nhóm ${esc(g.ten)} đạt mục tiêu tuần${th.tuanTruoc ? ' trước' : ''}: ${xpInt(th.muc)} ${esc(NH_LOAI[th.loai] || '')}!</b>
         Em được <b>+${xpInt(th.xp)} XP</b> (ngoài giới hạn XP mỗi ngày).</div></div>`;

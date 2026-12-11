@@ -401,7 +401,7 @@ t('TC-13.9 riêng tư: nhomCuaEm/xpMe/kết quả không có điểm, XP, chuỗ
   v.ban.forEach((b) => assert.deepStrictEqual(Object.keys(b).sort(), ['cap', 'daCoVu', 'gop', 'homNay', 'id', 'nhanVat', 'ten', 'toi']));
   assert.strictEqual(v.ban.find((x) => x.id === ban[0].id).ten, '1');
   const r = w.exam(eid);
-  assert.deepStrictEqual(Object.keys(r.xp.nhom).sort(), ['can', 'datHomNay', 'hocMoi', 'homNay', 'loai', 'lua', 'muc', 'n', 'tang', 'ten', 'thuong', 'tienDo']);
+  assert.deepStrictEqual(Object.keys(r.xp.nhom).sort(), ['can', 'daNhan', 'dat', 'datHomNay', 'hocMoi', 'homNay', 'loai', 'lua', 'muc', 'n', 'tang', 'ten', 'thuong', 'tienDo']);
 });
 
 t('TC-13.10 giáo viên: tạo, sửa, chuyển, xóa; xếp 11 → 4-4-3, 5 → 3-2; học sinh gọi lệnh thầy → lỗi', () => {
@@ -601,6 +601,19 @@ t('TC-13.14c bạn vào giữa tuần khi nhóm đã bắt đầu: mức mặc �
   assert.deepStrictEqual([v.n, v.mucTieu.muc, v.mucTieu.n, v.mucTieu.chon], [4, 9, 3, false]);
   w.toDow(1);
   assert.strictEqual(ok(w.call('nhomCuaEm', {}, w.relog(d).tok)).mucTieu.muc, 12, 'tuần mới theo 4 bạn');
+});
+
+t('TC-13.16 (khách hàng) đã nhận +30 trước khi nộp bài: trang kết quả ghi "Nhóm đã đạt — em đã nhận +30"', () => {
+  const w = world();
+  w.toDow(2);
+  const { ban } = nhom(w, 1);
+  ok(w.call('nhomMucTieu', { loai: 'BAI' }));                         // mức 8
+  setTn(w, ban[0].id, { bai: 8 }); setTn(w, 'HS0001', { bai: 1 });
+  assert.ok(ok(w.call('xpMe')).nhomThuong, 'nhận ở trang chủ');
+  const r = w.exam(w.makeExam());
+  assert.ok(r.xp.nhom, 'có dòng nhóm');
+  assert.deepStrictEqual([r.xp.nhom.dat, r.xp.nhom.daNhan, r.xp.nhom.thuong.length], [true, 30, 0]);
+  assert.ok(!r.xp.cong.some((c) => c.ma === 'NHOM_TUAN'), 'không cộng lần 2');
 });
 
 console.log(passed + ' ca đạt');

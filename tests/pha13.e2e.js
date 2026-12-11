@@ -244,6 +244,11 @@ function finish(browser) {
   check('TC-13.24 bài làm nhóm đạt mục tiêu → dòng 🎯 +30 XP', /đạt mục tiêu tuần/.test(nrt2) && /\+30 XP/.test(nrt2), nrt2);
   check('TC-13.24 bảng XP có dòng "Nhóm đạt mục tiêu tuần"', /Nhóm đạt mục tiêu tuần/.test(await page.textContent('#gmXp .gm-rows')));
   await (await page.$('#gmXp')).screenshot({ path: path.join(SHOTS, '08-ket-qua-dat-muc-tieu.png') });
+  // khách hàng Pha 13: đã nhận +30 trước đó → bài sau ghi rõ "Nhóm đã đạt — em đã nhận +30 XP"
+  await doExam(page);
+  const nrt3 = await page.textContent('#nhRes').catch(() => '');
+  check('khách hàng: bài sau khi đã nhận → "✓ Nhóm đã đạt — em đã nhận +30 XP"', /Nhóm đã đạt — em đã nhận \+30 XP/.test(nrt3), nrt3);
+  await (await page.$('#gmXp')).screenshot({ path: path.join(SHOTS, '08b-ket-qua-da-nhan.png') });
   // D có góp → mở trang chủ thì nhận thưởng, ô 🎯
   const pD = await newPage(browser);
   await login(pD, D.id, D.pin);
