@@ -1,11 +1,22 @@
 # Việc giáo viên cần làm
 
-## Đợt A (game hóa Pha 10–13): dán Code.gs 1.11.0 trở lên MỘT LẦN, sau khi xong Pha 13 và đã gộp vào `main` — CHƯA ĐẾN LÚC
+## Đợt B (game hóa Pha 14–17): dán Code.gs bản cuối của đợt MỘT LẦN, sau khi xong Pha 17 và đã gộp vào `main` — CHƯA ĐẾN LÚC
+
+Pha 14 Huy hiệu đặt số **1.15.0**; các pha 15–17 sẽ tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Trước khi dán, web vẫn chạy như Pha 13: thẻ Huy hiệu, chấm đỏ và dòng 🏅 tự ẩn.
+
+- ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
+  - có thêm trang tính `HuyHieu` (87 huy hiệu cố định + 3 dòng mẫu cho huy hiệu Chương) — tổng cộng 18 trang tính của web;
+  - trang `ThanhTich` có thêm cột cuối "Huy hiệu (JSON)" — máy tự ghi, thầy không sửa tay;
+  - trang `CaiDat` có thêm `CHO_HUY_HIEU` (CO) và `HH_NGAY_TET` (06/02/2027, ngày mùng 1 Tết — sửa mỗi năm).
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
+- ☐ (Nếu muốn) mở trang tính `HuyHieu`, đọc tên và cách mở; sửa tên, biểu tượng, hoặc ghi KHONG ở cột "Bật" để tắt một huy hiệu. Muốn đổi điều kiện mở thì báo để sửa code.
+
+## Đợt A (game hóa Pha 10–13): dán Code.gs 1.14.3 MỘT LẦN — ĐÃ LÀM (thầy triển khai 15/12/2026; còn gộp PR vào `main` và bật Thành tích)
 
 Đây là đợt dán đầu tiên của phần game hóa (QUYET-DINH mục 8). Pha 10 đặt số **1.11.0** (sửa sau soát code: **1.11.1**; luật chống bấm bừa và ghi chú rác thầy duyệt 10/12: **1.11.2**; Pha 11 nhiệm vụ ngày: **1.12.0**, sửa sau soát code: **1.12.1**, sửa sau khách hàng dùng thử: **1.12.2**, thầy duyệt 10/12: **1.12.3**; Pha 12 chuỗi ngày + Cần nhắc: **1.13.0**, sửa sau soát + kiểm thử: **1.13.1**, đổi tên "chuỗi đã khép" thành "lửa đã tắt": **1.13.2**, thầy duyệt 10/12: **1.13.3**; Pha 13 nhóm học: **1.14.0**, sửa sau soát + kiểm thử: **1.14.1**, sửa sau khách hàng dùng thử: **1.14.2**, thầy chốt 11/12 sau báo cáo pha: **1.14.3**); các pha 11–13 có thể tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Nếu thầy chưa dán 1.10.0 (Pha 8 + 9, mục bên dưới) thì dán thẳng bản của đợt A là đủ, không cần dán 1.10.0 trước.
 
 - ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn, không mất dữ liệu). Sau khi chạy:
-  - có thêm 6 trang tính `ThanhTich` (XP, nhân vật của từng học sinh), `NhatKyXP` (nhật ký cộng XP), `LoiThoai` (câu thoại nhân vật), (Pha 12) `LoiNhac` (lời nhắc thầy gửi học sinh), và (Pha 13) `Nhom` (nhóm học), `CoVu` (cổ vũ giữa bạn cùng nhóm) — tổng cộng 17 trang tính của web;
+  - có thêm 6 trang tính `ThanhTich` (XP, nhân vật của từng học sinh), `NhatKyXP` (nhật ký cộng XP), `LoiThoai` (câu thoại nhân vật), (Pha 12) `LoiNhac` (lời nhắc thầy gửi học sinh), và (Pha 13) `Nhom` (nhóm học), `CoVu` (cổ vũ giữa bạn cùng nhóm) — tổng cộng 17 trang tính của web (đợt B thêm `HuyHieu`);
   - trang `SoTay` có thêm cột cuối "Đã thưởng XP";
   - trang `ThanhTich` có cột "Nhiệm vụ (JSON)" (Pha 11) và 7 cột cuối của chuỗi ngày (Pha 12: Chuỗi hiện tại, Kỷ lục chuỗi, Ngày học cuối, Lịch học, Thẻ giữ lửa còn, Tuần đã phát thẻ, Chuỗi vừa tắt lửa) và 3 cột nhóm (Pha 13: Mã nhóm, Tuần đổi nhóm gần nhất, Đếm tuần nhóm) — máy tự ghi, thầy không sửa tay;
   - trang `CaiDat` có thêm `CHO_THANH_TICH` (mặc định KHONG) và `XP_TOI_DA_NGAY` (mặc định 250), `CHO_NHIEM_VU` (Pha 11, mặc định CO: nhiệm vụ ngày hiện cùng lúc với Thành tích), và 4 dòng Pha 12: `CHUOI_NGAY_NGHI` (ngày nghỉ chung, mặc định trống), `NHAC_SAU_NGAY` (3), `NHAC_XP_TUAN` (50), `NHAC_MAT_CHUOI` (5), và 3 dòng Pha 13: `CHO_NHOM` (CO), `NHOM_TU_LAP` (CO: em tự lập nhóm bằng mã mời), `NHOM_XP_TUAN` (30).

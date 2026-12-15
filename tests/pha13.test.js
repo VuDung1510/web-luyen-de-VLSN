@@ -107,8 +107,8 @@ t('Cấu hình: features có "nhom", 1.14.x, 3 cột cuối ThanhTich, trang Nho
   const w = world();
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('nhom'));
-  assert.match(p.version, /^1\.14\./);
-  assert.deepStrictEqual(w.g._sheets.ThanhTich._data()[0].slice(-3), ['Mã nhóm', 'Tuần đổi nhóm gần nhất', 'Đếm tuần nhóm (JSON)']);
+  assert.match(p.version, /^1\.1[45]\./); // Pha 14: 1.15.x
+  assert.deepStrictEqual(w.g._sheets.ThanhTich._data()[0].slice(-4, -1), ['Mã nhóm', 'Tuần đổi nhóm gần nhất', 'Đếm tuần nhóm (JSON)']);
   assert.deepStrictEqual(w.g._sheets.Nhom._data()[0], ['Mã nhóm', 'Tên nhóm', 'Lớp', 'Mã mời', 'Tạo lúc', 'Tạo bởi', 'Lửa nhóm', 'Kỷ lục lửa nhóm', 'Ngày đạt cuối', 'Mục tiêu tuần (JSON)', 'Cập nhật', 'Ngày đổi thành viên']);
   assert.deepStrictEqual(w.g._sheets.CoVu._data()[0], ['Mã', 'Lúc', 'Từ (mã HS)', 'Đến (mã HS)', 'Mã nhóm', 'Câu', 'Lúc em xem']);
   const cd = Object.fromEntries(w.table('CaiDat').map((r) => [r['Khóa'], r['Giá trị']]));
@@ -399,7 +399,7 @@ t('TC-13.9 riêng tư: nhomCuaEm/xpMe/kết quả không có điểm, XP, chuỗ
   const pin = w.g.pinOf_(w.g.findStudent_(ban[0].id));
   assert.ok(!sv.includes(pin), 'không có PIN');
   assert.ok(!/"(xp|diem|chuoi|email|pin|ngaySinh|hoTen|soCauDung|xpTuan)"/.test(sv), 'không có khóa riêng tư: ' + sv.slice(0, 300));
-  v.ban.forEach((b) => assert.deepStrictEqual(Object.keys(b).sort(), ['cap', 'daCoVu', 'gop', 'homNay', 'id', 'nhanVat', 'ten', 'toi']));
+  v.ban.forEach((b) => assert.deepStrictEqual(Object.keys(b).sort(), ['cap', 'daCoVu', 'gop', 'homNay', 'id', 'nhanVat', 'ten', 'toi', 'trung'])); // Pha 14: trung = huy hiệu bạn tự chọn trưng
   assert.strictEqual(v.ban.find((x) => x.id === ban[0].id).ten, '1');
   const r = w.exam(eid);
   assert.deepStrictEqual(Object.keys(r.xp.nhom).sort(), ['can', 'daNhan', 'dat', 'datHomNay', 'hocMoi', 'homNay', 'loai', 'lua', 'muc', 'n', 'tang', 'ten', 'thuong', 'tienDo']);
