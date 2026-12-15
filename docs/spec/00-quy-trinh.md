@@ -17,6 +17,10 @@
 | **Người soát code** | Đọc diff so với `main`; đối chiếu "Thiết kế kỹ thuật"; tìm lỗi đúng/sai, bảo mật (lộ đáp án, PIN, mật khẩu), tương thích máy chủ cũ, làm vỡ dữ liệu Sheet | Diff + đặc tả | Mục "Soát code": phát hiện (Nặng/Vừa/Nhẹ, file:dòng), kết luận ĐẠT/CHƯA ĐẠT |
 | **Người kiểm thử** | Viết kiểm thử **theo đặc tả**, chạy, chụp ảnh; mỗi TC-N.x có ĐẠT/KHÔNG ĐẠT + bằng chứng | Đặc tả + giao diện chạy được (dev-server); **không đọc code tính năng trước khi viết xong kịch bản** | Test trong `tests/`, ảnh trong `docs/bao-cao/anh/pha-N/`, mục "Kiểm thử" |
 
+| **Khách hàng** (từ Pha 10) | Agent `khach-hang`: đóng vai học sinh lớp 12 dùng thử sản phẩm trên dev-server, chấm theo Mục tiêu dự án M1–M7, không đọc code | Đặc tả (phần tóm tắt), báo cáo pha, giao diện chạy được | `docs/bao-cao/pha-N-khach-hang.md` + ảnh `docs/bao-cao/anh/pha-N/khach-hang/` |
+
+**Mục tiêu dự án (09/12/2026):** mỗi đặc tả có mục "Khớp mục tiêu" liệt kê M1–M7 mà pha phục vụ (xem `QUYET-DINH.md`); khớp 0 mục tiêu thì báo giáo viên trước khi làm. Thứ tự một pha từ Pha 10: thiết kế (ảnh/trang mẫu) → đặc tả → giáo viên duyệt → làm → soát code → kiểm thử → **khách hàng đánh giá** → báo cáo kèm ảnh.
+
 ## 2. Quy tắc kiểm tra chéo
 1. Người soát và người kiểm thử **không phải** người làm. Đặc tả mơ hồ thì hỏi kiến trúc sư; kiến trúc sư trả lời bằng cách **sửa đặc tả** và ghi "Sửa đặc tả ngày …" ở cuối file.
 2. Kiểm thử viết kịch bản trước, chạy sau. Được đọc và sửa hạ tầng test (`tests/gas-shim.js`, `tests/dev-server.js`); sửa gì thì ghi trong báo cáo.

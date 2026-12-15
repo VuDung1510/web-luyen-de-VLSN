@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu Pha 12 — Chuỗi ngày + danh sách Cần nhắc</title>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+<style>
+/* Mẫu Pha 12. Đổi màn bằng #s1 … #s7 (thanh chọn màn ở cuối trang).
+   Thành phần mới có tiền tố .gm-st-* (sẽ chuyển vào assets/css/style.css khi làm).
+   Các lớp .gm-* của Pha 10 chép lại gọn để trang mẫu tự đứng được. Chỉ dùng biến màu có sẵn. */
+.gm-card{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 14px;text-decoration:none;color:inherit}
+.gm-ava{width:56px;height:56px;flex:none}
+.gm-ava img{width:100%;height:100%;display:block}
+.gm-main{flex:1;min-width:0}
+.gm-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-top b{font-size:.95rem}
+.gm-bar{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.gm-bar i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.gm-sub{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.gm-sub em{font-style:normal;color:var(--primary);font-weight:700}
+.gm-xp{border-left:6px solid var(--primary)}
+.gm-xp h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.gm-xp h3 span{font-size:1.5rem;color:var(--primary)}
+.gm-rows{margin:0;padding:0;list-style:none;font-size:.88rem}
+.gm-rows li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.gm-rows li b{color:var(--primary);white-space:nowrap}
+.gm-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.gm-tabs span{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.85rem;white-space:nowrap}
+.gm-tabs span.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.gm-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.gm-tbl td,.gm-tbl th{padding:7px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.gm-tbl td.n,.gm-tbl th.n{text-align:right;white-space:nowrap}
+.gm-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-tog{width:46px;height:26px;border-radius:999px;background:var(--primary);position:relative;flex:none}
+.gm-tog::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--surface)}
+.gm-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px;z-index:50}
+
+/* ===== Pha 12: chuỗi ngày ===== */
+/* Viên "🔥 N ngày" nằm ở góc phải ô nhân vật — không thêm dòng, không đẩy nút làm bài xuống */
+.gm-st-pill{display:inline-flex;align-items:center;gap:3px;font-size:.8rem;font-weight:800;white-space:nowrap;
+  padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--accent);border:1px solid var(--border)}
+.gm-st-pill.off{color:var(--muted)}             /* hôm nay chưa học: lửa nhạt */
+.gm-st-pill.warn{background:var(--bad-soft);color:var(--warn);border-color:var(--accent)} /* hôm nay là ngày cuối giữ chuỗi */
+.gm-st-hint{font-size:.78rem;color:var(--warn);margin:-8px 0 12px 2px}
+/* Dòng chuỗi trong ô XP ở trang kết quả */
+.gm-st-line{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem}
+.gm-st-line .f{font-size:1.6rem;line-height:1}
+.gm-st-line b{color:var(--accent)}
+/* Thông báo nhẹ trên trang chủ (mất chuỗi / lời nhắc của thầy) */
+.gm-st-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-left:6px solid var(--accent)}
+.gm-st-note .f{font-size:1.5rem;line-height:1.1}
+.gm-st-note p{margin:2px 0 0;font-size:.88rem}
+.gm-st-note .x{margin-left:auto;color:var(--muted);font-size:1.1rem;line-height:1}
+.gm-st-note.teach{border-left-color:var(--primary)}
+/* Thẻ Chuỗi ngày ở mục Thành tích */
+.gm-st-hero{display:flex;gap:14px;align-items:center}
+.gm-st-big{width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:var(--surface-2);border:3px solid var(--accent)}
+.gm-st-big b{display:block;font-size:2rem;line-height:1;color:var(--accent)}
+.gm-st-big span{font-size:.7rem;color:var(--muted)}
+.gm-st-facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.gm-st-facts span{font-size:.78rem;padding:3px 8px;border-radius:8px;background:var(--surface-2)}
+/* Lịch 4 tuần */
+.gm-st-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}
+.gm-st-cal .h{font-size:.7rem;color:var(--muted);text-align:center;font-weight:700}
+.gm-st-cal .d{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:.78rem;position:relative;
+  background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.gm-st-cal .d.hoc{background:var(--primary);border-color:var(--primary);color:var(--primary-ink);font-weight:700}
+.gm-st-cal .d.the{background:var(--info-soft);border-color:var(--info-soft);color:var(--text)}
+.gm-st-cal .d.nghi{background:repeating-linear-gradient(45deg,var(--surface-2),var(--surface-2) 4px,var(--surface) 4px,var(--surface) 8px)}
+.gm-st-cal .d.today{outline:3px solid var(--accent);outline-offset:1px}
+.gm-st-cal .d.sau{opacity:.35}
+.gm-st-cal .d i{position:absolute;right:2px;bottom:0;font-style:normal;font-size:.62rem}
+.gm-st-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:.72rem;color:var(--muted);margin-top:8px}
+.gm-st-leg span{display:inline-flex;align-items:center;gap:4px}
+.gm-st-leg i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--border)}
+.gm-st-rule{margin:6px 0 0;padding-left:18px;font-size:.85rem}
+.gm-st-rule li{margin:4px 0}
+/* Giáo viên: danh sách Cần nhắc */
+.gm-st-tags{display:flex;flex-wrap:wrap;gap:4px}
+.gm-st-tag{font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:7px;white-space:nowrap;background:var(--surface-2);color:var(--text)}
+.gm-st-tag.vang{background:var(--bad-soft);color:var(--warn)}
+.gm-st-tag.mat{background:var(--info-soft)}
+.gm-st-tag.xp{background:var(--surface-2);color:var(--muted)}
+.gm-st-done{font-size:.72rem;color:var(--muted)}
+.gm-st-bar label{display:inline-flex;align-items:center;gap:6px}
+.gm-st-bar input[type=checkbox],.gm-tbl input[type=checkbox],.gm-st-tpl input{width:auto;min-height:0;margin:0;flex:none}
+.gm-st-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.gm-st-bar select{padding:6px 8px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit}
+.gm-st-modal{background:var(--surface);border-radius:18px;padding:18px;max-width:420px;width:100%}
+.gm-st-modal textarea{width:100%;min-height:96px;border-radius:10px;border:1px solid var(--border);padding:8px;font:inherit;background:var(--surface);color:var(--text);box-sizing:border-box}
+.gm-st-tpl{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.gm-st-tpl label{display:flex;gap:8px;font-size:.85rem;align-items:flex-start}
+/* Thanh chọn màn của trang mẫu (không thuộc sản phẩm) */
+.gm-st-demo{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px;
+  background:var(--surface);border-top:1px solid var(--border);z-index:60;font-size:.78rem}
+.gm-st-demo a{padding:4px 9px;border-radius:999px;border:1px solid var(--border);text-decoration:none;color:var(--text)}
+.gm-st-demo a.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+body{padding-bottom:48px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+ <a class="brand" href="#"><img class="brand-logo" src="../../../assets/img/logo-vlsn.png" alt=""><span>Luyện đề Vật lý</span></a>
+ <nav class="nav" id="nav"></nav>
+ <div class="spacer"></div>
+ <div class="row" id="user"></div>
+</div></header>
+<main class="container" id="app"></main>
+<footer class="footer"><div class="footer-brand">HỆ THỐNG GIÁO DỤC VẬT LÝ SIÊU NHẨM</div><div class="footer-slogan">VẬT LÝ SIÊU NHẨM - ĐỊNH HƯỚNG TRUYỀN CẢM HỨNG</div></footer>
+<div class="gm-st-demo" id="demo"></div>
+<script>
+{
+const A='pha-10/';
+const st=k=>`<img src="${A}star${k}.png" alt="">`;
+const NAMES={s1:'1 Trang chủ',s2:'2 Kết quả',s3:'3 Mất chuỗi + lời nhắc',s4:'4 Thành tích: Chuỗi ngày',s5:'5 GV: Cần nhắc',s6:'6 GV: Gửi lời nhắc',s7:'7 GV: Cài đặt'};
+const nav=(on,t)=>{document.getElementById('nav').innerHTML=(t?['Tổng quan','Đề thi','Học sinh','Kết quả','Cài đặt']:['Trang chủ','Luyện tập','Sổ tay','Lịch sử','Thành tích']).map(x=>`<a class="${x===on?'active':''}">${x}</a>`).join('');document.getElementById('user').innerHTML=t?'<b>Giáo viên</b>':'<b>Minh</b><span class="muted small">· 12A1</span><a class="btn btn-sm">Đăng xuất</a>'};
+// Ô nhân vật Pha 10, góc phải đổi "Thành tích →" thành viên chuỗi. Cả ô vẫn bấm được → Thành tích.
+const gmCard=(pill,hn='Hôm nay +45 XP')=>`<a class="card gm-card"><div class="gm-ava">${st(4)}</div><div class="gm-main"><div class="gm-top"><b>Cấp 5 · Ngôi sao</b>${pill}</div><div class="gm-bar"><i style="width:73%"></i></div><div class="gm-sub"><span>1.980 / 2.190 XP</span><em>${hn}</em></div></div></a>`;
+const pillOn='<span class="gm-st-pill" title="Chuỗi ngày học">🔥 9 ngày</span>';
+const stats=`<div class="stats"><div class="stat"><b>12</b><span>Bài đã làm</span></div><div class="stat"><b>6,8</b><span>Điểm trung bình</span></div><div class="stat"><b>8,25</b><span>Điểm cao nhất</span></div><div class="stat"><b>1</b><span>Đề đang mở</span></div></div>`;
+const exam=`<h2>Đề đang mở</h2><div class="grid grid-3"><div class="card exam-card"><div class="row" style="justify-content:space-between"><span class="badge badge-good">Đang mở</span></div><h3>Kiểm tra giữa kỳ — Vật lý 12</h3><div class="muted small">Đủ 3 phần như đề thi tốt nghiệp THPT.</div><div class="exam-meta"><span>⏱ 50 phút</span><span>📝 28 câu</span></div><a class="btn btn-primary">Bắt đầu làm bài</a></div></div>`;
+
+// Lịch 4 tuần: 16/11 → 13/12/2026, hôm nay thứ Tư 09/12. h = học, t = dùng thẻ giữ lửa, n = nghỉ chung, l = lỡ, f = chưa tới
+const CAL=['h','h','h','l','n','h','l', 'l','l','l','l','h','h','l', 'h','h','h','l','l','t','h', 'h','h','h','f','f','f','f'];
+const cal=()=>{let d=new Date(2026,10,16);const today=new Date(2026,11,9);return ['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<div class="h">${x}</div>`).join('')+CAL.map((k,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);const isT=x.getTime()===today.getTime();const cls=k==='h'?'hoc':k==='t'?'the':k==='n'?'nghi':k==='f'?'sau':'';return `<div class="d ${cls} ${isT?'today':''}" title="${x.getDate()}/${x.getMonth()+1}">${x.getDate()}${k==='t'?'<i>🧊</i>':''}</div>`}).join('')};
+
+const S={
+ s1(){nav('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>${gmCard(pillOn)}${stats}${exam}
+  <p class="muted small" style="margin-top:18px">Mẫu: viên <b>🔥 9 ngày</b> thay chữ "Thành tích →" ở góc ô nhân vật, nên ô không cao thêm. Ba trạng thái của viên:
+  <span class="gm-st-pill">🔥 9 ngày</span> đã học hôm nay ·
+  <span class="gm-st-pill off">🔥 9 ngày</span> hôm nay chưa học ·
+  <span class="gm-st-pill warn">🔥 9 · học hôm nay để giữ</span> hôm nay là ngày cuối giữ chuỗi.
+  Ô nhiệm vụ của Pha 11 (nếu có) nằm ngay dưới ô nhân vật như mẫu Pha 11.</p>`},
+ s2(){nav('Lịch sử');return `<h1>Kết quả: Đề nhanh — Dao động cơ</h1><div class="card"><div class="score-hero"><div class="score-ring" style="--p:70"><div><b>7,0</b><span>/ 10 điểm</span></div></div><div><b>7/10 câu đúng</b><div class="muted small">Làm trong 8 phút</div></div></div></div>
+  <div class="card gm-xp"><h3>Em nhận được <span>+10 XP</span></h3><ul class="gm-rows"><li><span>Xong đề luyện tập</span><b>+10</b></li></ul>
+   <div class="gm-st-line"><span class="f">🔥</span><div><b>Chuỗi 9 ngày học!</b> Bài đầu tiên hôm nay đã giữ lửa.<div class="muted small">Kỷ lục của em: 12 ngày. Còn 3 ngày nữa là phá kỷ lục.</div></div></div>
+  </div>
+  <div class="card"><b>Hai dạng khác của dòng chuỗi</b>
+   <div class="gm-st-line"><span class="f">🧊</span><div><b>Chuỗi 9 ngày học!</b> Em lỡ 3 ngày nên đã dùng 1 thẻ giữ lửa. Còn 1 thẻ.</div></div>
+   <div class="gm-st-line"><span class="f">🌱</span><div><b>Chuỗi mới: 1 ngày.</b> Bắt đầu lại là bước khó nhất, em làm được rồi.</div></div>
+   <p class="muted small" style="margin:8px 0 0">Dòng chuỗi chỉ hiện ở <b>bài nghiêm túc đầu tiên trong ngày</b>. Bài thứ hai trở đi không nhắc lại.</p></div>
+  <div class="card"><b>Tiếp theo</b><div class="muted small">3 câu sai đã vào Sổ tay. Sửa mỗi câu được +5 XP.</div><a class="btn btn-primary" style="margin-top:10px">Mở Sổ tay</a></div>`},
+ s3(){nav('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>
+  <div class="card gm-st-note teach"><span class="f">📣</span><div><b>Lời nhắc của thầy</b><p>Mấy hôm nay chưa thấy em luyện đề. Làm một đề nhanh 10 phút hôm nay nhé, thầy chờ.</p><div class="muted small" style="margin-top:4px">Gửi lúc 19:30 hôm qua</div></div><span class="x">×</span></div>
+  <div class="card gm-st-note"><span class="f">🌙</span><div><b>Chuỗi 12 ngày đã khép lại</b><p>Kỷ lục 12 ngày vẫn là của em. Làm một đề nhanh để bắt đầu chuỗi mới nhé.</p></div><span class="x">×</span></div>
+  ${gmCard('<span class="gm-st-pill off">🔥 Bắt đầu lại</span>','Hôm nay chưa có XP')}${stats}${exam}
+  <p class="muted small" style="margin-top:18px">Mẫu: hai ô này hiện <b>một lần</b>, bấm × là ẩn. Trang thật hiện <b>tối đa một ô</b> mỗi lần (lời nhắc của thầy trước), để nút làm bài không bị đẩy xuống. Lời nhắc của thầy hiện tới khi em bấm ×, tối đa 7 ngày.
+  Không có chữ "mất", không trừ XP, không màu đỏ.</p>`},
+ s4(){nav('Thành tích');return `<h1>Thành tích</h1><div class="gm-tabs"><span>Nhân vật</span><span class="on">Chuỗi ngày</span></div>
+  <div class="card"><div class="gm-st-hero"><div class="gm-st-big"><div><b>9</b><span>ngày học</span></div></div>
+   <div><h2 style="margin:0">Chuỗi đang cháy 🔥</h2><div class="muted small">Hôm nay em đã học. Hẹn gặp em ngày mai.</div>
+   <div class="gm-st-facts"><span>🏆 Kỷ lục 12 ngày</span><span>🧊 Thẻ giữ lửa: 1/2</span><span>📅 Tháng này 6 ngày học</span></div></div></div></div>
+  <div class="card"><b>4 tuần gần đây</b><div class="gm-st-cal">${cal()}</div>
+   <div class="gm-st-leg"><span><i style="background:var(--primary)"></i>Có học</span><span><i style="background:var(--info-soft)"></i>🧊 Dùng thẻ</span><span><i style="background:repeating-linear-gradient(45deg,var(--surface-2),var(--surface-2) 3px,var(--surface) 3px,var(--surface) 6px)"></i>Nghỉ chung</span><span><i></i>Không học</span></div></div>
+  <div class="card"><b>Cách giữ chuỗi</b><ul class="gm-st-rule">
+   <li><b>Ngày học</b> = ngày em nộp ít nhất một bài làm nghiêm túc (đề thi hoặc đề luyện, làm ≥ nửa số câu và ≥ 1/3 thời gian). Chỉ đăng nhập thì chưa tính.</li>
+   <li>Lỡ <b>1–2 ngày</b> liền: chuỗi đứng yên, không mất.</li>
+   <li>Lỡ từ <b>ngày thứ 3</b>: mỗi ngày tự dùng 1 <b>thẻ giữ lửa</b> 🧊. Mỗi thứ Hai được 1 thẻ, giữ tối đa 2 thẻ.</li>
+   <li>Hết thẻ mà vẫn lỡ thì chuỗi khép lại. Kỷ lục vẫn giữ.</li>
+   <li>Ngày nghỉ chung thầy đặt (Tết, nghỉ lễ) không tính là lỡ.</li>
+  </ul><div class="muted small" style="margin-top:6px">Chuỗi không cộng vào điểm thật. Chỉ em và thầy thấy chuỗi của em.</div></div>`},
+ s5(){nav('Tổng quan',1);const R=[
+   ['Phạm Thảo Vy','12A1',['<span class="gm-st-tag vang">6 ngày chưa học</span>','<span class="gm-st-tag xp">Tuần trước 0 XP</span>'],'03/12','0','—'],
+   ['Lê Hoàng Hùng','12A1',['<span class="gm-st-tag mat">Vừa khép chuỗi 11 ngày</span>'],'04/12','0','Đã nhắc hôm qua'],
+   ['Đỗ Minh Quân','12A1',['<span class="gm-st-tag vang">Chưa học từ khi bật</span>'],'—','0','—'],
+   ['Vũ Ngọc Ánh','12A1',['<span class="gm-st-tag xp">Tuần trước 30 XP</span>'],'08/12','2','—']];
+  return `<div class="card-title"><h1 style="margin:0">Tổng quan</h1></div>
+  <div class="stats"><div class="stat"><b>38</b><span>Học sinh 12A1</span></div><div class="stat"><b>4</b><span>⚠️ Cần nhắc</span></div><div class="stat"><b>27</b><span>Học hôm nay</span></div><div class="stat"><b>6,9</b><span>TB chuỗi (ngày)</span></div></div>
+  <div class="card"><h3 style="margin:0">⚠️ Cần nhắc</h3><div class="muted small">Em chưa học từ 3 ngày, XP tuần trước dưới 50, hoặc vừa khép chuỗi từ 5 ngày trở lên. Chỉ thầy thấy danh sách này.</div>
+   <div class="gm-st-bar"><select><option>Lớp 12A1</option><option>Tất cả lớp</option></select><label class="small"><input type="checkbox"> Ẩn em đã nhắc trong 3 ngày</label><span style="flex:1"></span><a class="btn btn-sm">Chép danh sách</a><a class="btn btn-sm btn-primary">📣 Nhắc 3 em đã chọn</a></div>
+   <div class="table-wrap"><table class="gm-tbl"><thead><tr><th></th><th>Học sinh</th><th>Lý do</th><th class="n">Học lần cuối</th><th class="n">Chuỗi</th><th>Đã nhắc</th></tr></thead><tbody>
+   ${R.map((r,i)=>`<tr><td><input type="checkbox" ${i!==1?'checked':''}></td><td><b>${r[0]}</b><div class="muted small">${r[1]}</div></td><td><div class="gm-st-tags">${r[2].join('')}</div></td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td class="gm-st-done">${r[5]}</td></tr>`).join('')}
+   </tbody></table></div>
+   <div class="muted small" style="margin-top:8px">Bấm tên em → xem lịch 4 tuần, điểm 5 bài gần nhất, số câu đỏ trong Sổ tay.</div></div>
+  <div class="card"><b>Học sinh đang học đều</b><div class="muted small">34 em không nằm trong danh sách. Bảng XP tuần ở tab Cài đặt (Pha 10).</div></div>`},
+ s6(){const h=S.s5();setTimeout(()=>{const d=document.createElement('div');d.className='gm-dim';d.innerHTML=`<div class="gm-st-modal"><h3 style="margin:0 0 4px">📣 Nhắc 3 em</h3><div class="muted small">Phạm Thảo Vy, Đỗ Minh Quân, Vũ Ngọc Ánh</div>
+   <div class="gm-st-tpl"><label><input type="radio" name="t" checked><span>Mấy hôm nay chưa thấy {ten} luyện đề. Làm một đề nhanh 10 phút hôm nay nhé, thầy chờ.</span></label><label><input type="radio" name="t"><span>{ten} ơi, Sổ tay còn mấy câu đỏ. Sửa vài câu là lên màu ngay.</span></label><label><input type="radio" name="t"><span>Tự viết…</span></label></div>
+   <textarea>Mấy hôm nay chưa thấy {ten} luyện đề. Làm một đề nhanh 10 phút hôm nay nhé, thầy chờ.</textarea>
+   <div class="muted small" style="margin:6px 0 12px">{ten} tự đổi thành tên gọi của từng em. Em thấy lời nhắc ở trang chủ lần vào web tới. Mỗi em nhận tối đa 1 lời nhắc mỗi ngày.</div>
+   <div style="display:flex;gap:8px"><a class="btn" style="flex:1">Chép để gửi Zalo</a><a class="btn btn-primary" style="flex:1">Gửi trên web</a></div></div>`;document.body.appendChild(d)},0);return h},
+ s7(){nav('Cài đặt',1);return `<h1>Cài đặt</h1><div class="card"><h3>Thành tích (game hóa)</h3>
+  <div class="gm-switch"><div><b>Bật cho học sinh</b><div class="muted small">CHO_THANH_TICH. Tắt thì học sinh không thấy XP, chuỗi, lời nhắc trên web. Chuỗi vẫn được tính âm thầm.</div></div><span class="gm-tog"></span></div>
+  <div class="gm-switch"><div><b>XP tối đa mỗi ngày</b><div class="muted small">XP_TOI_DA_NGAY (Pha 10)</div></div><b>250</b></div></div>
+  <div class="card"><h3>Chuỗi ngày</h3>
+  <div class="gm-switch"><div><b>Ngày nghỉ chung</b><div class="muted small">CHUOI_NGAY_NGHI. Những ngày này không tính là lỡ cho mọi em. Ví dụ: 20/11/2026, 05/02/2027-12/02/2027</div></div><a class="btn btn-sm">Sửa</a></div>
+  <div class="gm-switch"><div><b>Lỡ tối đa vẫn giữ chuỗi</b><div class="muted small">2 ngày liền; từ ngày thứ 3 dùng thẻ giữ lửa (1 thẻ/tuần, giữ tối đa 2)</div></div><b>2</b></div></div>
+  <div class="card"><h3>Danh sách Cần nhắc</h3>
+  <div class="gm-switch"><div><b>Chưa học từ … ngày</b><div class="muted small">NHAC_SAU_NGAY</div></div><b>3</b></div>
+  <div class="gm-switch"><div><b>XP tuần trước dưới</b><div class="muted small">NHAC_XP_TUAN (một đề thi nghiêm túc ≈ 45 XP)</div></div><b>50</b></div>
+  <div class="gm-switch"><div><b>Vừa khép chuỗi từ … ngày</b><div class="muted small">trong 7 ngày gần đây</div></div><b>5</b></div></div>`}
+};
+const go=()=>{const h=(location.hash||'#s1').slice(1);document.querySelectorAll('.gm-dim').forEach(e=>e.remove());document.getElementById('app').innerHTML=(S[h]||S.s1)();
+ document.getElementById('demo').innerHTML=Object.keys(NAMES).map(k=>`<a href="#${k}" class="${k===(S[h]?h:'s1')?'on':''}">${NAMES[k]}</a>`).join('')};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>

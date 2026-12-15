@@ -21,9 +21,9 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.10.0';
+var APP_VERSION = '1.14.3';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
-var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount'];
+var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom'];
 var TZ = 'Asia/Ho_Chi_Minh';
 
 var SCHEMA = {
@@ -73,7 +73,9 @@ var SCHEMA = {
   // Pha 7: sổ tay cá nhân — SoTay chỉ lưu thứ học sinh nhập (loại lỗi tự chọn, ghi chú); CongThuc do giáo viên nhập
   SoTay: [
     ['studentId', 'Mã HS'], ['key', 'Khóa câu'], ['loai', 'Loại lỗi'], ['nguon', 'Nguồn'], ['chiTiet', 'Chi tiết lỗi (JSON)'],
-    ['ghiChu', 'Ghi chú'], ['capNhat', 'Cập nhật']
+    ['ghiChu', 'Ghi chú'], ['capNhat', 'Cập nhật'],
+    // Pha 10: thêm ở cuối — dấu đã thưởng XP cho câu này (JSON {g:1, k:"vang"|"xanh"})
+    ['xp', 'Đã thưởng XP']
   ],
   CongThuc: [
     ['bai', 'Mã bài'], ['ten', 'Tên công thức'], ['congThuc', 'Công thức'], ['tenGoiNho', 'Tên gợi nhớ'],
@@ -86,10 +88,43 @@ var SCHEMA = {
   BaoLoiCau: [
     ['khoa', 'Khóa câu'], ['maKho', 'Mã câu kho'], ['examId', 'Mã đề'], ['stt', 'STT'], ['studentId', 'Mã HS'],
     ['lyDo', 'Lý do'], ['ghiChu', 'Ghi chú'], ['luc', 'Lúc'], ['xuLy', 'Xử lý']
+  ],
+  // Pha 10: thành tích — mỗi học sinh tối đa 1 hàng (tóm tắt + bộ đếm ngày/tuần); pha sau thêm cột ở cuối
+  ThanhTich: [
+    ['studentId', 'Mã HS'], ['nhanVat', 'Nhân vật'], ['xp', 'Tổng XP'], ['ngay', 'Ngày'], ['xpNgay', 'XP trong ngày'],
+    ['demNgay', 'Bộ đếm ngày (JSON)'], ['tuan', 'Tuần (thứ Hai)'], ['xpTuan', 'XP tuần này'], ['xpTuanTruoc', 'XP tuần trước'], ['capNhat', 'Cập nhật'],
+    ['nhiemVu', 'Nhiệm vụ (JSON)'], // Pha 11
+    // Pha 12: chuỗi ngày học
+    ['chuoi', 'Chuỗi hiện tại'], ['chuoiMax', 'Kỷ lục chuỗi'], ['ngayHoc', 'Ngày học cuối'], ['lichHoc', 'Lịch học (JSON)'],
+    ['theGiu', 'Thẻ giữ lửa còn'], ['tuanThe', 'Tuần đã phát thẻ'], ['chuoiMat', 'Chuỗi vừa tắt lửa (JSON)'],
+    // Pha 13: nhóm học
+    ['nhom', 'Mã nhóm'], ['nhomDoi', 'Tuần đổi nhóm gần nhất'], ['tuanNhom', 'Đếm tuần nhóm (JSON)']
+  ],
+  // Pha 10: nhật ký cộng XP — chỉ ghi thêm; luồng học sinh không đọc trang này
+  NhatKyXP: [
+    ['luc', 'Lúc'], ['studentId', 'Mã HS'], ['ma', 'Loại'], ['nguon', 'Nguồn'], ['xp', 'XP'], ['ghiChu', 'Ghi chú']
+  ],
+  // Pha 10: câu thoại nhân vật — giáo viên sửa trực tiếp
+  LoiThoai: [
+    ['huong', 'Hướng'], ['tinhHuong', 'Tình huống'], ['cau', 'Câu thoại'], ['bat', 'Bật']
+  ],
+  // Pha 12: lời nhắc giáo viên gửi học sinh — chỉ ghi thêm (trừ cột daXem); không chứa email, PIN, tên giáo viên
+  LoiNhac: [
+    ['id', 'Mã'], ['luc', 'Lúc gửi'], ['studentId', 'Mã HS'], ['lyDo', 'Mã lý do'], ['noiDung', 'Lời nhắc'], ['kenh', 'Kênh'], ['daXem', 'Lúc em bấm ×']
+  ],
+  // Pha 13: nhóm học — thành viên ở cột `nhom` của ThanhTich; không có điểm, PIN, email
+  Nhom: [
+    ['id', 'Mã nhóm'], ['ten', 'Tên nhóm'], ['lop', 'Lớp'], ['ma', 'Mã mời'], ['taoLuc', 'Tạo lúc'], ['taoBoi', 'Tạo bởi'],
+    ['chuoi', 'Lửa nhóm'], ['chuoiMax', 'Kỷ lục lửa nhóm'], ['ngayDat', 'Ngày đạt cuối'], ['mucTieu', 'Mục tiêu tuần (JSON)'], ['capNhat', 'Cập nhật'],
+    ['doiNgay', 'Ngày đổi thành viên']
+  ],
+  // Pha 13: cổ vũ giữa bạn cùng nhóm — chỉ 4 câu có sẵn
+  CoVu: [
+    ['id', 'Mã'], ['luc', 'Lúc'], ['tu', 'Từ (mã HS)'], ['den', 'Đến (mã HS)'], ['nhom', 'Mã nhóm'], ['loai', 'Câu'], ['daXem', 'Lúc em xem']
   ]
 };
 /** Trang tính có thể chưa có trên Sheet cũ: đọc thì coi như rỗng, ghi lần đầu thì tự tạo (00-quy-trinh §6.3). */
-var OPTIONAL_SHEETS = ['LuyenTap', 'KetQuaLuyenTap', 'SoTay', 'CongThuc', 'SoatCau', 'BaoLoiCau'];
+var OPTIONAL_SHEETS = ['LuyenTap', 'KetQuaLuyenTap', 'SoTay', 'CongThuc', 'SoatCau', 'BaoLoiCau', 'ThanhTich', 'NhatKyXP', 'LoiThoai', 'LoiNhac', 'Nhom', 'CoVu'];
 /** Định dạng số của trang kết quả (setup và lần tạo tự động áp như nhau cho KetQua và KetQuaLuyenTap). */
 var RESULT_NUMBER_FORMATS = [['diem', '0.00'], ['diemGoc', '0.00'], ['diemToiDa', '0.00'], ['soCauDung', '0'], ['tongCau', '0'], ['thoiGianGiay', '0']];
 
@@ -112,7 +147,17 @@ var DEFAULT_SETTINGS = [
     'Sổ tay: từ khóa dễ đọc sai, cách nhau dấu ;'],
   ['TU_KHOA_CAN_SOAT', 'CẦN GV KIỂM TRA; thầy kiểm tra giúp; Chưa tách được phương án',
     'Soát câu: cụm chữ trong Lời giải hoặc "Ghi chú phân loại" của kho cần giáo viên kiểm tra, cách nhau dấu ;'],
-  ['CHO_BAO_LOI', 'CO', 'CO = học sinh được bấm "Báo lỗi câu này" khi xem đáp án (tối đa 10 lần/ngày/em); KHONG = tắt']
+  ['CHO_BAO_LOI', 'CO', 'CO = học sinh được bấm "Báo lỗi câu này" khi xem đáp án (tối đa 10 lần/ngày/em); KHONG = tắt'],
+  ['CHO_THANH_TICH', 'KHONG', 'CO = học sinh thấy XP, nhân vật đồng hành, mục Thành tích; KHONG = ẩn (XP vẫn được tính âm thầm)'],
+  ['XP_TOI_DA_NGAY', '250', 'Thành tích: số XP tối đa một học sinh nhận được mỗi ngày'],
+  ['CHO_NHIEM_VU', 'CO', 'Pha 11: CO = mỗi ngày học sinh có tối đa 3 nhiệm vụ theo điểm yếu (cần CHO_THANH_TICH = CO); KHONG = tắt'],
+  ['CHUOI_NGAY_NGHI', '', 'Pha 12: ngày nghỉ chung, không tính là lỡ chuỗi. Cách nhau dấu phẩy, khoảng ngày dùng gạch nối. VD: 20/11/2026, 05/02/2027-12/02/2027'],
+  ['NHAC_SAU_NGAY', '3', 'Pha 12: học sinh chưa học từ ngần này ngày trở lên thì vào danh sách Cần nhắc (2–14)'],
+  ['NHAC_XP_TUAN', '50', 'Pha 12: XP tuần trước dưới mức này thì vào danh sách Cần nhắc (0 = không xét)'],
+  ['NHAC_MAT_CHUOI', '5', 'Pha 12: chuỗi vừa tắt lửa (trong 7 ngày) dài từ ngần này ngày trở lên thì vào danh sách Cần nhắc'],
+  ['CHO_NHOM', 'CO', 'Pha 13: CO = học sinh có mục Nhóm học (cần bật Thành tích); KHONG = tắt'],
+  ['NHOM_TU_LAP', 'CO', 'Pha 13: CO = học sinh tự lập nhóm / vào nhóm bằng mã mời; KHONG = chỉ giáo viên xếp nhóm'],
+  ['NHOM_XP_TUAN', '30', 'Pha 13: XP thưởng mỗi em khi nhóm đạt mục tiêu tuần (em phải có góp; ngoài trần ngày)']
 ];
 
 var TEXT_SHEETS = ['HocSinh', 'DeThi', 'CauHoi', 'CaiDat'];
@@ -159,6 +204,7 @@ function setup() {
   secret_();
   if (!readTable_('HocSinh').length) seedStudents_();
   if (!readTable_('DeThi').length) seedExam_();
+  seedLoiThoai_(); // Pha 10
   ['Sheet1', 'Trang tính1', 'Trang tính 1'].forEach(function (n) {
     var s = ss.getSheetByName(n);
     if (s && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s);
@@ -379,7 +425,31 @@ var ROUTES = {
   // Soát câu (Pha 8)
   adminReviewList: apiAdminReviewList_,
   adminReviewMark: apiAdminReviewMark_,
-  reportQuestion: apiReportQuestion_
+  reportQuestion: apiReportQuestion_,
+  // Thành tích (Pha 10)
+  xpMe: apiXpMe_,
+  xpChon: apiXpChon_,
+  adminXpLop: apiAdminXpLop_,
+  nvDoi: apiNvDoi_, // Pha 11
+  // Chuỗi ngày + Cần nhắc (Pha 12)
+  nhacDaXem: apiNhacDaXem_,
+  adminCanNhac: apiAdminCanNhac_,
+  adminNhac: apiAdminNhac_,
+  adminHocSinhChuoi: apiAdminHocSinhChuoi_,
+  // Nhóm học (Pha 13)
+  nhomCuaEm: apiNhomCuaEm_,
+  nhomTao: apiNhomTao_,
+  nhomVao: apiNhomVao_,
+  nhomRoi: apiNhomRoi_,
+  nhomDoiMa: apiNhomDoiMa_,
+  nhomMucTieu: apiNhomMucTieu_,
+  nhomCoVu: apiNhomCoVu_,
+  coVuDaXem: apiCoVuDaXem_,
+  adminNhomList: apiAdminNhomList_,
+  adminNhomLuu: apiAdminNhomLuu_,
+  adminNhomXoa: apiAdminNhomXoa_,
+  adminNhomXep: apiAdminNhomXep_,
+  adminNhomDoiMa: apiAdminNhomDoiMa_
 };
 
 /* =====================================================================
@@ -395,7 +465,10 @@ function apiPublicConfig_() {
     features: FEATURES.slice(),
     practice: practiceOn_(),
     notebook: notebookOn_(),
-    baoLoi: reportOn_()
+    baoLoi: reportOn_(),
+    thanhTich: thanhTichOn_(),
+    nhiemVu: nvOn_(),
+    nhom: nhomOn_() // Pha 13
   };
 }
 
@@ -574,7 +647,7 @@ function apiMe_(req) {
 /** Gộp các lần gọi khi học sinh mở trang: thông tin của em, cấu hình, danh sách đề, kết quả (không có đáp án). */
 function apiBootstrap_(req) {
   var st = requireStudent_(req);
-  return { me: publicStudent_(st), pub: apiPublicConfig_(), exams: apiListExams_(req), results: apiMyResults_(req), v: APP_VERSION };
+  return { me: publicStudent_(st), pub: apiPublicConfig_(), exams: apiListExams_(req), results: apiMyResults_(req), v: APP_VERSION, xp: xpSummarySafe_(st) };
 }
 
 function apiListExams_(req) {
@@ -729,6 +802,7 @@ function apiSubmitExam_(req) {
       return it;
     }))
   };
+  nvEnsureSafe_(st, now); // soát Pha 11 N-1: chọn nhiệm vụ hôm nay TRƯỚC khi ghi bài (đề này vẫn là "đề chưa làm")
   withLock_(function () {
     // N-1 (Pha 6): mã bài phải duy nhất — kiểm trong khóa, trùng thì sinh mã khác
     for (var tries = 0; tries < 5 && resultIdTaken_('KetQua', result.id); tries++) result.id = newResultId_(now);
@@ -737,7 +811,10 @@ function apiSubmitExam_(req) {
   nbVer_(st.id, true); // Pha 7: sổ tay của em có bài mới
   cache.put(doneKey, result.id, 21600);
   notifyTeacher_(result);
-  return buildResultView_(readTable_('KetQua').filter(function (r) { return r.id === result.id; })[0] || result, e, 'student');
+  var xp = xpView_(xpForExam_(st, e, a, graded, result, prev, now)); // Pha 10: lỗi bên trong trả null, không ảnh hưởng bài nộp
+  var view = buildResultView_(readTable_('KetQua').filter(function (r) { return r.id === result.id; })[0] || result, e, 'student');
+  if (xp) view.xp = xp;
+  return view;
 }
 
 function apiMyResults_(req) {
@@ -1171,7 +1248,8 @@ function apiAdminOverview_(req) {
     recent: rs.slice(-15).reverse().map(resultSummary_),
     passwordIsDefault: false,
     googleReady: !!getSetting_('GOOGLE_CLIENT_ID'),
-    soatDem: reviewDemSaved_() // Pha 8 vòng 2 (G-1): số câu cần soát lần lập gần nhất (null nếu chưa có)
+    soatDem: reviewDemSaved_(), // Pha 8 vòng 2 (G-1): số câu cần soát lần lập gần nhất (null nếu chưa có)
+    canNhac: canNhacDem_() // Pha 12: số em cần nhắc (đệm 10 phút)
   };
 }
 
@@ -1444,7 +1522,11 @@ function imageFolder_() {
 
 var EDITABLE_SETTINGS = ['TEN_UNG_DUNG', 'TEN_GIAO_VIEN', 'GOOGLE_CLIENT_ID', 'EMAIL_GIAO_VIEN', 'HIEN_BANG_XEP_HANG', 'BXH_AN_TEN', 'GUI_EMAIL_KHI_NOP', 'CHO_LIEN_KET_GOOGLE',
   'KHO_CAU_HOI_ID', 'THU_MUC_HINH_KHO_ID', 'CHO_LUYEN_TAP', 'LUYEN_NHANH', 'BAT_SO_TAY', 'TU_KHOA_DOC_SAI',
-  'TU_KHOA_CAN_SOAT', 'CHO_BAO_LOI']; // Pha 8 vòng 2 (K-2)
+  'TU_KHOA_CAN_SOAT', 'CHO_BAO_LOI', // Pha 8 vòng 2 (K-2)
+  'CHO_THANH_TICH', 'XP_TOI_DA_NGAY', // Pha 10
+  'CHO_NHIEM_VU', // Pha 11
+  'CHUOI_NGAY_NGHI', 'NHAC_SAU_NGAY', 'NHAC_XP_TUAN', 'NHAC_MAT_CHUOI', // Pha 12
+  'CHO_NHOM', 'NHOM_TU_LAP', 'NHOM_XP_TUAN']; // Pha 13
 
 function apiAdminGetSettings_(req) {
   requireTeacher_(req);
@@ -1460,6 +1542,7 @@ function apiAdminSaveSettings_(req) {
     Object.keys(s).forEach(function (k) {
       if (EDITABLE_SETTINGS.indexOf(k) < 0 && k !== 'MAT_KHAU_QUAN_TRI') return;
       var v = str_(s[k]);
+      if (k === 'CHUOI_NGAY_NGHI') { var sai = chuoiNghiParse_(v).sai; if (sai.length) throw new Error('Ngày nghỉ chung — không hiểu: ' + sai.join(', ') + '. Ghi dạng 20/11/2026 hoặc 05/02/2027-12/02/2027.'); }
       if (k === 'MAT_KHAU_QUAN_TRI') { if (!v) return; if (v.length < 6) throw new Error('Mật khẩu cần ít nhất 6 kí tự.'); }
       var r = rows.filter(function (x) { return x.khoa === k; })[0];
       if (r) updateRow_('CaiDat', r._row, { giaTri: v }, 'khoa', k);
@@ -3440,6 +3523,8 @@ function practiceSubmit_(st, p, req) {
       return { key: x.key, tieuDe: x.nguon.tieuDe, stt: x.nguon.stt, luyenTap: !!x.nguon.luyenTap, truoc: truoc[x.key] || '', sau: x.mau };
     });
   }
+  var xp = xpView_(xpForPractice_(st, p, graded, result, out, now)); // Pha 10
+  if (xp) out.xp = xp;
   return out;
 }
 
@@ -4117,7 +4202,10 @@ function apiNotebookTag_(req) {
     }));
   });
   nbVer_(st.id, true);
-  return { n: clean.length };
+  var out = { n: clean.length };
+  var xp = xpView_(xpForNotes_(st, Object.keys(last))); // Pha 10: phân loại lỗi + ghi chú
+  if (xp) out.xp = xp;
+  return out;
 }
 
 /** Ghi chú của học sinh cho một câu (key) hoặc ghi chú chung (key = "_CHUNG"); cắt 500 ký tự. */
@@ -4140,7 +4228,10 @@ function apiNotebookNote_(req) {
       else nb.items.forEach(function (x) { if (x.key === key) x.coGhiChu = !!str_(text); });
     });
   });
-  return { ok: true, text: text };
+  var out = { ok: true, text: text };
+  var xp = key === NB_CHUNG ? null : xpView_(xpForNotes_(st, [key])); // Pha 10
+  if (xp) out.xp = xp;
+  return out;
 }
 
 /**
@@ -4653,9 +4744,9 @@ function replaceQuestions_(examId, newRows) {
   afterWrite_('CauHoi');
 }
 
-function withLock_(fn) {
+function withLock_(fn, ms) {
   var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  lock.waitLock(ms || 20000);
   try { return fn(); } finally { lock.releaseLock(); }
 }
 
@@ -4852,4 +4943,2000 @@ function parseDate_(v) {
   }
   var d = new Date(s);
   return isNaN(d.getTime()) ? null : d;
+}
+
+/* =====================================================================
+ *  THÀNH TÍCH — XP VÀ NHÂN VẬT ĐỒNG HÀNH (Pha 10, docs/spec/pha-10-xp-nhan-vat.md)
+ *  XP không bao giờ cộng vào điểm thật. Mọi lỗi khi tính XP được bỏ qua, không làm hỏng việc nộp bài.
+ *  XP luôn được tính (kể cả khi CHO_THANH_TICH = KHONG); công tắc chỉ quyết định học sinh có thấy hay không.
+ * ===================================================================== */
+var XP_CAP = [0, 150, 390, 810, 1410, 2190, 3300, 4800, 6990, 10000]; // XP để ĐẠT cấp 1…10 (trùng assets/js/nhan-vat.js)
+var XP_HUONG = ['tinhTu', 'tuTien', 'phiHanhGia', 'luongTu', 'nangLuong', 'tocDo', 'meo'];
+var XP_LUAT = { NOP: 20, DUNG: 1, MUC_TIEU: 15, LUYEN: 10, KHAC_PHUC: 5, GHI_CHU: 2, NV: 10, NV_DU: 15 }; // NV, NV_DU: Pha 11
+var XP_GIOI_HAN = { LUYEN: 5, KHAC_PHUC: 20, GHI_CHU: 20 }; // số lần tối đa mỗi ngày
+var XP_LUOT_DE = 2;              // chỉ lượt 1 và 2 của mỗi đề thi được XP
+var XP_TRAN_MAC_DINH = 250;      // XP_TOI_DA_NGAY trống / không hợp lệ
+var XP_GHI_CHU_MIN = 10;         // ghi chú ≥ 10 ký tự (bỏ khoảng trắng) mới tính
+var XP_GHI_CHU_TU = 3;           // …và ≥ 3 từ khác nhau (giáo viên duyệt 10/12/2026: chặn ghi chú rác "aaaa")
+var CHUOI_BUA_CAU = 0.8, CHUOI_BUA_GIO = 0.5; // Pha 12 (thầy chốt 10/12): bài luyện đúng < 1/3 chỉ tính ngày học khi làm ≥ 80% số câu và ở lại ≥ 1/2 thời gian
+var XP_TI_LE_DUNG = 3;           // +NOP / +LUYEN chỉ khi đúng ≥ 1/3 số câu (giáo viên duyệt 10/12/2026)
+var XP_MUC_TIEU_SAN = 5;         // chưa có bài thi nào: mục tiêu ≥ 5 mới được +15
+var XP_MAU = { '': 0, do: 0, vang: 1, xanh: 2 };
+var XP_TINH_HUONG = ['CHAO', 'DAT_MUC_TIEU', 'TIEN_BO', 'CO_GANG', 'LUYEN_XONG', 'KHAC_PHUC', 'LEN_CAP', 'CHON', 'CHAM_TRAN', 'NV_XONG'];
+var XP_OFF = 'Mục Thành tích đang tắt.';
+
+function thanhTichOn_() { return yes_(getSetting_('CHO_THANH_TICH')); }
+function xpTran_() {
+  var v = str_(getSetting_('XP_TOI_DA_NGAY'));
+  var n = /^\d+$/.test(v) ? +v : 0;
+  return n > 0 ? Math.max(50, Math.min(1000, n)) : XP_TRAN_MAC_DINH; // soát Pha 10 G-5: giữ trong 50–1000 như trang quản trị
+}
+/** Cấp 1…10 theo tổng XP. */
+function xpLevel_(xp) {
+  var k = 1;
+  for (var i = 1; i < XP_CAP.length; i++) if (xp >= XP_CAP[i]) k = i + 1;
+  return k;
+}
+/** Ngày thứ Hai đầu tuần (giờ VN) của thời điểm t, dạng yyyy-MM-dd. */
+function xpWeek_(t) {
+  var d = dayOf_(t).split('-').map(Number);
+  var u = new Date(Date.UTC(d[0], d[1] - 1, d[2]));
+  u.setUTCDate(u.getUTCDate() - (u.getUTCDay() + 6) % 7);
+  return u.toISOString().slice(0, 10);
+}
+function xpPrevWeek_(w) {
+  var d = w.split('-').map(Number);
+  var u = new Date(Date.UTC(d[0], d[1] - 1, d[2] - 7));
+  return u.toISOString().slice(0, 10);
+}
+
+/** Trạng thái XP của một hàng ThanhTich (có thể rỗng), đã đặt lại bộ đếm ngày/tuần theo thời điểm `now`. */
+function xpState_(row, now) {
+  row = row || {};
+  var day = dayOf_(now), wk = xpWeek_(now);
+  var s = {
+    nhanVat: XP_HUONG.indexOf(str_(row.nhanVat)) >= 0 ? str_(row.nhanVat) : '',
+    xp: Math.max(0, Math.round(num_(row.xp))), ngay: str_(row.ngay), xpNgay: num_(row.xpNgay),
+    dem: parseJson_(row.demNgay, {}) || {}, tuan: str_(row.tuan), xpTuan: num_(row.xpTuan), xpTuanTruoc: num_(row.xpTuanTruoc),
+    nv: nvParse_(row.nhiemVu), // Pha 11
+    ch: chuoiParse_(row), // Pha 12
+    tn: nhomTn_(row, now) // Pha 13: đếm tuần cho mục tiêu nhóm
+  };
+  if (s.ngay !== day) { s.ngay = day; s.xpNgay = 0; s.dem = {}; }
+  if (s.tuan !== wk) {
+    s.xpTuanTruoc = s.tuan && s.tuan === xpPrevWeek_(wk) ? s.xpTuan : 0;
+    s.xpTuan = 0;
+    s.tuan = wk;
+  }
+  return s;
+}
+function xpRowOf_(sid, fresh) {
+  return readTable_('ThanhTich', fresh ? { fresh: true } : null).filter(function (r) { return str_(r.studentId) === sid; })[0] || null;
+}
+function xpSave_(sid, row, s, now) {
+  var obj = {
+    studentId: sid, nhanVat: s.nhanVat, xp: s.xp, ngay: s.ngay, xpNgay: s.xpNgay, demNgay: JSON.stringify(s.dem),
+    tuan: s.tuan, xpTuan: s.xpTuan, xpTuanTruoc: s.xpTuanTruoc, capNhat: fmtDateTime_(new Date(now))
+  };
+  if (s.nv) obj.nhiemVu = JSON.stringify(s.nv);
+  if (s.ch && (s.ch.ngayHoc || s.ch.tuanThe || (row && str_(row.ngayHoc)))) { // Pha 12: chưa có gì để ghi thì không thêm cột
+    obj.chuoi = s.ch.so; obj.chuoiMax = s.ch.max; obj.ngayHoc = s.ch.ngayHoc; obj.lichHoc = JSON.stringify(s.ch.lich);
+    obj.theGiu = s.ch.the; obj.tuanThe = s.ch.tuanThe; obj.chuoiMat = s.ch.mat ? JSON.stringify(s.ch.mat) : '';
+  }
+  if (s.tn && (nhomTnCo_(s.tn) || (row && str_(row.tuanNhom)))) obj.tuanNhom = JSON.stringify(s.tn); // Pha 13
+  if (row) updateRow_('ThanhTich', row._row, obj, 'studentId', sid);
+  else appendRows_('ThanhTich', [obj]);
+}
+
+/**
+ * Cộng XP cho các sự kiện [{ma, nguon, so?}] (so = số lần, mặc định 1; XP = XP_LUAT[ma] × so).
+ * opts.once: khóa chống cộng hai lần (vd. mã lượt làm bài); opts.after(got): chạy trong khóa với các sự kiện đã cộng.
+ * Trả { cong:[{ma,xp,so}], tong, truoc, sau, homNay, chamTran, hetLuot:[ma] } hoặc null nếu có lỗi (đã bỏ qua).
+ */
+function xpAward_(st, evs, now, opts) {
+  opts = opts || {};
+  try {
+    return withLock_(function () {
+      var cache = opts.once ? scriptCache_() : null;
+      var onceKey = opts.once ? 'xpo_' + opts.once : '';
+      var dup = !!(cache && cache.get(onceKey));
+      if (dup) evs = [];
+      // soát Pha 10 N-1: kiểm lại điều kiện trong khóa (hai lần lưu chồng nhau của cùng một câu không cùng được thưởng)
+      if (opts.filter && (evs || []).length) evs = opts.filter(evs);
+      var row = xpRowOf_(st.id, true);
+      var s = xpState_(row, now);
+      var tran = xpTran_(), truoc = s.xp;
+      var cong = {}, order = [], logs = [], got = [], hetLuot = {}, chamTran = false, passed = [];
+      var nvNgay = function () { return num_(s.dem._nvxp) || 0; }; // Pha 11 (Q1): XP nhiệm vụ không chiếm trần ngày
+      (evs || []).forEach(function (e) {
+        var per = XP_LUAT[e.ma];
+        var so = Math.max(0, Math.round(e.so == null ? 1 : e.so));
+        if (!per || !so) return;
+        var lim = XP_GIOI_HAN[e.ma];
+        if (lim) {
+          var con = Math.max(0, lim - (num_(s.dem[e.ma]) || 0));
+          if (so > con) { so = con; hetLuot[e.ma] = 1; }
+          if (!so) return;
+          s.dem[e.ma] = (num_(s.dem[e.ma]) || 0) + so;
+        }
+        passed.push(e); // Pha 11: đã qua giới hạn từng loại → đếm nhiệm vụ (kể cả khi chạm trần)
+        var want = per * so, xp = Math.min(want, Math.max(0, tran - (s.xpNgay - nvNgay())));
+        if (xp < want) chamTran = true;
+        if (xp <= 0) return;
+        s.xp += xp; s.xpNgay += xp; s.xpTuan += xp;
+        if (!cong[e.ma]) { cong[e.ma] = { ma: e.ma, xp: 0, so: 0 }; order.push(e.ma); }
+        cong[e.ma].xp += xp; cong[e.ma].so += so;
+        got.push(e);
+        logs.push({ luc: fmtDateTime_(new Date(now)), studentId: st.id, ma: e.ma, nguon: str_(e.nguon), xp: xp, ghiChu: xp < want ? 'chạm trần ngày' : '' });
+      });
+      var nvRes = null;
+      try { nvRes = nvTick_(s, passed, now); } catch (eNv) { nvRes = null; try { console.error('nvTick_: ' + (eNv && eNv.message || eNv)); } catch (x) { /* bỏ qua */ } }
+      if (nvRes) nvRes.thuong.forEach(function (e) {
+        var xp = XP_LUAT[e.ma];
+        s.xp += xp; s.xpNgay += xp; s.xpTuan += xp; s.dem._nvxp = nvNgay() + xp;
+        if (!cong[e.ma]) { cong[e.ma] = { ma: e.ma, xp: 0, so: 0 }; order.push(e.ma); }
+        cong[e.ma].xp += xp; cong[e.ma].so += 1;
+        logs.push({ luc: fmtDateTime_(new Date(now)), studentId: st.id, ma: e.ma, nguon: e.nguon, xp: xp, ghiChu: '' });
+      });
+      var chRes = null; // Pha 12: ngày học (bài nộp nghiêm túc) → chuỗi, trong cùng khóa và cùng lần ghi
+      if (opts.hoc) {
+        try { chRes = chuoiHoc_(s, now); } catch (eCh) { chRes = null; try { console.error('chuoiHoc_: ' + (eCh && eCh.message || eCh)); } catch (x) { /* bỏ qua */ } }
+      }
+      try { chuoiMoc_(); } catch (eMoc) { /* soát N-2: Properties lỗi không làm mất XP của bài */ }
+      var nhRes = null; // Pha 13: đếm tuần nhóm + thưởng mục tiêu tuần (lỗi không làm mất XP của bài)
+      try { nhRes = nhomDem_(st.id, s, passed, opts, chRes, now, dup); } catch (eNh) { nhRes = null; try { console.error('nhomDem_: ' + (eNh && eNh.message || eNh)); } catch (x) { /* bỏ qua */ } }
+      if (nhRes) nhRes.thuong.forEach(function (x) {
+        if (!cong.NHOM_TUAN) { cong.NHOM_TUAN = { ma: 'NHOM_TUAN', xp: 0, so: 0 }; order.push('NHOM_TUAN'); }
+        cong.NHOM_TUAN.xp += x.xp; cong.NHOM_TUAN.so += 1;
+        logs.push({ luc: fmtDateTime_(new Date(now)), studentId: st.id, ma: 'NHOM_TUAN', nguon: 'NHOM:' + x.gid + ':' + x.tuan, xp: x.xp, ghiChu: 'mục tiêu tuần ' + x.tong + '/' + x.muc });
+      });
+      var dirty = (nhRes && nhRes.doi) || (chRes && chRes.moi) || logs.length || (nvRes && nvRes.doi) || !row || str_(row.ngay) !== s.ngay || str_(row.tuan) !== s.tuan || str_(row.demNgay) !== JSON.stringify(s.dem);
+      if (dirty && (logs.length || (evs || []).length || (nvRes && nvRes.doi) || (chRes && chRes.moi) || (nhRes && nhRes.doi))) xpSave_(st.id, row, s, now);
+      if (logs.length) appendRows_('NhatKyXP', logs);
+      // soát Pha 11 N-4: đánh dấu Sổ tay cả khi chạm trần (0 XP) — câu đã đếm không được đếm lại hôm sau
+      if (passed.length && opts.after) opts.after(passed);
+      if (cache && (evs || []).length) cache.put(onceKey, '1', 21600);
+      return {
+        cong: order.map(function (k) { return cong[k]; }), tong: s.xp, truoc: truoc, sau: s.xp, homNay: s.xpNgay,
+        tran: tran, chamTran: chamTran, hetLuot: Object.keys(hetLuot), nhanVat: s.nhanVat,
+        nv: nvRes && nvRes.doi ? { ds: nvRes.ds, moiXong: nvRes.moiXong, du: nvRes.du, duMoi: nvRes.duMoi } : null,
+        chuoi: chRes,
+        nhom: nhRes ? nhRes.view : null
+      };
+    });
+  } catch (e) {
+    try { console.error('xpAward_: ' + (e && e.message || e)); } catch (x) { /* bỏ qua */ }
+    return null;
+  }
+}
+
+/** Đã trả lời ≥ 1/2 số câu và dùng ≥ 1/3 thời gian? Trả '' nếu đủ, hoặc mã lý do. */
+function xpSerious_(items, usedSec, durSec) {
+  var n = items.length, done = items.filter(function (g) { return g.answered; }).length;
+  if (!n || done * 2 < n) return 'IT_CAU';
+  if (durSec > 0 && usedSec * 3 < durSec) return 'IT_GIO';
+  return '';
+}
+
+/** Đúng ≥ 1/3 số câu? (chặn bấm bừa lấy XP nộp đề — khách hàng Pha 10) */
+function xpDuDung_(items) {
+  var n = items.length, c = items.filter(function (g) { return g.correct; }).length;
+  return n > 0 && c * XP_TI_LE_DUNG >= n;
+}
+/** Pha 12: bài luyện có tính ngày học không. '' = tính; 'IT_DUNG_BUA' = nghiêm túc nhưng đúng < 1/3 và làm < 80% câu hoặc < 1/2 thời gian. */
+function chuoiHocLuyen_(items, usedSec, durSec) {
+  if (xpSerious_(items, usedSec, durSec)) return 'KHONG_NGHIEM_TUC';
+  if (xpDuDung_(items)) return '';
+  var n = items.length, done = items.filter(function (g) { return g.answered; }).length;
+  if (done < n * CHUOI_BUA_CAU - 1e-9) return 'IT_DUNG_BUA';
+  if (durSec > 0 && usedSec < durSec * CHUOI_BUA_GIO - 1e-9) return 'IT_DUNG_BUA';
+  return '';
+}
+/** Số câu đúng tối thiểu để nhận XP nộp đề. */
+function xpCanDung_(items) { return Math.ceil(items.length / XP_TI_LE_DUNG); }
+
+/** Ghi chú đủ để thưởng: ≥ XP_GHI_CHU_MIN ký tự và ≥ XP_GHI_CHU_TU từ khác nhau. */
+function xpGhiChuDu_(text) {
+  var t = String(text || '');
+  if (t.replace(/\s+/g, '').length < XP_GHI_CHU_MIN) return false;
+  var seen = {}, n = 0;
+  t.toLowerCase().split(/[\s.,;:!?…()\[\]{}"'“”‘’\-–—\/\\+=*<>|_~`^%#@&]+/).forEach(function (w) {
+    if (w && !seen[w]) { seen[w] = 1; n++; }
+  });
+  return n >= XP_GHI_CHU_TU;
+}
+
+/** XP của một bài thi vừa ghi. prev = các bài thi TRƯỚC đó của em (mọi đề, theo thứ tự trang tính). */
+function xpForExam_(st, e, a, graded, result, prev, now) {
+  var lyDo = xpSerious_(graded.items, result.thoiGianGiay, a.dur);
+  var lanTruoc = prev.filter(function (r) { return r.examId === e.id; }).length;
+  if (!lyDo && lanTruoc >= XP_LUOT_DE) lyDo = 'HET_LUOT_DE';
+  var hoc = lyDo === '' || lyDo === 'HET_LUOT_DE'; // Pha 12: lượt 3 trở đi vẫn là ngày học
+  var evs = [];
+  var goal = a.goal == null ? null : num_(a.goal);
+  var san = xpGoalFloor_(prev);
+  var datMT = goal != null && num_(result.diem) >= goal - 1e-9;
+  var mtThap = false, itDung = false;
+  if (!lyDo) {
+    if (xpDuDung_(graded.items)) evs.push({ ma: 'NOP', nguon: result.id }); else itDung = true;
+    if (graded.correctCount) evs.push({ ma: 'DUNG', nguon: result.id, so: graded.correctCount });
+    if (datMT) { if (goal >= san - 1e-9) evs.push({ ma: 'MUC_TIEU', nguon: result.id }); else mtThap = true; }
+  }
+  var out = xpAward_(st, evs, now, { once: 'a_' + a.aid, hoc: hoc });
+  if (!out) return null;
+  if (lyDo) out.lyDo = lyDo;
+  else if (itDung) { out.lyDo = 'IT_DUNG'; out.canDung = xpCanDung_(graded.items); }
+  if (mtThap) out.mucTieuSan = san;
+  // TIEN_BO: điểm cao hơn bài thi trước của em (đặc tả §3; soát Pha 10 G-6)
+  var truocDo = prev.length ? num_(prev[prev.length - 1].diem) : null;
+  // mục tiêu thấp hơn mức Q2 thì không dùng câu "đạt mục tiêu" (khách hàng Pha 10: mèo nói "XP về túi" mà không có +15)
+  out.tinhHuong = datMT && !mtThap ? 'DAT_MUC_TIEU' : truocDo != null && num_(result.diem) > truocDo ? 'TIEN_BO' : 'CO_GANG';
+  return out;
+}
+
+/** XP của một bài luyện vừa ghi (kèm KHAC_PHUC cho câu gốc lên màu). */
+function xpForPractice_(st, p, graded, result, out, now) {
+  var lyDo = xpSerious_(graded.items, result.thoiGianGiay, p.dur);
+  if (!lyDo && !xpDuDung_(graded.items)) lyDo = 'IT_DUNG';
+  var evs = lyDo ? [] : [{ ma: 'LUYEN', nguon: result.id, kieu: p.kieu }]; // kieu: Pha 11 (đếm nhiệm vụ)
+  var kp = [];
+  if (Array.isArray(out.khacPhuc) && out.khacPhuc.length) {
+    var rows = nbRows_(st);
+    out.khacPhuc.forEach(function (x) {
+      var sau = XP_MAU[x.sau] || 0;
+      if (sau <= (XP_MAU[x.truoc] || 0)) return;
+      var da = parseJson_(rows[x.key] && rows[x.key].xp, {}) || {};
+      if (sau <= (XP_MAU[da.k] || 0)) return;
+      kp.push({ ma: 'KHAC_PHUC', nguon: x.key, mau: x.sau });
+    });
+  }
+  nvEnsureSafe_(st, now);
+  var hocLuyen = chuoiHocLuyen_(graded.items, result.thoiGianGiay, p.dur);
+  var res = xpAward_(st, evs.concat(kp), now, {
+    once: 'p_' + p.pid,
+    hoc: hocLuyen === '', // Pha 12: nghiêm túc (kể cả hết lượt XP, chạm trần); đúng < 1/3 thì cần ≥ 80% câu và ≥ 1/2 thời gian (thầy chốt 10/12)
+    filter: function (list) {
+      var fresh = xpNbFresh_(st);
+      return list.filter(function (e) {
+        if (e.ma !== 'KHAC_PHUC') return true;
+        var da = parseJson_(fresh[e.nguon] && fresh[e.nguon].xp, {}) || {};
+        return (XP_MAU[e.mau] || 0) > (XP_MAU[da.k] || 0);
+      });
+    },
+    after: function (got) {
+      var marks = got.filter(function (e) { return e.ma === 'KHAC_PHUC'; });
+      if (marks.length) xpMarkNotebook_(st, marks.map(function (e) { return { key: e.nguon, set: { k: e.mau } }; }));
+    }
+  });
+  if (!res) return null;
+  if (lyDo) res.lyDo = lyDo;
+  if (lyDo === 'IT_DUNG') res.canDung = xpCanDung_(graded.items);
+  if (hocLuyen === 'IT_DUNG_BUA') res.chuoiKhong = { cau: Math.ceil(graded.items.length * CHUOI_BUA_CAU - 1e-9), phut: Math.ceil((+p.dur || 0) * CHUOI_BUA_GIO / 60) };
+  // Pha 12 (thầy chốt 10/12): bài chưa nghiêm túc hoặc đúng < 1/3 thì nhân vật không nói câu khen "Luyện đều…"
+  var kpCo = res.cong.some(function (c) { return c.ma === 'KHAC_PHUC'; });
+  res.tinhHuong = kpCo ? 'KHAC_PHUC' : lyDo ? '' : 'LUYEN_XONG';
+  return res;
+}
+
+/** Đọc lại SoTay của em (bỏ bản nhớ trong lần chạy) — dùng trong khóa để kiểm dấu "đã thưởng" mới nhất. */
+function xpNbFresh_(st) {
+  delete MEMO_['__rw_SoTay\u0001studentId\u0001' + st.id];
+  return nbRows_(st);
+}
+
+/** Ghi dấu "đã thưởng" vào cột xp của SoTay (gọi trong khóa). marks [{key, set:{g?|k?}}]. */
+function xpMarkNotebook_(st, marks) {
+  delete MEMO_['__rw_SoTay\u0001studentId\u0001' + st.id];
+  var rows = nbRows_(st);
+  nbWriteRows_(st, marks.map(function (m) {
+    var cur = parseJson_(rows[m.key] && rows[m.key].xp, {}) || {};
+    return { key: m.key, fields: { xp: JSON.stringify(Object.assign(cur, m.set)) } };
+  }));
+}
+
+/** Sau khi học sinh lưu loại lỗi / ghi chú: câu nào vừa đủ điều kiện GHI_CHU thì thưởng (mỗi câu một lần). */
+function xpForNotes_(st, keys) {
+  try {
+    delete MEMO_['__rw_SoTay\u0001studentId\u0001' + st.id];
+    var rows = nbRows_(st);
+    var evs = [];
+    keys.forEach(function (k) {
+      var r = rows[k];
+      if (!r || k === NB_CHUNG) return;
+      var ma = str_(r.loai);
+      if (!NB_LOAI[ma] || ma === 'CHUA_RO' || str_(r.nguon) !== 'HS') return;
+      if (!xpGhiChuDu_(r.ghiChu)) return;
+      if ((parseJson_(r.xp, {}) || {}).g) return;
+      evs.push({ ma: 'GHI_CHU', nguon: k, loai: ma });
+    });
+    if (!evs.length) return null;
+    nvEnsureSafe_(st, Date.now());
+    return xpAward_(st, evs, Date.now(), {
+      filter: function (list) {
+        var fresh = xpNbFresh_(st);
+        return list.filter(function (e) { return !(parseJson_(fresh[e.nguon] && fresh[e.nguon].xp, {}) || {}).g; });
+      },
+      after: function (got) { xpMarkNotebook_(st, got.map(function (e) { return { key: e.nguon, set: { g: 1 } }; })); }
+    });
+  } catch (e) { return null; }
+}
+
+/** Câu thoại: lọc theo hướng của em + TAT_CA, đang bật. Trang LoiThoai trống / thiếu tình huống → câu mặc định. */
+function xpLines_(huong, tinhHuong) {
+  var rows = [];
+  try { rows = readTable_('LoiThoai'); } catch (e) { rows = []; }
+  var hit = rows.filter(function (r) {
+    var h = str_(r.huong) || 'TAT_CA';
+    return str_(r.tinhHuong) === tinhHuong && str_(r.cau) && (h === 'TAT_CA' || h === huong) && !(str_(r.bat) && !yes_(r.bat));
+  }).map(function (r) { return str_(r.cau); });
+  if (hit.length) return hit;
+  return XP_THOAI_MAC_DINH.filter(function (d) { return d[1] === tinhHuong && (d[0] === 'TAT_CA' || d[0] === huong); }).map(function (d) { return d[2]; });
+}
+function xpPick_(arr, n) {
+  var a = arr.slice(), out = [];
+  while (a.length && out.length < n) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]);
+  return out;
+}
+
+
+/* =====================================================================
+ *  PHA 11 — NHIỆM VỤ NGÀY THEO ĐIỂM YẾU (docs/spec/pha-11-nhiem-vu-ngay.md)
+ *  Mỗi ngày tối đa 1 nhiệm vụ mỗi nhóm: A Làm đề, B Sửa lỗi, C Hiểu lỗi. Lưu ở cột ThanhTich.nhiemVu (JSON).
+ *  Tiến độ đếm từ các sự kiện XP của Pha 10 (đã qua điều kiện nghiêm túc + giới hạn loại), trong khóa của xpAward_.
+ * ===================================================================== */
+var NV_NHOM = { DE_THI: 'A', DE_NHANH: 'A', LUYEN_DE: 'A', SUA_CAU: 'B', CAU_SAI: 'B', GHI_CHU: 'C', ON_LOI: 'C' };
+var NV_CAU = 3;      // Q4: số câu của nhiệm vụ Sửa lỗi / Ghi chú
+var NV_LICH = 7;     // số ngày giữ lịch sử
+var NV_OFF = 'Nhiệm vụ ngày đang tắt.';
+
+function nvOn_() {
+  if (!thanhTichOn_()) return false;
+  var v = str_(getSetting_('CHO_NHIEM_VU'));
+  return v === '' || yes_(v);
+}
+function nvParse_(v) {
+  var o = parseJson_(v, null);
+  if (!o || typeof o !== 'object' || !Array.isArray(o.ds)) return null;
+  // soát Pha 11 G-2: ô sửa tay sai cấu trúc → bỏ phần hỏng, không làm lỗi trang chủ / bảng lớp
+  o.ds = o.ds.filter(function (t) { return t && typeof t === 'object' && typeof t.ma === 'string'; });
+  o.ds.forEach(function (t) { if (!Array.isArray(t.k)) t.k = []; t.da = num_(t.da) || 0; t.can = Math.max(1, num_(t.can) || 1); });
+  var lich = {};
+  if (o.lich && typeof o.lich === 'object' && !Array.isArray(o.lich)) Object.keys(o.lich).forEach(function (d) {
+    var x = o.lich[d];
+    if (Array.isArray(x) && x.length === 2) lich[d] = [num_(x[0]) || 0, num_(x[1]) || 0];
+  });
+  o.lich = lich;
+  if (!o.alt || typeof o.alt !== 'object') o.alt = {};
+  return o;
+}
+function nvXong_(nv) { return nv.ds.filter(function (t) { return t.xong; }).length; }
+function nvAddDays_(day, n) {
+  var d = day.split('-').map(Number);
+  return new Date(Date.UTC(d[0], d[1] - 1, d[2] + n)).toISOString().slice(0, 10);
+}
+
+/** Mọi việc phù hợp với em hôm nay, theo nhóm, ưu tiên trước. Chỉ đọc. */
+function nvCands_(st, now) {
+  var out = { A: [], B: [], C: [] };
+  var pOn = practiceOn_(), nbOn = notebookOn_();
+  var nb = null;
+  if (nbOn) { try { nb = nbCompute_(st); } catch (e) { nb = null; } }
+  // A1: đề thi đang mở em chưa nộp lượt nào, hạn gần nhất trước
+  var mine = {};
+  rowsWhere_('KetQua', 'studentId', st.id).forEach(function (r) { mine[r.examId] = 1; });
+  var counts = countQuestions_();
+  readTable_('DeThi').filter(function (e) {
+    return examVisibleTo_(e, st) && examStatus_(e).open && (counts[e.id] || 0) > 0 && !mine[e.id];
+  }).map(function (e) { return { e: e, het: timeOf_(e.ketThuc) || Infinity }; })
+    .sort(function (a, b) { return (a.het - b.het) || String(a.e.tieuDe).localeCompare(String(b.e.tieuDe)); })
+    .forEach(function (x) {
+      out.A.push({ ma: 'DE_THI', can: 1, goi: { examId: x.e.id, tieuDe: str_(x.e.tieuDe) }, chu: 'Làm đề thi: ' + str_(x.e.tieuDe),
+        vs: x.het < Infinity ? 'Đề đóng lúc ' + fmtDateTime_(new Date(x.het)).slice(0, 16) : 'Đề thi đang mở, em chưa làm lượt nào' });
+    });
+  var cand = null;
+  if (pOn && nb) {
+    // A2: đề nhanh — bài sai nhiều nhất của chương nặng nhất còn chưa xanh, bài phải có câu trong pool
+    cand = practiceCandidates_(st);
+    var coBai = {};
+    cand.forEach(function (x) { coBai[x.bai] = 1; });
+    // giáo viên duyệt 10/12 (Q2 sau khách hàng): chỉ đếm câu hổng kiến thức CÒN đỏ/vàng, từ bài làm nghiêm túc
+    var nghiemTuc = nvSerious_(st);
+    var byCh = {}, chList = [];
+    nb.items.forEach(function (x) {
+      if (x.mau === 'xanh' || x.go || !coBai[x.bai] || !NB_LOAI[x.loi.ma] || NB_LOAI[x.loi.ma].nhom === 'SAI_NGOO' || !nghiemTuc(x)) return;
+      var c = byCh[x.chuong] || (byCh[x.chuong] = { so: 0, bai: {}, ten: x.chuong });
+      if (!c.so) chList.push(c);
+      c.so++; c.bai[x.bai] = (c.bai[x.bai] || 0) + 1;
+    });
+    chList.sort(function (a, b) { return (b.so - a.so) || sortVi_(a.ten, b.ten); });
+    if (chList.length) {
+      var c0 = chList[0], b0 = Object.keys(c0.bai).sort(function (a, b) { return (c0.bai[b] - c0.bai[a]) || sortVi_(a, b); })[0];
+      out.A.push({ ma: 'DE_NHANH', can: 1, goi: { bai: b0 }, chu: 'Làm 1 đề nhanh 10 phút · ' + b0,
+        vs: 'Bài em còn nhiều câu đỏ/vàng nhất trong Sổ tay (' + c0.bai[b0] + ' câu)' });
+    }
+  }
+  if (pOn) out.A.push({ ma: 'LUYEN_DE', can: 1, chu: 'Làm 1 đề luyện tập', vs: 'Mỗi ngày một đề giữ tay quen đề' });
+  // B: sửa câu Sổ tay (cần luyện tập để làm đề khắc phục), không có thì luyện câu đã sai
+  if (pOn && nb) {
+    // khách hàng Pha 11: chỉ giao câu đề khắc phục dựng được hôm nay (làm lại được câu gốc, hoặc pool có câu cùng bài/chương);
+    // câu của đề thi còn mở, chưa công bố lời giải, không có câu tương tự thì chưa giao (tránh nhiệm vụ không làm được)
+    var exs = {};
+    readTable_('DeThi').forEach(function (e) { exs[e.id] = e; });
+    var rctx = { exams: exs, blocked: blockedBankIds_(), pool: poolIndex_(), now: now, qsOf: {} };
+    var coBai2 = {}, coCh2 = {};
+    (cand || practiceCandidates_(st)).forEach(function (c) { if (c.bai) coBai2[c.bai] = 1; if (c.chuong) coCh2[c.chuong] = 1; });
+    var sua = nb.items.filter(function (x) {
+      if (x.mau === 'xanh' || x.go) return false;
+      if ((x.bai && coBai2[x.bai]) || (x.chuong && coCh2[x.chuong])) return true;
+      try { return !!nbRedoQid_(x, rctx); } catch (e) { return false; }
+    });
+    if (sua.length) {
+      var doN = sua.filter(function (x) { return x.mau === 'do'; }).length;
+      out.B.push({ ma: 'SUA_CAU', can: Math.min(NV_CAU, sua.length), chu: 'Sửa ' + Math.min(NV_CAU, sua.length) + ' câu đỏ/vàng trong Sổ tay',
+        vs: doN ? 'Sổ tay còn ' + doN + ' câu đỏ' : 'Sổ tay còn ' + sua.length + ' câu vàng' });
+    }
+  }
+  if (pOn) {
+    var sai = 0;
+    try { sai = wrongList_(st).length; } catch (e) { sai = 0; }
+    if (sai) out.B.push({ ma: 'CAU_SAI', can: 1, chu: 'Luyện lại câu đã sai', vs: 'Còn ' + sai + ' câu em sai chưa làm lại đúng' });
+  }
+  // C: ghi chú lỗi (câu em chưa tự phân loại, chưa thưởng) / ôn một lỗi lặp lại
+  if (nb) {
+    var rows = nbRows_(st);
+    var chua = nb.items.filter(function (x) {
+      return x.loi.nguon !== 'HS' && !(parseJson_(rows[x.key] && rows[x.key].xp, {}) || {}).g;
+    }).length;
+    var lap = pOn ? nb.tongHop.saiNgoo.filter(function (x) { return x.lapLai; })[0] : null;
+    var gc = chua ? { ma: 'GHI_CHU', can: Math.min(NV_CAU, chua), chu: 'Ghi chú lỗi cho ' + Math.min(NV_CAU, chua) + ' câu sai', vs: 'Còn ' + chua + ' câu chưa phân loại lỗi' } : null;
+    var ol = lap ? { ma: 'ON_LOI', can: 1, goi: { loi: lap.ma, ten: lap.ten }, chu: 'Làm đề "Ôn một lỗi: ' + lap.ten + '"', vs: 'Lỗi ' + lap.ten + ' em lặp lại (' + lap.so + ' câu)' } : null;
+    (chua >= NV_CAU ? [gc, ol] : [ol, gc]).forEach(function (x) { if (x) out.C.push(x); });
+  }
+  return out;
+}
+
+/** Bộ nhiệm vụ hôm nay theo điểm yếu (không ngẫu nhiên): việc đầu tiên mỗi nhóm; nhóm trống thì bỏ (Q5). */
+function nvPick_(st, now) {
+  var c = nvCands_(st, now), ds = [], alt = {};
+  ['A', 'B', 'C'].forEach(function (nh) {
+    if (!c[nh].length) return;
+    var t = c[nh][0];
+    ds.push(nvTask_(t, nh));
+    alt[nh] = c[nh].length - 1;
+  });
+  return { ds: ds, alt: alt };
+}
+function nvTask_(t, nh) {
+  var o = { ma: t.ma, nh: nh, can: t.can, da: 0, k: [], chu: t.chu, vs: t.vs, xong: 0 };
+  if (t.goi) o.goi = t.goi;
+  return o;
+}
+
+/** Nhiệm vụ hôm nay của em: tạo một lần mỗi ngày (chọn ngoài khóa, ghi trong khóa, kiểm lại ngày). */
+/** Câu Sổ tay đến từ bài làm nghiêm túc? (bài có XP NOP/DUNG/LUYEN/MUC_TIEU; bài trước khi có nhật ký XP của em thì tính là nghiêm túc) */
+function nvSerious_(st) {
+  var ok = {}, first = Infinity;
+  try {
+    rowsWhere_('NhatKyXP', 'studentId', st.id).forEach(function (l) {
+      var t = timeOf_(l.luc);
+      if (t && t < first) first = t;
+      if (['NOP', 'DUNG', 'LUYEN', 'MUC_TIEU'].indexOf(str_(l.ma)) >= 0) ok[str_(l.nguon)] = 1;
+    });
+  } catch (e) { return function () { return true; }; }
+  return function (x) {
+    var src = x.nguon || {}, rid = str_(src.resultId);
+    if (!rid || ok[rid]) return true;
+    var t = timeOf_(src.nopLuc);
+    return !t || t < first;
+  };
+}
+/** Soát Pha 11 N-1: nộp bài / ghi chú trước khi mở trang chủ trong ngày vẫn được đếm cho nhiệm vụ hôm nay. Lỗi không làm hỏng việc chính. */
+function nvEnsureSafe_(st, now, ms) {
+  if (!nvOn_()) return null;
+  try { return nvEnsure_(st, now, ms); } catch (e) { try { console.error('nvEnsure_: ' + (e && e.message || e)); } catch (x) { /* bỏ qua */ } return null; }
+}
+/** ms: thời gian chờ khóa tối đa (trang chủ chờ ngắn — soát Pha 11 N-3; hết giờ thì lần sau tạo). */
+function nvEnsure_(st, now, ms) {
+  var day = dayOf_(now);
+  var s0 = xpState_(xpRowOf_(st.id), now);
+  if (s0.nv && s0.nv.ngay === day) return s0.nv;
+  var pick = nvPick_(st, now);
+  return withLock_(function () {
+    var row = xpRowOf_(st.id, true);
+    var s = xpState_(row, now);
+    if (s.nv && s.nv.ngay === day) return s.nv;
+    var lich = (s.nv && s.nv.lich) || {};
+    if (s.nv && s.nv.ngay && s.nv.ds.length) lich[s.nv.ngay] = [nvXong_(s.nv), s.nv.ds.length];
+    var tu = nvAddDays_(day, -NV_LICH);
+    Object.keys(lich).forEach(function (d) { if (d < tu || d >= day) delete lich[d]; });
+    s.nv = { ngay: day, ds: pick.ds, alt: pick.alt, doi: 0, du: 0, lich: lich };
+    xpSave_(st.id, row, s, now);
+    return s.nv;
+  }, ms);
+}
+
+/** Sự kiện XP (đã qua giới hạn loại) → nhiệm vụ nào được đếm. */
+function nvMatch_(t, e) {
+  switch (t.ma) {
+    case 'DE_THI': return e.ma === 'NOP';
+    case 'LUYEN_DE': return e.ma === 'LUYEN';
+    case 'DE_NHANH': return e.ma === 'LUYEN' && e.kieu === 'NHANH';
+    case 'CAU_SAI': return e.ma === 'LUYEN' && e.kieu === 'CAU_SAI';
+    case 'ON_LOI': return e.ma === 'LUYEN' && e.kieu === 'KHAC_PHUC';
+    case 'SUA_CAU': return e.ma === 'KHAC_PHUC';
+    case 'GHI_CHU': return e.ma === 'GHI_CHU' && e.loai !== 'DOAN_MO'; // giáo viên duyệt 10/12 (Q1): đoán mò không tính nhiệm vụ Ghi chú
+  }
+  return false;
+}
+
+/** Trong khóa (xpAward_): đếm tiến độ; trả { doi, ds, moiXong, du, duMoi, thuong:[{ma:'NV'|'NV_DU', nguon}] } hoặc null. */
+function nvTick_(s, passed, now) {
+  if (!passed.length || !s.nv || s.nv.ngay !== dayOf_(now) || !s.nv.ds.length || !nvOn_()) return null;
+  var nv = s.nv, moiXong = [], thuong = [], doi = false;
+  passed.forEach(function (e) {
+    nv.ds.forEach(function (t) {
+      if (t.xong || !nvMatch_(t, e)) return;
+      var k = str_(e.nguon);
+      if (t.k.indexOf(k) >= 0) return; // một bài / một câu chỉ đếm một lần
+      t.k.push(k); t.da = Math.min(t.can, t.da + 1); doi = true;
+      if (t.da >= t.can) { t.xong = 1; moiXong.push(t.ma); thuong.push({ ma: 'NV', nguon: 'NV:' + t.ma }); }
+    });
+  });
+  var duMoi = false;
+  if (!nv.du && nvXong_(nv) === nv.ds.length) { nv.du = 1; duMoi = true; doi = true; thuong.push({ ma: 'NV_DU', nguon: 'NV_DU:' + nv.ngay }); }
+  if (!doi) return null;
+  return { doi: true, ds: nv.ds, moiXong: moiXong, du: nv.du, duMoi: duMoi, thuong: thuong };
+}
+
+/** Số ngày đủ nhiệm vụ trong tuần này (kể cả hôm nay). */
+function nvDuTuan_(nv, now) {
+  if (!nv) return 0;
+  var wk = xpWeek_(now), day = dayOf_(now), n = 0;
+  Object.keys(nv.lich || {}).forEach(function (d) { var v = nv.lich[d]; if (d >= wk && d < day && v[1] && v[0] >= v[1]) n++; });
+  if (nv.ngay === day && nv.du) n++;
+  // soát Pha 11 N-2: ngày cũ chưa kịp chuyển vào lịch (em chưa mở web hôm nay) vẫn được đếm
+  else if (nv.ngay && nv.ngay < day && nv.ngay >= wk && !(nv.lich || {})[nv.ngay] && nv.ds && nv.ds.length && nvXong_(nv) >= nv.ds.length) n++;
+  return n;
+}
+function nvShort_(ds) {
+  return ds.map(function (t) { var o = { ma: t.ma, nh: t.nh, chu: t.chu, can: t.can, da: t.da, xong: t.xong }; if (t.goi) o.goi = t.goi; return o; });
+}
+/** Phần nv của xpMe / bootstrap. */
+function nvView_(nv, now) {
+  var day = dayOf_(now), lich7 = [];
+  for (var i = 6; i >= 0; i--) {
+    var d = nvAddDays_(day, -i);
+    var v = d === day ? (nv.ds.length ? [nvXong_(nv), nv.ds.length] : null) : (nv.lich && nv.lich[d]) || null;
+    lich7.push({ ngay: d, v: v });
+  }
+  return {
+    ds: nv.ds.map(function (t) { var o = nvShort_([t])[0]; o.vs = t.vs; o.coDoi = !nv.doi && !t.da && !t.xong && (nv.alt && nv.alt[t.nh] > 0) ? 1 : 0; return o; }),
+    doi: nv.doi, du: nv.du, lich7: lich7, duTuan: nvDuTuan_(nv, now), luat: { NV: XP_LUAT.NV, NV_DU: XP_LUAT.NV_DU }
+  };
+}
+
+/** Học sinh đổi 1 nhiệm vụ/ngày (Q3): {ma} → {chon:[…]}; {ma, moi} → {nv}. */
+function apiNvDoi_(req) {
+  var st = requireStudent_(req);
+  if (!nvOn_()) throw new Error(NV_OFF);
+  var now = Date.now(), day = dayOf_(now), ma = str_(req.ma), moi = str_(req.moi);
+  var nv = nvEnsure_(st, now);
+  var check = function (n) {
+    var t = n.ds.filter(function (x) { return x.ma === ma; })[0];
+    if (!t) throw new Error('Hôm nay em không có nhiệm vụ này.');
+    if (n.doi) throw new Error('Hôm nay em đã đổi 1 lần rồi.');
+    if (t.da || t.xong) throw new Error('Chỉ đổi được nhiệm vụ chưa bắt đầu.');
+    return t;
+  };
+  var t0 = check(nv);
+  var dang = {};
+  nv.ds.forEach(function (x) { dang[x.ma] = 1; });
+  var chon = nvCands_(st, now)[t0.nh].filter(function (x) { return !dang[x.ma]; });
+  if (!moi) return { chon: chon.map(function (x) { return { ma: x.ma, chu: x.chu, vs: x.vs }; }) };
+  var c = chon.filter(function (x) { return x.ma === moi; })[0];
+  if (!c) throw new Error('Không đổi được sang việc này (chỉ đổi sang việc cùng nhóm còn phù hợp).');
+  return withLock_(function () {
+    var row = xpRowOf_(st.id, true);
+    var s = xpState_(row, now);
+    if (!s.nv || s.nv.ngay !== day) throw new Error('Nhiệm vụ đã sang ngày mới, em tải lại trang nhé.');
+    var t = check(s.nv);
+    s.nv.ds[s.nv.ds.indexOf(t)] = nvTask_(c, t.nh);
+    s.nv.doi = 1;
+    xpSave_(st.id, row, s, now);
+    return { nv: nvView_(s.nv, now) };
+  });
+}
+
+/** Phần xp gửi kèm bài vừa nộp (chỉ khi công tắc bật). */
+function xpView_(res) {
+  if (!res || !thanhTichOn_()) return null;
+  var h = res.nhanVat || 'tinhTu';
+  var v = {
+    cong: res.cong, tong: res.tong, truoc: res.truoc, sau: res.sau, capTruoc: xpLevel_(res.truoc), capSau: xpLevel_(res.sau),
+    homNay: res.homNay, tran: res.tran, chamTran: res.chamTran, hetLuot: res.hetLuot, nhanVat: res.nhanVat, thoai: {}
+  };
+  if (res.lyDo) v.lyDo = res.lyDo;
+  if (res.mucTieuSan != null) v.mucTieuSan = res.mucTieuSan;
+  if (res.canDung != null) v.canDung = res.canDung;
+  if (res.chuoiKhong) v.chuoiKhong = res.chuoiKhong; // Pha 12: vì sao bài này chưa tính ngày học
+  var th = res.chamTran && !res.cong.length ? 'CHAM_TRAN' : res.tinhHuong;
+  if (th) { v.tinhHuong = th; v.thoai[th] = xpPick_(xpLines_(h, th), 1)[0] || ''; }
+  if (v.capSau > v.capTruoc) v.thoai.LEN_CAP = xpPick_(xpLines_(h, 'LEN_CAP'), 1)[0] || '';
+  if (res.nv && nvOn_()) { // Pha 11
+    v.nv = { ds: nvShort_(res.nv.ds), moiXong: res.nv.moiXong, du: res.nv.du, duMoi: res.nv.duMoi };
+    if (res.nv.duMoi) v.thoai.NV_XONG = xpPick_(xpLines_(h, 'NV_XONG'), 1)[0] || '';
+  }
+  if (res.chuoi && res.chuoi.moi) v.chuoi = res.chuoi; // Pha 12: chỉ bài nghiêm túc đầu tiên trong ngày
+  if (res.nhom) v.nhom = res.nhom; // Pha 13: dòng nhóm dưới kết quả (không có điểm/XP của bạn khác)
+  return v;
+}
+
+/** Mục tiêu tối thiểu để được +15 (Q2): TB 3 bài thi gần nhất, chưa có bài thì 5. prev: các hàng KetQua của em theo thứ tự trang tính. */
+function xpGoalFloor_(prev) {
+  var gan = prev.slice(-3).map(function (r) { return num_(r.diem); });
+  return gan.length ? round2_(gan.reduce(function (x, y) { return x + y; }, 0) / gan.length) : XP_MUC_TIEU_SAN;
+}
+
+/** bootstrap: lỗi khi đọc XP không làm hỏng trang chủ (soát Pha 10 G-9). */
+function xpSummarySafe_(st) {
+  try { return xpSummary_(st); } catch (e) {
+    try { console.error('xpSummary_: ' + (e && e.message || e)); } catch (x) { /* bỏ qua */ }
+    return { bat: false };
+  }
+}
+
+/** Tóm tắt cho trang chủ (bootstrap) và mục Thành tích. */
+function xpSummary_(st) {
+  if (!thanhTichOn_()) return { bat: false };
+  var now = Date.now();
+  var nv = null;
+  // Pha 11: tạo nhiệm vụ hôm nay (một lần mỗi ngày); chờ khóa tối đa 5 giây, lỗi không làm hỏng trang chủ
+  nv = nvEnsureSafe_(st, now, 5000);
+  var nhom = null; // Pha 13: tóm tắt nhóm + nhận thưởng mục tiêu tuần (trước khi đọc XP để số XP đã gồm thưởng)
+  try { nhom = nhomTomTat_(st, xpState_(xpRowOf_(st.id), now), now); } catch (eNm) { nhom = null; try { console.error('nhomTomTat_: ' + (eNm && eNm.message || eNm)); } catch (x) { /* bỏ qua */ } }
+  var s = xpState_(xpRowOf_(st.id, !!(nhom && nhom.moiNhan)), now);
+  var h = s.nhanVat || 'tinhTu';
+  var out = {
+    bat: true, nhanVat: s.nhanVat, xp: s.xp, cap: xpLevel_(s.xp), homNay: s.xpNgay, xpTuan: s.xpTuan, tran: xpTran_(),
+    nguong: XP_CAP.slice(), luat: XP_LUAT, gioiHan: XP_GIOI_HAN,
+    mucTieuSan: xpGoalFloor_(readTable_('KetQua').filter(function (r) { return r.studentId === st.id; })),
+    thoai: { CHAO: xpPick_(xpLines_(h, 'CHAO'), 5) }
+  };
+  if (nv) out.nv = nvView_(nv, now);
+  try { out.chuoi = chuoiView_(s.ch, now); } catch (eCh) { try { console.error('chuoiView_: ' + (eCh && eCh.message || eCh)); } catch (x) { /* bỏ qua */ } }
+  try { out.nhac = nhacMoi_(st, now); } catch (eNh) { out.nhac = null; }
+  if (nhom) { out.nhom = nhom.nhom; if (nhom.thuong) out.nhomThuong = nhom.thuong; }
+  try { out.coVu = coVuMoi_(st, now); } catch (eCv) { out.coVu = null; }
+  return out;
+}
+
+function apiXpMe_(req) {
+  var st = requireStudent_(req);
+  return xpSummary_(st);
+}
+
+function apiXpChon_(req) {
+  var st = requireStudent_(req);
+  if (!thanhTichOn_()) throw new Error(XP_OFF);
+  var h = str_(req.nhanVat);
+  if (XP_HUONG.indexOf(h) < 0) throw new Error('Nhân vật không hợp lệ.');
+  var now = Date.now();
+  withLock_(function () {
+    var row = xpRowOf_(st.id, true);
+    var s = xpState_(row, now);
+    s.nhanVat = h;
+    xpSave_(st.id, row, s, now);
+  });
+  return { nhanVat: h, cau: xpPick_(xpLines_(h, 'CHON'), 1)[0] || '' };
+}
+
+/** Giáo viên: XP tuần theo lớp, sắp theo XP tuần này giảm dần. Không trả PIN/email. */
+function apiAdminXpLop_(req) {
+  requireTeacher_(req);
+  var lop = str_(req.lop);
+  var now = Date.now();
+  var by = {};
+  readTable_('ThanhTich').forEach(function (r) { by[str_(r.studentId)] = r; });
+  var dongThoai = 0;
+  try { dongThoai = readTable_('LoiThoai').filter(function (r) { return str_(r.cau); }).length; } catch (e) { dongThoai = 0; }
+  var list = activeStudents_().filter(function (s) { return !lop || str_(s.lop) === lop; }).map(function (s) {
+    var x = xpState_(by[s.id], now);
+    var nvHom = null, nvTuan = 0;
+    try { // Pha 11 (soát G-2: một em hỏng không làm lỗi cả lớp)
+      nvHom = x.nv && x.nv.ngay === dayOf_(now) && x.nv.ds.length ? [nvXong_(x.nv), x.nv.ds.length] : null;
+      nvTuan = nvDuTuan_(x.nv, now);
+    } catch (e) { nvHom = null; nvTuan = 0; }
+    return { id: s.id, hoTen: s.hoTen, lop: s.lop, nhanVat: x.nhanVat, xp: x.xp, cap: xpLevel_(x.xp), xpTuan: x.xpTuan, xpTuanTruoc: x.xpTuanTruoc,
+      nvHomNay: nvHom, nvTuan: nvTuan };
+  }).sort(function (a, b) { return (b.xpTuan - a.xpTuan) || (b.xp - a.xp) || String(a.hoTen).localeCompare(String(b.hoTen)); });
+  return { lop: lop, bat: thanhTichOn_(), nhiemVu: nvOn_(), tran: xpTran_(), soCauThoai: dongThoai, hocSinh: list };
+}
+
+/* =====================================================================
+ *  PHA 12 — CHUỖI NGÀY HỌC + DANH SÁCH CẦN NHẮC (docs/spec/pha-12-chuoi-ngay.md)
+ *  Ngày học = ngày (giờ VN) có ít nhất một bài nộp nghiêm túc. Lỡ ≤ CHUOI_LO ngày liền thì chuỗi đứng yên;
+ *  từ ngày lỡ thứ 3 tự dùng thẻ giữ lửa (1 thẻ mỗi thứ Hai, giữ tối đa 2); hết thẻ thì chuỗi khép. Không trừ XP.
+ *  Lưu ở 7 cột cuối ThanhTich; chỉ ghi khi có ngày học mới (trong khóa của xpAward_).
+ * ===================================================================== */
+var CHUOI_LO = 2;            // số ngày lỡ liền vẫn giữ chuỗi, không dùng thẻ
+var CHUOI_THE_TUAN = 1;      // thẻ phát mỗi thứ Hai
+var CHUOI_THE_TOI_DA = 2;    // giữ tối đa
+var CHUOI_LICH_GIU = 42;     // số ngày lịch giữ trong lichHoc
+var CHUOI_LICH_O = 28;       // số ô lịch gửi giao diện (4 tuần, từ thứ Hai)
+var NHAC_MAX_EM = 60;        // số em tối đa mỗi lần gửi lời nhắc
+var NHAC_MAX_CHU = 300;      // độ dài tối đa một lời nhắc
+var NHAC_HAN_NGAY = 7;       // lời nhắc web hiện tối đa 7 ngày
+
+/** "yyyy-MM-dd" hoặc "dd/MM/yyyy" (Sheets tự đổi ô sang ngày khi cột chưa định dạng văn bản — soát G-7) → "yyyy-MM-dd" hoặc ''. */
+function chuoiNgay_(v) {
+  var t = str_(v);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  var m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
+}
+/** Đọc phần chuỗi của một hàng ThanhTich (hàng cũ thiếu cột → rỗng; JSON hỏng → dựng lại từ đầu). */
+function chuoiParse_(row) {
+  row = row || {};
+  var lich = parseJson_(row.lichHoc, null);
+  if (!lich || typeof lich !== 'object' || Array.isArray(lich)) lich = {};
+  Object.keys(lich).forEach(function (d) { if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || ['h', 't'].indexOf(lich[d]) < 0) delete lich[d]; });
+  var mat = parseJson_(row.chuoiMat, null);
+  if (!mat || typeof mat !== 'object' || !(num_(mat.so) > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(str_(mat.ngay))) mat = null;
+  else mat = { so: Math.round(num_(mat.so)), ngay: str_(mat.ngay) };
+  var ngayHoc = chuoiNgay_(row.ngayHoc);
+  var tuan = chuoiNgay_(row.tuanThe);
+  var so = Math.max(0, Math.round(num_(row.chuoi) || 0));
+  if (!ngayHoc) so = 0;
+  return {
+    so: so, max: Math.max(so, Math.round(num_(row.chuoiMax) || 0)), ngayHoc: ngayHoc, lich: lich,
+    the: Math.max(0, Math.min(CHUOI_THE_TOI_DA, Math.round(num_(row.theGiu) || 0))), tuanThe: tuan, mat: mat
+  };
+}
+
+/** CHUOI_NGAY_NGHI → { set: {yyyy-MM-dd: 1}, sai: [phần không hiểu] }. Dạng d/M/yyyy, khoảng "a-b", cách nhau , ; hoặc xuống dòng. */
+function chuoiNghiParse_(v) {
+  var set = {}, sai = [];
+  var day = function (x) {
+    var m = String(x).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (!m) return '';
+    var u = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1]));
+    if (u.getUTCFullYear() !== +m[3] || u.getUTCMonth() !== +m[2] - 1 || u.getUTCDate() !== +m[1]) return '';
+    return u.toISOString().slice(0, 10);
+  };
+  String(v || '').split(/[,;\n]+/).forEach(function (part) {
+    var t = part.trim();
+    if (!t) return;
+    var ab = t.split(/\s*[-–]\s*/);
+    var a = day(ab[0]), b = ab.length === 2 ? day(ab[1]) : ab.length === 1 ? a : '';
+    if (!a || !b || b < a || nvDaysBetween_(a, b) > 200) { sai.push(t); return; }
+    for (var d = a; d <= b; d = nvAddDays_(d, 1)) set[d] = 1;
+  });
+  return { set: set, sai: sai };
+}
+function chuoiNghi_() {
+  if (MEMO_.__chuoiNghi) return MEMO_.__chuoiNghi;
+  var r = {};
+  try { r = chuoiNghiParse_(getSetting_('CHUOI_NGAY_NGHI')).set; } catch (e) { r = {}; }
+  MEMO_.__chuoiNghi = r;
+  return r;
+}
+function nvDaysBetween_(a, b) {
+  var x = a.split('-').map(Number), y = b.split('-').map(Number);
+  return Math.round((Date.UTC(y[0], y[1] - 1, y[2]) - Date.UTC(x[0], x[1] - 1, x[2])) / 86400000);
+}
+/** Các ngày lỡ (không học, không phải ngày nghỉ chung) sau `tu` và trước `den` (cả hai không tính). Tối đa 400 ngày. */
+function chuoiLoDays_(tu, den, nghi) {
+  var out = [];
+  if (!tu || tu >= den) return out;
+  var n = Math.min(400, nvDaysBetween_(tu, den) - 1);
+  for (var i = 1; i <= n; i++) { var d = nvAddDays_(tu, i); if (!nghi[d]) out.push(d); }
+  return out;
+}
+function chuoiLo_(tu, den, nghi) { return chuoiLoDays_(tu, den, nghi).length; }
+
+/** Phát thẻ theo số thứ Hai đã qua kể từ tuanThe (đổi c tại chỗ). */
+function chuoiPhat_(c, now) {
+  var wk = xpWeek_(now);
+  if (c.tuanThe === wk) return;
+  if (!c.tuanThe) c.the = Math.min(CHUOI_THE_TOI_DA, CHUOI_THE_TUAN);
+  else if (c.tuanThe < wk) c.the = Math.min(CHUOI_THE_TOI_DA, c.the + CHUOI_THE_TUAN * Math.floor(nvDaysBetween_(c.tuanThe, wk) / 7));
+  c.tuanThe = wk;
+}
+
+/** Trạng thái hiện thời, KHÔNG ghi: { so, homNay, trangThai, theCon, lo, ao:[ngày dùng thẻ], khep } */
+function chuoiState_(c0, now, mai) {
+  var c = JSON.parse(JSON.stringify(c0 || chuoiParse_(null)));
+  chuoiPhat_(c, now);
+  var today = dayOf_(now), nghi = chuoiNghi_();
+  var r = { so: c.so, kyLuc: c.max, homNay: c.ngayHoc === today, trangThai: 'chay', theCon: c.the, lo: 0, ao: [], khep: null, c: c };
+  if (!c.ngayHoc) { r.trangThai = 'chua'; r.so = 0; return r; }
+  if (r.homNay) return r;
+  var lo = chuoiLoDays_(c.ngayHoc, today, nghi);
+  r.lo = lo.length;
+  var can = Math.max(0, lo.length - CHUOI_LO);
+  if (can > c.the) {
+    r.trangThai = 'khep'; r.so = 0; r.theCon = c.the;
+    r.khep = { so: c.so, ngay: lo[CHUOI_LO + c.the] };
+    r.ao = []; // soát G-2: chuỗi khép thì không dùng thẻ nào
+    return r;
+  }
+  r.theCon = c.the - can;
+  r.ao = lo.slice(CHUOI_LO);
+  // hôm nay không học thì mai chuỗi khép? (soát G-3: tính cả thẻ mới thứ Hai và ngày nghỉ chung hôm nay)
+  if (!mai && chuoiState_(c0, now + 86400000, true).trangThai === 'khep') r.trangThai = 'cuoi';
+  return r;
+}
+
+/** Trong khóa (xpAward_): ghi nhận ngày học hôm nay. Trả { moi, so, truoc, dungThe, lo, khepCu, kyLuc, kyLucMoi, kyLucCu, theCon }. */
+function chuoiHoc_(s, now) {
+  var c = s.ch || (s.ch = chuoiParse_(null));
+  var today = dayOf_(now), nghi = chuoiNghi_();
+  chuoiPhat_(c, now);
+  if (c.ngayHoc === today) return { moi: false, so: c.so, kyLuc: c.max, theCon: c.the };
+  var truoc = c.so, maxCu = c.max, dung = 0, khepCu = 0, lo = [];
+  if (!c.ngayHoc || c.ngayHoc > today) c.so = 1;
+  else {
+    lo = chuoiLoDays_(c.ngayHoc, today, nghi);
+    var can = Math.max(0, lo.length - CHUOI_LO);
+    if (can <= c.the) {
+      dung = can; c.the -= can;
+      lo.slice(CHUOI_LO).forEach(function (d) { c.lich[d] = 't'; });
+      c.so += 1;
+    } else {
+      khepCu = c.so;
+      c.mat = { so: c.so, ngay: lo[CHUOI_LO + c.the] };
+      c.so = 1;
+    }
+  }
+  c.max = Math.max(c.max, c.so);
+  c.ngayHoc = today;
+  c.lich[today] = 'h';
+  var tu = nvAddDays_(today, -(CHUOI_LICH_GIU - 1));
+  Object.keys(c.lich).forEach(function (d) { if (d < tu || d > today) delete c.lich[d]; });
+  return {
+    moi: true, so: c.so, truoc: truoc, dungThe: dung, lo: lo.length, khepCu: khepCu,
+    kyLuc: c.max, kyLucCu: maxCu, kyLucMoi: c.so > maxCu && maxCu > 0, theCon: c.the, theToiDa: CHUOI_THE_TOI_DA
+  };
+}
+
+/** Lịch 28 ô từ thứ Hai 3 tuần trước: loai h (học) · t (thẻ) · n (nghỉ chung) · l (lỡ) · f (chưa tới / hôm nay chưa học) · '' (trước khi bắt đầu). */
+function chuoiLich_(st, now) {
+  var c = st.c, today = dayOf_(now), nghi = chuoiNghi_();
+  var ao = {};
+  st.ao.forEach(function (d) { ao[d] = 1; });
+  var dau = Object.keys(c.lich).sort()[0] || c.ngayHoc || '';
+  var tu = nvAddDays_(xpWeek_(now), -21), out = [];
+  for (var i = 0; i < CHUOI_LICH_O; i++) {
+    var d = nvAddDays_(tu, i), l;
+    if (c.lich[d] === 'h') l = 'h';
+    else if (c.lich[d] === 't' || ao[d]) l = 't';
+    else if (d >= today) l = 'f';
+    else if (nghi[d]) l = 'n';
+    else if (dau && d > dau) l = 'l';
+    else l = '';
+    if (l === 'f' && nghi[d]) l = 'n';
+    out.push({ ngay: d, loai: l });
+  }
+  return out;
+}
+
+/** Phần chuỗi gửi trang chủ / Thành tích. */
+function chuoiView_(c, now) {
+  var st = chuoiState_(c, now);
+  var thang = dayOf_(now).slice(0, 7);
+  return {
+    so: st.so, kyLuc: st.kyLuc, homNay: st.homNay, trangThai: st.trangThai, theCon: st.theCon, theToiDa: CHUOI_THE_TOI_DA,
+    lo: st.lo, loToiDa: CHUOI_LO, lich: chuoiLich_(st, now),
+    thangNay: Object.keys(st.c.lich).filter(function (d) { return st.c.lich[d] === 'h' && d.slice(0, 7) === thang; }).length,
+    khep: st.khep
+  };
+}
+
+/** Ngày bắt đầu tính XP (ScriptProperties THANH_TICH_TU), ghi lần đầu xpAward_ chạy (ghi = true). Chưa có → ''. */
+function chuoiMoc_(ghi) {
+  if (MEMO_.__ttTu) return MEMO_.__ttTu;
+  var p = PropertiesService.getScriptProperties();
+  var v = p.getProperty('THANH_TICH_TU') || '';
+  if (!v && ghi === false) return '';
+  if (!v) { v = dayOf_(Date.now()); p.setProperty('THANH_TICH_TU', v); }
+  MEMO_.__ttTu = v;
+  return v;
+}
+
+/* ---------- lời nhắc của giáo viên ---------- */
+
+function nhacTen_(hoTen) { var p = String(hoTen || '').trim().split(/\s+/); return p[p.length - 1] || ''; }
+function nhacRows_() { return readTable_('LoiNhac'); }
+/** Lời nhắc web chưa xem, trong 7 ngày, mới nhất của em (hoặc null). */
+function nhacMoi_(st, now) {
+  var han = now - NHAC_HAN_NGAY * 86400000, best = null;
+  nhacRows_().forEach(function (r) {
+    if (str_(r.studentId) !== st.id || str_(r.kenh) !== 'WEB' || str_(r.daXem)) return;
+    var t = timeOf_(r.luc);
+    if (!t || t < han) return;
+    if (!best || t >= best.t) best = { t: t, r: r };
+  });
+  return best ? { id: str_(best.r.id), luc: str_(best.r.luc), noiDung: str_(best.r.noiDung) } : null;
+}
+
+function apiNhacDaXem_(req) {
+  var st = requireStudent_(req);
+  if (!thanhTichOn_()) throw new Error(XP_OFF);
+  var id = str_(req.id);
+  if (!id) throw new Error('Thiếu mã lời nhắc.');
+  return withLock_(function () {
+    var r = readTable_('LoiNhac', { fresh: true }).filter(function (x) { return str_(x.id) === id; })[0];
+    if (!r || str_(r.studentId) !== st.id) throw new Error('Không tìm thấy lời nhắc.');
+    if (!str_(r.daXem)) updateRow_('LoiNhac', r._row, { daXem: fmtDateTime_(new Date()) }, 'id', id);
+    return true;
+  });
+}
+
+function nhacSo_(k, md, lo, hi) {
+  var v = str_(getSetting_(k));
+  if (!/^\d+$/.test(v)) return md;
+  var n = +v;
+  return n < lo || n > hi ? md : n;
+}
+function nhacCaiDat_() {
+  return { sauNgay: nhacSo_('NHAC_SAU_NGAY', 3, 2, 14), xpTuan: nhacSo_('NHAC_XP_TUAN', 50, 0, 1000), matChuoi: nhacSo_('NHAC_MAT_CHUOI', 5, 2, 365) };
+}
+
+/** Danh sách Cần nhắc (lop '' = mọi lớp). Không trả PIN, email. */
+function canNhacList_(lop, now) {
+  var cd = nhacCaiDat_(), today = dayOf_(now), nghi = chuoiNghi_();
+  var tt = {};
+  readTable_('ThanhTich').forEach(function (r) { tt[str_(r.studentId)] = r; });
+  var gan = {}, han7 = now - 7 * 86400000;
+  nhacRows_().forEach(function (r) {
+    var t = timeOf_(r.luc);
+    if (!t || t < han7) return;
+    var k = str_(r.studentId);
+    if (!gan[k] || t >= gan[k].t) gan[k] = { t: t, luc: str_(r.luc), kenh: str_(r.kenh) };
+  });
+  var moc = chuoiMoc_(false);
+  var xetXp = cd.xpTuan > 0 && !!moc && moc <= xpPrevWeek_(xpWeek_(now)); // XP phải chạy trọn tuần trước
+  var baiCuoi = null; // ngày nộp bài gần nhất theo em — chỉ đọc khi có em chưa có ngayHoc
+  var baiOf = function (sid) {
+    if (!baiCuoi) {
+      baiCuoi = {};
+      ['KetQua', 'KetQuaLuyenTap'].forEach(function (name) {
+        readTable_(name).forEach(function (r) {
+          var t = timeOf_(r.nopLuc);
+          if (!t) return;
+          var k = str_(r.studentId), d = dayOf_(t);
+          if (!baiCuoi[k] || d > baiCuoi[k]) baiCuoi[k] = d;
+        });
+      });
+    }
+    return baiCuoi[sid] || '';
+  };
+  var hocHomNay = 0;
+  var list = activeStudents_().filter(function (s) { return !lop || str_(s.lop) === lop; }).map(function (s) {
+    var row = tt[s.id];
+    var x = xpState_(row, now), stt = null;
+    try { stt = chuoiState_(x.ch, now); } catch (e) { stt = chuoiState_(null, now); }
+    if (stt.homNay) hocHomNay++;
+    var ly = [];
+    var cuoi = stt.c.ngayHoc || baiOf(s.id);
+    if (!cuoi) ly.push({ ma: 'VANG', so: null });
+    else if (cuoi < today) {
+      var n = chuoiLo_(cuoi, today, nghi); // soát G-5: đếm ngày đã qua (tới hôm qua), như số ngày lỡ của chuỗi
+      if (n >= cd.sauNgay) ly.push({ ma: 'VANG', so: n });
+    }
+    var khep = stt.khep; // soát G-4: em đã quay lại học (chuoiMat chỉ ghi khi học lại) thì không nhắc vì chuỗi khép
+    if (khep && khep.ngay && nvDaysBetween_(khep.ngay, today) <= 7 && khep.so >= cd.matChuoi) ly.push({ ma: 'KHEP', so: khep.so });
+    if (xetXp && x.xpTuanTruoc < cd.xpTuan) ly.push({ ma: 'XP_THAP', so: x.xpTuanTruoc });
+    var g = gan[s.id] || null;
+    return {
+      id: s.id, hoTen: s.hoTen, lop: s.lop, lyDo: ly, ngayHocCuoi: cuoi, chuoi: stt.so, kyLuc: stt.kyLuc,
+      xpTuanTruoc: x.xpTuanTruoc, nhacLuc: g ? g.luc : '', nhacKenh: g ? g.kenh : ''
+    };
+  });
+  var tong = list.length;
+  var rank = function (h) {
+    var v = h.lyDo.filter(function (l) { return l.ma === 'VANG'; })[0];
+    if (v) return [0, v.so == null ? 1e6 : v.so];
+    if (h.lyDo.some(function (l) { return l.ma === 'KHEP'; })) return [1, 0];
+    return [2, 0];
+  };
+  list = list.filter(function (h) { return h.lyDo.length; }).sort(function (a, b) {
+    var x = rank(a), y = rank(b);
+    return (x[0] - y[0]) || (y[1] - x[1]) || String(a.hoTen).localeCompare(String(b.hoTen));
+  });
+  return { caiDat: cd, tong: tong, hocHomNay: hocHomNay, hocSinh: list };
+}
+
+function apiAdminCanNhac_(req) {
+  requireTeacher_(req);
+  var r = canNhacList_(str_(req.lop), Date.now());
+  r.bat = thanhTichOn_();
+  r.lop = str_(req.lop);
+  return r;
+}
+
+/** Số em cần nhắc toàn trường (đệm 10 phút) cho ô thống kê Tổng quan. Lỗi → null. */
+function canNhacDem_() {
+  try {
+    var cache = scriptCache_(), v = cache && cache.get('canNhacDem');
+    if (v != null) return +v;
+    var n = canNhacList_('', Date.now()).hocSinh.length;
+    if (cache) cache.put('canNhacDem', String(n), 600);
+    return n;
+  } catch (e) { return null; }
+}
+
+function apiAdminNhac_(req) {
+  requireTeacher_(req);
+  var kenh = str_(req.kenh);
+  if (kenh !== 'WEB' && kenh !== 'CHEP') throw new Error('Kênh nhắc không hợp lệ.');
+  if (kenh === 'WEB' && !thanhTichOn_()) throw new Error('Bật Thành tích để gửi trên web.');
+  var ids = Array.isArray(req.ids) ? req.ids.map(str_).filter(String) : [];
+  ids = ids.filter(function (x, i) { return ids.indexOf(x) === i; });
+  if (!ids.length) throw new Error('Chưa chọn học sinh nào.');
+  if (ids.length > NHAC_MAX_EM) throw new Error('Mỗi lần nhắc tối đa ' + NHAC_MAX_EM + ' em.');
+  var mau = String(req.noiDung || '').replace(/<\/?[a-zA-Z!][^>]*>/g, '') // chỉ bỏ thẻ HTML; "1<2" giữ nguyên (giao diện luôn thoát ký tự)
+    .replace(/\s+/g, ' ').trim();
+  if (!mau) throw new Error('Lời nhắc đang trống.');
+  var now = Date.now(), today = dayOf_(now);
+  var hs = {};
+  activeStudents_().forEach(function (s) { hs[s.id] = s; });
+  var codes = {};
+  try { canNhacList_('', now).hocSinh.forEach(function (h) { codes[h.id] = h.lyDo.map(function (l) { return l.ma; }).join(','); }); } catch (e) { codes = {}; }
+  return withLock_(function () {
+    var daNhac = {};
+    if (kenh === 'WEB') readTable_('LoiNhac', { fresh: true }).forEach(function (r) {
+      if (str_(r.kenh) === 'WEB' && timeOf_(r.luc) && dayOf_(timeOf_(r.luc)) === today) daNhac[str_(r.studentId)] = 1;
+    });
+    var rows = [], boQua = [], ds = [];
+    ids.forEach(function (id, i) {
+      var s = hs[id];
+      if (!s) { boQua.push({ id: id, lyDo: 'Không tìm thấy học sinh' }); return; }
+      if (daNhac[id]) { boQua.push({ id: id, lyDo: 'Đã nhắc trên web hôm nay' }); return; }
+      var nd = mau.split('{ten}').join(nhacTen_(s.hoTen)).slice(0, NHAC_MAX_CHU);
+      var mid = 'N' + now.toString(36) + '-' + i.toString(36) + '-' + Math.floor(Math.random() * 46656).toString(36);
+      rows.push({ id: mid, luc: fmtDateTime_(new Date(now)), studentId: id, lyDo: codes[id] || '', noiDung: nd, kenh: kenh, daXem: '' });
+      ds.push({ id: id, hoTen: s.hoTen, noiDung: nd });
+    });
+    if (rows.length) appendRows_('LoiNhac', rows);
+    try { var ca = scriptCache_(); if (ca && rows.length) ca.remove('canNhacDem'); } catch (e) { /* đệm: bỏ qua */ }
+    return { gui: rows.length, boQua: boQua, ds: ds };
+  });
+}
+
+function apiAdminHocSinhChuoi_(req) {
+  requireTeacher_(req);
+  var id = str_(req.id);
+  var s = activeStudents_().filter(function (x) { return x.id === id; })[0];
+  if (!s) throw new Error('Không tìm thấy học sinh.');
+  var now = Date.now();
+  var v = chuoiView_(xpState_(xpRowOf_(id), now).ch, now);
+  var diem = readTable_('KetQua').filter(function (r) { return str_(r.studentId) === id; }).slice(-3).reverse()
+    .map(function (r) { return { tieuDe: str_(r.tieuDe), diem: num_(r.diem), nopLuc: str_(r.nopLuc) }; });
+  return { id: id, hoTen: s.hoTen, lop: s.lop, lich: v.lich, chuoi: v.so, kyLuc: v.kyLuc, trangThai: v.trangThai, theCon: v.theCon, diemGanDay: diem };
+}
+
+/** setup(): chép câu thoại mặc định vào LoiThoai khi trang còn trống. */
+function seedLoiThoai_() {
+  var cur = readTable_('LoiThoai', { fresh: true });
+  var add = XP_THOAI_MAC_DINH;
+  // Pha 11: Sheet đã có câu thoại (thầy có thể đã sửa) → chỉ chép tình huống mới chưa có câu nào
+  if (cur.length) {
+    var co = {};
+    cur.forEach(function (r) { co[str_(r.tinhHuong)] = 1; });
+    add = XP_THOAI_MAC_DINH.filter(function (d) { return !co[d[1]]; });
+  }
+  if (add.length) appendRows_('LoiThoai', add.map(function (d) { return { huong: d[0], tinhHuong: d[1], cau: d[2], bat: 'CO' }; }));
+}
+
+/** Câu thoại mặc định [hướng, tình huống, câu]. Chỗ thay: {ten} {xpCon} {capSau} {nhanVat}. */
+var XP_THOAI_MAC_DINH = [
+  // Pha 11: xong hết nhiệm vụ hôm nay (NV_XONG) — giáo viên đọc lại trong trang LoiThoai.
+  // Ngày có thể chỉ có 1–2 nhiệm vụ → câu thoại không được nói "ba việc".
+  ["TAT_CA", "NV_XONG", "Xong hết nhiệm vụ hôm nay! {ten} đúng là có kỷ luật."],
+  ["TAT_CA", "NV_XONG", "Việc nhỏ mỗi ngày, cộng lại ra trò. Mai gặp lại nha {ten}."],
+  ["TAT_CA", "NV_XONG", "Nhiệm vụ: hoàn thành. Câu sai: bớt đi. Mình: vui hẳn."],
+  ["TAT_CA", "NV_XONG", "Hôm nay {ten} học đúng chỗ cần học. Chuẩn bài!"],
+  ["TAT_CA", "NV_XONG", "Đủ cả rồi! Giờ nghỉ ngơi cho não nạp lại năng lượng nhé."],
+  ["TAT_CA", "NV_XONG", "Không cần học nhiều, chỉ cần học đúng chỗ yếu. Hôm nay {ten} làm đúng thế."],
+  ["TAT_CA", "NV_XONG", "Tick xanh hết luôn. Nhìn đã mắt ghê!"],
+  ["TAT_CA", "NV_XONG", "Thêm một ngày học thật. Điểm thi đang ghi nhận đó."],
+  ["TAT_CA", "NV_XONG", "Xong nhiệm vụ rồi! Mai mình chọn tiếp chỗ {ten} cần luyện nhé."],
+  ["TAT_CA", "NV_XONG", "Ngày hôm nay được 10 điểm chăm chỉ. Còn điểm thi thì đang lên dần."],
+  ["TAT_CA", "NV_XONG", "Xong hết việc hôm nay rồi, {ten} giỏi quá."],
+  ["TAT_CA", "NV_XONG", "Mỗi ngày một chút như này là đến công chuyện luôn."],
+  ["TAT_CA", "NV_XONG", "Hết việc rồi, mình đi ngủ trưa được chưa?"],
+  ["TAT_CA", "NV_XONG", "Nhiệm vụ hôm nay đã xong. {ten} giữ phong độ nha."],
+  ["TAT_CA", "NV_XONG", "Chỗ yếu hôm nay đã được vá. Mai vá tiếp chỗ khác."],
+  ["TAT_CA", "NV_XONG", "Hôm nay {ten} không học dồn, chỉ học đều. Đúng bài luôn."],
+  ["TAT_CA", "NV_XONG", "Xong cả rồi! Ai bảo ôn thi là khổ?"],
+  ["TAT_CA", "NV_XONG", "Xong hết việc rồi. Cảm giác này xứng đáng một cốc trà sữa đó."],
+  ["TAT_CA", "NV_XONG", "Mình ghi nhận: hôm nay {ten} chăm và đúng hướng."],
+  ["TAT_CA", "NV_XONG", "Hết nhiệm vụ rồi. Muốn làm thêm thì cứ làm, mình vẫn theo dõi XP đó."],
+  ["TAT_CA", "CHAO", "Chào {ten}! Hôm nay làm một đề cho ấm tay nhé."],
+  ["TAT_CA", "CHAO", "Còn {xpCon} XP nữa là mình lên {capSau} đó."],
+  ["TAT_CA", "CHAO", "Một đề mỗi ngày, điểm thi tự khắc lên. Gét gô!"],
+  ["TAT_CA", "CHAO", "Sổ tay còn câu đỏ kìa. Sửa vài câu là ngon lành."],
+  ["TAT_CA", "CHAO", "Hôm nay mình chill mà vẫn chăm nha {ten}."],
+  ["TAT_CA", "CHAO", "Lâu rồi chưa thấy {ten} làm đề nhanh 10 phút. Thử không?"],
+  ["TAT_CA", "CHAO", "Ét o ét! Mình đói XP quá, cho mình một đề đi."],
+  ["TAT_CA", "CHAO", "Học đều mỗi ngày còn hơn học dồn cả tuần."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Đỉnh nóc kịch trần! Đạt mục tiêu rồi, {ten} ơi."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Mục tiêu đặt ra là để vượt. Và {ten} vừa vượt thật."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Nói là làm, đặt là đạt. Hết nước chấm!"],
+  ["TAT_CA", "DAT_MUC_TIEU", "Đạt mục tiêu rồi! Lần sau mình đặt cao hơn chút nhé."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Căng đét! Điểm đúng như {ten} hứa với chính mình."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Mục tiêu: xong. Tự tin: tăng. XP: về túi."],
+  ["TAT_CA", "DAT_MUC_TIEU", "Ai bảo khó? {ten} làm nhìn dễ ợt."],
+  ["TAT_CA", "TIEN_BO", "Điểm cao hơn lần trước! Tiến bộ thấy rõ luôn."],
+  ["TAT_CA", "TIEN_BO", "So với chính mình hôm qua là thắng rồi. Slay!"],
+  ["TAT_CA", "TIEN_BO", "Lên điểm rồi! Cứ đà này là đến công chuyện."],
+  ["TAT_CA", "TIEN_BO", "Biểu đồ điểm của {ten} đang đi lên. Đẹp như đồ thị hàm đồng biến."],
+  ["TAT_CA", "TIEN_BO", "Tiến bộ không ồn ào, nhưng điểm số thì nói thay."],
+  ["TAT_CA", "TIEN_BO", "Hơn lần trước rồi nha. Ghi nhận công sức của {ten}."],
+  ["TAT_CA", "TIEN_BO", "Mỗi lần một chút, cộng lại là cả một cú bứt phá."],
+  ["TAT_CA", "CO_GANG", "Câu sai đã vào Sổ tay rồi. Sửa xong là điểm lên thôi."],
+  ["TAT_CA", "CO_GANG", "Chưa toang đâu! Mỗi câu sai là một bài học miễn phí."],
+  ["TAT_CA", "CO_GANG", "Hôm nay chưa như ý, không sao. Mình xem lại câu sai cùng nhau nhé."],
+  ["TAT_CA", "CO_GANG", "Người giỏi cũng từng sai. Khác ở chỗ họ sửa lại."],
+  ["TAT_CA", "CO_GANG", "Đề này hơi khó nhai. Mở Sổ tay, mình gỡ từng câu."],
+  ["TAT_CA", "CO_GANG", "Điểm hôm nay chỉ là một điểm trên đồ thị, chưa phải cả đường đi."],
+  ["TAT_CA", "CO_GANG", "Không sao đâu {ten}. Thử lại vài câu khắc phục là lên ngay."],
+  ["TAT_CA", "LUYEN_XONG", "Thêm một đề luyện. Chăm thế này thì đề thi sợ {ten} mất."],
+  ["TAT_CA", "LUYEN_XONG", "Luyện xong! Kiến thức vừa được tưới thêm một lượt."],
+  ["TAT_CA", "LUYEN_XONG", "Một đề luyện nhỏ, một bước tiến to."],
+  ["TAT_CA", "LUYEN_XONG", "Xong đề luyện rồi, nhớ xem lời giải câu sai nha."],
+  ["TAT_CA", "LUYEN_XONG", "Tay quen đề thì vào phòng thi không run."],
+  ["TAT_CA", "LUYEN_XONG", "Luyện đều thế này là keo lỳ tái châu luôn."],
+  ["TAT_CA", "KHAC_PHUC", "Câu từng sai giờ làm đúng rồi. Lỗi này hết đường quay lại!"],
+  ["TAT_CA", "KHAC_PHUC", "Sổ tay vừa bớt một vệt đỏ. Đã quá!"],
+  ["TAT_CA", "KHAC_PHUC", "Sửa được lỗi cũ là cách lên điểm nhanh nhất."],
+  ["TAT_CA", "KHAC_PHUC", "Lỗi cũ: bye bye. {ten}: level up."],
+  ["TAT_CA", "KHAC_PHUC", "Câu khó hôm trước giờ chỉ là chuyện nhỏ."],
+  ["TAT_CA", "KHAC_PHUC", "Đỏ thành vàng, vàng thành xanh. Sổ tay đang đẹp dần."],
+  ["TAT_CA", "LEN_CAP", "Lên cấp rồi! Giờ mình là {nhanVat} đó nha."],
+  ["TAT_CA", "LEN_CAP", "Chấn động! {ten} vừa giúp mình thành {nhanVat}."],
+  ["TAT_CA", "LEN_CAP", "Cấp mới, dáng mới, quyết tâm mới!"],
+  ["TAT_CA", "LEN_CAP", "Nhìn mình xem, {nhanVat} xịn xò chưa?"],
+  ["TAT_CA", "LEN_CAP", "Lên cấp nhờ {ten} chăm làm đề đó. Cảm ơn nha!"],
+  ["TAT_CA", "CHON", "Từ giờ mình đi cùng {ten} nhé. Làm đề là mình lớn lên."],
+  ["TAT_CA", "CHON", "Rất vui được làm bạn đồng hành của {ten}!"],
+  ["TAT_CA", "CHON", "Mình sẽ lớn lên mỗi khi {ten} làm đề và sửa câu sai."],
+  ["TAT_CA", "CHON", "Hợp đồng đồng hành đã ký. Bắt đầu thôi!"],
+  ["TAT_CA", "CHAM_TRAN", "Hôm nay đủ XP rồi. Nghỉ ngơi, mai mình tiếp nhé."],
+  ["TAT_CA", "CHAM_TRAN", "XP hôm nay đầy bình rồi. Học tiếp vẫn có lợi, nhưng nhớ ngủ sớm nha."],
+  ["TAT_CA", "CHAM_TRAN", "Đã chạm trần XP ngày! {ten} chăm quá trời."],
+  ["TAT_CA", "CHAM_TRAN", "Kiến thức thì không có trần, chỉ XP là có thôi. Mai tiếp nhé."],
+  ["tinhTu", "CHAO", "*lấp lánh* Chào {ten}. Hôm nay mình gom thêm chút ánh sáng nhé."],
+  ["tinhTu", "CHAO", "Ánh sáng đi ba trăm nghìn ki-lô-mét mỗi giây. Mình chỉ cần {ten} đi một đề mỗi ngày."],
+  ["tinhTu", "CHAO", "Sắt trong máu {ten} từng là bụi sao đấy. Mình là họ hàng xa đó nha."],
+  ["tinhTu", "CHAO", "Còn {xpCon} XP là mình thành {capSau}. Sáng thêm một bậc!"],
+  ["tinhTu", "DAT_MUC_TIEU", "Đạt mục tiêu! Cả bầu trời đang lấp lánh vì {ten}."],
+  ["tinhTu", "DAT_MUC_TIEU", "Mục tiêu đã chạm tới, như ánh sao chạm tới Trái Đất."],
+  ["tinhTu", "TIEN_BO", "Điểm lên rồi, mình cũng sáng hơn một cấp sao biểu kiến."],
+  ["tinhTu", "TIEN_BO", "Sao nào cũng sáng dần lên từ một đám bụi. Điểm của {ten} cũng thế."],
+  ["tinhTu", "CO_GANG", "Sao băng rơi rồi vẫn để lại vệt sáng. Câu sai cũng để lại bài học."],
+  ["tinhTu", "CO_GANG", "Đêm tối mới thấy sao. Hôm nay hơi tối, mai sẽ sáng."],
+  ["tinhTu", "CO_GANG", "Mình vẫn ở đây. Sửa vài câu, mình cùng sáng lại."],
+  ["tinhTu", "LUYEN_XONG", "Thêm một hạt bụi sao về với mình. Cảm ơn {ten}."],
+  ["tinhTu", "LUYEN_XONG", "Luyện đều thế này, lực hấp dẫn của kiến thức kéo mình lớn dần."],
+  ["tinhTu", "KHAC_PHUC", "Một vệt đỏ vừa tắt, một ngôi sao vừa sáng."],
+  ["tinhTu", "KHAC_PHUC", "Lỗi cũ như sao chổi, đi rồi không quay lại nữa."],
+  ["tinhTu", "LEN_CAP", "*bừng sáng* Mình thành {nhanVat} rồi!"],
+  ["tinhTu", "LEN_CAP", "Từ bụi vũ trụ đến {nhanVat}. Hành trình vẫn còn dài và đẹp lắm."],
+  ["tinhTu", "CHON", "*một chấm bụi bé xíu* Chào {ten}. Mình sẽ thành cả thiên hà, cùng {ten}."],
+  ["tinhTu", "CHON", "Mình là bụi sao. Gom đủ đề, mình sẽ tự phát sáng."],
+  ["tuTien", "CHAO", "Đạo hữu {ten}, hôm nay tu luyện một đề chứ?"],
+  ["tuTien", "CHAO", "Linh khí hôm nay dồi dào. Làm đề là hấp thu tốt nhất."],
+  ["tuTien", "CHAO", "Còn {xpCon} XP nữa là đột phá {capSau}. Đừng lười biếng!"],
+  ["tuTien", "CHAO", "Tu tiên không có đường tắt. Luyện đề cũng vậy."],
+  ["tuTien", "DAT_MUC_TIEU", "Đạt mục tiêu! Đạo tâm vững như bàn thạch."],
+  ["tuTien", "DAT_MUC_TIEU", "Hứa với bản thân mà làm được, đó là tu vi thật sự."],
+  ["tuTien", "TIEN_BO", "Tu vi tăng tiến rõ rệt. Sư phụ mà thấy chắc cười tít mắt."],
+  ["tuTien", "TIEN_BO", "Điểm hơn lần trước. Kinh mạch đã thông thêm một đoạn."],
+  ["tuTien", "CO_GANG", "Tẩu hỏa nhập ma một chút thôi, không sao. Ngồi xuống điều tức rồi sửa lỗi."],
+  ["tuTien", "CO_GANG", "Độ kiếp nào chẳng có lôi kiếp. Câu sai chính là lôi kiếp nhỏ."],
+  ["tuTien", "CO_GANG", "Thất bại là mẹ thành công. Mở Sổ tay, luyện lại công pháp."],
+  ["tuTien", "LUYEN_XONG", "Một lần bế quan ngắn. Công lực tăng thêm một phần."],
+  ["tuTien", "LUYEN_XONG", "Luyện đề mỗi ngày, như luyện khí mỗi sáng."],
+  ["tuTien", "KHAC_PHUC", "Tâm ma đã bị trảm! Lỗi cũ không còn quấy nhiễu."],
+  ["tuTien", "KHAC_PHUC", "Sửa được lỗi xưa, đạo tâm thêm một tầng sáng."],
+  ["tuTien", "LEN_CAP", "Đột phá thành công! Bổn tọa nay đã là {nhanVat}."],
+  ["tuTien", "LEN_CAP", "Thiên địa chấn động, {nhanVat} xuất thế!"],
+  ["tuTien", "CHON", "Đạo hữu, từ nay ta cùng ngươi tu luyện."],
+  ["tuTien", "CHON", "Con đường tu tiên dài vạn dặm. Bước đầu tiên là một đề thi."],
+  ["phiHanhGia", "CHAO", "Trạm mặt đất gọi {ten}! Sẵn sàng cho nhiệm vụ hôm nay chưa?"],
+  ["phiHanhGia", "CHAO", "Tên lửa nào cũng cần nhiên liệu. Nhiên liệu của mình là đề {ten} làm."],
+  ["phiHanhGia", "CHAO", "Còn {xpCon} XP nữa là mình lên {capSau}. Đếm ngược thôi!"],
+  ["phiHanhGia", "CHAO", "Vũ trụ rộng lắm, nhưng bắt đầu bằng một bài tập nhỏ."],
+  ["phiHanhGia", "DAT_MUC_TIEU", "Hạ cánh an toàn đúng tọa độ mục tiêu! Nhiệm vụ hoàn thành."],
+  ["phiHanhGia", "DAT_MUC_TIEU", "Houston, chúng ta có… một điểm số đẹp!"],
+  ["phiHanhGia", "TIEN_BO", "Quỹ đạo đi lên! Điểm cao hơn lần phóng trước."],
+  ["phiHanhGia", "TIEN_BO", "Vận tốc tiến bộ đang tăng. Gia tốc dương nha."],
+  ["phiHanhGia", "CO_GANG", "Phóng thử nào cũng có lúc trục trặc. Mình rút kinh nghiệm rồi phóng tiếp."],
+  ["phiHanhGia", "CO_GANG", "Mất tín hiệu một chút thôi. Mở Sổ tay để dò lại đường bay."],
+  ["phiHanhGia", "CO_GANG", "Phi hành gia nào cũng tập đi tập lại hàng trăm lần. {ten} cũng vậy."],
+  ["phiHanhGia", "LUYEN_XONG", "Thêm một chuyến bay huấn luyện. Kỹ năng lái đã tốt hơn."],
+  ["phiHanhGia", "LUYEN_XONG", "Luyện tập trong mô phỏng để bay thật cho chuẩn."],
+  ["phiHanhGia", "KHAC_PHUC", "Đã sửa xong lỗi động cơ! Lần sau bay êm ru."],
+  ["phiHanhGia", "KHAC_PHUC", "Một trục trặc cũ vừa được khắc phục. Sẵn sàng cất cánh."],
+  ["phiHanhGia", "LEN_CAP", "Thăng hạng! Giờ mình là {nhanVat}."],
+  ["phiHanhGia", "LEN_CAP", "Nhiệm vụ mới mở khóa: {nhanVat}. Đi thôi {ten}!"],
+  ["phiHanhGia", "CHON", "Học viên báo danh! Mình cùng {ten} bay xa nhé."],
+  ["phiHanhGia", "CHON", "Đội bay đã đủ người. {ten} là chỉ huy, mình là phi hành gia."],
+  ["luongTu", "CHAO", "Chào {ten}! Mình là hạt nhỏ thôi, nhưng mình có tiềm năng cực lớn."],
+  ["luongTu", "CHAO", "Hạt cơ bản ghép lại thành vũ trụ. Câu dễ ghép lại thành điểm mười."],
+  ["luongTu", "CHAO", "Còn {xpCon} XP nữa là mình thành {capSau}. Tương tác mạnh lên nào!"],
+  ["luongTu", "CHAO", "Theo nguyên lý bất định, không ai biết trước điểm của {ten}. Nhưng làm đề thì chắc chắn lên."],
+  ["luongTu", "DAT_MUC_TIEU", "Đạt mục tiêu! Xác suất thành công vừa sụp về 100%."],
+  ["luongTu", "DAT_MUC_TIEU", "Mục tiêu đã đo được và nó là: ĐẠT."],
+  ["luongTu", "TIEN_BO", "Năng lượng tăng một mức lượng tử! Điểm lên rồi."],
+  ["luongTu", "TIEN_BO", "Nhảy lên mức năng lượng cao hơn rồi nha {ten}."],
+  ["luongTu", "CO_GANG", "Electron cũng phải nhảy nhiều lần mới lên được mức cao. Từ từ thôi."],
+  ["luongTu", "CO_GANG", "Chưa đúng thì sửa. Vật lý hiện đại cũng sửa vật lý cổ điển mà."],
+  ["luongTu", "CO_GANG", "Hôm nay hơi hỗn loạn như plasma. Mở Sổ tay để sắp xếp lại."],
+  ["luongTu", "LUYEN_XONG", "Thêm một va chạm hạt thành công. Dữ liệu đã ghi nhận."],
+  ["luongTu", "LUYEN_XONG", "Mỗi đề luyện là một lần thí nghiệm. Kết quả: {ten} giỏi hơn."],
+  ["luongTu", "KHAC_PHUC", "Phản hạt của lỗi sai vừa xuất hiện. Hủy cặp thành công!"],
+  ["luongTu", "KHAC_PHUC", "Lỗi cũ đã phân rã hoàn toàn. Chu kỳ bán rã: một lần sửa."],
+  ["luongTu", "LEN_CAP", "Hợp hạch thành công! Mình là {nhanVat} rồi."],
+  ["luongTu", "LEN_CAP", "Từ quark nhỏ xíu giờ thành {nhanVat}. Vũ trụ học cũng phải gật gù."],
+  ["luongTu", "CHON", "Một hạt quark nhỏ xin chào {ten}. Ghép mình lại bằng thật nhiều đề nhé."],
+  ["luongTu", "CHON", "Mình nhỏ hơn cả nguyên tử, nhưng sẽ lớn thành cả vũ trụ."],
+  ["nangLuong", "CHAO", "Pin đang yếu… {ten} sạc cho mình bằng một đề nhé!"],
+  ["nangLuong", "CHAO", "Năng lượng không tự sinh ra. Nó đến từ việc {ten} làm đề."],
+  ["nangLuong", "CHAO", "Còn {xpCon} XP nữa là mình nâng cấp thành {capSau}. Công suất tăng!"],
+  ["nangLuong", "CHAO", "Bật công tắc học tập thôi {ten} ơi."],
+  ["nangLuong", "DAT_MUC_TIEU", "Đạt mục tiêu! Đèn báo xanh, hệ thống chạy hết công suất."],
+  ["nangLuong", "DAT_MUC_TIEU", "Hiệu suất 100%. Không hao phí một chút nào."],
+  ["nangLuong", "TIEN_BO", "Công suất tăng rồi! Điểm cao hơn lần trước."],
+  ["nangLuong", "TIEN_BO", "Điện áp tiến bộ đang lên đều. Ổn định lắm."],
+  ["nangLuong", "CO_GANG", "Hơi sụt áp chút thôi. Sạc lại bằng Sổ tay là chạy tiếp."],
+  ["nangLuong", "CO_GANG", "Năng lượng không mất đi, chỉ chuyển từ câu sai sang bài học."],
+  ["nangLuong", "CO_GANG", "Mạch hở ở vài câu. Mình nối lại từng câu nhé."],
+  ["nangLuong", "LUYEN_XONG", "Sạc thêm một vạch pin. Cảm ơn {ten}!"],
+  ["nangLuong", "LUYEN_XONG", "Đề luyện xong, dòng điện kiến thức chạy đều."],
+  ["nangLuong", "KHAC_PHUC", "Sửa xong chỗ chập mạch! Lỗi cũ không còn gây đoản mạch nữa."],
+  ["nangLuong", "KHAC_PHUC", "Câu sai cũ đã được nối dây lại. Đèn sáng rồi."],
+  ["nangLuong", "LEN_CAP", "Nâng cấp thành công: {nhanVat}! Công suất cực mạnh."],
+  ["nangLuong", "LEN_CAP", "Từ pin tiểu đến {nhanVat}. Đúng là định luật bảo toàn… nỗ lực."],
+  ["nangLuong", "CHON", "Pin tiểu xin chào! {ten} sạc mình mỗi ngày nhé."],
+  ["nangLuong", "CHON", "Mình sẽ biến công sức của {ten} thành năng lượng."],
+  ["tocDo", "CHAO", "Lên xe thôi {ten}! Hôm nay chạy một đề nhé."],
+  ["tocDo", "CHAO", "Đường đến điểm cao không có kẹt xe, chỉ cần đạp đều."],
+  ["tocDo", "CHAO", "Còn {xpCon} XP nữa là đổi xe thành {capSau}. Tăng tốc!"],
+  ["tocDo", "CHAO", "Chậm mà chắc vẫn hơn nhanh mà ẩu. Nhưng nhanh mà chắc thì đỉnh."],
+  ["tocDo", "DAT_MUC_TIEU", "Về đích đúng mục tiêu! Cúp vàng thuộc về {ten}."],
+  ["tocDo", "DAT_MUC_TIEU", "Đạt mục tiêu với vận tốc ánh sáng!"],
+  ["tocDo", "TIEN_BO", "Tăng tốc rồi! Điểm vượt lần trước."],
+  ["tocDo", "TIEN_BO", "Gia tốc dương, quãng đường tiến bộ ngày càng dài."],
+  ["tocDo", "CO_GANG", "Phanh gấp chút thôi, không sao. Kiểm tra xe rồi chạy tiếp."],
+  ["tocDo", "CO_GANG", "Thủng lốp ở vài câu. Vá lại trong Sổ tay là chạy ngon."],
+  ["tocDo", "CO_GANG", "Đường đua dài lắm. Một khúc cua khó không quyết định cả chặng."],
+  ["tocDo", "LUYEN_XONG", "Thêm một vòng chạy thử. Tay lái đã cứng hơn."],
+  ["tocDo", "LUYEN_XONG", "Luyện đều như chạy đều, về đích không mệt."],
+  ["tocDo", "KHAC_PHUC", "Ổ gà cũ đã được lấp! Lần sau chạy qua êm ru."],
+  ["tocDo", "KHAC_PHUC", "Lỗi cũ bị bỏ lại phía sau, xa tít tắp."],
+  ["tocDo", "LEN_CAP", "Đổi xe mới: {nhanVat}! Tốc độ tăng vọt."],
+  ["tocDo", "LEN_CAP", "Lên đời {nhanVat}. Chạy nhanh hơn, xa hơn!"],
+  ["tocDo", "CHON", "Chiếc xe đạp này sẽ thành cỗ máy thời gian, nếu {ten} chăm đạp."],
+  ["tocDo", "CHON", "Lên xe với mình nào {ten}. Đích đến là điểm cao!"],
+  ["meo", "CHAO", "Meo. Trước khi mở hộp, {ten} vừa học vừa chưa học. Mở ra đi!"],
+  ["meo", "CHAO", "Mình đang ngủ và đang thức cùng lúc. Còn {ten} thì nên làm đề."],
+  ["meo", "CHAO", "Còn {xpCon} XP nữa là mình thành {capSau}. Meo meo!"],
+  ["meo", "CHAO", "Meo~ Một đề thôi, rồi mình cho {ten} xoa đầu."],
+  ["meo", "DAT_MUC_TIEU", "Mở hộp ra: mục tiêu ĐẠT. Hàm sóng sụp đổ đúng ý {ten}!"],
+  ["meo", "DAT_MUC_TIEU", "Meo! Đạt mục tiêu rồi, thưởng mình một hạt pate nha."],
+  ["meo", "TIEN_BO", "Meo~ Điểm cao hơn lần trước. Mình vẫy đuôi tự hào."],
+  ["meo", "TIEN_BO", "Đo lần này thấy {ten} giỏi hơn lần trước. Kết quả chắc chắn."],
+  ["meo", "CO_GANG", "Meo… mèo ngã chín lần vẫn đứng dậy. {ten} cũng vậy."],
+  ["meo", "CO_GANG", "Câu sai giống cuộn len rối. Mình gỡ từng sợi trong Sổ tay nhé."],
+  ["meo", "CO_GANG", "Không sao đâu. Mình nằm cạnh {ten} xem lại câu sai."],
+  ["meo", "LUYEN_XONG", "Meo! Một đề luyện nữa, mình duỗi mình thật dài."],
+  ["meo", "LUYEN_XONG", "Luyện xong rồi, giờ mình được ngủ trưa chưa?"],
+  ["meo", "KHAC_PHUC", "Meo! Lỗi cũ bị mình vồ mất rồi."],
+  ["meo", "KHAC_PHUC", "Câu sai đã ra khỏi hộp và biến mất. Kỳ diệu chưa?"],
+  ["meo", "LEN_CAP", "Meo meo! Mình tiến hóa thành {nhanVat} rồi."],
+  ["meo", "LEN_CAP", "Một cái hộp mới, một mình mới: {nhanVat}!"],
+  ["meo", "CHON", "Meo. Mình chọn {ten} làm sen rồi đó."],
+  ["meo", "CHON", "Hộp đã mở: có một bạn mèo đồng hành. Chào {ten}!"]
+];
+
+/* =====================================================================
+ *  PHA 13: BẠN ĐỒNG HÀNH A — NHÓM HỌC (giáo viên duyệt 10/12/2026, Q1–Q8 theo đề xuất)
+ *  Nhóm 2–4 bạn (em tự lập bằng mã mời cùng lớp, hoặc giáo viên xếp). Lửa nhóm: ngày có ≥ ⌈n/2⌉ bạn học (ô h
+ *  trong lichHoc của Pha 12); lỡ ≤ CHUOI_LO ngày vẫn giữ, nhóm không có thẻ. Mục tiêu tuần chung; đạt thì
+ *  mỗi bạn có góp được NHOM_XP_TUAN (ngoài trần ngày). Cổ vũ bằng 4 câu có sẵn. Bạn trong nhóm KHÔNG thấy
+ *  điểm, XP, chuỗi cá nhân, câu sai của nhau. Thành viên lưu ở cột `nhom` của ThanhTich.
+ * ===================================================================== */
+var NHOM_TEN = ['Lực hấp dẫn', 'Photon', 'Lượng tử', 'Hạt nhân', 'Sóng dừng', 'Cảm ứng từ', 'Quang điện', 'Con lắc đơn',
+  'Con lắc lò xo', 'Electron', 'Proton', 'Neutron', 'Từ trường', 'Điện trường', 'Giao thoa', 'Nhiễu xạ', 'Quang phổ',
+  'Động lượng', 'Năng lượng', 'Gia tốc', 'Quán tính', 'Tia laser', 'Siêu dẫn', 'Plasma', 'Hạt quark', 'Thiên hà',
+  'Lỗ đen', 'Tinh vân', 'Sao neutron', 'Vũ trụ'];
+var NHOM_MA_CHU = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // không có 0 O 1 I L
+var NHOM_TOI_DA = 4;
+var NHOM_HE_SO = { NGAY: 3, BAI: 4, SUA: 6 };
+var NHOM_LOAI_TEN = { NGAY: 'ngày học', BAI: 'bài làm nghiêm túc', SUA: 'câu sửa trong Sổ tay' };
+var COVU_LOAI = { COLEN: '💪 Cố lên!', GIULUA: '🔥 Giữ lửa nhé!', LAMDE: '📝 Làm đề nhanh đi', HOCCUNG: '🤝 Học cùng nhau nha' };
+var COVU_NGAY = 3;          // lượt cổ vũ mỗi em mỗi ngày
+var COVU_HAN = 3;           // cổ vũ chưa xem hiện ở trang chủ tối đa 3 ngày
+var NHOM_SAI_MA = 10;       // số lần nhập sai mã mời tối đa mỗi giờ
+var NHOM_MOC = [3, 7, 14, 30, 60, 100];
+var NHOM_OFF = 'Nhóm học đang tắt.';
+
+function nhomOn_() {
+  if (!thanhTichOn_()) return false;
+  var v = str_(getSetting_('CHO_NHOM'));
+  return v === '' || yes_(v);
+}
+function nhomTuLapOn_() { var v = str_(getSetting_('NHOM_TU_LAP')); return v === '' || yes_(v); }
+function nhomXp_() { return nhacSo_('NHOM_XP_TUAN', 30, 0, 200); }
+
+/** Bộ đếm tuần của em (cột tuanNhom), đã chuyển tuần/ngày theo `now`. */
+function nhomTn_(row, now) {
+  var t = parseJson_(row && row.tuanNhom, null);
+  if (!t || typeof t !== 'object' || Array.isArray(t)) t = {};
+  var wk = xpWeek_(now), today = dayOf_(now), pw = xpPrevWeek_(wk);
+  var n = function (x) { return Math.max(0, Math.round(num_(x))) || 0; };
+  var tr = t.truoc && typeof t.truoc === 'object' ? { tuan: str_(t.truoc.tuan), ngay: n(t.truoc.ngay), bai: n(t.truoc.bai), sua: n(t.truoc.sua) } : null;
+  var o = {
+    tuan: str_(t.tuan), ngay: n(t.ngay), bai: n(t.bai), sua: n(t.sua), d: str_(t.d), dBai: n(t.dBai), dSua: n(t.dSua),
+    truoc: tr, nhan: Array.isArray(t.nhan) ? t.nhan.map(str_).filter(String).slice(-4) : []
+  };
+  if (o.tuan !== wk) {
+    o.truoc = o.tuan === pw ? { tuan: o.tuan, ngay: o.ngay, bai: o.bai, sua: o.sua } : (tr && tr.tuan === pw ? tr : null);
+    o.tuan = wk; o.ngay = 0; o.bai = 0; o.sua = 0;
+  }
+  if (o.d !== today) { o.d = today; o.dBai = 0; o.dSua = 0; }
+  return o;
+}
+function nhomTnCo_(tn) { return !!(tn && (tn.ngay || tn.bai || tn.sua || tn.truoc || tn.nhan.length)); }
+/** Số đếm loại `loai` của tuần `wk` (tuần này hoặc tuần trước). */
+function nhomTnTuan_(tn, wk, loai) {
+  var k = String(loai || 'NGAY').toLowerCase();
+  if (tn.tuan === wk) return tn[k] || 0;
+  if (tn.truoc && tn.truoc.tuan === wk) return tn.truoc[k] || 0;
+  return 0;
+}
+
+/** Ngữ cảnh đọc: nhóm, thành viên (học sinh đang hoạt động), hàng ThanhTich. */
+function nhomCtx_(fresh) {
+  var o = fresh ? { fresh: true } : null;
+  var hs = {}, coHs = {};
+  readTable_('HocSinh').forEach(function (x) { if (!x.id) return; coHs[x.id] = 1; if (x.trangThai !== 'KHOA') hs[x.id] = x; });
+  var nhom = readTable_('Nhom', o), byId = {}, soCho = {};
+  nhom.forEach(function (g) { if (str_(g.id)) byId[str_(g.id)] = g; });
+  var of = {}, mem = {}, row = {};
+  readTable_('ThanhTich', o).forEach(function (r) {
+    var sid = str_(r.studentId), gid = str_(r.nhom);
+    if (!sid) return;
+    row[sid] = r;
+    if (gid && coHs[sid] && byId[gid]) soCho[gid] = (soCho[gid] || 0) + 1; // em bị khóa vẫn giữ chỗ trong nhóm
+    if (!gid || !hs[sid] || !byId[gid]) return;
+    of[sid] = gid;
+    (mem[gid] = mem[gid] || []).push(r);
+  });
+  Object.keys(mem).forEach(function (gid) {
+    mem[gid].sort(function (a, b) { return String(hs[a.studentId].hoTen).localeCompare(String(hs[b.studentId].hoTen), 'vi'); });
+  });
+  return { hs: hs, nhom: nhom, byId: byId, of: of, mem: mem, row: row, soCho: soCho };
+}
+
+/** Lửa nhóm, KHÔNG ghi. lichOf(m) → lịch của bạn m (cho phép thay lịch của chính em chưa lưu). */
+function nhomLua_(g, mems, now, lichOf) {
+  var n = mems.length, can = Math.max(1, Math.ceil(n / 2)), today = dayOf_(now), nghi = chuoiNghi_();
+  var lich = mems.map(function (m) { return lichOf ? lichOf(m) : chuoiParse_(m).lich; });
+  var dem = function (d) { return lich.filter(function (l) { return l[d] === 'h'; }).length; };
+  var so0 = Math.max(0, Math.round(num_(g.chuoi))) || 0, so = so0;
+  var max = Math.max(so, Math.round(num_(g.chuoiMax)) || 0), ngay0 = chuoiNgay_(g.ngayDat), ngayDat = ngay0;
+  var batDau = nvAddDays_(today, -(CHUOI_LICH_GIU - 1));
+  var tao = timeOf_(g.taoLuc) ? dayOf_(timeOf_(g.taoLuc)) : '';
+  if (tao > batDau) batDau = tao;
+  var tu = ngayDat && ngayDat >= batDau ? nvAddDays_(ngayDat, 1) : batDau;
+  var doiNgay = chuoiNgay_(g.doiNgay); // đổi thành viên: ngày trước đó đã chốt theo nhóm cũ, không tính lại theo nhóm mới
+  if (doiNgay && doiNgay > tu) tu = doiNgay;
+  if (n >= 2) {
+    for (var d = tu; d <= today; d = nvAddDays_(d, 1)) {
+      if (dem(d) < can) continue;
+      so = ngayDat && chuoiLo_(ngayDat, d, nghi) <= CHUOI_LO ? so + 1 : 1;
+      ngayDat = d;
+      if (so > max) max = so;
+    }
+  }
+  var lo = ngayDat && ngayDat < today ? chuoiLo_(ngayDat, today, nghi) : 0;
+  var tat = !!ngayDat && lo > CHUOI_LO;
+  return {
+    so: tat ? 0 : so, soLuu: so, max: max, ngayDat: ngayDat, n: n, can: can, homNay: dem(today), datHomNay: ngayDat === today,
+    tat: tat, cuoi: !tat && !!ngayDat && ngayDat !== today && lo === CHUOI_LO, doi: ngayDat !== ngay0 || so !== so0 || max !== (Math.round(num_(g.chuoiMax)) || 0)
+  };
+}
+/**
+ * Trong khóa: lưu lửa nhóm đã tính (để chuỗi dài hơn 42 ngày và ngày cũ giữ nguyên khi đổi thành viên).
+ * doiBan = sắp đổi thành viên: ghi ngày đổi (lửa tính tiếp từ hôm nay theo nhóm mới) và chốt "đã đạt" mục tiêu tuần.
+ */
+function nhomChot_(g, mems, now, doiBan, lichOf, them) {
+  if (!g) return null;
+  mems = mems || [];
+  var lua = nhomLua_(g, mems, now, lichOf), today = dayOf_(now);
+  var o = lua.doi ? { chuoi: lua.soLuu, chuoiMax: lua.max, ngayDat: lua.ngayDat } : {};
+  if (doiBan && chuoiNgay_(g.doiNgay) !== today) o.doiNgay = today;
+  if (Object.keys(o).length) {
+    o.capNhat = fmtDateTime_(new Date(now));
+    updateRow_('Nhom', g._row, o, 'id', g.id);
+    Object.assign(g, o);
+  }
+  if (doiBan) {
+    var wk = xpWeek_(now), pw = xpPrevWeek_(wk);
+    if (mems.length >= 2) nhomDat_(g, mems, wk, now, true);
+    var dTruoc = nhomDat_(g, mems, pw, now, true);
+    if (!dTruoc.dat && !dTruoc.mt.dong) { // khép tuần trước: bạn mới mang số tuần trước sang không làm nhóm "đạt" lùi (kiểm thử N-KT1)
+      var dg = nhomMtGon_(dTruoc.mt); dg.dong = 1;
+      nhomGhiMt_(g, dg, now);
+    }
+  }
+  if (doiBan && mems.length >= 2) {
+    var mt = nhomMucTieu_(g, mems.length, wk);
+    if (them && !mt.chon && !mt.dat && nhomTienDo_(mems, wk, mt.loai, now) > 0) { // nhóm đã bắt đầu tuần: bạn mới vào không làm mức mặc định tăng
+      var rec = nhomMtGon_(mt); rec.macDinh = 1;
+      nhomGhiMt_(g, rec, now);
+    }
+  }
+  return lua;
+}
+
+/** Thầy chốt 11/12: tuần nhóm được lập thì mức tính theo số ngày còn lại (làm tròn lên). Trả số ngày tính (7 = cả tuần). */
+function nhomNgayTinh_(g, wk) {
+  var t = timeOf_(g && g.taoLuc);
+  if (!t || xpWeek_(t) !== wk) return 7;
+  return Math.max(1, 7 - nvDaysBetween_(wk, dayOf_(t)));
+}
+function nhomMuc_(g, loai, n, wk) {
+  var d = nhomNgayTinh_(g, wk), m = NHOM_HE_SO[loai] * n;
+  return d >= 7 ? m : Math.max(1, Math.ceil(m * d / 7));
+}
+/** Mục tiêu của tuần wk: đã chọn, hoặc mặc định NGAY theo số bạn hiện tại. */
+function nhomMucTieu_(g, n, wk) {
+  var mt = parseJson_(g && g.mucTieu, null);
+  var ok = function (x) { return x && typeof x === 'object' && NHOM_HE_SO[x.loai] && num_(x.muc) > 0; };
+  var ra = function (x) { return { tuan: wk, loai: x.loai, muc: Math.round(num_(x.muc)), n: Math.round(num_(x.n)) || n, chon: !x.macDinh, dat: chuoiNgay_(x.dat), dong: !!x.dong }; };
+  if (ok(mt) && str_(mt.tuan) === wk) return ra(mt);
+  if (mt && ok(mt.truoc) && str_(mt.truoc.tuan) === wk) return ra(mt.truoc);
+  return { tuan: wk, loai: 'NGAY', muc: nhomMuc_(g, 'NGAY', n, wk), n: n, chon: false, dat: '', dong: false };
+}
+/** Bản ghi mục tiêu tuần (bỏ `truoc`). */
+function nhomMtGon_(x) {
+  var o = { tuan: str_(x.tuan), loai: x.loai, muc: x.muc, n: x.n };
+  if (x.macDinh || x.chon === false) o.macDinh = 1;
+  if (str_(x.dat)) o.dat = str_(x.dat);
+  if (x.dong) o.dong = 1;
+  return o;
+}
+/** Trong khóa: ghi mục tiêu tuần w (tuần này / tuần trước) vào ô mucTieu, giữ bản ghi tuần kia. */
+function nhomGhiMt_(g, rec, now) {
+  var cu = parseJson_(g.mucTieu, null), wk = xpWeek_(now), pw = xpPrevWeek_(wk), moi;
+  if (!cu || typeof cu !== 'object' || Array.isArray(cu)) cu = {};
+  var tuanNay = str_(cu.tuan) === wk ? nhomMtGon_(cu) : null;
+  var truoc = str_(cu.tuan) === pw ? nhomMtGon_(cu) : (cu.truoc && str_(cu.truoc.tuan) === pw ? nhomMtGon_(cu.truoc) : null);
+  if (rec.tuan === wk) tuanNay = rec; else truoc = rec;
+  if (tuanNay) { moi = tuanNay; moi.truoc = truoc; } else moi = truoc;
+  var v = moi ? JSON.stringify(moi) : '';
+  updateRow_('Nhom', g._row, { mucTieu: v, capNhat: fmtDateTime_(new Date(now)) }, 'id', g.id);
+  g.mucTieu = v;
+}
+/**
+ * Nhóm đã đạt mục tiêu tuần w chưa. Đạt rồi thì giữ (ghi ngày đạt khi `ghi`), để bạn rời / bạn mới vào không làm mất thưởng.
+ * tnOf(m) cho phép thay bộ đếm chưa lưu của chính em. Trả { mt, tong, dat }.
+ */
+function nhomDat_(g, mems, w, now, ghi, tnOf) {
+  var mt = nhomMucTieu_(g, mems.length, w);
+  var tong = nhomTienDo_(mems, w, mt.loai, now, tnOf);
+  if (mt.dat) return { mt: mt, tong: tong, dat: true };
+  if (mt.dong) return { mt: mt, tong: tong, dat: false }; // tuần đã qua, đã đổi thành viên: không tính lùi theo bạn mới
+  if (mems.length < 2 || tong < mt.muc) return { mt: mt, tong: tong, dat: false };
+  if (ghi) {
+    var rec = nhomMtGon_(mt);
+    rec.dat = dayOf_(now);
+    nhomGhiMt_(g, rec, now);
+    mt.dat = rec.dat;
+  }
+  return { mt: mt, tong: tong, dat: true };
+}
+/** Tổng tiến độ tuần wk của nhóm (bạn hiện tại). tnOf(m) cho phép thay bộ đếm chưa lưu của chính em. */
+function nhomTienDo_(mems, wk, loai, now, tnOf) {
+  return mems.reduce(function (t, m) { return t + nhomTnTuan_(tnOf ? tnOf(m) : nhomTn_(m, now), wk, loai); }, 0);
+}
+
+/** Trong khóa: nhận thưởng mục tiêu tuần (tuần này / tuần trước) nếu nhóm đạt và em có góp. Đổi s; trả [{tuan, xp, loai, muc, tong}]. */
+function nhomNhan_(sid, s, ctx, now, ghi) {
+  var gid = ctx.of[sid], g = gid && ctx.byId[gid], mems = gid ? ctx.mem[gid] || [] : [];
+  if (!g || mems.length < 2) return [];
+  var wk = xpWeek_(now), out = [];
+  var tnOf = function (m) { return str_(m.studentId) === sid ? s.tn : nhomTn_(m, now); };
+  [wk, xpPrevWeek_(wk)].forEach(function (w) {
+    var d = nhomDat_(g, mems, w, now, ghi, tnOf), mt = d.mt, tong = d.tong; // "đạt" ghi trước, kể cả khi em không nhận
+    if (!d.dat || s.tn.nhan.indexOf(w) >= 0) return;
+    if (!(nhomTnTuan_(s.tn, w, mt.loai) > 0)) return; // không góp thì không nhận (chống "ăn theo")
+    var xp = nhomXp_();
+    s.tn.nhan = s.tn.nhan.concat([w]).slice(-4);
+    if (xp > 0) { s.xp += xp; s.xpNgay += xp; s.xpTuan += xp; s.dem._nvxp = (num_(s.dem._nvxp) || 0) + xp; } // ngoài trần ngày như XP nhiệm vụ
+    out.push({ tuan: w, xp: xp, loai: mt.loai, muc: mt.muc, tong: tong, gid: gid });
+  });
+  return out;
+}
+
+/** Trong khóa của xpAward_: đếm tuần + thưởng; trả { doi, thuong, view } (view chỉ khi em đang ở nhóm ≥ 2 bạn). */
+function nhomDem_(sid, s, passed, opts, chRes, now, dup) {
+  var tn = s.tn || (s.tn = nhomTn_(null, now)), doi = false;
+  if (chRes && chRes.moi) { tn.ngay += 1; doi = true; }
+  // thầy chốt 11/12 (khách hàng Pha 13): mục tiêu "Bài" chỉ đếm bài được XP nộp đề / làm xong đề luyện (đúng từ 1/3, còn lượt XP)
+  var baiTinh = !!opts.hoc && !dup && (passed || []).some(function (e) { return e.ma === 'NOP' || e.ma === 'LUYEN'; });
+  if (baiTinh) { tn.bai += 1; tn.dBai += 1; doi = true; }
+  var sua = (passed || []).filter(function (e) { return e.ma === 'KHAC_PHUC'; }).length;
+  if (sua) { tn.sua += sua; tn.dSua += sua; doi = true; }
+  if (!nhomOn_()) return { doi: doi, thuong: [], view: null };
+  var ctx = nhomCtx_(false), gid = ctx.of[sid];
+  if (!gid || (ctx.mem[gid] || []).length < 2) return { doi: doi, thuong: [], view: null };
+  var thuong = nhomNhan_(sid, s, ctx, now, true);
+  if (thuong.length) doi = true;
+  var g = ctx.byId[gid], mems = ctx.mem[gid], wk = xpWeek_(now);
+  var mt = nhomMucTieu_(g, mems.length, wk);
+  var lichOf = function (m) { return str_(m.studentId) === sid ? s.ch.lich : chuoiParse_(m).lich; };
+  var lua = nhomLua_(g, mems, now, lichOf);
+  if (lua.doi) { try { nhomChot_(g, mems, now, false, lichOf); } catch (e) { /* lần sau chốt */ } } // ngày đạt lưu ngay, không chờ ai mở thẻ Nhóm
+  var view = {
+    ten: str_(g.ten), n: mems.length, homNay: lua.homNay, can: lua.can, lua: lua.so, datHomNay: lua.datHomNay,
+    loai: mt.loai, muc: mt.muc, tienDo: nhomTienDo_(mems, wk, mt.loai, now, function (m) { return str_(m.studentId) === sid ? s.tn : nhomTn_(m, now); }),
+    hocMoi: !!(chRes && chRes.moi), thuong: thuong.map(function (x) { return { xp: x.xp, loai: x.loai, muc: x.muc, tuanTruoc: x.tuan !== wk }; })
+  };
+  // khách hàng Pha 13: nhóm đạt lúc em đang làm bài, em đã nhận +30 trước đó (ví dụ khi trang chủ tải) → trang kết quả nói rõ
+  view.dat = !!mt.dat || view.tienDo >= mt.muc;
+  view.daNhan = view.dat && !thuong.some(function (x) { return x.tuan === wk; }) && s.tn.nhan.indexOf(wk) >= 0 ? nhomXp_() : 0;
+  view.tang = (view.loai === 'NGAY' && chRes && chRes.moi) || (view.loai === 'BAI' && baiTinh) || (view.loai === 'SUA' && sua > 0);
+  if (!view.hocMoi && !view.tang && !thuong.length) view = null; // bài không đổi gì của nhóm: không hiện dòng nhóm
+  return { doi: doi, thuong: thuong, view: view };
+}
+
+/** Trang chủ (xpSummary_): tóm tắt nhóm + nhận thưởng tuần nếu có. Lỗi → null. */
+function nhomTomTat_(st, s0, now) {
+  if (!nhomOn_()) return null;
+  var ctx = nhomCtx_(false), gid = ctx.of[st.id];
+  if (!gid) return null;
+  var g = ctx.byId[gid], mems = ctx.mem[gid] || [];
+  var out = { nhom: { id: gid, ten: str_(g.ten), n: mems.length } };
+  if (mems.length >= 2) {
+    var lua = nhomLua_(g, mems, now);
+    out.nhom.homNay = lua.homNay; out.nhom.can = lua.can; out.nhom.lua = lua.so;
+    if (lua.cuoi && !lua.datHomNay && lua.so > 0) out.nhom.cuoi = dayOf_(now); // thầy chốt 11/12: ngày cuối giữ lửa nhóm → ô thông báo trang chủ
+    var thu = JSON.parse(JSON.stringify(s0)), s1 = s0;
+    if (nhomNhan_(st.id, thu, ctx, now).length) { // kiểm trước ngoài khóa; nhận thật trong khóa
+      var got = withLock_(function () {
+        var c2 = nhomCtx_(true), row = c2.row[st.id] || null, s = xpState_(row, now);
+        var r = nhomNhan_(st.id, s, c2, now, true);
+        if (!r.length) return null;
+        xpSave_(st.id, row, s, now);
+        appendRows_('NhatKyXP', r.map(function (x) {
+          return { luc: fmtDateTime_(new Date(now)), studentId: st.id, ma: 'NHOM_TUAN', nguon: 'NHOM:' + x.gid + ':' + x.tuan, xp: x.xp, ghiChu: 'mục tiêu tuần ' + x.tong + '/' + x.muc };
+        }));
+        return s;
+      }, 3000);
+      if (got) { s1 = got; out.moiNhan = true; }
+    }
+    // thưởng đã nhận tuần này / tuần trước: trang chủ báo tới khi em bấm × (giao diện nhớ theo tuần) — cổ vũ chiếm ô thì vẫn thấy sau
+    var wk = xpWeek_(now);
+    var ds = s1.tn.nhan.filter(function (w) { return w === wk || w === xpPrevWeek_(wk); }).map(function (w) {
+      var mt = nhomMucTieu_(g, mems.length, w);
+      return { tuan: w, xp: nhomXp_(), loai: mt.loai, muc: mt.muc, tuanTruoc: w !== wk };
+    });
+    if (ds.length) out.thuong = ds.reverse();
+  }
+  return out;
+}
+
+/* ---------- cổ vũ ---------- */
+function coVuRows_(fresh) { return readTable_('CoVu', fresh ? { fresh: true } : null); }
+/** Cổ vũ chưa xem gửi cho em (3 ngày gần nhất), gộp: { ids, tu:[tên], loai, cau }. */
+function coVuMoi_(st, now) {
+  if (!nhomOn_()) return null;
+  var han = now - COVU_HAN * 86400000, hs = {};
+  activeStudents_().forEach(function (x) { hs[x.id] = x; });
+  var ds = coVuRows_().filter(function (r) { return str_(r.den) === st.id && !str_(r.daXem) && timeOf_(r.luc) >= han; });
+  if (!ds.length) return null;
+  ds.sort(function (a, b) { return timeOf_(b.luc) - timeOf_(a.luc); });
+  var tu = [];
+  ds.forEach(function (r) { var h = hs[str_(r.tu)]; var t = h ? nhacTen_(h.hoTen) : ''; if (t && tu.indexOf(t) < 0) tu.push(t); });
+  return { ids: ds.map(function (r) { return str_(r.id); }), tu: tu, loai: str_(ds[0].loai), cau: COVU_LOAI[str_(ds[0].loai)] || '' };
+}
+
+/* ---------- học sinh ---------- */
+function nhomCan_(st) {
+  if (!nhomOn_()) throw new Error(NHOM_OFF);
+  return st;
+}
+function nhomMaMoi_(nhom) {
+  var co = {};
+  nhom.forEach(function (g) { co[str_(g.ma)] = 1; });
+  for (var k = 0; k < 50; k++) {
+    var m = '';
+    for (var i = 0; i < 6; i++) m += NHOM_MA_CHU.charAt(Math.floor(Math.random() * NHOM_MA_CHU.length));
+    if (!co[m]) return m;
+  }
+  throw new Error('Chưa tạo được mã mời, thử lại.');
+}
+/** Ghi cột nhóm của một em (thêm hàng ThanhTich nếu em chưa có). */
+function nhomGhiTT_(ctx, sid, obj) {
+  var r = ctx.row[sid];
+  obj.capNhat = fmtDateTime_(new Date());
+  if (r) { updateRow_('ThanhTich', r._row, obj, 'studentId', sid); Object.assign(r, obj); }
+  else { var o = Object.assign({ studentId: sid }, obj); appendRows_('ThanhTich', [o]); ctx.row[sid] = o; }
+}
+/** Ghi cột `nhom` của nhiều em một lượt (một lần ghi cột + một lần thêm hàng). ds: { sid: gid hoặc '' }. */
+function nhomGhiCot_(ctx, ds) {
+  var sids = Object.keys(ds);
+  if (!sids.length) return;
+  var sh = sheet_('ThanhTich'), header = headerOf_(sh);
+  var cS = header.indexOf(labelOf_('ThanhTich', 'studentId')), cN = header.indexOf(labelOf_('ThanhTich', 'nhom')), cC = header.indexOf(labelOf_('ThanhTich', 'capNhat'));
+  var last = sh.getLastRow(), luc = fmtDateTime_(new Date()), con = {};
+  sids.forEach(function (sid) { con[sid] = 1; });
+  if (last >= 2) {
+    var vals = sh.getRange(2, 1, last - 1, header.length).getValues(), sua = false;
+    var colN = vals.map(function (r) { return [r[cN]]; }), colC = vals.map(function (r) { return [r[cC]]; });
+    vals.forEach(function (r, i) {
+      var sid = str_(cell_(r[cS]));
+      if (!con[sid]) return;
+      delete con[sid];
+      colN[i][0] = ds[sid]; colC[i][0] = luc; sua = true;
+    });
+    if (sua) {
+      sh.getRange(2, cN + 1, colN.length, 1).setValues(colN);
+      sh.getRange(2, cC + 1, colC.length, 1).setValues(colC);
+    }
+  }
+  var them = Object.keys(con).map(function (sid) { return { studentId: sid, nhom: ds[sid], capNhat: luc }; });
+  if (them.length) appendRows_('ThanhTich', them);
+  afterWrite_('ThanhTich');
+  sids.forEach(function (sid) { if (ctx.row[sid]) ctx.row[sid].nhom = ds[sid]; });
+}
+function nhomXoaNhom_(g) { deleteRows_('Nhom', [g._row], 'id', [g.id]); }
+
+/** Thẻ Nhóm của em. */
+function nhomView_(st, ctx, now) {
+  var gid = ctx.of[st.id];
+  var tenDung = {};
+  ctx.nhom.forEach(function (g) { if (str_(g.lop) === str_(st.lop)) tenDung[str_(g.ten)] = 1; });
+  var base = { tuLap: nhomTuLapOn_(), toiDa: NHOM_TOI_DA, heSo: NHOM_HE_SO, loaiTen: NHOM_LOAI_TEN, covuLoai: COVU_LOAI, thuong: nhomXp_() };
+  if (!gid) {
+    return Object.assign(base, { coNhom: false, tenDs: NHOM_TEN.map(function (t) { return { ten: t, dung: !!tenDung[t] }; }) });
+  }
+  var g = ctx.byId[gid], mems = ctx.mem[gid] || [], wk = xpWeek_(now), today = dayOf_(now);
+  var lua = nhomLua_(g, mems, now);
+  var dt = nhomDat_(g, mems, wk, now, false), mt = dt.mt, tienDo = dt.tong;
+  var cv = coVuRows_().filter(function (r) { return str_(r.nhom) === gid && timeOf_(r.luc) >= now - 7 * 86400000; });
+  var cvHomNay = cv.filter(function (r) { return str_(r.tu) === st.id && dayOf_(timeOf_(r.luc)) === today; });
+  var ten = function (sid) { var h = ctx.hs[sid]; return h ? nhacTen_(h.hoTen) : ''; };
+  var ban = mems.map(function (m) {
+    var sid = str_(m.studentId), lich = chuoiParse_(m).lich, tn = nhomTn_(m, now);
+    return {
+      id: sid, ten: ten(sid), toi: sid === st.id, nhanVat: str_(m.nhanVat), cap: xpLevel_(Math.max(0, num_(m.xp))),
+      homNay: lich[today] === 'h', gop: nhomTnTuan_(tn, wk, mt.loai),
+      daCoVu: cvHomNay.some(function (r) { return str_(r.den) === sid; })
+    };
+  });
+  var gd = [];
+  mems.forEach(function (m) {
+    var sid = str_(m.studentId), tn = nhomTn_(m, now);
+    if (tn.dSua > 0) gd.push({ t: ten(sid) + ' sửa ' + tn.dSua + ' câu trong Sổ tay', ngay: today, k: 2 });
+  });
+  cv.forEach(function (r) {
+    var t = timeOf_(r.luc), c = COVU_LOAI[str_(r.loai)] || '';
+    gd.push({ t: ten(str_(r.tu)) + ' cổ vũ ' + ten(str_(r.den)) + ' ' + c.split(' ')[0], ngay: dayOf_(t), gio: Utilities.formatDate(new Date(t), TZ, 'HH:mm'), k: 3, ts: t });
+  });
+  if (lua.ngayDat && NHOM_MOC.indexOf(lua.soLuu) >= 0 && !lua.tat) gd.push({ t: 'Cả nhóm giữ lửa ' + lua.soLuu + ' ngày 🎉', ngay: lua.ngayDat, k: 0 });
+  if (mems.length >= 2 && dt.dat) gd.push({ t: 'Nhóm đạt mục tiêu tuần 🎯', ngay: mt.dat || today, k: 0 });
+  gd.sort(function (a, b) { return a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : (b.ts || 0) - (a.ts || 0) || a.k - b.k; });
+  var tt = ctx.row[st.id];
+  var conNgay = 7 - nvDaysBetween_(wk, today) - 1;
+  return Object.assign(base, {
+    coNhom: true, id: gid, ten: str_(g.ten), lop: str_(g.lop), ma: str_(g.ma), n: mems.length,
+    lua: mems.length >= 2 ? { so: lua.so, max: lua.max, homNay: lua.homNay, can: lua.can, tat: lua.tat, cuoi: lua.cuoi, datHomNay: lua.datHomNay } : null,
+    ban: ban,
+    mucTieu: mems.length >= 2 ? { loai: mt.loai, muc: mt.muc, n: mt.n, ngayTinh: nhomNgayTinh_(g, wk),
+      mucTheo: { NGAY: nhomMuc_(g, 'NGAY', mt.chon ? mt.n : mems.length, wk), BAI: nhomMuc_(g, 'BAI', mt.chon ? mt.n : mems.length, wk), SUA: nhomMuc_(g, 'SUA', mt.chon ? mt.n : mems.length, wk) }, tienDo: tienDo, dat: dt.dat, doiDuoc: tienDo === 0 && !dt.dat, chon: mt.chon, tuan: wk, conNgay: conNgay } : null,
+    ganDay: gd.slice(0, 5).map(function (x) { return { t: x.t, ngay: x.ngay, gio: x.gio || '' }; }),
+    coVuCon: Math.max(0, COVU_NGAY - cvHomNay.length),
+    roiDuoc: str_(tt && tt.nhomDoi) !== wk
+  });
+}
+
+function apiNhomCuaEm_(req) {
+  var st = nhomCan_(requireStudent_(req));
+  var now = Date.now(), ctx = nhomCtx_(false), gid = ctx.of[st.id];
+  if (gid) {
+    var g = ctx.byId[gid], mems = ctx.mem[gid] || [];
+    if (mems.length >= 2 && nhomLua_(g, mems, now).doi) { // ngày mới đạt: chốt để chuỗi dài / đổi bạn vẫn đúng
+      try { withLock_(function () { var c = nhomCtx_(true); nhomChot_(c.byId[gid], c.mem[gid] || [], now); }, 3000); ctx = nhomCtx_(false); } catch (e) { /* đọc vẫn đúng, lần sau chốt */ }
+    }
+  }
+  return nhomView_(st, ctx, now);
+}
+
+function apiNhomTao_(req) {
+  var st = nhomCan_(requireStudent_(req));
+  if (!nhomTuLapOn_()) throw new Error('Thầy sẽ xếp nhóm cho em.');
+  var ten = str_(req.ten);
+  if (NHOM_TEN.indexOf(ten) < 0) throw new Error('Tên nhóm không có trong danh sách.');
+  var now = Date.now();
+  return withLock_(function () {
+    var ctx = nhomCtx_(true);
+    if (ctx.of[st.id]) throw new Error('Em đang ở một nhóm. Rời nhóm trước khi tạo nhóm mới.');
+    if (ctx.nhom.some(function (g) { return str_(g.lop) === str_(st.lop) && str_(g.ten) === ten; })) throw new Error('Lớp em đã có nhóm "' + ten + '". Chọn tên khác nhé.');
+    var g = { id: 'G' + now.toString(36) + Math.floor(Math.random() * 1296).toString(36), ten: ten, lop: str_(st.lop), ma: nhomMaMoi_(ctx.nhom),
+      taoLuc: fmtDateTime_(new Date(now)), taoBoi: st.id, chuoi: 0, chuoiMax: 0, ngayDat: '', mucTieu: '', capNhat: fmtDateTime_(new Date(now)), doiNgay: dayOf_(now) };
+    appendRows_('Nhom', [g]);
+    nhomGhiTT_(ctx, st.id, { nhom: g.id });
+    return nhomView_(st, nhomCtx_(true), now);
+  });
+}
+
+function apiNhomVao_(req) {
+  var st = nhomCan_(requireStudent_(req));
+  if (!nhomTuLapOn_()) throw new Error('Thầy sẽ xếp nhóm cho em.');
+  var ma = str_(req.ma).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var cache = scriptCache_(), key = 'nhsai_' + st.id, sai = cache ? num_(cache.get(key)) || 0 : 0;
+  if (sai >= NHOM_SAI_MA) throw new Error('Em nhập sai mã nhiều lần. Thử lại sau một giờ.');
+  var now = Date.now();
+  return withLock_(function () {
+    var ctx = nhomCtx_(true);
+    if (ctx.of[st.id]) throw new Error('Em đang ở một nhóm. Rời nhóm trước khi vào nhóm khác.');
+    var g = ma ? ctx.nhom.filter(function (x) { return str_(x.ma) === ma; })[0] : null;
+    if (!g) { if (cache) cache.put(key, String(sai + 1), 3600); throw new Error('Không có nhóm nào dùng mã này. Em kiểm tra lại mã nhé.'); }
+    if (str_(g.lop) !== str_(st.lop)) throw new Error('Nhóm này của lớp khác. Em chỉ vào được nhóm cùng lớp.');
+    var mems = ctx.mem[str_(g.id)] || [];
+    if ((ctx.soCho[str_(g.id)] || 0) >= NHOM_TOI_DA) throw new Error('Nhóm đã đủ ' + NHOM_TOI_DA + ' bạn.');
+    nhomChot_(g, mems, now, true, null, true); // ngày cũ giữ nguyên theo nhóm cũ; mức mặc định không tăng
+    nhomGhiTT_(ctx, st.id, { nhom: str_(g.id) });
+    return nhomView_(st, nhomCtx_(true), now);
+  });
+}
+
+function apiNhomRoi_(req) {
+  var st = nhomCan_(requireStudent_(req));
+  var now = Date.now(), wk = xpWeek_(now);
+  return withLock_(function () {
+    var ctx = nhomCtx_(true), gid = ctx.of[st.id];
+    if (!gid) throw new Error('Em chưa ở nhóm nào.');
+    var tt = ctx.row[st.id];
+    if (str_(tt && tt.nhomDoi) === wk) throw new Error('Tuần này em đã đổi nhóm một lần. Tuần sau em rời được.');
+    var g = ctx.byId[gid], mems = ctx.mem[gid] || [];
+    nhomChot_(g, mems, now, true);
+    nhomGhiTT_(ctx, st.id, { nhom: '', nhomDoi: wk });
+    if (mems.length <= 1) nhomXoaNhom_(g);
+    return nhomView_(st, nhomCtx_(true), now);
+  });
+}
+
+function apiNhomDoiMa_(req) {
+  var st = nhomCan_(requireStudent_(req));
+  var now = Date.now();
+  return withLock_(function () {
+    var ctx = nhomCtx_(true), gid = ctx.of[st.id];
+    if (!gid) throw new Error('Em chưa ở nhóm nào.');
+    var g = ctx.byId[gid];
+    updateRow_('Nhom', g._row, { ma: nhomMaMoi_(ctx.nhom), capNhat: fmtDateTime_(new Date(now)) }, 'id', g.id);
+    return nhomView_(st, nhomCtx_(true), now);
+  });
+}
+
+/** Đặt mục tiêu tuần wk cho nhóm (giữ mục tiêu tuần trước ở `truoc`). */
+function nhomDatMucTieu_(g, loai, n, wk) {
+  var cu = parseJson_(g.mucTieu, null), truoc = null;
+  if (cu && typeof cu === 'object') {
+    if (str_(cu.tuan) === xpPrevWeek_(wk)) truoc = nhomMtGon_(cu);
+    else if (cu.truoc && str_(cu.truoc.tuan) === xpPrevWeek_(wk)) truoc = nhomMtGon_(cu.truoc);
+  }
+  var mt = { tuan: wk, loai: loai, muc: nhomMuc_(g, loai, n, wk), n: n, truoc: truoc };
+  updateRow_('Nhom', g._row, { mucTieu: JSON.stringify(mt), capNhat: fmtDateTime_(new Date()) }, 'id', g.id);
+  return mt;
+}
+
+function apiNhomMucTieu_(req) {
+  var st = nhomCan_(requireStudent_(req));
+  var loai = str_(req.loai);
+  if (!NHOM_HE_SO[loai]) throw new Error('Loại mục tiêu không hợp lệ.');
+  var now = Date.now(), wk = xpWeek_(now);
+  return withLock_(function () {
+    var ctx = nhomCtx_(true), gid = ctx.of[st.id];
+    if (!gid) throw new Error('Em chưa ở nhóm nào.');
+    var g = ctx.byId[gid], mems = ctx.mem[gid] || [];
+    if (mems.length < 2) throw new Error('Nhóm cần ít nhất 2 bạn mới có mục tiêu tuần.');
+    var cur = nhomMucTieu_(g, mems.length, wk), batDau = cur.dat || nhomTienDo_(mems, wk, cur.loai, now) > 0;
+    if (cur.loai === loai && (cur.chon || batDau)) return nhomView_(st, ctx, now); // chọn lại đúng loại đang có: không đổi mức (kiểm thử G-KT1)
+    if (batDau) throw new Error('Nhóm đã bắt đầu làm mục tiêu tuần này. Thứ Hai tuần sau chọn lại nhé.');
+    nhomDatMucTieu_(g, loai, cur.chon ? cur.n : mems.length, wk);
+    return nhomView_(st, nhomCtx_(true), now);
+  });
+}
+
+function apiNhomCoVu_(req) {
+  var st = nhomCan_(requireStudent_(req));
+  var den = str_(req.den), loai = str_(req.loai);
+  if (!COVU_LOAI[loai]) throw new Error('Câu cổ vũ không hợp lệ.');
+  var now = Date.now(), today = dayOf_(now);
+  return withLock_(function () {
+    var ctx = nhomCtx_(true), gid = ctx.of[st.id];
+    if (!gid || ctx.of[den] !== gid) throw new Error('Em chỉ cổ vũ được bạn cùng nhóm.');
+    if (den === st.id) throw new Error('Em không tự cổ vũ mình được.');
+    var homNay = coVuRows_(true).filter(function (r) { return str_(r.tu) === st.id && dayOf_(timeOf_(r.luc)) === today; });
+    if (homNay.length >= COVU_NGAY) throw new Error('Hôm nay em đã cổ vũ đủ ' + COVU_NGAY + ' lượt. Mai cổ vũ tiếp nhé.');
+    if (homNay.some(function (r) { return str_(r.den) === den; })) throw new Error('Hôm nay em đã cổ vũ bạn này rồi.');
+    coVuDon_(now);
+    appendRows_('CoVu', [{ id: 'C' + now.toString(36) + Math.floor(Math.random() * 46656).toString(36), luc: fmtDateTime_(new Date(now)), tu: st.id, den: den, nhom: gid, loai: loai, daXem: '' }]);
+    return nhomView_(st, nhomCtx_(true), now);
+  });
+}
+
+/** Trong khóa: xóa cổ vũ cũ hơn 30 ngày ở đầu trang tính (các hàng liền nhau), khi đã có từ 20 hàng như vậy. */
+function coVuDon_(now) {
+  var ds = coVuRows_(true), han = now - 30 * 86400000, cu = [];
+  for (var i = 0; i < ds.length; i++) { var t = timeOf_(ds[i].luc); if (!t || t >= han || ds[i]._row !== i + 2) break; cu.push(ds[i]); }
+  if (cu.length < 20) return;
+  var sh = sheet_('CoVu'), cId = headerOf_(sh).indexOf(labelOf_('CoVu', 'id')) + 1;
+  if (str_(cell_(sh.getRange(cu[cu.length - 1]._row, cId).getValues()[0][0])) !== str_(cu[cu.length - 1].id)) return; // trang tính vừa đổi: để lần sau
+  sh.deleteRows(2, cu.length);
+  afterWrite_('CoVu');
+}
+
+function apiCoVuDaXem_(req) {
+  var st = requireStudent_(req);
+  var ids = (Array.isArray(req.ids) ? req.ids : []).map(str_).filter(String).slice(0, 50);
+  if (!ids.length) return true;
+  return withLock_(function () {
+    var luc = fmtDateTime_(new Date());
+    coVuRows_(true).forEach(function (r) {
+      if (ids.indexOf(str_(r.id)) >= 0 && str_(r.den) === st.id && !str_(r.daXem)) updateRow_('CoVu', r._row, { daXem: luc }, 'id', r.id);
+    });
+    return true;
+  });
+}
+
+/* ---------- giáo viên ---------- */
+function nhomTomGv_(g, ctx, now) {
+  var gid = str_(g.id), mems = ctx.mem[gid] || [], wk = xpWeek_(now);
+  var lua = nhomLua_(g, mems, now), mt = nhomMucTieu_(g, mems.length, wk);
+  return {
+    id: gid, ten: str_(g.ten), lop: str_(g.lop), ma: str_(g.ma), taoBoi: str_(g.taoBoi) === 'GV' ? 'GV' : 'HS',
+    ban: mems.map(function (m) { var h = ctx.hs[str_(m.studentId)]; return { id: str_(m.studentId), hoTen: h ? h.hoTen : '', lop: h ? str_(h.lop) : '' }; }),
+    khoa: Math.max(0, (ctx.soCho[gid] || 0) - mems.length), // em bị khóa tài khoản vẫn giữ chỗ (kiểm thử G-KT3)
+    lua: mems.length >= 2 ? { so: lua.so, homNay: lua.homNay, can: lua.can, n: lua.n, tat: lua.tat } : null,
+    mucTieu: mems.length >= 2 ? { loai: mt.loai, muc: mt.muc, tienDo: nhomTienDo_(mems, wk, mt.loai, now) } : null
+  };
+}
+function apiAdminNhomList_(req) {
+  requireTeacher_(req);
+  var lop = str_(req.lop), now = Date.now(), ctx = nhomCtx_(false);
+  var ds = ctx.nhom.filter(function (g) { return str_(g.id) && (!lop || str_(g.lop) === lop); })
+    .map(function (g) { return nhomTomGv_(g, ctx, now); })
+    .sort(function (a, b) { return a.lop.localeCompare(b.lop) || a.ten.localeCompare(b.ten, 'vi'); });
+  var chua = Object.keys(ctx.hs).map(function (k) { return ctx.hs[k]; })
+    .filter(function (h) { return !ctx.of[h.id] && (!lop || str_(h.lop) === lop); })
+    .map(function (h) { return { id: h.id, hoTen: h.hoTen, lop: str_(h.lop) }; })
+    .sort(function (a, b) { return String(a.hoTen).localeCompare(String(b.hoTen), 'vi'); });
+  return { nhom: ds, chuaNhom: chua, tenDs: NHOM_TEN, toiDa: NHOM_TOI_DA, bat: nhomOn_(), tuLap: nhomTuLapOn_() };
+}
+
+/** Trong khóa: đặt thành viên của nhóm g đúng bằng `ids` (chuyển em từ nhóm khác, bỏ em không còn trong danh sách). */
+function nhomDatBan_(ctx, g, ids, now) {
+  var gid = str_(g.id), cu = (ctx.mem[gid] || []).map(function (m) { return str_(m.studentId); });
+  var dong = {}; // nhóm bị ảnh hưởng: chốt lửa trước khi đổi
+  dong[gid] = 1;
+  ids.forEach(function (sid) { if (ctx.of[sid] && ctx.of[sid] !== gid) dong[ctx.of[sid]] = 1; });
+  Object.keys(dong).forEach(function (k) { if (ctx.byId[k]) nhomChot_(ctx.byId[k], ctx.mem[k] || [], now, true, null, k === gid && ids.length > cu.length); });
+  var ghi = {};
+  cu.forEach(function (sid) { if (ids.indexOf(sid) < 0) ghi[sid] = ''; });
+  ids.forEach(function (sid) { if (ctx.of[sid] !== gid) ghi[sid] = gid; });
+  nhomGhiCot_(ctx, ghi);
+  // nhóm khác bị lấy hết bạn → xóa
+  Object.keys(dong).forEach(function (k) {
+    if (k === gid || !ctx.byId[k]) return;
+    var con = (ctx.mem[k] || []).filter(function (m) { return ids.indexOf(str_(m.studentId)) < 0; });
+    if (!con.length) nhomXoaNhom_(nhomCtx_(true).byId[k]);
+  });
+}
+
+function apiAdminNhomLuu_(req) {
+  requireTeacher_(req);
+  var id = str_(req.id), ten = str_(req.ten), lop = str_(req.lop);
+  var ids = (Array.isArray(req.ids) ? req.ids : []).map(str_).filter(String);
+  ids = ids.filter(function (x, i) { return ids.indexOf(x) === i; });
+  if (NHOM_TEN.indexOf(ten) < 0) throw new Error('Tên nhóm không có trong danh sách.');
+  if (!ids.length) throw new Error('Nhóm cần ít nhất 1 em. Muốn bỏ nhóm thì bấm "Xóa nhóm".');
+  if (ids.length > NHOM_TOI_DA) throw new Error('Nhóm tối đa ' + NHOM_TOI_DA + ' em.');
+  var now = Date.now();
+  return withLock_(function () {
+    var ctx = nhomCtx_(true);
+    ids.forEach(function (sid) { if (!ctx.hs[sid]) throw new Error('Không tìm thấy học sinh ' + sid + '.'); });
+    var g = id ? ctx.byId[id] : null;
+    if (id && !g) throw new Error('Không tìm thấy nhóm.');
+    if (!lop) lop = g ? str_(g.lop) : str_(ctx.hs[ids[0]].lop);
+    if (ctx.nhom.some(function (x) { return str_(x.lop) === lop && str_(x.ten) === ten && str_(x.id) !== id; })) throw new Error('Lớp ' + lop + ' đã có nhóm "' + ten + '".');
+    if (g) {
+      var khoa = (ctx.soCho[id] || 0) - (ctx.mem[id] || []).length; // em bị khóa tài khoản vẫn giữ chỗ
+      if (khoa > 0 && ids.length + khoa > NHOM_TOI_DA) throw new Error('Nhóm còn ' + khoa + ' em đang bị khóa tài khoản giữ chỗ, nên chỉ thêm được tối đa ' + (NHOM_TOI_DA - khoa) + ' em.');
+    }
+    if (!g) {
+      g = { id: 'G' + now.toString(36) + Math.floor(Math.random() * 1296).toString(36), ten: ten, lop: lop, ma: nhomMaMoi_(ctx.nhom),
+        taoLuc: fmtDateTime_(new Date(now)), taoBoi: 'GV', chuoi: 0, chuoiMax: 0, ngayDat: '', mucTieu: '', capNhat: fmtDateTime_(new Date(now)), doiNgay: dayOf_(now) };
+      appendRows_('Nhom', [g]);
+      ctx = nhomCtx_(true); g = ctx.byId[g.id];
+    } else if (str_(g.ten) !== ten || str_(g.lop) !== lop) {
+      updateRow_('Nhom', g._row, { ten: ten, lop: lop, capNhat: fmtDateTime_(new Date(now)) }, 'id', g.id);
+    }
+    nhomDatBan_(ctx, g, ids, now);
+    return apiAdminNhomListNoAuth_(lop, now);
+  });
+}
+function apiAdminNhomListNoAuth_(lop, now) {
+  var ctx = nhomCtx_(true);
+  return { nhom: ctx.nhom.filter(function (g) { return str_(g.id) && (!lop || str_(g.lop) === lop); }).map(function (g) { return nhomTomGv_(g, ctx, now); }) };
+}
+
+function apiAdminNhomXoa_(req) {
+  requireTeacher_(req);
+  var id = str_(req.id);
+  return withLock_(function () {
+    var ctx = nhomCtx_(true), g = ctx.byId[id];
+    if (!g) throw new Error('Không tìm thấy nhóm.');
+    var ghi = {};
+    Object.keys(ctx.row).forEach(function (sid) { if (str_(ctx.row[sid].nhom) === id) ghi[sid] = ''; }); // cả em bị khóa
+    nhomGhiCot_(ctx, ghi);
+    nhomXoaNhom_(nhomCtx_(true).byId[id]);
+    return true;
+  });
+}
+
+function apiAdminNhomDoiMa_(req) {
+  requireTeacher_(req);
+  var id = str_(req.id);
+  return withLock_(function () {
+    var ctx = nhomCtx_(true), g = ctx.byId[id];
+    if (!g) throw new Error('Không tìm thấy nhóm.');
+    var ma = nhomMaMoi_(ctx.nhom);
+    updateRow_('Nhom', g._row, { ma: ma, capNhat: fmtDateTime_(new Date()) }, 'id', g.id);
+    return { ma: ma };
+  });
+}
+
+/** Chia n em thành nhóm 3–4 (n = 5 → 3 + 2; không có nhóm 1 bạn). */
+function nhomChia_(n) {
+  if (n < 2) return [];
+  var k = Math.ceil(n / NHOM_TOI_DA), out = [];
+  for (var i = 0; i < k; i++) out.push(Math.floor(n / k) + (i < n % k ? 1 : 0));
+  return out;
+}
+function apiAdminNhomXep_(req) {
+  requireTeacher_(req);
+  var lop = str_(req.lop);
+  if (!lop) throw new Error('Chọn một lớp để xếp nhóm.');
+  var now = Date.now();
+  return withLock_(function () {
+    var ctx = nhomCtx_(true);
+    var chua = Object.keys(ctx.hs).map(function (k) { return ctx.hs[k]; }).filter(function (h) { return !ctx.of[h.id] && str_(h.lop) === lop; });
+    if (chua.length < 2) throw new Error('Cần ít nhất 2 em chưa có nhóm để xếp.');
+    for (var i = chua.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = chua[i]; chua[i] = chua[j]; chua[j] = t; }
+    var dung = {};
+    ctx.nhom.forEach(function (g) { if (str_(g.lop) === lop) dung[str_(g.ten)] = 1; });
+    var ten = NHOM_TEN.filter(function (t) { return !dung[t]; });
+    var co = nhomChia_(chua.length);
+    if (co.length > ten.length) throw new Error('Lớp ' + lop + ' không còn đủ tên nhóm trong danh sách.');
+    var maCo = ctx.nhom.slice(), moi = [], p = 0;
+    co.forEach(function (sz, k) {
+      var g = { id: 'G' + now.toString(36) + k.toString(36) + Math.floor(Math.random() * 1296).toString(36), ten: ten[k], lop: lop, ma: nhomMaMoi_(maCo),
+        taoLuc: fmtDateTime_(new Date(now)), taoBoi: 'GV', chuoi: 0, chuoiMax: 0, ngayDat: '', mucTieu: '', capNhat: fmtDateTime_(new Date(now)), doiNgay: dayOf_(now) };
+      maCo.push(g); moi.push({ g: g, ids: chua.slice(p, p + sz).map(function (h) { return h.id; }) }); p += sz;
+    });
+    appendRows_('Nhom', moi.map(function (x) { return x.g; }));
+    var ghi = {};
+    moi.forEach(function (x) { x.ids.forEach(function (sid) { ghi[sid] = x.g.id; }); });
+    nhomGhiCot_(ctx, ghi);
+    return { taoMoi: moi.length, soEm: chua.length, nhom: apiAdminNhomListNoAuth_(lop, now).nhom };
+  });
 }

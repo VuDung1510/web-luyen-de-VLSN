@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiến độ game hóa VLSN</title>
+<meta name="claude:search" content="Bảng tiến độ dự án game hóa web luyện đề Vật lý, đối chiếu với 7 mục tiêu dự án: các pha hiện thành những trạm trên một con đường như bản đồ màn chơi, kèm từng bước thiết kế, đặc tả, kiểm thử, báo cáo và việc đang chờ duyệt. Giống bảng theo dõi dự án hay roadmap kiểu bản đồ game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a study tracker a teacher checks between lessons
+   IDEA a game level map: each phase is a station on one road, the token sits on the current one
+   PICTURE the road map of 8 stations with release checkpoints, drawn across the full width
+   COLOUR VLSN green #1D6B3E dominant, chalk white, gold #E3B84F accent for "chờ thầy duyệt"
+   TYPE Montserrat 800 display + Montserrat 500 text
+   LAYOUT title + "đang chờ thầy" strip, map band full width, then phase cards and the step table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a13);--ink:light-dark(#10241a,#e4efe7);--mut:light-dark(#53685c,#9db3a5);--g:light-dark(#1D6B3E,#5fbf86);--gd:light-dark(#14512e,#0b2416);--gs:light-dark(#e6f2ea,#16301f);--line:light-dark(#d5e4da,#24402f);--au:#E3B84F;--aus:light-dark(#fff4d6,#3a2f10);--card:light-dark(#ffffff,#132519)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
+.lead{max-width:68ch;color:var(--mut);margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.wait{background:var(--aus);border-radius:16px;padding:16px 18px}
+.wait b{display:block;font-size:14px;margin-bottom:6px}
+.wait ol{margin:0;padding-left:20px}
+.wait li{margin:4px 0}
+.map{background:var(--gd);color:#fff}
+.fig{position:relative;height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:#cfe5d6}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card.now{border-color:var(--au);box-shadow:0 0 0 2px var(--au)}
+.card h3{margin:0;font-size:17px;line-height:1.25}
+.card p{margin:0;font-size:14px;color:var(--mut)}
+.tag{align-self:flex-start;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--gs);color:var(--g)}
+.tag.now{background:var(--aus);color:#7a5a00}
+.tag.done{background:var(--g);color:#fff}
+.steps{display:flex;gap:4px;margin-top:auto;padding-top:6px}
+.steps span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.steps span.ok{background:var(--g)}
+.steps span.go{background:var(--au)}
+.rel{font-size:13px;color:var(--mut)}
+.gl{display:flex;flex-wrap:wrap;gap:4px}
+.gl span{font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;border:1px solid var(--line);color:var(--mut)}
+.gl span.on{background:var(--g);border-color:var(--g);color:#fff}
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 20px;margin:0;padding:0;list-style:none}
+.goals li{display:flex;gap:10px;align-items:baseline}
+.goals b{color:var(--g);min-width:2.2em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td:first-child{min-width:10em}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;background:var(--gs)}
+td.c{text-align:center;white-space:nowrap}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.res figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.res img{display:block;width:100%}
+.res figcaption{padding:10px 12px;font-size:14px}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:18px;color:var(--mut)}
+.log li{margin:6px 0}
+.small{font-size:13px;color:var(--mut)}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.fig{height:560px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>Game hóa web luyện đề: đang làm Pha 13 Bạn đồng hành A (nhóm học)</h1>
+   <p class="lead">Mỗi pha làm một chức năng và đi qua 8 bước: thiết kế → đặc tả → thầy duyệt → làm → soát code → kiểm thử → khách hàng dùng thử → báo cáo. Ô vàng là chỗ đang chờ thầy.</p>
+  </div>
+  <div class="wait" id="wait"></div>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Mục tiêu dự án: luyện đề là chính, game hóa là phụ</h2>
+  <ul class="goals" id="goals"></ul>
+ </div>
+</section>
+
+<section class="band map">
+ <div class="wrap">
+  <h2>Bản đồ hành trình</h2>
+  <div class="fig"><svg id="road" role="img" aria-label="Bản đồ các pha game hóa"></svg></div>
+  <div class="legend"><span><i style="background:#5fbf86"></i>Đã xong</span><span><i style="background:#E3B84F"></i>Đang làm / chờ duyệt</span><span><i style="background:#3d5a48"></i>Chưa bắt đầu</span><span>🚩 Đợt phát hành: thầy dán Code.gs một lần</span></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Các pha</h2>
+  <div class="grid" id="cards"></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Từng bước của mỗi pha</h2>
+  <div class="scroll"><table id="tbl"></table></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Kết quả mới nhất để thầy duyệt</h2>
+  <div class="res" id="res"></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Nhật ký</h2>
+  <ul class="log" id="log"></ul>
+  <p class="small">Quyết định đã chốt ghi trong Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (mục 4, mục 8). Cập nhật bảng: <span id="upd"></span>.</p>
+ </div>
+</section>
+
+<script>
+{
+const UPDATED='10/12/2026';
+const STEPS=['Thiết kế','Đặc tả','Thầy duyệt','Làm','Soát code','Kiểm thử','Khách hàng','Báo cáo'];
+const GOALS=[['M1','Làm đề tốt hơn'],['M2','Cải thiện điểm số'],['M3','Luyện đề chân thật, sửa lỗi sai nhanh'],['M4','Đánh giá đúng năng lực để tư vấn'],['M5','Dễ dùng, không rối lần đầu'],['M6','Hứng thú, giữ thói quen học'],['M7','Ôn luyện mùa cao điểm trước thi']];
+// st: số bước đã xong; go: bước đang làm (chỉ số) hoặc -1; m: mục tiêu khớp
+const P=[
+ {n:10,t:'XP và nhân vật đồng hành',d:'XP chủ yếu đến từ việc học thật: làm đủ đề, sửa câu sai trong Sổ tay, đạt mục tiêu. 7 hướng nhân vật: Tinh tú, Tu tiên, Phi hành gia, Lượng tử, Năng lượng, Tốc độ, Mèo Schrödinger. Một ô gọn trên trang chủ.',m:['M1','M3','M4','M5','M6'],st:8,go:-1,rel:'A'},
+ {n:11,t:'Nhiệm vụ ngày theo điểm yếu',d:'3 việc nhỏ mỗi ngày chọn từ chủ đề hay sai và Sổ tay của chính em.',m:['M1','M2','M3','M4','M6','M7'],st:8,go:-1,rel:'A'},
+ {n:12,t:'Chuỗi ngày',d:'Đếm ngày học liên tiếp (ngày có bài làm nghiêm túc); lỡ 2 ngày vẫn giữ, thẻ giữ lửa mỗi thứ Hai, ngày nghỉ chung. Thầy có danh sách "Cần nhắc".',m:['M1','M4','M5','M6','M7'],st:8,go:-1,rel:'A'},
+ {n:13,t:'Bạn đồng hành A: nhóm học',d:'Nhóm 2–4 bạn, lửa nhóm, mục tiêu tuần chung, cổ vũ. Nhóm không thấy điểm cụ thể của nhau.',m:['M1','M3','M4','M6','M7'],st:8,go:-1,rel:'A'},
+ {n:14,t:'Huy hiệu công khai và ẩn',d:'Càng nhiều càng tốt (vật trang trí), chia thành bộ sưu tập; phần lớn gắn với tiến bộ thật: hết lỗi "Sai ngoo" một chủ đề, vượt mục tiêu, Phần III đúng hết.',m:['M2','M3','M6'],st:2,go:2,rel:'B'},
+ {n:15,t:'Loại đề và biệt danh',d:'Đề kiểm tra hiện tên thật, đánh giá năng lực; đề luyện tập và thi đua hiện biệt danh. Xếp hạng XP tuần.',m:['M3','M4','M6'],st:0,go:-1,rel:'B'},
+ {n:16,t:'Bạn đồng hành B: học cùng nhau',d:'Phòng học chung, câu cả nhóm hay sai, hỏi đáp theo từng câu bằng chữ, công thức và ảnh lời giải viết tay.',m:['M1','M3','M4','M6','M7'],st:0,go:-1,rel:'B'},
+ {n:17,t:'Phần thưởng điểm thi cao',d:'Hai mức Đỉnh và Bứt phá: vinh danh sau giờ đóng đề, khung avatar, nền tên, thẻ giữ lửa.',m:['M2','M6'],st:0,go:-1,rel:'B'},
+ {n:18,t:'Chế độ nước rút trước kỳ thi',d:'Đếm ngược tới ngày thi, lộ trình ôn theo chủ đề yếu, đề thi thử định kỳ, nhiệm vụ tăng cường.',m:['M1','M2','M4','M6','M7'],st:0,go:-1,rel:'C'},
+ {n:19,t:'Thử thách tháng và thử thách lớp',d:'21 ngày liền mạch trong tháng; cả lớp cùng đạt mốc (ví dụ khắc phục 200 câu) thì mở phần thưởng.',m:['M3','M6','M7'],st:0,go:-1,rel:'C'}
+];
+const REL={A:'Đợt A (sau Pha 13)',B:'Đợt B (sau Pha 17)',C:'Đợt C (sau Pha 19)'};
+const WAIT=['Đợt A: dán Code.gs bản cuối 1.14.3, triển khai Phiên bản mới, chạy setup rồi kiemTraSauTrienKhai (docs/VIEC-GIAO-VIEN.md)','Đọc 187 câu thoại mặc định (docs/spec/pha-10-loi-thoai.md), gạch câu không hợp — thầy hẹn 10/12','Đọc 20 câu thoại mới khi xong hết nhiệm vụ ngày (NV_XONG, đầu danh sách câu mặc định trong apps-script/Code.gs) — sửa được sau ở trang tính LoiThoai'];
+const RES=[{img:'anh/pha-14-thiet-ke.jpg',cap:'Pha 14 — Thiết kế huy hiệu (15/12, chờ thầy duyệt): ① thẻ Huy hiệu: 47/132, mới mở, 10 bộ sưu tập ② một bộ sưu tập (đã mở có ngày, chưa mở xám kèm tiến độ) ③ chi tiết + trưng ở nhóm ④ Chương: Đồng/Bạc/Vàng ⑤ Kho báu ẩn (dấu ? + gợi ý) ⑥ trang kết quả: dòng 🏅 ⑦ trưng 3 huy hiệu trong nhóm ⑧ giáo viên: cột Huy hiệu, mới tuần này. Trang mẫu: docs/spec/mau/pha-14.html'},{img:'anh/pha-13-duyet.jpg',cap:'Pha 13 — 4 điểm thầy chốt 11/12 (Code.gs 1.14.3): ① trang chủ: ô "ngày cuối giữ lửa" kèm nút Làm đề nhanh (sau lời nhắc của thầy và cổ vũ) ② thẻ Nhóm: giữ mặc định Ngày học, gợi ý Câu Sổ tay, dòng "Tuần đầu của nhóm: mức tính theo N ngày còn lại". Mục tiêu "Bài" giờ chỉ đếm bài được XP.'},{img:'anh/pha-13-giao-dien.jpg',cap:'Pha 13 — Nhóm học đã làm (bản gọn 11/12, sau soát code): ① thẻ Nhóm: 3 ô lửa nhóm · hôm nay · mục tiêu tuần, mỗi bạn một ô, Gần đây chỉ còn cổ vũ / sửa Sổ tay / mốc nhóm ② bảng cổ vũ 4 câu ③ trang chủ: ô cổ vũ (cùng chỗ lời nhắc của thầy) ④ trang kết quả khi nhóm đạt mục tiêu: +30 XP ⑤ giáo viên: Học sinh → Nhóm học sau khi xếp tự động'},{img:'anh/pha-13-thiet-ke.jpg',cap:'Pha 13 — Thiết kế nhóm học (10/12): ① trang chủ (ô cổ vũ; cách A và B) ② chưa có nhóm ③ tạo nhóm + mã mời ④ nhóm của em: lửa nhóm, bạn, mục tiêu tuần, gần đây ⑤ cổ vũ ⑥ trang kết quả ⑦ giáo viên: nhóm học ⑧ sửa nhóm + cài đặt. Trang mẫu: docs/spec/mau/pha-13.html'},{img:'anh/pha-12-giao-dien.jpg',cap:'Pha 12 — Chuỗi ngày: viên 🔥 trong ô nhân vật, lời nhắc của thầy, dòng chuỗi ở trang kết quả, thẻ Chuỗi ngày (lịch 4 tuần), khung Cần nhắc ở trang quản trị'},{img:'anh/pha-11-giao-dien.jpg',cap:'Pha 11 — Nhiệm vụ ngày: trang chủ, trang kết quả khi xong hết, thẻ Nhiệm vụ, bảng đổi nhiệm vụ'},{img:'anh/pha-10-giao-dien.jpg',cap:'Pha 10 — Giao diện bản cuối (10/12): ① trang chủ lần đầu (ô nhân vật một dòng) ② chọn bạn đồng hành ③ kết quả bài thi kèm +XP ④ lên cấp ⑤ Thành tích. Ảnh chụp trên máy chủ thử, điện thoại 390 px.'},{img:'anh/pha-10-nhan-vat.jpg',cap:'Pha 10 — 70 hình nhân vật (7 hướng × 10 cấp). Hai hàng đầu chép từ web thói quen, 5 hàng dưới vẽ mới. Thầy góp ý hình nào cần sửa.'},{img:'anh/pha-10-thiet-ke.jpg',cap:'Pha 10 — Thiết kế (09/12): ① trang chủ có ô nhân vật gọn ② chọn nhân vật lần đầu ③ kết quả bài thi kèm XP ④ lên cấp ⑤ Thành tích → Nhân vật ⑥ cài đặt của thầy. Trang mẫu: docs/spec/mau/pha-10.html'},{img:'anh/ban-dong-hanh.jpg',cap:'Phác thảo Bạn đồng hành (Pha 13, 16): nhóm của em; học cùng nhau.'}];
+const LOG=[
+ ['15/12/2026','Xong thiết kế (10 màn) + đặc tả Pha 14 Huy hiệu: 132 huy hiệu, 10 bộ sưu tập (Làm đề, Điểm và tiến bộ, Ba phần đề, Sổ tay, Chương Đồng/Bạc/Vàng, Chuỗi ngày, Nhiệm vụ, Nhóm, Bạn đồng hành, Kho báu ẩn), 4 hạng; không cộng XP, trang chủ không đổi. Chờ thầy duyệt 8 câu hỏi. Cùng ngày: gộp main (menu ☰) vào nhánh, pull request số 9 hết xung đột.'],
+ ['15/12/2026','Pha 13 xong (Code.gs 1.14.3): đã làm 4 điểm thầy chốt — mục tiêu "Bài" chỉ đếm bài được XP; ô trang chủ ngày cuối giữ lửa nhóm; tuần lập nhóm tính mức theo số ngày còn lại; giữ mặc định Ngày học + gợi ý Câu Sổ tay. Toàn bộ kiểm thử chạy lại đều đạt. Đợt A: thầy dán Code.gs 1.14.3. Chờ thầy cho bắt đầu thiết kế Pha 14 Huy hiệu.'],
+ ['11/12/2026','Khách hàng (Minh) dùng thử Pha 13: M1 3 · M2 2 · M3 3 · M4 2 · M5 4 · M6 4 · M7 3 — dùng được nhưng nên sửa. Đã sửa: trang kết quả ghi rõ "em đã nhận +30 XP" (Code.gs 1.14.2). Báo cáo Pha 13 gửi thầy, còn 4 câu hỏi (chặn cày mục tiêu Bài, nhắc giữ lửa nhóm ở trang chủ, mức tuần đầu, mục tiêu mặc định).'],
+ ['11/12/2026','Thầy chốt: bạn rời nhóm trước khi nhận thì không được +30 (giữ như hiện tại). Đang cho khách hàng (vai học sinh Minh) dùng thử Pha 13.'],
+ ['11/12/2026','Kiểm thử độc lập Pha 13: đạt có điều kiện — riêng tư đạt (bạn không thấy điểm, XP, chuỗi, câu sai, email của nhau); 49 ca máy chủ + 40 kiểm tra giao diện. Đã sửa 1 lỗi nên sửa (bạn chuyển nhóm thứ Hai làm nhóm mới "đạt" lùi mục tiêu tuần trước) và 2 góp ý; Code.gs 1.14.1. Còn 1 câu hỏi cho thầy (bạn rời nhóm trước khi nhận +30).'],
+ ['11/12/2026','Soát code Pha 13 xong: đạt có điều kiện, 4 lỗi vừa + 8 góp ý — đã sửa hết (lửa nhóm không tính ngày trước khi có bạn; nhóm đã đạt mục tiêu tuần thì giữ, bạn rời/vào không làm mất +30; xếp nhóm ghi một lần; em bị khóa vẫn giữ chỗ; dọn cổ vũ cũ; phím Tab sau khi đóng bảng cổ vũ). Thầy chốt: mục Gần đây bỏ dòng "đã học hôm nay". Chạy lại: máy chủ 22/22, giao diện 44/44, các pha cũ đều đạt. Tiếp theo: kiểm thử độc lập.'],
+ ['11/12/2026','Thầy góp ý thẻ Nhóm nhiều chữ: đã làm gọn — 3 ô nổi (lửa nhóm · hôm nay k/n đã học · mục tiêu tuần), mỗi bạn một ô có viền, bỏ câu dài, ô cổ vũ trang chủ còn 2 dòng. Kiểm thử giao diện 40 kiểm tra vẫn đạt.'],
+ ['10/12/2026','Xong phần làm Pha 13 Nhóm học (Code.gs 1.14.0): máy chủ (nhóm, mã mời, lửa nhóm, mục tiêu tuần +30 XP, cổ vũ, lệnh giáo viên), thẻ Nhóm cho học sinh, ô cổ vũ ở trang chủ, dòng nhóm ở trang kết quả, Học sinh → Nhóm học cho thầy. Kiểm thử máy chủ 17 ca, giao diện 40 kiểm tra đều đạt; các pha cũ chạy lại đều đạt. Tiếp theo: soát code độc lập.'],
+ ['10/12/2026','Thầy duyệt Pha 13 Nhóm học, chốt Q1–Q8 theo đề xuất (mã mời + thầy xếp, tên nhóm từ danh sách, lửa nhóm ≥ nửa số bạn, +30 XP mục tiêu tuần, không thấy điểm của nhau, trang chủ không thêm dòng). Bắt đầu làm phần máy chủ (Code.gs 1.14.0).'],
+ ['10/12/2026','Xong thiết kế (8 màn) + đặc tả Pha 13 Nhóm học: nhóm 2–4 bạn cùng lớp (mã mời hoặc thầy xếp), lửa nhóm (≥ nửa số bạn học), mục tiêu tuần chung +30 XP, cổ vũ bằng câu có sẵn, không thấy điểm của nhau. Chờ thầy duyệt 8 câu hỏi.'],
+ ['10/12/2026','Thầy chốt 5 câu hỏi Pha 12 theo đề xuất (Code.gs 1.13.3): bài luyện đúng dưới 1/3 chỉ tính ngày học khi làm ≥ 80% số câu và ở lại ≥ 1/2 thời gian, trang kết quả ghi lý do; bài chưa nghiêm túc không có câu khen. Kiểm thử chạy lại đều đạt. Pha 12 xong. Tiếp theo: Pha 13 Bạn đồng hành A (nhóm học).'],
+ ['10/12/2026','Thầy thấy "chuỗi đã khép" khó hiểu → đổi thành "lửa đã tắt": "🌙 Ngọn lửa 9 ngày đã tắt", viên "🔥 Nhóm lửa lại", trang quản trị "Vừa tắt lửa 9 ngày" (Code.gs 1.13.2). Kiểm thử chạy lại đều đạt.'],
+ ['10/12/2026','Pha 12 xong các bước, báo cáo gửi thầy. Khách hàng: dùng được nhưng nên sửa (M1 3 · M2 2 · M4 3 · M5 4 · M6 4 · M7 4); đã thêm nút "Làm đề nhanh →". Chờ thầy trả lời 5 câu hỏi, quan trọng nhất: bấm bừa vẫn giữ chuỗi.'],
+ ['10/12/2026','Kiểm thử độc lập Pha 12: ĐẠT, 27/27 ca (49 phép thử máy chủ + 66 kiểm tra giao diện, cả máy chủ cũ). Đã sửa 6 góp ý (Code.gs 1.13.1). Có 3 luật đổi sau soát cần thầy chốt (ghi trong báo cáo). Đang cho khách hàng dùng thử.'],
+ ['10/12/2026','Soát code Pha 12 xong: đạt có điều kiện; đã sửa 2 lỗi nặng (bài luyện tập đúng ít vẫn tính ngày học; lỗi mốc không chặn cộng XP) và 9 góp ý; chạy lại toàn bộ kiểm thử đều đạt. Đang kiểm thử độc lập.'],
+ ['10/12/2026','Xong phần làm Pha 12 (Code.gs 1.13.0): máy chủ chuỗi ngày + thẻ giữ lửa + ngày nghỉ chung + danh sách Cần nhắc; giao diện viên 🔥 trong ô nhân vật (nút làm bài vẫn trong màn hình đầu), dòng chuỗi ở trang kết quả, tab Chuỗi ngày, ô lời nhắc của thầy; trang quản trị có khung Cần nhắc, hộp gửi lời nhắc, cài đặt. Kiểm thử của người làm: 23 backend + 36 e2e đạt. Tiếp: soát code và kiểm thử độc lập.'],
+ ['10/12/2026','Thầy duyệt Pha 12 Chuỗi ngày + Cần nhắc, chốt Q1–Q8 theo đề xuất (lỡ 2 ngày vẫn giữ, 1 thẻ giữ lửa mỗi thứ Hai, tối đa 2, không trừ XP; không có nút xin bận; nhắc qua web + chép gửi Zalo). Bắt đầu làm phần máy chủ (Code.gs 1.13.0).'],
+ ['10/12/2026','Thầy duyệt 3 đề xuất Pha 11: câu "Đoán mò" không tính nhiệm vụ Ghi chú; chọn bài yếu theo câu còn đỏ/vàng từ bài làm nghiêm túc; giữ "một bài xong nhiều nhiệm vụ" (Code.gs 1.12.3). Pha 11 xong. Tiếp theo: chờ thầy duyệt Pha 12 Chuỗi ngày.'],
+ ['10/12/2026','Pha 11 xong kiểm thử (ĐẠT) và khách hàng dùng thử ("Dùng được nhưng nên sửa"). Đã sửa 3 lỗi khách hàng gặp: nhiệm vụ Sửa câu giao rồi không làm được, đề luyện thứ 6 không tính nhiệm vụ mà không báo, câu biến mất khi ghi chú (Code.gs 1.12.2). Báo cáo Pha 11 gửi thầy, chờ 3 câu hỏi.'],
+ ['10/12/2026','Pha 11 soát code: ĐẠT có điều kiện, không lỗi nghiêm trọng. Đã sửa 4 điểm nên sửa (nộp bài trước khi mở trang chủ vẫn tính nhiệm vụ; đếm đúng "ngày đủ nhiệm vụ"; trang chủ không chờ lâu đầu giờ; câu đã ghi chú khi chạm trần không được tính lại) và 4 góp ý nhỏ (Code.gs 1.12.1). Đang kiểm thử và cho khách hàng dùng thử.'],
+ ['10/12/2026','Thầy chọn thu gọn: nhiệm vụ trên trang chủ chỉ còn một dòng trong ô nhân vật (việc tiếp theo + nút đi làm), nút "Bắt đầu làm bài" về lại màn hình đầu. Danh sách đủ ở Thành tích → Nhiệm vụ. Đang soát code Pha 11.'],
+ ['10/12/2026','Pha 11: xong giao diện — ô "Nhiệm vụ hôm nay" trên trang chủ (xong hết thì thu còn 1 dòng), dòng ✓ Nhiệm vụ và khung chúc mừng ở trang kết quả, thẻ Nhiệm vụ trong Thành tích (Vì sao, 7 ngày qua, đổi 1 nhiệm vụ), 2 cột nhiệm vụ ở bảng lớp của thầy. 30 kiểm tra giao diện đạt (cả máy chủ cũ). Tiếp theo: soát code.'],
+ ['10/12/2026','Thầy duyệt Pha 11 Nhiệm vụ ngày (Q1–Q6 theo đề xuất). Xong phần máy chủ (Code.gs 1.12.0): chọn tối đa 3 nhiệm vụ mỗi ngày theo điểm yếu, đếm tiến độ từ việc học thật, +10 mỗi nhiệm vụ, +15 xong hết (ngoài trần ngày), đổi 1 nhiệm vụ/ngày; 18 kiểm thử máy chủ đạt, kiểm thử cũ vẫn xanh. Tiếp theo: giao diện.'],
+ ['10/12/2026','Thầy duyệt 3 đề xuất Pha 10, đã làm xong (Code.gs 1.11.2): +20/+10 XP chỉ khi đúng từ 1/3 số câu; ghi chú lỗi từ 3 từ khác nhau mới +2; trang chủ thu gọn, nút Bắt đầu làm bài lên màn hình đầu (929 → 720 px). Kiểm thử đạt. Pha 10 xong, chờ dán Code.gs ở đợt A (sau Pha 13).'],
+ ['10/12/2026','Pha 10 — xong soát code (sửa 1 lỗi cộng XP hai lần, 9 góp ý; Code.gs 1.11.1), kiểm thử đạt với 20 học sinh mẫu, khách hàng dùng thử chấm M5, M6 = 4/5 nhưng M1 3/5, M4 2/5 vì bấm bừa vẫn có XP. Đã sửa ngay 5 góp ý nhỏ. Báo cáo: docs/bao-cao/pha-10.md, chờ thầy trả lời 3 câu hỏi.'],
+ ['10/12/2026','Xong thiết kế (7 màn) + đặc tả Pha 12 Chuỗi ngày và danh sách Cần nhắc, làm song song; chờ thầy duyệt cùng Pha 11.'],
+ ['09/12/2026','Thầy tạm duyệt 70 hình nhân vật (sửa lại sau được, chỉ cần thay file hình); câu thoại thầy đọc vào 10/12. Chạy song song: thiết kế + đặc tả Pha 11 đã xong, chờ thầy duyệt; Pha 12 đang thiết kế.'],
+ ['09/12/2026','Pha 10 — xong giao diện: ô nhân vật ở trang chủ, chọn bạn đồng hành, mục Thành tích, ô +XP ở trang kết quả, bảng lên cấp, cài đặt + XP tuần ở trang quản trị. 27 kiểm thử giao diện đạt, cả với 20 học sinh mẫu và với máy chủ cũ. Đang soát code và cho khách hàng dùng thử.'],
+ ['09/12/2026','Pha 10 — vẽ xong 50 hình cho 5 hướng mới, chép 20 hình Tinh tú và Tu tiên từ web thói quen thành file SVG (nét như bản gốc). Tổng 70 hình, 370 KB, mỗi lần chỉ tải hình đang dùng.'],
+ ['09/12/2026','Pha 10 — xong phần máy chủ (Code.gs 1.11.0): tính XP khi nộp đề thi, đề luyện, khắc phục Sổ tay, ghi chú lỗi; chặn cày điểm; 3 trang tính mới; 21 kiểm thử máy chủ đạt, kiểm thử cũ vẫn xanh. Soạn xong 187 câu thoại chờ thầy đọc.'],
+ ['09/12/2026','Thầy duyệt đặc tả Pha 10 và chốt Q1–Q3 theo đề xuất. Bắt đầu làm: phần máy chủ trước.'],
+ ['09/12/2026','Thầy duyệt thiết kế Pha 10. Xong đặc tả Pha 10: quy tắc XP và chặn cày điểm, 3 trang tính mới, 27 tình huống kiểm thử. Chờ thầy chốt Q1 (không tính lùi XP), Q2 (mục tiêu phải ≥ điểm TB gần đây mới được +15), Q3 (đề luyện cũng cần làm đủ).'],
+ ['09/12/2026','Xong thiết kế Pha 10: 6 màn hình (trang chủ, chọn nhân vật, kết quả +XP, lên cấp, Thành tích, cài đặt giáo viên), dùng đúng giao diện web hiện tại và hình nhân vật từ app habit. Thầy chốt: hỏi đáp nhóm có ảnh lời giải (Pha 16), huy hiệu càng nhiều càng tốt.'],
+ ['09/12/2026','Thầy chọn 5 hướng nhân vật mới; đồng ý ẩn điểm trong nhóm, chia Bạn đồng hành thành 2 pha và đưa lên sớm. Thứ tự mới: 10 → 19, 3 đợt dán Code.gs sau Pha 13, 17, 19.'],
+ ['09/12/2026','Thầy duyệt thứ tự 9 pha và Chế độ nước rút; chốt loại đề, mức thưởng Đỉnh/Bứt phá, quy tắc biệt danh; nhân vật giữ Tinh tú, Tu tiên và thêm 5 hướng mới. Đã ghi vào Google Doc. Bắt đầu thảo luận thiết kế Bạn đồng hành.'],
+ ['09/12/2026','Thầy chốt 7 Mục tiêu dự án M1–M7: luyện đề là chính, game hóa là phụ. Mọi pha phải ghi khớp mục tiêu nào. Thêm vai Khách hàng (agent đóng vai học sinh lớp 12) đánh giá sau mỗi pha.'],
+ ['09/12/2026','Thầy chốt hướng game hóa: XP không tính điểm thật, chép hình và thoại từ app habit, tên thật ở đề kiểm tra, mỗi pha một chức năng. Đã ghi vào Google Doc.'],
+ ['09/12/2026','Tham khảo app habit.vatlysieunham.edu.vn, Duolingo, Pear Practice, Mathspace, VioEdu, OLM.']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state=p=>p.st>=STEPS.length?'done':(p.go>=0||p.st>0)?'now':'todo';
+const label={done:'Xong',now:'Đang làm',todo:'Chưa bắt đầu'};
+
+document.getElementById('wait').innerHTML='<b>Đang chờ thầy</b><ol>'+WAIT.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ol>';
+document.getElementById('upd').textContent=UPDATED;
+document.getElementById('goals').innerHTML=GOALS.map(g=>'<li><b>'+g[0]+'</b><span>'+esc(g[1])+'</span></li>').join('');
+
+document.getElementById('cards').innerHTML=P.map(p=>{const s=state(p);return `<article class="card ${s==='now'?'now':''}"><span class="tag ${s}">Pha ${p.n} · ${label[s]}${p.go>=0?': '+esc(STEPS[p.go]):''}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><div class="gl">${GOALS.map(g=>`<span class="${p.m.includes(g[0])?'on':''}" title="${esc(g[1])}">${g[0]}</span>`).join('')}</div><div class="rel">${esc(REL[p.rel])} · khớp ${p.m.length}/7 mục tiêu</div><div class="steps" aria-label="${p.st}/${STEPS.length} bước">${STEPS.map((x,i)=>`<span class="${i<p.st?'ok':i===p.go?'go':''}" title="${esc(x)}"></span>`).join('')}</div></article>`}).join('');
+
+document.getElementById('tbl').innerHTML='<thead><tr><th>Pha</th>'+STEPS.map(s=>'<th>'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+P.map(p=>'<tr><td><b>'+p.n+'</b> '+esc(p.t)+'</td>'+STEPS.map((s,i)=>'<td class="c">'+(i<p.st?'✅':i===p.go?'🟡':'·')+'</td>').join('')+'</tr>').join('')+'</tbody>';
+
+document.getElementById('res').innerHTML=RES.length?RES.map(r=>`<figure><img src="${r.img}" alt="${esc(r.cap)}"><figcaption>${esc(r.cap)}</figcaption></figure>`).join(''):'<div class="empty">Chưa có kết quả. Ảnh thiết kế Pha 10 sẽ hiện ở đây khi xong bước Thiết kế.</div>';
+
+document.getElementById('log').innerHTML=LOG.map(l=>'<li><b>'+esc(l[0])+'</b> · '+esc(l[1])+'</li>').join('');
+
+const s=document.getElementById('road');
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,v=W<760,n=P.length;
+ const pts=P.map((p,i)=>{
+  if(!v){const x=90+i*(W-180)/(n-1),y=H/2+(i%2?48:-48);return[x,y]}
+  const x=44+(i%2?36:0),y=36+i*(H-72)/(n-1);return[x,y]});
+ let d='M'+pts[0].join(',');
+ for(let i=1;i<n;i++){const[a,b]=pts[i-1],[c,e]=pts[i];d+=v?` C${a},${(b+e)/2} ${c},${(b+e)/2} ${c},${e}`:` C${(a+c)/2},${b} ${(a+c)/2},${e} ${c},${e}`}
+ const col=p=>({done:'#5fbf86',now:'#E3B84F',todo:'#3d5a48'})[state(p)];
+ let g=`<path d="${d}" fill="none" stroke="#0a1c11" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2f6b49" stroke-width="14" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#cfe5d6" stroke-width="2" stroke-dasharray="6 10" stroke-linecap="round"/>`;
+ // cờ phát hành giữa pha 11-12, 14-15, sau 17
+ [[3,4],[7,8]].forEach(([a,b])=>{const x=(pts[a][0]+pts[b][0])/2,y=(pts[a][1]+pts[b][1])/2;g+=`<text x="${v?x-34:x}" y="${y+6}" font-size="22" text-anchor="middle">🚩</text>`});
+ const L=pts[n-1];g+=`<text x="${v?L[0]-40:L[0]+40}" y="${L[1]+8}" font-size="22" text-anchor="middle">🚩</text>`;
+ P.forEach((p,i)=>{const[x,y]=pts[i],c=col(p),up=!v&&i%2===0;
+  g+=`<circle cx="${x}" cy="${y+4}" r="24" fill="#06120b" opacity=".5"/><circle cx="${x}" cy="${y}" r="24" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="800" fill="${state(p)==='todo'?'#fff':'#10241a'}">${p.n}</text>`;
+  const words=p.t.split(' '),half=Math.ceil(words.length/2),l1=words.slice(0,half).join(' '),l2=words.slice(half).join(' ');
+  if(v){const tx=116,an='start';g+=`<text x="${tx}" y="${y-2}" text-anchor="${an}" font-size="14" font-weight="700" fill="#fff">${esc(l1)}</text><text x="${tx}" y="${y+16}" text-anchor="${an}" font-size="14" fill="#cfe5d6">${esc(l2)}</text>`}
+  else{const ty=up?y-48:y+46;g+=`<text x="${x}" y="${ty}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${esc(l1)}</text><text x="${x}" y="${ty+18}" text-anchor="middle" font-size="14" fill="#cfe5d6">${esc(l2)}</text>`}
+  if(p.go>=0){g+=`<g class="tok"><circle cx="${x+24}" cy="${y-22}" r="9" fill="#E3B84F" stroke="#fff" stroke-width="2"/></g>`}
+ });
+ s.innerHTML=g;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>

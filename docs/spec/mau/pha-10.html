@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu Pha 10 — XP và nhân vật đồng hành</title>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+<style>
+/* Thành phần mới của Pha 10 (sẽ chuyển vào assets/css/style.css khi làm). Mẫu: đổi màn bằng #s1 … #s6 */
+.gm-card{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 14px;text-decoration:none;color:inherit}
+.gm-ava{width:64px;height:64px;flex:none}
+.gm-ava img,.gm-ava svg{width:100%;height:100%;display:block}
+.gm-main{flex:1;min-width:0}
+.gm-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gm-top b{font-size:.95rem}
+.gm-top span{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.gm-bar{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.gm-bar i{display:block;height:100%;background:linear-gradient(90deg,#1D6B3E,#4caf50);border-radius:999px}
+.gm-sub{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.gm-sub em{font-style:normal;color:var(--primary);font-weight:700}
+.gm-say{position:relative;background:var(--surface-2);border-radius:12px;padding:8px 12px;font-size:.85rem;margin-top:8px}
+.gm-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gm-opt{border:2px solid var(--border);border-radius:14px;padding:10px;text-align:center;background:var(--surface)}
+.gm-opt.sel{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.gm-opt .art{width:84px;height:84px;margin:0 auto}
+.gm-opt .art img,.gm-opt .art svg{width:100%;height:100%}
+.gm-opt b{display:block;font-size:.9rem}
+.gm-opt small{display:block;color:var(--muted);font-size:.72rem;line-height:1.3}
+.gm-new{display:inline-block;font-size:.65rem;font-weight:800;background:#fff4d6;color:#7a5a00;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:2px}
+.gm-xp{border-left:6px solid var(--primary)}
+.gm-xp h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.gm-xp h3 span{font-size:1.5rem;color:var(--primary)}
+.gm-rows{margin:0;padding:0;list-style:none;font-size:.88rem}
+.gm-rows li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--border)}
+.gm-rows li b{color:var(--primary);white-space:nowrap}
+.gm-dim{position:fixed;inset:0;background:rgba(10,30,18,.55);display:grid;place-items:center;padding:20px;z-index:50}
+.gm-modal{background:var(--surface);border-radius:22px;padding:22px 18px 18px;text-align:center;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gm-modal .big{width:170px;height:170px;margin:-60px auto 0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.2))}
+.gm-modal h2{margin:6px 0 2px;font-size:1.5rem}
+.gm-burst{color:#E3B84F;font-weight:800;letter-spacing:.02em}
+.gm-hero{display:flex;gap:14px;align-items:center}
+.gm-hero .art{width:120px;height:120px;flex:none}
+.gm-hero .art img{width:100%}
+.gm-path{list-style:none;margin:0;padding:0}
+.gm-path li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.gm-path img{width:48px;height:48px;flex:none}
+.gm-path li.lock img{filter:grayscale(1) opacity(.35)}
+.gm-path li.cur{background:var(--primary-soft);border-radius:12px;padding:8px;border:0}
+.gm-path small{display:block;color:var(--muted)}
+.gm-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.gm-tbl td,.gm-tbl th{padding:6px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.gm-tbl td.n{text-align:right;white-space:nowrap;font-weight:700;color:var(--primary)}
+.gm-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.gm-tabs span{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.85rem;white-space:nowrap}
+.gm-tabs span.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.gm-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-tog{width:46px;height:26px;border-radius:999px;background:var(--primary);position:relative;flex:none}
+.gm-tog::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.gm-note{font-size:.75rem;color:var(--muted);text-align:center;margin:10px 0 0}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+ <a class="brand" href="#"><img class="brand-logo" src="../../../assets/img/logo-vlsn.png" alt=""><span>Luyện đề Vật lý</span></a>
+ <nav class="nav" id="nav"></nav>
+ <div class="spacer"></div>
+ <div class="row" id="user"></div>
+</div></header>
+<main class="container" id="app"></main>
+<footer class="footer"><div class="footer-brand">HỆ THỐNG GIÁO DỤC VẬT LÝ SIÊU NHẨM</div><div class="footer-slogan">VẬT LÝ SIÊU NHẨM - ĐỊNH HƯỚNG TRUYỀN CẢM HỨNG</div></footer>
+<script>
+{
+const A='pha-10/';
+const st=k=>`<img src="${A}star${k}.png" alt="">`, sg=k=>`<img src="${A}sage${k}.png" alt="">`;
+const O='stroke="#1f1f2e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+const face=(x,y,s=1)=>`<circle cx="${x-6*s}" cy="${y}" r="${2.2*s}" fill="#1f1f2e"/><circle cx="${x+6*s}" cy="${y}" r="${2.2*s}" fill="#1f1f2e"/><path d="M${x-4*s} ${y+5*s} q${4*s} ${4*s} ${8*s} 0" fill="none" ${O}/>`;
+const halo=c=>`<circle cx="50" cy="52" r="46" fill="${c}"/>`;
+const NEW={
+ astro:`<svg viewBox="0 0 100 100">${halo('#eaf1ff')}<rect x="30" y="66" width="40" height="28" rx="12" fill="#f4f6fb" ${O}/><rect x="44" y="74" width="12" height="8" rx="2" fill="#ef5350" ${O}/><line x1="50" y1="14" x2="50" y2="22" ${O}/><circle cx="50" cy="12" r="4" fill="#ef5350" ${O}/><circle cx="50" cy="46" r="26" fill="#fff" ${O}/><circle cx="50" cy="48" r="18" fill="#ffd9b3" ${O}/>${face(50,46)}<path d="M33 36 a20 20 0 0 1 12 -10" fill="none" stroke="#9fc3ff" stroke-width="4" stroke-linecap="round"/></svg>`,
+ quan:`<svg viewBox="0 0 100 100">${halo('#f1edff')}<g fill="none" stroke="#7c6cf0" stroke-width="2.6"><ellipse cx="50" cy="52" rx="38" ry="13"/><ellipse cx="50" cy="52" rx="38" ry="13" transform="rotate(60 50 52)"/><ellipse cx="50" cy="52" rx="38" ry="13" transform="rotate(120 50 52)"/></g><circle cx="88" cy="52" r="5" fill="#4fc3f7" ${O}/><circle cx="31" cy="19" r="5" fill="#4fc3f7" ${O}/><circle cx="31" cy="85" r="5" fill="#4fc3f7" ${O}/><circle cx="50" cy="52" r="16" fill="#ff8a65" ${O}/>${face(50,51,.9)}</svg>`,
+ ener:`<svg viewBox="0 0 100 100">${halo('#fff8e1')}<g stroke="#f5b700" stroke-width="4" stroke-linecap="round"><line x1="50" y1="6" x2="50" y2="13"/><line x1="18" y1="20" x2="23" y2="25"/><line x1="82" y1="20" x2="77" y2="25"/><line x1="8" y1="44" x2="15" y2="44"/><line x1="92" y1="44" x2="85" y2="44"/></g><path d="M50 18 a24 24 0 0 1 14 43 v6 h-28 v-6 a24 24 0 0 1 14 -43z" fill="#ffe066" ${O}/><rect x="37" y="67" width="26" height="16" rx="4" fill="#b0bac5" ${O}/><line x1="38" y1="73" x2="62" y2="73" ${O}/><path d="M44 83 h12 l-3 6 h-6z" fill="#7b8794" ${O}/>${face(50,40)}<path d="M56 46 l-5 8 h5 l-4 8" fill="none" stroke="#f57c00" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+ speed:`<svg viewBox="0 0 100 100">${halo('#ffecec')}<g stroke="#ef9a9a" stroke-width="3.5" stroke-linecap="round"><line x1="4" y1="46" x2="18" y2="46"/><line x1="8" y1="56" x2="20" y2="56"/><line x1="4" y1="66" x2="16" y2="66"/></g><path d="M20 66 q0 -14 14 -16 l10 -12 h22 q10 0 14 10 l8 4 q4 2 4 8 v6z" fill="#ef5350" ${O}/><path d="M47 42 h17 q6 0 8 8 h-31z" fill="#b3e5fc" ${O}/>${face(58,47,.7)}<circle cx="36" cy="68" r="10" fill="#37474f" ${O}/><circle cx="36" cy="68" r="4" fill="#cfd8dc"/><circle cx="76" cy="68" r="10" fill="#37474f" ${O}/><circle cx="76" cy="68" r="4" fill="#cfd8dc"/><text x="30" y="61" font-size="9" font-weight="800" fill="#fff" font-family="Montserrat,sans-serif">v</text></svg>`,
+ cat:`<svg viewBox="0 0 100 100">${halo('#f3eefc')}<path d="M30 30 l6 -14 l8 11z M70 30 l-6 -14 l-8 11z" fill="#b8aed0" ${O}/><circle cx="50" cy="40" r="20" fill="#b8aed0" ${O}/><circle cx="43" cy="39" r="3.2" fill="#1f1f2e"/><circle cx="57" cy="39" r="3.2" fill="#1f1f2e"/><circle cx="44" cy="38" r="1" fill="#fff"/><circle cx="58" cy="38" r="1" fill="#fff"/><path d="M48 45 l2 2 l2 -2" fill="none" ${O}/><g stroke="#1f1f2e" stroke-width="1.6" stroke-linecap="round"><line x1="28" y1="44" x2="38" y2="45"/><line x1="28" y1="49" x2="38" y2="48"/><line x1="72" y1="44" x2="62" y2="45"/><line x1="72" y1="49" x2="62" y2="48"/></g><path d="M22 52 l-6 -10 l20 4z M78 52 l6 -10 l-20 4z" fill="#c69060" ${O}/><rect x="22" y="52" width="56" height="38" rx="4" fill="#d7a86e" ${O}/><text x="50" y="79" text-anchor="middle" font-size="16" font-weight="800" fill="#7a5230" font-family="Montserrat,sans-serif">?</text><text x="80" y="24" font-size="16" font-weight="800" fill="#7c6cf0" font-family="Montserrat,sans-serif">?</text></svg>`
+};
+const LINES=[
+ {k:'star',n:'Tinh tú',d:'Bụi vũ trụ → Thiên hà',a:st(6)},
+ {k:'sage',n:'Tu tiên',d:'Luyện Khí → Chân Tiên',a:sg(5)},
+ {k:'astro',n:'Phi hành gia',d:'Học viên → Thám hiểm liên sao',a:NEW.astro,nw:1},
+ {k:'quan',n:'Lượng tử',d:'Quark → Vụ Nổ Lớn',a:NEW.quan,nw:1},
+ {k:'ener',n:'Năng lượng',d:'Pin tiểu → Sao neutron',a:NEW.ener,nw:1},
+ {k:'speed',n:'Tốc độ',d:'Xe đạp → Cỗ máy thời gian',a:NEW.speed,nw:1},
+ {k:'cat',n:'Mèo Schrödinger',d:'Mèo trong hộp → Mèo ở mọi vũ trụ',a:NEW.cat,nw:1}
+];
+const STAR=['Bụi vũ trụ','Tinh vân','Tiền sao','Sao sơ sinh','Ngôi sao','Sao đôi','Chòm sao','Cụm sao','Thiên hà','Tinh tú'];
+const LV=[0,150,390,810,1410,2190,3300,4800,6990,10000];
+const XP=[['Nộp đề thi (làm ít nhất nửa số câu, đủ 1/3 thời gian)','20','2 lượt đầu mỗi đề'],['Mỗi câu đúng trong đề thi','1',''],['Đạt mục tiêu điểm đã đặt','15',''],['Làm xong đề luyện tập / đề nhanh 10 phút','10','5 đề/ngày'],['Khắc phục một câu trong Sổ tay (đỏ → xanh)','5','20 câu/ngày'],['Phân loại lỗi và ghi chú một câu sai','2','20 câu/ngày']];
+const nav=(on,t)=>{document.getElementById('nav').innerHTML=(t?['Tổng quan','Đề thi','Học sinh','Kết quả','Cài đặt']:['Trang chủ','Luyện tập','Sổ tay','Lịch sử','Thành tích']).map(x=>`<a class="${x===on?'active':''}">${x}</a>`).join('');document.getElementById('user').innerHTML=t?'<b>Giáo viên</b>':'<b>Minh</b><span class="muted small">· 12A1</span><a class="btn btn-sm">Đăng xuất</a>'};
+const gmCard=`<a class="card gm-card"><div class="gm-ava">${st(4)}</div><div class="gm-main"><div class="gm-top"><b>Cấp 5 · Ngôi sao</b><span>Thành tích →</span></div><div class="gm-bar"><i style="width:73%"></i></div><div class="gm-sub"><span>1.980 / 2.190 XP</span><em>Hôm nay +45 XP</em></div></div></a>`;
+const exam=`<h2>Đề đang mở</h2><div class="grid grid-3"><div class="card exam-card"><div class="row" style="justify-content:space-between"><span class="badge badge-good">Đang mở</span></div><h3>Kiểm tra giữa kỳ — Vật lý 12</h3><div class="muted small">Đủ 3 phần như đề thi tốt nghiệp THPT.</div><div class="exam-meta"><span>⏱ 50 phút</span><span>📝 28 câu</span></div><a class="btn btn-primary">Bắt đầu làm bài</a></div></div>`;
+const S={
+ s1(){nav('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>${gmCard}<div class="stats"><div class="stat"><b>12</b><span>Bài đã làm</span></div><div class="stat"><b>6,8</b><span>Điểm trung bình</span></div><div class="stat"><b>8,25</b><span>Điểm cao nhất</span></div><div class="stat"><b>1</b><span>Đề đang mở</span></div></div>${exam}`},
+ s2(){nav('Trang chủ');return `<h1>Chọn bạn đồng hành</h1><p class="muted small" style="margin-top:-6px">Bạn ấy lớn lên mỗi khi em làm đề và sửa câu sai. Đổi được bất cứ lúc nào, XP giữ nguyên.</p><div class="gm-pick">${LINES.map((l,i)=>`<div class="gm-opt ${i===0?'sel':''}"><div class="art">${l.a}</div><b>${l.n}${l.nw?'<span class="gm-new">MỚI</span>':''}</b><small>${l.d}</small></div>`).join('')}<div class="gm-opt" style="display:grid;place-items:center;border-style:dashed"><small>Mỗi hướng có 10 cấp. Chạm để xem trước cả hành trình.</small></div></div><div style="display:flex;gap:10px;margin-top:14px"><a class="btn" style="flex:1">Để sau</a><a class="btn btn-primary" style="flex:2">Chọn Tinh tú</a></div>`},
+ s3(){nav('Lịch sử');return `<h1>Kết quả: Kiểm tra giữa kỳ</h1><div class="card"><div class="score-hero"><div class="score-ring" style="--p:72"><div><b>7,25</b><span>/ 10 điểm</span></div></div><div><b>20/28 câu đúng</b><div class="muted small">Làm trong 41 phút</div></div></div></div><div class="card goal-card goal-ok"><div class="goal-head"><span class="goal-ic">🎯</span><div><h2>Đạt mục tiêu 7,0!</h2><div class="muted small">Vượt mục tiêu 0,25 điểm.</div></div></div></div><div class="card gm-xp"><h3>Em nhận được <span>+55 XP</span></h3><ul class="gm-rows"><li><span>Nộp đề đầy đủ</span><b>+20</b></li><li><span>20 câu đúng</span><b>+20</b></li><li><span>Đạt mục tiêu điểm</span><b>+15</b></li></ul><div class="gm-hero" style="margin-top:10px"><div class="art" style="width:64px;height:64px">${st(4)}</div><div class="gm-say">"Đỉnh nóc kịch trần! Còn 155 XP nữa là mình lên Sao đôi rồi đó." <span class="muted small">— Ngôi sao</span></div></div></div><div class="card"><b>Tiếp theo</b><div class="muted small">8 câu sai đã vào Sổ tay. Sửa mỗi câu được +5 XP.</div><a class="btn btn-primary" style="margin-top:10px">Mở Sổ tay</a></div>`},
+ s4(){const h=S.s3();setTimeout(()=>{const d=document.createElement('div');d.className='gm-dim';d.innerHTML=`<div class="gm-modal"><div class="big">${st(5)}</div><div class="gm-burst">✦ LÊN CẤP 6 ✦</div><h2>Sao đôi</h2><p class="muted small" style="margin:4px 0 12px">"Ơ kìa, mình có thêm một ngôi sao đi cùng! Hai sao chiếu sáng, đề nào cũng qua." </p><a class="btn btn-primary" style="width:100%">Tuyệt vời!</a><div class="gm-note">Mở khóa: hình Sao đôi · cấp sau ở 3.300 XP</div></div>`;document.body.appendChild(d)},0);return h},
+ s5(){nav('Thành tích');return `<h1>Thành tích</h1><div class="gm-tabs"><span class="on">Nhân vật</span><span>Huy hiệu</span><span>Chuỗi ngày</span><span>Xếp hạng</span></div><div class="card"><div class="gm-hero"><div class="art">${st(4)}</div><div><div class="muted small">Cấp 5/10 · Tinh tú</div><h2 style="margin:0">Ngôi sao</h2><div class="gm-bar"><i style="width:73%"></i></div><div class="gm-sub"><span>1.980 XP</span><span>còn 210 XP lên Sao đôi</span></div><a class="btn btn-sm" style="margin-top:8px">Đổi nhân vật</a></div></div></div><div class="card"><b>Hành trình 10 cấp</b><ul class="gm-path">${STAR.map((n,k)=>`<li class="${k<4?'':k===4?'cur':'lock'}"><img src="${A}star${k}.png" alt=""><div><b>Cấp ${k+1}: ${n}</b><small>${k<4?'✅ Đã đạt':k===4?'Đang ở đây':'🔒 Cần '+LV[k].toLocaleString('vi-VN')+' XP'}</small></div></li>`).join('')}</ul></div><div class="card"><b>Cách nhận XP</b><table class="gm-tbl"><tbody>${XP.map(r=>`<tr><td>${r[0]}${r[2]?'<br><span class="muted small">Tối đa '+r[2]+'</span>':''}</td><td class="n">+${r[1]}</td></tr>`).join('')}</tbody></table><div class="muted small" style="margin-top:6px">Tối đa 250 XP mỗi ngày. XP không cộng vào điểm thật.</div></div>`},
+ s6(){nav('Cài đặt',1);return `<h1>Cài đặt</h1><div class="card"><h3>Thành tích (game hóa)</h3><div class="gm-switch"><div><b>Bật cho học sinh</b><div class="muted small">CHO_THANH_TICH. Tắt thì học sinh không thấy ô nhân vật, XP vẫn được tính âm thầm.</div></div><span class="gm-tog"></span></div><div class="gm-switch"><div><b>XP tối đa mỗi ngày</b><div class="muted small">XP_TOI_DA_NGAY</div></div><b>250</b></div><div class="gm-switch"><div><b>Câu thoại nhân vật</b><div class="muted small">Sửa trong trang tính <b>LoiThoai</b> của Sheet: 214 câu, 7 hướng</div></div><a class="btn btn-sm">Mở Sheet</a></div></div><div class="card"><h3>XP lớp 12A1 tuần này</h3><table class="gm-tbl"><thead><tr><th>Học sinh</th><th>Cấp</th><th style="text-align:right">XP tuần</th></tr></thead><tbody>${[['Nguyễn Văn Minh','5 · Ngôi sao',412],['Trần Thị Lan','6 · Luyện Hư',388],['Lê Hoàng Hùng','3 · Kim Đan',190],['Phạm Thảo Vy','2 · Tinh vân',35]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('')}</tbody></table><div class="muted small" style="margin-top:6px">Em có XP tuần thấp sẽ được đánh dấu ở danh sách "Cần nhắc" (Pha 12).</div></div>`}
+};
+const go=()=>{const h=(location.hash||'#s1').slice(1);document.querySelectorAll('.gm-dim').forEach(e=>e.remove());document.getElementById('app').innerHTML=(S[h]||S.s1)()};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>

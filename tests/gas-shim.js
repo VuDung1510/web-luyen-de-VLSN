@@ -87,6 +87,7 @@ function makeSheet(name, env, tag) {
       return range;
     },
     deleteRow: (r) => { wrote(); data.splice(r - 1, 1); },
+    deleteRows: (r, n) => { wrote(); data.splice(r - 1, n); },
     appendRow: (row) => { wrote(); data.push(row.slice()); return sh; },
     insertRows: () => { wrote(); return sh; },
     insertRowBefore: () => { wrote(); return sh; },
