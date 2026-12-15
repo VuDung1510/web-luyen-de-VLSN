@@ -2,7 +2,7 @@
 
 ## Đợt B (game hóa Pha 14–17): dán Code.gs bản cuối của đợt MỘT LẦN, sau khi xong Pha 17 và đã gộp vào `main` — CHƯA ĐẾN LÚC
 
-Pha 14 Huy hiệu đặt số **1.15.0**; các pha 15–17 sẽ tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Trước khi dán, web vẫn chạy như Pha 13: thẻ Huy hiệu, chấm đỏ và dòng 🏅 tự ẩn.
+Pha 14 Huy hiệu đặt số **1.15.1** (1.15.0 + sửa sau soát code); các pha 15–17 sẽ tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Trước khi dán, web vẫn chạy như Pha 13: thẻ Huy hiệu, chấm đỏ và dòng 🏅 tự ẩn.
 
 - ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
   - có thêm trang tính `HuyHieu` (87 huy hiệu cố định + 3 dòng mẫu cho huy hiệu Chương) — tổng cộng 18 trang tính của web;

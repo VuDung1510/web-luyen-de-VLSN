@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.15.0';
+var APP_VERSION = '1.15.1';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -7193,7 +7193,7 @@ function hhInfo_(id, all) {
 /** Một câu đã chấm → dạng gọn để xét (g: câu chấm từ gradeOne_; q: câu hỏi gốc nếu có). */
 function hhCau_(g, q) {
   q = q || {};
-  var ch = hhTenChuong_(q.chuong) || hhTenChuong_(q.chuDe || g.chuDe);
+  var ch = hhTenChuong_(q.chuong); // soát G-1: chỉ cột Chương (Chủ đề nhập tay không thành "chương")
   var max = num_(g.max);
   return {
     l: str_(g.loai), md: str_(g.mucDo || q.mucDo).toUpperCase(), c: !!g.correct, ans: !!g.answered,
@@ -7245,9 +7245,32 @@ function hhXet_(st, s, o) {
   if (o.bai && moi.length >= 3) mo('hotme');
   hhAn_(h, mo, dm);
   if (moi.length) h.moi = h.moi.concat(moi.filter(function (id) { return h.moi.indexOf(id) < 0; })).slice(-HH_MOI_MAX);
+  hhGon_(h);
   var doi = JSON.stringify(h) !== truoc;
   if (doi) s.hhDoi = true;
   return { moi: moi, doi: doi };
+}
+
+/** Soát G-1: giữ ô huyHieu gọn (ô Sheet tối đa 50 000 ký tự). Bớt chương ít câu nhất (chưa có hạng nào) rồi các mục phụ. */
+var HH_CH_MAX = 40, HH_DAI_MAX = 40000;
+function hhGon_(h) {
+  var coHang = function (k) { return HH_CH_HANG.some(function (g) { return h.co['CH:' + k + ':' + g[0]]; }); };
+  var bot = function () {
+    var ks = Object.keys(h.ch).filter(function (k) { return !coHang(k); });
+    if (!ks.length) ks = Object.keys(h.ch);
+    if (!ks.length) return false;
+    ks.sort(function (a, b) { return (num_(h.ch[a].n) || 0) - (num_(h.ch[b].n) || 0); });
+    delete h.ch[ks[0]];
+    return true;
+  };
+  while (Object.keys(h.ch).length > HH_CH_MAX && bot()) { /* bớt */ }
+  var i = 0;
+  while (JSON.stringify(h).length > HH_DAI_MAX && i++ < 200) {
+    if (Object.keys(h.ch).length > 10 && bot()) continue;
+    Object.keys(h.ch).forEach(function (k) { var c = h.ch[k]; if (Array.isArray(c.g) && c.g.length > 20) c.g = c.g.slice(-20); });
+    h.x = {}; h.moi = h.moi.slice(-20);
+    if (JSON.stringify(h).length > HH_DAI_MAX) bot();
+  }
 }
 
 function hhInc_(d, k, n) { d[k] = (num_(d[k]) || 0) + (n == null ? 1 : n); }
@@ -7258,6 +7281,10 @@ function hhBai_(h, b, mo) {
   var thi = b.kind === 'thi' && b.serious;
   var dung = items.filter(function (i) { return i.c; }).length;
   var day = dayOf_(b.t);
+  if (b.hetLuot) { // soát G-2: lượt 3 trở đi của một đề (hết XP) không đếm, không mở — trừ "làm lại tiến bộ"
+    if (thi && b.lanDau != null && num_(b.diem) - num_(b.lanDau) >= 1.5 - 1e-9) mo('lamlai');
+    return;
+  }
   if (b.serious) {
     hhInc_(d, 'bai');
     if (b.kind === 'thi') hhInc_(d, 'thi');
@@ -7289,7 +7316,7 @@ function hhBai_(h, b, mo) {
     if (tl.length >= 4 && het(tl)) mo('p3het');
     if (b.dur > 0 && datMT && b.used <= b.dur + GRACE_SECONDS && b.dur - b.used < 120) mo('phut89');
   }
-  if (!b.hetLuot) { // lượt 3 trở đi của một đề không đếm câu (không khuyến khích cày đề cũ)
+  { // (lượt 3 trở đi đã thoát ở đầu hàm)
     if (items.some(function (i) { return i.l === 'DS' && i.c; })) mo('p2a');
     var vd = items.filter(function (i) { return i.c && (i.md === 'VD' || i.md === 'VDC'); }).length;
     hhInc_(d, 'p3', items.filter(function (i) { return i.l === 'TL' && i.c; }).length);
@@ -7387,7 +7414,12 @@ function hhTrangThai_(st, h, s, o, mo, now) {
     mo('nh1');
     try {
       var g = readTable_('Nhom').filter(function (r) { return str_(r.id) === gid; })[0];
-      if (g) d.nhLua = Math.max(num_(d.nhLua) || 0, num_(g.chuoiMax) || 0, num_(g.chuoi) || 0);
+      if (g) { // soát G-3: chỉ tính lửa nhóm từ khi em ở nhóm này (không nhận kỷ lục cũ của nhóm)
+        var gc = num_(g.chuoi) || 0;
+        if (x.nhG !== gid) { x.nhG = gid; x.nhGoc = gc; } // vừa vào nhóm (hoặc lần đầu thấy): mốc là lửa hiện tại
+        else if (gc < (num_(x.nhGoc) || 0)) x.nhGoc = 0; // lửa nhóm đã tắt rồi cháy lại
+        d.nhLua = Math.max(num_(d.nhLua) || 0, gc - (num_(x.nhGoc) || 0));
+      }
     } catch (eN) { /* bỏ qua */ }
   }
   var nhan = s.tn && Array.isArray(s.tn.nhan) ? s.tn.nhan : [];
@@ -7533,17 +7565,18 @@ function hhBaiCu_(st, boQua) {
   });
 }
 
-/** Các chương có trong hệ thống (cột Chương của CauHoi + kho luyện tập; trống thì Chủ đề của câu nhập tay). */
+/** Các chương có trong hệ thống (cột Chương của CauHoi + kho luyện tập). */
 function hhChuongDs_() {
   if (MEMO_.__hhCh) return MEMO_.__hhCh;
   var m = {};
   var them = function (ten, lop) { if (ten && !m[ten]) m[ten] = { ten: ten, lop: lop || '' }; else if (ten && lop && !m[ten].lop) m[ten].lop = lop; };
-  try { readTable_('CauHoi').forEach(function (q) { them(hhTenChuong_(q.chuong) || hhTenChuong_(q.chuDe), hhLop_('', q.maKho)); }); } catch (e) { /* bỏ qua */ }
+  try { readTable_('CauHoi').forEach(function (q) { them(hhTenChuong_(q.chuong), hhLop_('', q.maKho)); }); } catch (e) { /* bỏ qua */ }
   try { poolIndex_().rows.forEach(function (x) { if (x.bat) them(hhTenChuong_(x.chuong), hhLop_(x.lop, x.maKho)); }); } catch (e) { /* bỏ qua */ }
   return (MEMO_.__hhCh = m);
 }
 
-/** Tỉ lệ (%) bạn cùng lớp đã có từng huy hiệu (Q8): chỉ phần trăm, đệm 10 phút. */
+/** Tỉ lệ (%) bạn cùng lớp đã có từng huy hiệu (Q8): chỉ phần trăm, đệm 10 phút; lớp dưới 10 em thì không có. */
+var HH_TL_LOP_MIN = 10;
 function hhTiLeLop_(lop) {
   var cache = scriptCache_(), key = 'hhtl_' + String(lop).replace(/[^\w]/g, '_');
   if (cache) { var hit = parseJson_(cache.get(key), null); if (hit && typeof hit === 'object') return hit; }
@@ -7555,7 +7588,7 @@ function hhTiLeLop_(lop) {
     Object.keys(hhParse_(r.huyHieu).co).forEach(function (k) { dem[k] = (dem[k] || 0) + 1; });
   });
   var out = {};
-  if (n) Object.keys(dem).forEach(function (k) { out[k] = Math.round(dem[k] * 100 / n); });
+  if (n >= HH_TL_LOP_MIN) Object.keys(dem).forEach(function (k) { out[k] = Math.round(dem[k] * 100 / n); }); // soát G-7: lớp ít em thì không hiện %
   if (cache) { try { cache.put(key, JSON.stringify(out), 600); } catch (e) { /* bỏ qua */ } }
   return out;
 }
@@ -7565,9 +7598,10 @@ function hhView_(h, o) {
   o = o || {};
   var dm = hhDanhMuc_(), tiLe = o.tiLe || {}, moi = {};
   (o.moi || h.moi).forEach(function (id) { moi[id] = 1; });
+  var soAn = 0;
   var ds = dm.ds.filter(function (x) { return x.bat; }).map(function (x) {
     var co = h.co[x.id] || '', an = x.hang === 'an' && !co && !o.gv;
-    var v = { id: x.id, bo: x.bo, icon: an ? '?' : x.icon, ten: an ? '' : x.ten, moTa: an ? '' : x.moTa, hang: x.hang, ngay: co, moi: !!moi[x.id] };
+    var v = { id: an ? 'an' + (++soAn) : x.id, bo: x.bo, icon: an ? '?' : x.icon, ten: an ? '' : x.ten, moTa: an ? '' : x.moTa, hang: x.hang, ngay: co, moi: !!moi[x.id] };
     if (an) v.goiY = x.goiY;
     if (!co && x.dk && x.n > 1 && !an) v.tienDo = [Math.min(num_(h.dem[x.dk]) || 0, x.n), x.n];
     if (!an && tiLe[x.id] != null) v.tiLe = tiLe[x.id];
@@ -7629,22 +7663,25 @@ function apiHuyHieuCuaEm_(req) {
   var tham = hhThamTu_(st);
   var tiLe = {};
   try { tiLe = hhTiLeLop_(str_(st.lop)); } catch (e) { tiLe = {}; }
-  return withLock_(function () {
+  var r = withLock_(function () {
     var row = xpRowOf_(st.id, true), s = xpState_(row, now);
     delete MEMO_['__rw_SoTay\u0001studentId\u0001' + st.id];
     var rows = null;
     try { rows = nbRows_(st); } catch (e) { rows = null; }
     hhXet_(st, s, { now: now, row: row, nb: nb, soTay: rows, thamtu: tham });
-    var h = s.hh;
-    var v = hhView_(h, { tiLe: tiLe });
+    var h = s.hh, ra = { h: JSON.parse(JSON.stringify(h)), coSan: null };
     if (h.tlDs.length && !h.tlXem) { // màn 8: một lần, nhớ theo máy chủ
-      v.coSan = h.tlDs.map(function (id) { return hhInfo_(id); }).filter(Boolean).map(function (x) { return { id: x.id, icon: x.icon, ten: x.ten, hang: x.hang }; });
+      ra.coSan = h.tlDs.slice();
       h.tlXem = dayOf_(now);
     }
     if (h.moi.length) h.moi = [];
     if (JSON.stringify(h) !== (row ? str_(row.huyHieu) : '')) hhGhi_(st.id, row, h);
-    return v;
+    return ra;
   });
+  // soát G-5: dựng phần xem (đọc danh mục chương) ngoài khóa
+  var v = hhView_(r.h, { tiLe: tiLe });
+  if (r.coSan) v.coSan = r.coSan.map(function (id) { return hhInfo_(id); }).filter(Boolean).map(function (x) { return { id: x.id, icon: x.icon, ten: x.ten, hang: x.hang }; });
+  return v;
 }
 
 function apiHuyHieuTrung_(req) {

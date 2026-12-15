@@ -31,7 +31,7 @@ async function newPage(browser, vp, dark, strip) {
       const bo = (o) => {
         if (Array.isArray(o)) return o.filter((x) => x !== 'huyHieu').map(bo);
         if (o && typeof o === 'object') { const out = {}; Object.keys(o).forEach((k) => { if (!['huyHieu', 'hhMoi', 'trung'].includes(k)) out[k] = bo(o[k]); }); return out; }
-        return o === '1.15.0' ? '1.14.3' : o;
+        return /^1\.15\./.test(o) ? '1.14.3' : o;
       };
       r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(bo(JSON.parse(await res.text()))) });
     });
@@ -243,7 +243,8 @@ function finish(browser) {
   check('TC-14.24 không lộ tên / mô tả huy hiệu ẩn chưa mở', !/Tám hành tinh/.test(html) && !/8 bài học khác nhau/.test(html));
   check('TC-14.24 huy hiệu ẩn đã mở hiện tên', /Quả táo của Newton/.test(html) && !!(await page.$('[data-hh="newton"] .gm-hh:not(.hoi)')));
   await shot(page, '08-kho-bau-an.png', true);
-  await page.click('[data-hh="tamhanh"]');
+  check('TC-14.24 mã huy hiệu ẩn chưa mở không lộ (data-hh = anN)', !html.includes('data-hh="tamhanh"') && !!(await page.$('[data-hh^="an"]')));
+  await page.click('#hhBoCard button:has(.gm-hh.hoi)');
   await page.waitForSelector('#hhDlg');
   check('TC-14.24 chi tiết huy hiệu ẩn: chỉ gợi ý', /Gợi ý/.test(await page.textContent('#hhDlg')) && !/Tám hành tinh/.test(await page.textContent('#hhDlg')));
   await page.click('#hhDlg [data-hhclose]');

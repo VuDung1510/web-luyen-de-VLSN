@@ -102,11 +102,11 @@ const cau = (n, o) => Array.from({ length: n }, () => Object.assign({}, o || {})
 
 console.log('Pha 14 — Huy hiệu (máy chủ):');
 
-t('Cấu hình: features có "huyHieu", 1.15.0, cột cuối ThanhTich, trang HuyHieu đủ 90 dòng, 2 cài đặt', () => {
+t('Cấu hình: features có "huyHieu", 1.15.1, cột cuối ThanhTich, trang HuyHieu đủ 90 dòng, 2 cài đặt', () => {
   const w = world();
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('huyHieu'));
-  assert.strictEqual(p.version, '1.15.0');
+  assert.strictEqual(p.version, '1.15.1');
   assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Huy hiệu (JSON)');
   assert.deepStrictEqual(w.g._sheets.HuyHieu._data()[0], ['Mã', 'Biểu tượng', 'Tên', 'Cách mở', 'Bật']);
   const hh = w.table('HuyHieu');
@@ -152,12 +152,12 @@ t('TC-14.2 đếm de10, thi10, that1 (đề 40 phút, trả lời hết, ≥ 80%
   assert.ok(!w.moi(r).includes('that1'));
   r = w.exam(e40, { phut: 33 });
   assert.ok(w.moi(r).includes('that1'));
-  const e = w.makeExam();
-  for (let i = 0; i < 3; i++) w.exam(e, { roi: 0 });
-  w.exam(e, { roi: 2 }); // rời trang: đếm lại
+  const e = () => w.makeExam(); // mỗi lần một đề mới: lượt 3 trở đi của một đề không đếm (soát G-2)
+  for (let i = 0; i < 3; i++) w.exam(e(), { roi: 0 });
+  w.exam(e(), { roi: 2 }); // rời trang: đếm lại
   assert.strictEqual(w.hh().dem.yenL, 0);
-  for (let i = 0; i < 4; i++) { r = w.exam(e, { roi: 0 }); assert.ok(!w.moi(r).includes('yen5')); }
-  r = w.exam(e, { roi: 0 });
+  for (let i = 0; i < 4; i++) { r = w.exam(e(), { roi: 0 }); assert.ok(!w.moi(r).includes('yen5')); }
+  r = w.exam(e(), { roi: 0 });
   assert.ok(w.moi(r).includes('yen5'));
   const h = w.hh();
   assert.strictEqual(h.dem.bai, 11); assert.strictEqual(h.dem.thi, 11);
@@ -173,17 +173,20 @@ t('TC-14.2 đếm de10, thi10, that1 (đề 40 phút, trả lời hết, ≥ 80%
 t('TC-14.3 điểm: mt1 chỉ khi mục tiêu ≥ mức sàn; mt3 liền; bac3; vuot; d7–d10 chỉ đề từ 20 câu; on7', () => {
   const w = world();
   const qs20 = Array.from({ length: 20 }, (_, i) => TN(i + 1, 'ABCD'[i % 4]));
-  const e20 = w.makeExam({ qs: qs20 });
+  const e20s = [0, 1, 2].map(() => w.makeExam({ qs: qs20 }));
+  let e20 = e20s[0];
   let r = w.exam(e20, { dung: 14, mucTieu: 4 }); // 7 điểm, mục tiêu 4 < sàn 5
   assert.ok(!w.moi(r).includes('mt1'));
   assert.ok(w.moi(r).includes('d7') && !w.moi(r).includes('d8'));
   r = w.exam(e20, { dung: 16, mucTieu: 7 }); // sàn = 7; 8 điểm = cao nhất trước (7) + 1
   assert.ok(w.moi(r).includes('mt1') && w.moi(r).includes('d8') && w.moi(r).includes('vuot'));
+  e20 = e20s[1]; // lượt 3 của một đề không tính (soát G-2) → sang đề khác cùng câu
   r = w.exam(e20, { dung: 18, mucTieu: 7.5 });
   assert.ok(w.moi(r).includes('d9'));
   assert.ok(!w.moi(r).includes('mt3'));
   r = w.exam(e20, { dung: 20, mucTieu: 8 }); // 10 điểm: bậc thang 3 lần tăng, mt3
   ['d10', 'bac3', 'mt3'].forEach((k) => assert.ok(w.moi(r).includes(k), k + ' ' + w.moi(r)));
+  e20 = e20s[2];
   r = w.exam(e20, { dung: 14 }); // 7 — on7: 5 bài đủ liền từ 7
   assert.ok(w.moi(r).includes('on7'));
   // đề 8 câu: không tính mốc điểm
@@ -393,8 +396,7 @@ t('TC-14.10 tính lại: bài cũ, Sổ tay, kỷ lục chuỗi → có sẵn đ
   const qs20 = Array.from({ length: 20 }, (_, i) => TN(i + 1, 'ABCD'[i % 4], { chuong: 'Chương I. Vật lí nhiệt' }));
   const e = w.makeExam({ qs: qs20 });
   w.exam(e, { dung: 16 }); w.exam(e, { dung: 18 });
-  const e2 = w.makeExam();
-  for (let i = 0; i < 8; i++) w.exam(e2);
+  for (let i = 0; i < 8; i++) w.exam(w.makeExam());
   // giả lập dữ liệu có từ trước khi phát hành: xóa cột huy hiệu, đặt kỷ lục chuỗi
   w.setHh('HS0001', (h, s) => { Object.keys(h).forEach((k) => delete h[k]); Object.assign(h, w.g.hhParse_(null)); s.ch.max = 8; });
   const xp0 = +w.tt()['Tổng XP'], nk0 = w.table('NhatKyXP').length;
@@ -410,15 +412,15 @@ t('TC-14.10 tính lại: bài cũ, Sổ tay, kỷ lục chuỗi → có sẵn đ
   assert.strictEqual(v2.coSan, undefined, 'khung có sẵn chỉ hiện một lần');
   assert.strictEqual(v2.tong, v.tong);
   // nộp bài sau đó: không tính lại lần nữa
-  w.exam(e2);
+  w.exam(w.makeExam());
   assert.strictEqual(w.hh().dem.bai, 11);
   // 320 bài cũ: chỉ tính 300 gần nhất, dưới 3 giây
   const w3 = world();
   const e3 = w3.makeExam();
   w3.exam(e3);
   const kq = w3.g._sheets.KetQua._data(), mau = kq[kq.length - 1];
-  const H = kq[0], cid = H.indexOf('Mã bài');
-  for (let i = 0; i < 320; i++) { const r = mau.slice(); r[cid] = 'R' + i; kq.push(r); }
+  const H = kq[0], cid = H.indexOf('Mã bài'), eidc = H.indexOf('Mã đề');
+  for (let i = 0; i < 320; i++) { const r = mau.slice(); r[cid] = 'R' + i; r[eidc] = 'DE' + i; kq.push(r); } // mỗi bài một đề (lượt 3+ của một đề không tính)
   w3.setHh('HS0001', (h0) => { Object.keys(h0).forEach((k) => delete h0[k]); Object.assign(h0, w3.g.hhParse_(null)); });
   const t0 = Date.now();
   ok(w3.call('huyHieuCuaEm'));
@@ -477,6 +479,8 @@ t('TC-14.12 riêng tư: nhóm chỉ thấy huy hiệu bạn tự trưng; trưng 
   assert.deepStrictEqual(Object.keys(toi.trung[0]).sort(), ['hang', 'icon', 'id', 'ten']);
   const sv = JSON.stringify(n);
   assert.ok(!/"(co|dem|ch|moi|tl)"/.test(sv), 'không lộ bộ đếm / danh sách đã mở');
+  assert.strictEqual(ok(w.call('huyHieuCuaEm')).ds.find((d) => d.id === 'de1').tiLe, undefined, 'lớp dưới 10 em: không có %'); // soát G-7
+  w.g.HH_TL_LOP_MIN = 1; clearCache(w.g);
   const hv = ok(w.call('huyHieuCuaEm'));
   const sh = JSON.stringify(hv);
   assert.ok(!sh.includes('Bạn Số Một') && !sh.includes(b.id), 'tỉ lệ lớp không có tên / mã bạn');
@@ -489,7 +493,10 @@ t('TC-14.12 riêng tư: nhóm chỉ thấy huy hiệu bạn tự trưng; trưng 
   assert.ok(an.length > 10);
   an.forEach((d) => { assert.strictEqual(d.ten, ''); assert.strictEqual(d.moTa, ''); assert.strictEqual(d.icon, '?'); assert.ok(d.goiY); });
   const ten = w.g.HH_DS.filter((d) => d[5] === 'an').map((d) => d[4]);
-  an.forEach((d) => assert.ok(!sh.includes(w.g.HH_DS.find((x) => x[0] === d.id)[4]), d.id));
+  w.g.HH_DS.filter((x) => x[5] === 'an' && !hv.ds.some((d) => d.id === x[0])).forEach((x) => {
+    assert.ok(!sh.includes(x[4]) && !sh.includes(x[3]) && !sh.includes('"' + x[0] + '"'), x[0]); // soát G-4: không lộ cả mã
+  });
+  an.forEach((d) => assert.match(d.id, /^an\d+$/));
   assert.ok(ten.length === 19);
   // giáo viên
   w.login();
@@ -576,6 +583,40 @@ t('Trang chủ: hhMoi = số huy hiệu mới (+1 khi có khung "có sẵn"); m�
   assert.deepStrictEqual(v2.ds.find((d) => d.id === 'de10').tienDo, [1, 10]);
   assert.strictEqual(v2.bo.length, 10);
   assert.strictEqual(v2.tong, v2.ds.filter((d) => d.ngay).length + v2.ch.reduce((t0, c) => t0 + Object.values(c.hang).filter(Boolean).length, 0));
+});
+
+t('Soát G-1/G-2/G-3: chỉ cột Chương; ô huyHieu giữ gọn; lượt 3 của một đề không đếm; lửa nhóm chỉ tính từ khi vào nhóm', () => {
+  const w = world(), g = w.g;
+  // G-1: Chủ đề nhập tay không thành chương
+  const c = g.hhCau_({ loai: 'TN', correct: true, answered: true, score: 1, max: 1, chuDe: 'Bài kiểm tra 15 phút' }, { chuDe: 'Ôn tập tuần 3' });
+  assert.strictEqual(c.ch, '');
+  assert.strictEqual(g.hhCau_({ loai: 'TN', score: 1, max: 1 }, { chuong: 'Chương II. Khí lí tưởng' }).ch, 'Khí lí tưởng');
+  // G-1: 200 "chương" → ô vẫn dưới 40 000 ký tự, chương đã có hạng được giữ
+  const h = g.hhParse_(null);
+  for (let i = 0; i < 200; i++) h.ch['Chương giả số ' + i + ' có tên khá dài để thử'] = { d: i, n: i, vd: 0, g: Array(60).fill(77), l: '12' };
+  h.co['CH:Chương giả số 0 có tên khá dài để thử:dong'] = w.today();
+  g.hhGon_(h);
+  assert.ok(JSON.stringify(h).length <= 40000, String(JSON.stringify(h).length));
+  assert.ok(Object.keys(h.ch).length <= 40);
+  assert.ok(h.ch['Chương giả số 0 có tên khá dài để thử'], 'chương đã có hạng được giữ');
+  // G-2: lượt 3 của một đề: không đếm, không mở mốc điểm; "làm lại tiến bộ" vẫn mở
+  let x = xetBai(w, { diem: 9, hetLuot: true, lanDau: 5, items: cau(20) });
+  assert.strictEqual(x.moi.join(), 'lamlai');
+  assert.ok(!x.h.dem.bai && !x.h.co.d9);
+  // G-3: vào nhóm đang có lửa 30 ngày: chưa có nhl7/nhl30; thêm 7 ngày lửa mới có nhl7
+  const b = w.hs('Bạn Số Hai');
+  const tao = ok(w.call('nhomTao', { ten: 'Photon' }, b.tok));
+  const nh = w.g._sheets.Nhom._data(), H = nh[0];
+  const lab = (k) => g.SCHEMA.Nhom.find((x2) => x2[0] === k)[1];
+  const row = nh.find((r) => r[H.indexOf(lab('ma'))] === tao.ma);
+  row[H.indexOf(lab('chuoi'))] = 30; row[H.indexOf(lab('chuoiMax'))] = 30;
+  g.__MEMO();
+  ok(w.call('nhomVao', { ma: tao.ma }));
+  ok(w.call('huyHieuCuaEm'));
+  assert.ok(!w.hh().co.nhl7 && !w.hh().co.nhl30, 'không nhận kỷ lục cũ của nhóm');
+  row[H.indexOf(lab('chuoi'))] = 37; g.__MEMO(); clearCache(g);
+  ok(w.call('huyHieuCuaEm'));
+  assert.ok(w.hh().co.nhl7 && !w.hh().co.nhl30);
 });
 
 console.log(process.exitCode ? 'CÓ LỖI' : `pha14.test: ${passed} ca đạt`);
