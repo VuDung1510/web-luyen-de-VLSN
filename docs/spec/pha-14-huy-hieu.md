@@ -305,7 +305,7 @@ Chương mẫu (SGK Kết nối tri thức; thật sự lấy từ cột Chươn
 
 ### 8b. Ghi chú khi làm (15/12/2026)
 - **Tỉ lệ chương** = trung bình tỉ lệ điểm từng câu (%) của 60 câu gần nhất trong chương (câu Đúng/Sai 4 ý được tính phần điểm, không chỉ đúng/sai cả câu).
-- **Tên chương** lấy từ cột Chương của câu hỏi; câu không có Chương thì dùng Chủ đề. "Khác" / trống thì không tính chương.
+- **Tên chương** lấy từ cột Chương của câu hỏi; câu không có Chương thì chỉ dùng Chủ đề khi Chủ đề **trùng tên một chương có trong ngân hàng câu** (1.15.3, sau góp ý khách hàng: đề cũ không có cột Chương vẫn lên chương). "Khác" / trống thì không tính chương.
 - Chương chỉ đếm bài làm nghiêm túc; bộ đếm câu bỏ qua lượt đề thứ 3 trở đi (như XP).
 - **Tính lại một lần** (Q2): chạy ở lần xét đầu tiên (nộp bài hoặc mở thẻ Huy hiệu); huy hiệu mở ở bước này vào khung "có sẵn", không vào danh sách "mới" và không báo ở trang kết quả. Bộ đếm không dựng lại được từ bài cũ (nhiệm vụ, cổ vũ, lửa nhóm…) giữ nguyên.
 - Sổ tay: lưu phân loại / ghi chú chỉ ghi Sheet khi mở huy hiệu mới.

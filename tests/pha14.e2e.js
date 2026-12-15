@@ -138,6 +138,12 @@ function finish(browser) {
   const page = await newPage(browser);
 
   // ---------- TC-14.26: lần đầu → khung "có sẵn" một lần (em đã làm bài trước đó) ----------
+  { // B có một bài cũ làm nghiêm túc (không dựa vào dữ liệu mẫu ngẫu nhiên), rồi về trạng thái "trước khi có huy hiệu"
+    const pb = await newPage(browser);
+    await login(pb, B.id, B.pin);
+    await doExam(pb, true);
+    await pb.context().close();
+  }
   await hook(`hh?sid=${B.id}&xoa=1&tl=0`); // như lúc vừa dán 1.15.0: bài cũ có, huy hiệu chưa tính
   if (Z) await hook(`hh?sid=${Z.id}&xoa=1&tl=0`);
   await login(page, B.id, B.pin);

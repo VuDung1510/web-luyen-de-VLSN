@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.15.2';
+var APP_VERSION = '1.15.3';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -7195,13 +7195,22 @@ function hhInfo_(id, all) {
 /** Một câu đã chấm → dạng gọn để xét (g: câu chấm từ gradeOne_; q: câu hỏi gốc nếu có). */
 function hhCau_(g, q) {
   q = q || {};
-  var ch = hhTenChuong_(q.chuong); // soát G-1: chỉ cột Chương (Chủ đề nhập tay không thành "chương")
+  var ch = hhTenChuong_(q.chuong); // soát G-1: cột Chương; Chủ đề chỉ dùng khi trùng tên một chương có trong kho
+  if (!ch) { var cd = hhTenChuong_(q.chuDe || g.chuDe); if (cd && hhChKho_()[cd.toLowerCase()]) ch = hhChKho_()[cd.toLowerCase()]; }
   var max = num_(g.max);
   return {
     l: str_(g.loai), md: str_(g.mucDo || q.mucDo).toUpperCase(), c: !!g.correct, ans: !!g.answered,
     r: max > 0 ? Math.max(0, Math.min(1, num_(g.score) / max)) : 0, a: g.answer == null ? '' : String(g.answer),
     ch: ch, lop: hhLop_(q.lop, q.maKho), bai: str_(q.bai) || str_(q.chuDe) || ''
   };
+}
+
+/** Tên các chương của kho luyện tập (chữ thường → tên), để nhận Chủ đề của câu nhập tay khi nó đúng là tên chương (khách hàng Pha 14). */
+function hhChKho_() {
+  if (MEMO_.__hhChKho) return MEMO_.__hhChKho;
+  var m = {};
+  try { poolIndex_().rows.forEach(function (x) { var t = hhTenChuong_(x.chuong); if (t) m[t.toLowerCase()] = t; }); } catch (e) { m = {}; }
+  return (MEMO_.__hhChKho = m);
 }
 
 /** Ghi riêng cột huyHieu (gọi trong khóa). */

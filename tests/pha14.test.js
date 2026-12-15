@@ -102,11 +102,11 @@ const cau = (n, o) => Array.from({ length: n }, () => Object.assign({}, o || {})
 
 console.log('Pha 14 — Huy hiệu (máy chủ):');
 
-t('Cấu hình: features có "huyHieu", 1.15.2, cột cuối ThanhTich, trang HuyHieu đủ 90 dòng, 2 cài đặt', () => {
+t('Cấu hình: features có "huyHieu", 1.15.3, cột cuối ThanhTich, trang HuyHieu đủ 90 dòng, 2 cài đặt', () => {
   const w = world();
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('huyHieu'));
-  assert.strictEqual(p.version, '1.15.2');
+  assert.strictEqual(p.version, '1.15.3');
   assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Huy hiệu (JSON)');
   assert.deepStrictEqual(w.g._sheets.HuyHieu._data()[0], ['Mã', 'Biểu tượng', 'Tên', 'Cách mở', 'Bật']);
   const hh = w.table('HuyHieu');
@@ -591,6 +591,10 @@ t('Soát G-1/G-2/G-3: chỉ cột Chương; ô huyHieu giữ gọn; lượt 3 c�
   const c = g.hhCau_({ loai: 'TN', correct: true, answered: true, score: 1, max: 1, chuDe: 'Bài kiểm tra 15 phút' }, { chuDe: 'Ôn tập tuần 3' });
   assert.strictEqual(c.ch, '');
   assert.strictEqual(g.hhCau_({ loai: 'TN', score: 1, max: 1 }, { chuong: 'Chương II. Khí lí tưởng' }).ch, 'Khí lí tưởng');
+  g.MEMO_.__hhChKho = { 'khí lí tưởng': 'Khí lí tưởng' }; // Chủ đề câu nhập tay trùng tên chương trong kho → nhận
+  assert.strictEqual(g.hhCau_({ loai: 'TN', score: 1, max: 1 }, { chuDe: 'khí lí tưởng' }).ch, 'Khí lí tưởng');
+  assert.strictEqual(g.hhCau_({ loai: 'TN', score: 1, max: 1 }, { chuDe: 'Ôn tập tuần 3' }).ch, '');
+  delete g.MEMO_.__hhChKho;
   // G-1: 200 "chương" → ô vẫn dưới 40 000 ký tự, chương đã có hạng được giữ
   const h = g.hhParse_(null);
   for (let i = 0; i < 200; i++) h.ch['Chương giả số ' + i + ' có tên khá dài để thử'] = { d: i, n: i, vd: 0, g: Array(60).fill(77), l: '12' };
