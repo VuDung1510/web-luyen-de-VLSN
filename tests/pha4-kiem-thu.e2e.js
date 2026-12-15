@@ -3,6 +3,7 @@
 //   NODE_PATH=$(npm root -g) LIBS_DIR=... node tests/pha4-kiem-thu.e2e.js [new|off|compat|all]
 // Biến môi trường: PORT_NEW (8790), PORT_OFF (8791), PORT_OLD (8792), LATENCY_MS (150), SHOTS (docs/bao-cao/anh/pha-4; ảnh kt-*.png).
 const { chromium } = require('playwright');
+const { navClick } = require('./nav-helper');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -79,7 +80,7 @@ async function studentLogin(page, base, lop, id, pin) {
   await page.selectOption('#selStudent', id);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('a[href="#/lich-su"]', { timeout: 15000 });
+  await page.waitForSelector('#nav:not(.hidden) a[href="#/lich-su"]', { state: 'attached', timeout: 15000 });
   await page.waitForTimeout(LAT + 400);
 }
 const normTF = (s) => String(s || '').toUpperCase().replace(/Đ/g, 'D').replace(/[^DS]/g, '');
@@ -251,7 +252,7 @@ async function runNew(browser) {
     const sTok = (await api(B, 'loginPin', { studentId: 'HS0001', pin: '0101' })).token;
     const sx = await api(B, 'startExam', { token: sTok, examId: 'DEMAU' });
     await api(B, 'submitExam', { token: sTok, attemptToken: sx.attemptToken, answers: { 1: 'C' } });
-    await st.click('a[href="#/lich-su"]'); await st.waitForSelector('#histSeg'); await st.waitForTimeout(LAT + 600);
+    await navClick(st, 'a[href="#/lich-su"]'); await st.waitForSelector('#histSeg'); await st.waitForTimeout(LAT + 600);
     const hThi = await mainText(st);
     await st.click('#histSeg [data-h="luyen"]'); await st.waitForTimeout(LAT + 600);
     const hLuyen = await mainText(st);
@@ -297,7 +298,7 @@ async function runNew(browser) {
     const meta1 = await api(B, 'practiceMeta', { token: sTok });
     const n1 = meta1.cay.reduce((s, c) => s + c.dem.TN + c.dem.DS + c.dem.TL, 0);
     await adminLogin(ad, B, srv.pw);
-    await ad.click('a[data-nav="bank"]'); await ad.waitForSelector('#bkInfo'); await ad.waitForTimeout(LAT + 500);
+    await navClick(ad, 'a[data-nav="bank"]'); await ad.waitForSelector('#bkInfo'); await ad.waitForTimeout(LAT + 500);
     await ad.fill('#bkQ', X); await ad.press('#bkQ', 'Enter'); await ad.waitForTimeout(LAT + 600);
     await ad.click(`[data-cart="${X}"]`); await ad.waitForTimeout(200);
     await ad.click('#cartPractice');
@@ -396,7 +397,7 @@ async function runOff(browser) {
     verdict('V2 tắt luyện tập vẫn xem bài cũ (giao diện)', histSegOff && oldOk, `Lịch sử có bộ lọc Đề thi/Luyện tập: ${histSegOff}; mở bài luyện cũ ${pr.id} từ Lịch sử → ${(oldTxt.match(/Lời giải mẫu/g) || []).length}/5 lời giải`);
     const ad = await ctx.newPage(); watchErrors(ad, errors, 'admin-off'); await routeCdn(ad);
     await adminLogin(ad, B, srv.pw);
-    await ad.click('a[data-nav="bank"]'); await ad.waitForTimeout(LAT + 900);
+    await navClick(ad, 'a[data-nav="bank"]'); await ad.waitForTimeout(LAT + 900);
     const pool = !!(await ad.$('#tabPool'));
     if (pool) { await ad.click('#tabPool'); await ad.waitForTimeout(LAT + 900); }
     const pt = await mainText(ad);
@@ -445,7 +446,7 @@ async function runCompat(browser) {
     await shot(st, '17-may-chu-1.0.0-lich-su');
     const ad = await ctx.newPage(); watchErrors(ad, errors, 'admin-1.0.0'); await routeCdn(ad);
     await adminLogin(ad, B, srv.pw);
-    await ad.click('a[data-nav="bank"]'); await ad.waitForTimeout(LAT + 900);
+    await navClick(ad, 'a[data-nav="bank"]'); await ad.waitForTimeout(LAT + 900);
     const at = await mainText(ad);
     verdict('TC-4.10 / 1.0.0', /Cần cập nhật máy chủ/.test(at) && !(await ad.$('#tabPool')) && !(await ad.$('#cartPractice')), `tab Ngân hàng: "${at.slice(0, 100)}"; không có tab Pool / nút Đưa vào luyện tập`);
     verdict('Không lỗi JS (1.0.0)', errors.length === 0, errors.join(' | ').slice(0, 400) || 'không có lỗi JS');

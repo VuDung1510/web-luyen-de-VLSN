@@ -5,6 +5,7 @@
 // Bao phủ: lọc, giỏ câu, Lấy đề gốc, Ma trận 1 chạm (đủ/thiếu), Tạo đề → trình soạn → lưu → học sinh làm đề
 // (đáp án/mã kho không tới trình duyệt học sinh), TC-2.12 ([BẢNG] 2 cột × 5 hàng), TC-2.14 (máy chủ 1.0.0).
 const { chromium } = require('playwright');
+const { navClick } = require('./nav-helper');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -96,7 +97,7 @@ async function runNew(browser) {
     await adminLogin(ad, B, srv.pw);
 
     // ---------- Tab Ngân hàng + lọc ----------
-    await ad.click('a[data-nav="bank"]');
+    await navClick(ad, 'a[data-nav="bank"]');
     await ad.waitForSelector('#bkInfo');
     const total = await listCount(ad);
     const infoTxt = await ad.$eval('#bkInfo', (e) => e.textContent.replace(/\s+/g, ' '));
@@ -327,7 +328,7 @@ async function runCompat(browser) {
     });
     await routeCdn(ad);
     await adminLogin(ad, B, srv.pw);
-    await ad.click('a[data-nav="bank"]');
+    await navClick(ad, 'a[data-nav="bank"]');
     await ad.waitForSelector('text=Cần cập nhật máy chủ', { timeout: 10000 }).catch(() => {});
     await ad.waitForTimeout(500);
     const txt = await ad.$eval('main', (e) => e.textContent.replace(/\s+/g, ' '));
@@ -338,7 +339,7 @@ async function runCompat(browser) {
     const tabRes = [];
     for (const tb of tabs) {
       const e0 = errors.length; const t0 = toasts.length;
-      await ad.click(`a[data-nav="${tb}"]`);
+      await navClick(ad, `a[data-nav="${tb}"]`);
       await ad.waitForTimeout(LAT + 900);
       const h = await ad.$eval('main', (e) => e.textContent.trim().length);
       tabRes.push(`${tb}:${errors.length === e0 && toasts.length === t0 && h > 20 ? 'ok' : 'LỖI'}`);
@@ -385,7 +386,7 @@ async function runV2(browser) {
     const tTok = (await api(B, 'loginAdminPassword', { password: srv.pw })).token;
     // A. Câu kho ghi có hình nhưng không có hình → cảnh báo trong trình soạn, trước khi lưu
     let { ctx, ad } = await newAdmin(browser, srv, errors, 'v2-A');
-    await ad.click('a[data-nav="bank"]'); await ad.waitForSelector('#bkInfo'); await listCount(ad);
+    await navClick(ad, 'a[data-nav="bank"]'); await ad.waitForSelector('#bkInfo'); await listCount(ad);
     for (const m of ['L12C2B01-P1-00036', 'L12C3B01-P1-00002']) {
       await ad.fill('#bkQ', m); await ad.press('#bkQ', 'Enter'); await settle(ad);
       await ad.click(`[data-cart="${m}"]`); await ad.waitForTimeout(150);
@@ -409,21 +410,21 @@ async function runV2(browser) {
     // C1. Mở Ngân hàng (máy chủ chậm 2,5 s) → sang trình soạn, gõ tên đề → sau 3,5 s tên vẫn còn
     ({ ctx, ad } = await newAdmin(browser, srv, errors, 'v2-C1'));
     await delayActions(ad, /adminBank/, 2500);
-    await ad.click('a[data-nav="bank"]'); await ad.waitForTimeout(300);
+    await navClick(ad, 'a[data-nav="bank"]'); await ad.waitForTimeout(300);
     await ad.goto(B + '/admin.html#/de-thi/moi'); await ad.waitForSelector('#eTitle');
     await ad.fill('#eTitle', 'Đề đang soạn dở');
     await ad.waitForTimeout(3500);
     let st = await ad.evaluate(() => ({ t: (document.querySelector('#eTitle') || {}).value, modal: !!document.querySelector('.modal'), hash: location.hash }));
     verdict('V2 chuyển màn khi Ngân hàng đang tải', st.t === 'Đề đang soạn dở' && !st.modal && /de-thi\/moi/.test(st.hash), `đọc kho lần đầu → sang Tạo đề mới: ${JSON.stringify(st)}`);
     // C2. Bấm "Đọc lại kho" (chậm) → sang trình soạn → tên còn
-    await ad.click('a[data-nav="bank"]'); await ad.waitForSelector('#bkReload', { timeout: 15000 }); await ad.waitForTimeout(3000);
+    await navClick(ad, 'a[data-nav="bank"]'); await ad.waitForSelector('#bkReload', { timeout: 15000 }); await ad.waitForTimeout(3000);
     await ad.click('#bkReload'); await ad.waitForTimeout(300);
     await ad.goto(B + '/admin.html#/de-thi/moi'); await ad.waitForSelector('#eTitle');
     await ad.fill('#eTitle', 'Đề soạn dở 2'); await ad.waitForTimeout(3500);
     st = await ad.evaluate(() => ({ t: (document.querySelector('#eTitle') || {}).value, modal: !!document.querySelector('.modal'), hash: location.hash }));
     verdict('V2 chuyển màn khi Ngân hàng đang tải', st.t === 'Đề soạn dở 2' && !st.modal && /de-thi\/moi/.test(st.hash), `"Đọc lại kho" → sang Tạo đề mới: ${JSON.stringify(st)}`);
     // C3. Ma trận (chậm) → rời tab trước khi xong → không bật hộp ma trận đè lên trình soạn
-    await ad.click('a[data-nav="bank"]'); await ad.waitForSelector('#bkMatrix', { timeout: 15000 }); await ad.waitForTimeout(3000);
+    await navClick(ad, 'a[data-nav="bank"]'); await ad.waitForSelector('#bkMatrix', { timeout: 15000 }); await ad.waitForTimeout(3000);
     await ad.selectOption('#bkLop', 'Lớp 12'); await ad.waitForTimeout(3000);
     await ad.click('#bkMatrix'); await ad.waitForTimeout(300);
     await ad.goto(B + '/admin.html#/de-thi/moi'); await ad.waitForSelector('#eTitle');
@@ -431,7 +432,7 @@ async function runV2(browser) {
     st = await ad.evaluate(() => ({ t: (document.querySelector('#eTitle') || {}).value, modal: !!document.querySelector('.modal'), hash: location.hash }));
     verdict('V2 chuyển màn khi Ngân hàng đang tải', st.t === 'Đề soạn dở 3' && !st.modal, `Ma trận đang chạy → sang Tạo đề mới: ${JSON.stringify(st)}`);
     // C4. Tạo đề (chậm) → rời sang trình soạn trống, gõ tên → không bị trình soạn của giỏ đè
-    await ad.click('a[data-nav="bank"]'); await ad.waitForSelector('#bkList [data-cart]', { timeout: 15000 }); await ad.waitForTimeout(3000);
+    await navClick(ad, 'a[data-nav="bank"]'); await ad.waitForSelector('#bkList [data-cart]', { timeout: 15000 }); await ad.waitForTimeout(3000);
     const one = await ad.$eval('#bkList [data-cart]', (e) => e.dataset.cart);
     await ad.click(`[data-cart="${one}"]`); await ad.waitForTimeout(200);
     await ad.click('#cartMake'); await ad.waitForTimeout(300);
@@ -446,7 +447,7 @@ async function runV2(browser) {
   srv = await startServer(PORT_V2, { LATENCY_MS: '0', BANK_ROWS: '1200' });
   try {
     const { ctx, ad } = await newAdmin(browser, srv, errors, 'v2-B');
-    await ad.click('a[data-nav="bank"]'); await ad.waitForSelector('#bkInfo'); await listCount(ad);
+    await navClick(ad, 'a[data-nav="bank"]'); await ad.waitForSelector('#bkInfo'); await listCount(ad);
     await ad.fill('#soTN', '200'); await ad.fill('#soDS', '200'); await ad.fill('#soTL', '101');
     await ad.click('#bkMatrix'); await ad.waitForTimeout(800);
     const msg = await ad.evaluate(() => [...document.querySelectorAll('.toast, .modal')].map((e) => e.textContent.replace(/\s+/g, ' ')).join(' | '));

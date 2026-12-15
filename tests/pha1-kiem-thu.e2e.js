@@ -5,6 +5,7 @@
 //   SHOTS (docs/bao-cao/anh/pha-1), JSON_OUT (ghi số đo/kết quả ra file JSON).
 // Bao phủ: TC-1.0, 1.1, 1.2, 1.3, 1.4, 1.9, 1.9b, 1.10, 1.11, 1.14 (+ bảo mật kho lưu trình duyệt).
 const { chromium } = require('playwright');
+const { navClick } = require('./nav-helper');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -214,7 +215,7 @@ async function runNew(browser) {
     const afterSubmit = Object.entries(Object.assign({}, st2.local, st2.session)).filter(([, v]) => /dapAn|loiGiai/.test(v)).map(([k]) => k);
     if (afterSubmit.length) note('Sau khi nộp (không phải lúc đang làm): khóa chứa dapAn/loiGiai: ' + afterSubmit.join(', ') + ' (ld_lastResult có từ trước Pha 1)');
     const tHome0 = Date.now();
-    await page.click('a[data-nav="home"]');
+    await navClick(page, 'a[data-nav="home"]');
     let newScoreShown = false;
     try {
       await page.waitForFunction(() => /5,56/.test(document.querySelector('main').innerText) && /Xin chào/.test(document.querySelector('main').innerText), null, { timeout: 4 * LAT + 3000 });
@@ -514,7 +515,7 @@ async function runCompat(browser) {
     verdict('TC-1.4', score === '5,56', '[1.0.0] nộp bài, điểm ' + score);
     const goalCard = await page.$('.goal-card');
     verdict('TC-1.4', !goalCard, '[1.0.0] không có khung mục tiêu ở trang kết quả');
-    await page.click('a[data-nav="home"]');
+    await navClick(page, 'a[data-nav="home"]');
     let shown = false;
     try { await page.waitForFunction(() => /5,56/.test(document.querySelector('main').innerText), null, { timeout: 4 * LAT + 3000 }); shown = true; } catch (e) { /* */ }
     verdict('TC-1.10', shown, '[1.0.0] về trang chủ sau nộp: điểm mới hiện không cần tải lại');

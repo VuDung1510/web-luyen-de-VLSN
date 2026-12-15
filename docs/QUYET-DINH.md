@@ -1,4 +1,4 @@
-> Bản sao của Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (id `160yRH-KzpC_4YMsKrkrZiuZjpyrHsJduDwt5QScImHc`). Bản trên Drive là bản đúng. Chép lại lần cuối: 09/12/2026 (Code.gs 1.8.0 lên trang thật; Pha 8 Soát câu + Pha 9 Phòng thi gộp thành Code.gs 1.10.0).
+> Bản sao của Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (id `160yRH-KzpC_4YMsKrkrZiuZjpyrHsJduDwt5QScImHc`). Bản trên Drive là bản đúng. Chép lại lần cuối: 15/12/2026 (Pha 10–13 game hóa xong, Code.gs 1.14.3 dán ở đợt A; menu đầu trang dạng nút ☰ trên điện thoại).
 
 # WEB LUYỆN ĐỀ VLSN — QUYẾT ĐỊNH ĐÃ CHỐT
 
