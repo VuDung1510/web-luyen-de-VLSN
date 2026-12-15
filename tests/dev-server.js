@@ -171,6 +171,27 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(r));
   }
+  // Pha 14: /__hh?sid=HS0002&co=de1,d8,CH:Dao động:dong&moi=d8&trung=de1&tl=1&tlDs=de1&ch={json}&dem={json}
+  // đặt sẵn huy hiệu của một em (ngày mở = hôm nay; id~N = N ngày trước). tl=0: chưa tính lại từ bài cũ (khung "có sẵn"); xoa=1: xóa hết trước.
+  if (!COMPAT && /^\/__hh\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    const sid = q.get('sid'), now = g.Date.now(), today = g.dayOf_(now);
+    const row = g.xpRowOf_(sid, true), s = g.xpState_(row, now), h = s.hh;
+    if (q.get('xoa') === '1') { h.co = {}; h.moi = []; h.trung = []; h.tlDs = []; h.dem = {}; h.ch = {}; } // như máy chủ trước 1.15.0
+    const ids = (k) => String(q.get(k) || '').split(',').map((x) => x.trim()).filter(Boolean);
+    ids('co').forEach((x) => { const m = x.match(/^(.*)~(\d+)$/); h.co[m ? m[1] : x] = m ? g.nvAddDays_(today, -m[2]) : today; });
+    if (q.has('moi')) h.moi = ids('moi').map((x) => x.replace(/~\d+$/, ''));
+    if (q.has('trung')) h.trung = ids('trung');
+    if (q.has('tlDs')) { h.tlDs = ids('tlDs'); h.tlXem = ''; }
+    if (q.get('tl') === '0') { h.tl = ''; h.tlXem = ''; } else if (!h.tl) h.tl = today;
+    if (q.has('ch')) h.ch = JSON.parse(q.get('ch'));
+    if (q.has('dem')) Object.assign(h.dem, JSON.parse(q.get('dem')));
+    s.hhDoi = true;
+    g.xpSave_(sid, row, s, now); g.__MEMO();
+    try { const st = g.findStudent_(sid); g.scriptCache_().remove('hhtl_' + String(st.lop).replace(/[^\w]/g, '_')); } catch (e) { /* bỏ qua */ }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end('{"ok":true}');
+  }
   if (!COMPAT && /^\/__nh\?/.test(req.url)) {
     const q = new URL(req.url, 'http://x').searchParams;
     const tok = g.call('loginAdminPassword', { password: adminPw }).data.token;

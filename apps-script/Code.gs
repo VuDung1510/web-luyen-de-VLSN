@@ -482,7 +482,8 @@ function apiPublicConfig_() {
     baoLoi: reportOn_(),
     thanhTich: thanhTichOn_(),
     nhiemVu: nvOn_(),
-    nhom: nhomOn_() // Pha 13
+    nhom: nhomOn_(), // Pha 13
+    huyHieu: hhOn_() // Pha 14
   };
 }
 
@@ -7596,7 +7597,7 @@ function hhView_(h, o) {
   });
   return {
     bat: true, tong: tong, toiDa: ds.length + soCh * hangBat.length, bo: bo, ds: ds, ch: ch,
-    chHang: HH_CH_HANG.filter(function (g) { return dm.ch[g[0]].bat; }).map(function (g) { var c = dm.ch[g[0]]; return { hang: g[0], icon: c.icon, ten: c.tenHang, moTa: c.moTa }; }),
+    chHang: HH_CH_HANG.filter(function (g) { return dm.ch[g[0]].bat; }).map(function (g) { var c = dm.ch[g[0]]; return { hang: g[0], icon: c.icon, ten: c.tenHang, mau: c.mau, moTa: c.moTa }; }),
     chNguong: HH_CH,
     moi: Object.keys(moi).filter(function (id) { return h.co[id]; }),
     trung: hhTrung_(h)

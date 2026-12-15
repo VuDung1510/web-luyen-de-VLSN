@@ -67,6 +67,7 @@
     // Thành tích (Pha 10): máy chủ có tính năng "xp" VÀ giáo viên bật CHO_THANH_TICH
     const na = document.getElementById('navAchieve');
     if (na) na.classList.toggle('hidden', !xpOn(p));
+    if (!hhOn(p)) hhDot(0); // Pha 14
     // Pha 5: chân trang là chữ thương hiệu cố định trong index.html — không ghi tên giáo viên
   }
 
@@ -128,6 +129,7 @@
     App.setCacheScope(null);
     homeInflight = null;
     user = null;
+    hhMem = null; hhDot(0);
     if (!silent) toast('Đã đăng xuất');
     location.hash = '#/dang-nhap';
     route();
@@ -307,6 +309,7 @@
         Còn khoảng ${fmtClock((pending.endAt - Date.now()) / 1000)}. <a href="${resumeHref(pending)}">Tiếp tục làm bài →</a></div>`;
     }
     h += stNoteHtml(d.xp) + xpHomeHtml(d.xp);
+    hhDot(d.xp && d.xp.hhMoi); // Pha 14: chấm đỏ trên mục Thành tích
     h += `<div class="stats stats-home">
       <div class="stat"><b>${results.length}</b><span>Bài đã làm</span></div>
       <div class="stat"><b>${avg == null ? '—' : fmtNum(avg)}</b><span>Điểm trung bình</span></div>
@@ -1635,6 +1638,7 @@
     if (arg === 'nhiem-vu') { if (nvOn() && x.nv) return renderNvTab(x); history.replaceState(null, '', '#/thanh-tich'); }
     if (arg === 'chuoi') { if (stOn(x)) return renderStTab(x); history.replaceState(null, '', '#/thanh-tich'); }
     if (arg === 'nhom') { if (nhOn()) return renderNhTab(x, my); history.replaceState(null, '', '#/thanh-tich'); }
+    if (arg === 'huy-hieu') { if (hhOn()) return renderHhTab(x, my, location.hash.split('/')[3] || ''); history.replaceState(null, '', '#/thanh-tich'); }
     renderAchieve(x);
   }
 
@@ -1774,7 +1778,7 @@
     card.innerHTML = `<h3>${tong ? 'Em nhận được <span id="gmXpTong">+' + xpInt(tong) + ' XP</span>' : 'XP bài này <span id="gmXpTong">+0</span>'}</h3>
       ${cong.length ? `<ul class="gm-rows">${xpRowsHtml(cong, x, label)}</ul>` : ''}
       ${why.map((t) => `<p class="gm-why">${esc(t)}</p>`).join('')}
-      ${nvResHtml(x)}${stResHtml(x)}${nhResHtml(x)}
+      ${nvResHtml(x)}${stResHtml(x)}${nhResHtml(x)}${hhResHtml(x)}
       ${cau ? `<div class="gm-hero" style="margin-top:10px"><div class="art" style="width:64px;height:64px">${x.nhanVat ? NV.img(h, x.capSau, 64, '') : '<span class="gm-gift" style="width:64px;height:64px">?</span>'}</div>
         <div class="gm-say" id="gmXpSay">${esc(cau)}${x.nhanVat ? ` <span class="muted small">— ${esc(NV.tenCap(h, x.capSau))}</span>` : ''}</div></div>` : ''}
       <div class="gm-sub" style="margin-top:8px"><span>Tổng ${xpInt(x.sau)} XP · cấp ${x.capSau}</span><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>
@@ -2145,7 +2149,7 @@
     const mem = v.ban.map((m) => {
       const cv = m.toi ? '' : v.coVuCon > 0 && !m.daCoVu ? `<button type="button" class="gm-nh-cv" data-nhcv="${esc(m.id)}" data-ten="${esc(m.ten)}" data-hoc="${m.homNay ? 1 : ''}">${m.homNay ? '👏' : '💪'} Cổ vũ</button>`
         : m.daCoVu ? '<span class="gm-nh-cv done" title="Hôm nay em đã cổ vũ bạn này">✓ Đã cổ vũ</span>' : '';
-      return `<li><span class="ava">${nhAva(m, 40)}</span><span class="who"><b>${esc(m.ten)}${m.toi ? ' (em)' : ''}</b><span>Cấp ${xpInt(m.cap)}</span></span>
+      return `<li><span class="ava">${nhAva(m, 40)}</span><span class="who"><b>${esc(m.ten)}${m.toi ? ' (em)' : ''}</b><span>Cấp ${xpInt(m.cap)}</span>${hhTrungHtml(m)}</span>
         ${m.homNay ? '<span class="gm-nh-ok co">✓ Đã học</span>' : '<span class="gm-nh-ok chua">Chưa học</span>'}${cv}</li>`;
     }).join('');
     const pct = mt ? Math.min(100, Math.round((100 * mt.tienDo) / Math.max(1, mt.muc))) : 0;
@@ -2216,12 +2220,268 @@
   }
   window.addEventListener('hashchange', () => { const d = document.getElementById('nhCvDlg'); if (d) d.remove(); });
 
+  /* ---------- Pha 14: Huy hiệu — docs/spec/pha-14-huy-hieu.md, mẫu docs/spec/mau/pha-14.html ---------- */
+  /** Huy hiệu hiện cho học sinh: có Thành tích + máy chủ có "huyHieu" + giáo viên không tắt CHO_HUY_HIEU. */
+  function hhOn(p) {
+    p = p || pub;
+    return xpOn(p) && App.has('huyHieu') && !!(p && p.huyHieu !== false);
+  }
+  const HH_HANG_TEN = { thuong: 'Thường', hiem: 'Hiếm', quy: 'Quý', an: 'Ẩn', dong: 'Đồng', bac: 'Bạc', vang: 'Vàng' };
+  const HH_LEGEND = ['thuong', 'hiem', 'quy', 'an'];
+  var hhMoiN = 0; // số huy hiệu mới (chấm đỏ), lấy từ trang chủ / trang kết quả
+  var hhMem = null; // { uid, t, v } — dữ liệu thẻ Huy hiệu vừa tải, dùng lại khi đi giữa các màn con
+  const hhNgay = (d) => { const p = String(d || '').split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ''; };
+  /** Một huy hiệu tròn. extra: nhãn "MỚI" / dấu ✓ đặt góc. */
+  function hhMd(b, cls, extra) {
+    return `<span class="gm-hh ${esc(b.hang || '')} ${cls || ''}" aria-hidden="true">${esc(b.icon || '🏅')}${extra || ''}</span>`;
+  }
+  /** Chấm đỏ trên mục Thành tích (menu + nút ☰) khi có huy hiệu mới. */
+  function hhDot(n) {
+    hhMoiN = hhOn() ? Math.max(0, +n || 0) : 0;
+    const on = hhMoiN > 0;
+    const na = document.getElementById('navAchieve');
+    if (na) {
+      let d = na.querySelector('.gm-hh-dot');
+      if (on && !d) { d = document.createElement('i'); d.className = 'gm-hh-dot'; d.setAttribute('aria-hidden', 'true'); na.appendChild(d); }
+      if (!on && d) d.remove();
+      if (on) na.setAttribute('aria-label', 'Thành tích — có huy hiệu mới'); else na.removeAttribute('aria-label');
+    }
+    const tg = document.getElementById('navToggle');
+    if (tg) {
+      let d = tg.querySelector('.gm-hh-dot');
+      if (on && !d) { d = document.createElement('i'); d.className = 'gm-hh-dot'; d.setAttribute('aria-hidden', 'true'); tg.appendChild(d); }
+      if (!on && d) d.remove();
+      tg.setAttribute('aria-label', on ? 'Mở danh sách mục — có huy hiệu mới' : 'Mở danh sách mục');
+    }
+  }
+  /** Dòng 🏅 cuối ô XP ở trang kết quả (Q5: báo ngay lúc nộp; huy hiệu không cộng XP — Q1). */
+  function hhResHtml(x) {
+    const ds = (x && x.huyHieu && x.huyHieu.moi) || [];
+    if (!ds.length || !hhOn()) return '';
+    hhMem = null;
+    hhDot(Math.max(hhMoiN, ds.length));
+    App.cacheDel('home'); homeInflight = null;
+    const n = ds.length;
+    return `<div class="gm-st-line gm-hh-res" id="hhRes"><span class="f" aria-hidden="true">🏅</span><div style="flex:1;min-width:0">
+      <b>${n === 1 ? 'Em mở huy hiệu mới: ' + esc(ds[0].ten) + '!' : `Em mở ${xpInt(n)} huy hiệu mới!`}</b>
+      <div class="gm-hh-resds">${ds.slice(0, 3).map((b) => `<div class="gm-hh-it">${hhMd(b)}<b>${esc(b.ten)}</b></div>`).join('')}</div>
+      ${n > 3 ? `<div class="muted small">và ${xpInt(n - 3)} huy hiệu khác</div>` : ''}
+      <a class="gm-st-go" href="#/thanh-tich/huy-hieu">Xem bộ sưu tập →</a></div></div>`;
+  }
+  /** Huy hiệu bạn trong nhóm tự chọn trưng (Q4) — tối đa 3, cỡ nhỏ. */
+  function hhTrungHtml(m) {
+    const t = (m && m.trung) || [];
+    if (!t.length || !hhOn()) return '';
+    return `<span class="gm-hh-trung" role="img" aria-label="Huy hiệu ${esc(m.ten || '')} trưng: ${esc(t.map((b) => b.ten).join(', '))}">${t.map((b) => `<span title="${esc(b.ten)}">${hhMd(b, 'sm')}</span>`).join('')}</span>`;
+  }
+
+  /** Tất cả huy hiệu (cố định + chương) dạng phẳng, để tìm theo mã. */
+  function hhAll(v) {
+    const out = {};
+    (v.ds || []).forEach((b) => { out[b.id] = b; });
+    const hang = {};
+    (v.chHang || []).forEach((g) => { hang[g.hang] = g; });
+    (v.ch || []).forEach((c) => {
+      Object.keys(hang).forEach((g) => {
+        const id = `CH:${c.ten}:${g}`, H = hang[g];
+        out[id] = { id, bo: 'chuong', icon: c.icon, hang: g, ten: String(H.mau || '{chuong}').replace('{chuong}', c.ten), moTa: H.moTa,
+          ngay: (c.hang || {})[g] || '', moi: !!(c.moi || {})[g], tiLe: (c.moi || {})[g + 'TiLe'], chuong: c };
+      });
+    });
+    return out;
+  }
+  /** Tiến độ tới hạng kế tiếp của một chương. */
+  function hhChTien(c, v) {
+    const N = v.chNguong || {}, h = c.hang || {};
+    const ten = {}; (v.chHang || []).forEach((g) => { ten[g.hang] = g; });
+    if (ten.dong && !h.dong) return `Đồng: ${xpInt(Math.min(c.d, N.DONG))}/${xpInt(N.DONG)} câu đúng`;
+    if (ten.bac && !h.bac) return `Bạc: ${xpInt(Math.min(c.n, N.BAC_CAU))}/${xpInt(N.BAC_CAU)} câu · ${xpInt(c.tl)}%${c.n >= N.BAC_CAU && c.tl < N.BAC_TL ? ` (cần ${xpInt(N.BAC_TL)}%)` : ''}`;
+    if (ten.vang && !h.vang) return `Vàng: ${xpInt(Math.min(c.n, N.VANG_CAU))}/${xpInt(N.VANG_CAU)} câu · ${xpInt(c.tl)}%${c.tl < N.VANG_TL ? ` (cần ${xpInt(N.VANG_TL)}%)` : ''} · ${xpInt(Math.min(c.vd, N.VANG_VD))}/${xpInt(N.VANG_VD)} câu vận dụng`;
+    return `Đủ ${xpInt(Object.keys(ten).length)} hạng ✓ · ${xpInt(c.tl)}% trên ${xpInt(c.n)} câu gần nhất`;
+  }
+
+  /** #/thanh-tich/huy-hieu[/<bộ>|/trung] */
+  async function renderHhTab(x, my, sub) {
+    const head = `<h1>Thành tích</h1>${nvTabsHtml(x, 'huyHieu')}`;
+    const uid = user && user.id;
+    let v = hhMem && hhMem.uid === uid && Date.now() - hhMem.t < 120000 ? hhMem.v : null;
+    if (!v) {
+      $app.innerHTML = head + loadingHtml();
+      try { v = await api('huyHieuCuaEm'); } catch (e) { if (App.currentView() === my) $app.innerHTML = head + errorBox(e); return; }
+      if (App.currentView() !== my) return;
+      if (!v || !v.bat) { location.hash = '#/thanh-tich'; return; }
+      hhMem = { uid, t: Date.now(), v };
+      // máy chủ đã xóa danh sách "mới" → bỏ chấm đỏ, trang chủ tải lại số mới
+      if (hhMoiN) { hhDot(0); App.cacheDel('home'); homeInflight = null; }
+    }
+    const all = hhAll(v);
+    const bo = (v.bo || []).find((b) => b.ma === sub);
+    if (sub === 'chuong' && bo) renderHhCh(head, v, all);
+    else if (sub === 'trung') renderHhTrung(head, v, all, x, my);
+    else if (bo) renderHhBo(head, v, all, bo);
+    else renderHhMain(head, v, all);
+    $app.querySelectorAll('[data-hh]').forEach((b) => { b.onclick = () => hhDetail(all[b.dataset.hh], v, x, my, sub); });
+    if (v.coSan && v.coSan.length) { const cs = v.coSan; delete v.coSan; hhCoSan(cs); }
+  }
+  /** Nút một huy hiệu trong lưới. */
+  function hhItem(b) {
+    if (!b) return '';
+    const co = !!b.ngay, hoi = b.hang === 'an' && !co && !b.ten;
+    const moi = b.moi && co ? '<span class="moi">MỚI</span>' : '';
+    let sub;
+    if (co) sub = `<span class="muted">${b.moi ? 'mới mở' : esc(hhNgay(b.ngay).slice(0, 5))}</span>`;
+    else if (b.tienDo) sub = `<span class="p"><i style="width:${Math.round((100 * b.tienDo[0]) / Math.max(1, b.tienDo[1]))}%"></i></span><span class="muted">${xpInt(b.tienDo[0])}/${xpInt(b.tienDo[1])}</span>`;
+    else sub = `<span class="muted">${hoi ? esc(b.goiY || 'chưa mở') : 'chưa mở'}</span>`;
+    const lbl = hoi ? `Huy hiệu ẩn chưa mở${b.goiY ? ', gợi ý: ' + b.goiY : ''}` : `${b.ten}, ${co ? 'đã có' : 'chưa mở'}`;
+    return `<button type="button" class="gm-hh-it" data-hh="${esc(b.id)}" aria-label="${esc(lbl)}">${hoi ? '<span class="gm-hh hoi" aria-hidden="true">?</span>' : hhMd(b, co ? '' : 'khoa', moi)}<b>${hoi ? '???' : esc(b.ten)}</b>${sub}</button>`;
+  }
+  function renderHhMain(head, v, all) {
+    const moi = (v.moi || []).map((id) => all[id]).filter(Boolean);
+    const gan = (v.ds || []).filter((b) => !b.ngay && b.tienDo && b.tienDo[0] > 0 && b.tienDo[0] < b.tienDo[1])
+      .sort((a, b) => b.tienDo[0] / b.tienDo[1] - a.tienDo[0] / a.tienDo[1]).slice(0, 3);
+    const legend = `<div class="gm-hh-legend">${HH_LEGEND.map((k) => `<span class="${k}"><i aria-hidden="true"></i>${HH_HANG_TEN[k]}</span>`).join('')}</div>`;
+    const trung = (v.trung || []);
+    $app.innerHTML = head + `<div class="card" id="hhHero"><div class="gm-hh-hero"><div class="gm-st-big gm-hh-ring"><div><b>${xpInt(v.tong)}</b><span>/ ${xpInt(v.toiDa)} huy hiệu</span></div></div>
+        <div><h2 style="margin:0;font-size:1.15rem">🏅 Bộ sưu tập của em</h2><div class="muted small">Huy hiệu là vật trang trí, không cộng XP và không cộng vào điểm thật. Phần lớn mở được nhờ học thật: làm đề, sửa câu sai, tiến bộ.</div>${legend}</div></div>
+        ${moi.length ? `<div style="margin-top:12px" id="hhMoi"><b>Mới mở</b><div class="gm-hh-new">${moi.slice(0, 12).map(hhItem).join('')}</div></div>` : ''}</div>
+      <div class="card" id="hhBo"><b>Bộ sưu tập</b>${(v.bo || []).filter((b) => b.n > 0).map((b) => `<a class="gm-hh-row" href="#/thanh-tich/huy-hieu/${esc(b.ma)}">
+        <span class="gm-hh sm ${b.ma === 'an' ? 'an' : ''}" aria-hidden="true">${esc(b.icon)}</span><span class="t"><b>${esc(b.ten)}</b><span class="gm-hh-bar"><i style="width:${Math.round((100 * b.co) / Math.max(1, b.n))}%"></i></span></span>
+        <span class="muted small">${xpInt(b.co)}/${xpInt(b.n)} ›</span></a>`).join('')}</div>
+      ${gan.length ? `<div class="card" id="hhGan"><b>Gần mở</b><ul class="gm-hh-gan">${gan.map((b) => `<li><button type="button" class="linklike" data-hh="${esc(b.id)}">${esc(b.icon)} <b>${esc(b.ten)}</b></button><span>${xpInt(b.tienDo[0])}/${xpInt(b.tienDo[1])}</span></li>`).join('')}</ul></div>` : ''}
+      ${nhOn() ? `<div class="card" id="hhTrungCard"><div class="gm-nh-h"><b>Trưng ở thẻ nhóm</b><span>${xpInt(trung.length)}/3</span></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${trung.length ? trung.map((b) => `<span title="${esc(b.ten)}">${hhMd(b, 'sm')}</span>`).join('') : '<span class="muted small">Em chưa trưng huy hiệu nào. Không chọn thì bạn trong nhóm không thấy gì.</span>'}
+        <a class="btn btn-sm" style="margin-left:auto" href="#/thanh-tich/huy-hieu/trung">Chọn huy hiệu trưng</a></div></div>` : ''}`;
+  }
+  function hhBack() { return '<a class="gm-hh-back" href="#/thanh-tich/huy-hieu">‹ Bộ sưu tập</a>'; }
+  function renderHhBo(head, v, all, bo) {
+    const its = (v.ds || []).filter((b) => b.bo === bo.ma);
+    const an = bo.ma === 'an';
+    $app.innerHTML = head + `<div class="card" id="hhBoCard"><div class="gm-nh-h"><h2 style="margin:0;font-size:1.15rem">${esc(bo.icon)} ${esc(bo.ten)}</h2>${hhBack()}</div>
+      <div class="muted small">${xpInt(bo.co)}/${xpInt(bo.n)} huy hiệu · bấm một huy hiệu để xem cách mở${an ? '. Huy hiệu ẩn mở tình cờ, phần lớn để vui.' : ''}</div>
+      <div class="gm-hh-grid">${its.map(hhItem).join('')}</div>
+      ${an ? '<div class="muted small" style="margin-top:10px">Không có huy hiệu nào khuyến khích thức khuya, bấm bừa, làm lại đề cũ để cày hay so bì với bạn.</div>' : ''}</div>`;
+  }
+  function renderHhCh(head, v, all) {
+    const N = v.chNguong || {}, H = v.chHang || [];
+    const nhom = {};
+    (v.ch || []).forEach((c) => { const l = /^1[0-2]$/.test(c.lop) ? c.lop : ''; (nhom[l] = nhom[l] || []).push(c); });
+    const row = (c) => `<div class="gm-hh-ch"><div><b>${esc(c.icon)} ${esc(c.ten)}</b><div class="muted small">${esc(hhChTien(c, v))}</div></div>
+      <div class="m">${H.map((g) => { const b = all[`CH:${c.ten}:${g.hang}`]; return `<button type="button" class="gm-hh-mini" data-hh="${esc(b.id)}" aria-label="${esc(b.ten)} (${esc(g.ten)}), ${b.ngay ? 'đã có' : 'chưa mở'}">${hhMd({ icon: g.icon, hang: g.hang }, 'sm' + (b.ngay ? '' : ' khoa'), b.moi && b.ngay ? '<span class="moi">MỚI</span>' : '')}</button>`; }).join('')}</div></div>`;
+    const bo = (v.bo || []).find((b) => b.ma === 'chuong') || { co: 0, n: 0 };
+    const luat = H.map((g) => `${esc(g.icon)} ${esc(g.ten)}: ${esc(String(g.moTa || '').replace(/^./, (s) => s.toLowerCase()))}`).join('. ');
+    $app.innerHTML = head + `<div class="card" id="hhChCard"><div class="gm-nh-h"><h2 style="margin:0;font-size:1.15rem">📖 Chương</h2>${hhBack()}</div>
+      <div class="muted small">${xpInt(bo.co)} huy hiệu · mỗi chương ${xpInt(H.length)} hạng. ${luat}. Tỉ lệ tính trên ${xpInt(N.GIU || 60)} câu gần nhất của chương, nên phản ánh sức học hiện tại.</div>
+      ${(v.ch || []).length ? ['12', '11', '10', ''].filter((l) => nhom[l]).map((l) => `<div style="margin-top:12px"><b>${l ? 'Lớp ' + l : 'Chương khác'}</b>${nhom[l].map(row).join('')}</div>`).join('')
+        : '<p class="muted small">Em làm bài nghiêm túc thì các chương em gặp sẽ hiện ở đây.</p>'}
+      <div class="muted small" style="margin-top:8px">Chương lấy từ câu hỏi em đã làm; chương em chưa gặp câu nào thì chưa hiện.</div></div>`;
+  }
+  /** Chọn tối đa 3 huy hiệu để trưng ở thẻ nhóm (Q4). */
+  function renderHhTrung(head, v, all, x, my) {
+    let sel = (v.trung || []).map((b) => b.id);
+    const co = Object.keys(all).map((id) => all[id]).filter((b) => b.ngay).sort((a, b) => (a.ngay < b.ngay ? 1 : -1));
+    const paint = () => {
+      $app.innerHTML = head + `<div class="card" id="hhTrungSel"><div class="gm-nh-h"><h2 style="margin:0;font-size:1.15rem">Chọn huy hiệu để trưng</h2>${hhBack()}</div>
+        <div class="muted small" id="hhTrungDem" aria-live="polite">Chọn tối đa 3 · đang chọn ${xpInt(sel.length)}. Bạn trong nhóm chỉ thấy huy hiệu em chọn trưng.</div>
+        ${co.length ? `<div class="gm-hh-grid">${co.map((b) => { const on = sel.includes(b.id); return `<button type="button" class="gm-hh-it${on ? ' on' : ''}" data-hht="${esc(b.id)}" aria-pressed="${on}">${hhMd(b, '', on ? '<span class="moi ok">✓</span>' : '')}<b>${esc(b.ten)}</b></button>`; }).join('')}</div>`
+          : '<p class="muted small">Em chưa có huy hiệu nào. Làm một bài nghiêm túc là có huy hiệu đầu tiên.</p>'}
+        <button class="btn btn-primary" style="width:100%;margin-top:12px" id="hhTrungLuu">Lưu</button></div>`;
+      $app.querySelectorAll('[data-hht]').forEach((b) => {
+        b.onclick = () => {
+          const id = b.dataset.hht;
+          if (sel.includes(id)) sel = sel.filter((k) => k !== id);
+          else if (sel.length >= 3) { toast('Em chỉ trưng được tối đa 3 huy hiệu. Bỏ bớt một huy hiệu nhé.', 'err'); return; }
+          else sel = sel.concat(id);
+          paint();
+          const f = $app.querySelector(`[data-hht="${CSS.escape(id)}"]`); if (f) f.focus();
+        };
+      });
+      document.getElementById('hhTrungLuu').onclick = (e) => withBusy(e.currentTarget, async () => {
+        try {
+          const r = await api('huyHieuTrung', { ids: sel });
+          v.trung = r.trung || []; if (hhMem) hhMem.v = v;
+          toast(sel.length ? 'Đã lưu huy hiệu trưng.' : 'Đã bỏ trưng huy hiệu.', 'ok');
+          location.hash = '#/thanh-tich/huy-hieu';
+        } catch (err) { toast(err.message, 'err'); }
+      });
+    };
+    paint();
+  }
+  /** Hộp thoại dùng chung (focus nằm trong hộp, Esc / bấm nền để đóng). */
+  function hhDlg(id, html, onClick) {
+    const old = document.getElementById(id); if (old) old.remove();
+    const back = document.activeElement;
+    const d = document.createElement('div');
+    d.className = 'gm-dim'; d.id = id;
+    d.innerHTML = html;
+    const close = () => { d.remove(); document.removeEventListener('keydown', onKey, true); if (back && back.isConnected && back.focus) back.focus(); };
+    const onKey = (e) => {
+      if (!d.isConnected) { document.removeEventListener('keydown', onKey, true); return; }
+      if (e.key === 'Escape') { e.preventDefault(); return close(); }
+      if (e.key !== 'Tab') return;
+      const f = Array.from(d.querySelectorAll('button:not([disabled]), a[href]'));
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+    };
+    d.onclick = (e) => { if (e.target === d || e.target.closest('[data-hhclose]')) return close(); if (onClick) onClick(e, close); };
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(d);
+    const f = d.querySelector('[data-hhfocus]') || d.querySelector('button, a[href]'); if (f) f.focus();
+    return { d, close };
+  }
+  window.addEventListener('hashchange', () => { ['hhDlg', 'hhCoSanDlg'].forEach((k) => { const d = document.getElementById(k); if (d) d.remove(); }); });
+  /** Chi tiết một huy hiệu: cách mở, ngày mở, % bạn cùng lớp đã có, bật/tắt trưng. */
+  function hhDetail(b, v, x, my, sub) {
+    if (!b) return;
+    const co = !!b.ngay, hoi = b.hang === 'an' && !co && !b.ten;
+    const boTen = ((v.bo || []).find((k) => k.ma === b.bo) || {}).ten || '';
+    const trung = (v.trung || []).map((k) => k.id), dangTrung = trung.includes(b.id);
+    const td = !co && b.tienDo ? `<div class="small">Tiến độ: <b>${xpInt(b.tienDo[0])}/${xpInt(b.tienDo[1])}</b></div>` : '';
+    const chTd = !co && b.chuong ? `<div class="small">${esc(hhChTien(b.chuong, v))}</div>` : '';
+    const ngay = co ? `<b>Em mở ${b.ngay === xpToday() ? 'hôm nay, ' : 'ngày '}${esc(hhNgay(b.ngay))}</b>` : '<b>Em chưa mở</b>';
+    const tl = b.tiLe != null && !hoi ? ` · ${xpInt(b.tiLe)}% bạn cùng lớp đã có` : '';
+    const tog = co && nhOn() ? `<div class="gm-hh-tog"><div><b>Trưng ở thẻ của em trong nhóm</b><div class="muted small">Đang trưng ${xpInt(trung.length)}/3. Bạn trong nhóm chỉ thấy huy hiệu em chọn trưng.</div></div>
+      <button type="button" class="gm-hh-sw${dangTrung ? ' on' : ''}" id="hhTrungSw" role="switch" aria-checked="${dangTrung}" aria-label="Trưng ${esc(b.ten)} ở thẻ nhóm"><i></i></button></div>` : '';
+    hhDlg('hhDlg', `<div class="gm-modal gm-hh-dlg" role="dialog" aria-modal="true" aria-labelledby="hhDlgT">
+      <div style="display:flex;justify-content:center">${hoi ? '<span class="gm-hh hoi lg" aria-hidden="true">?</span>' : hhMd(b, 'lg' + (co ? '' : ' khoa'))}</div>
+      <h3 id="hhDlgT" style="margin:12px 0 2px">${hoi ? 'Huy hiệu ẩn' : esc(b.ten)}</h3>
+      <div class="muted small">Huy hiệu ${esc(HH_HANG_TEN[b.hang] || '')}${boTen ? ' · ' + esc(boTen) : ''}</div>
+      <p style="margin:10px 0 4px">${hoi ? `Gợi ý: <i>${esc(b.goiY || 'mở tình cờ')}</i>` : esc(b.moTa || '') + (b.moTa && !/[.!?]$/.test(b.moTa) ? '.' : '')}</p>
+      ${td}${chTd}<div class="small">${ngay}${tl}</div>${tog}
+      <button class="btn" style="margin-top:12px;width:100%" data-hhclose data-hhfocus>Đóng</button></div>`, (e) => {
+      const sw = e.target.closest('#hhTrungSw');
+      if (!sw) return;
+      let ids = trung.slice();
+      if (dangTrung) ids = ids.filter((k) => k !== b.id);
+      else if (ids.length >= 3) { toast('Em chỉ trưng được tối đa 3 huy hiệu. Bỏ bớt một huy hiệu nhé.', 'err'); return; }
+      else ids.push(b.id);
+      withBusy(sw, async () => {
+        try {
+          const r = await api('huyHieuTrung', { ids });
+          v.trung = r.trung || []; if (hhMem) hhMem.v = v;
+          toast(ids.includes(b.id) ? 'Đã trưng ở thẻ nhóm.' : 'Đã bỏ trưng.', 'ok');
+          if (App.currentView() === my) { renderHhTab(x, my, sub); hhDetail(hhAll(v)[b.id], v, x, my, sub); const s2 = document.getElementById('hhTrungSw'); if (s2) s2.focus(); }
+        } catch (err) { toast(err.message, 'err'); }
+      });
+    });
+  }
+  /** Một lần khi mục mở (Q2): huy hiệu có sẵn từ bài cũ. */
+  function hhCoSan(ds) {
+    hhDlg('hhCoSanDlg', `<div class="gm-modal gm-hh-dlg" role="dialog" aria-modal="true" aria-labelledby="hhCsT">
+      <div style="font-size:2.4rem" aria-hidden="true">🎁</div><h3 id="hhCsT" style="margin:6px 0 4px">Mục Huy hiệu vừa mở!</h3>
+      <p style="margin:0 0 10px">Từ những bài em đã làm trước đây, em đã có sẵn <b>${xpInt(ds.length)} huy hiệu</b>.</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${ds.slice(0, 15).map((b) => `<span title="${esc(b.ten)}">${hhMd(b, 'sm')}</span>`).join('')}${ds.length > 15 ? `<span class="muted small" style="align-self:center">+${xpInt(ds.length - 15)}</span>` : ''}</div>
+      <p class="muted small" style="margin:10px 0">Huy hiệu không cộng XP và không cộng vào điểm thật.</p>
+      <button class="btn btn-primary" style="width:100%" data-hhclose data-hhfocus>Xem bộ sưu tập</button></div>`);
+  }
+
   /** Thanh thẻ "Nhân vật | Nhiệm vụ" của mục Thành tích. */
   function nvTabsHtml(x, on) {
     const tabs = [['nhanVat', '#/thanh-tich', 'Nhân vật']];
     if (nvOn() && x.nv) tabs.push(['nv', '#/thanh-tich/nhiem-vu', 'Nhiệm vụ']);
     if (stOn(x)) tabs.push(['chuoi', '#/thanh-tich/chuoi', 'Chuỗi ngày']); // Pha 12
     if (nhOn()) tabs.push(['nhom', '#/thanh-tich/nhom', 'Nhóm']); // Pha 13
+    if (hhOn()) tabs.push(['huyHieu', '#/thanh-tich/huy-hieu', 'Huy hiệu' + (hhMoiN && on !== 'huyHieu' ? ' <i class="gm-hh-dot" aria-hidden="true"></i>' : '')]); // Pha 14
     if (tabs.length < 2) return '';
     return `<div class="gm-tabs" role="tablist">${tabs.map(([k, href, ten]) =>
       `<a href="${href}" role="tab" aria-selected="${on === k}" class="${on === k ? 'on' : ''}">${ten}</a>`).join('')}</div>`;

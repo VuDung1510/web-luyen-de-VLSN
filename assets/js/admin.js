@@ -1845,7 +1845,10 @@
     // Pha 13: nhóm học
     CHO_NHOM: { label: 'Nhóm học cho học sinh', yesno: ['Bật', 'Tắt'], feat: 'nhom', def: 'CO', hint: 'Cần bật Thành tích. Tắt thì em không thấy nhóm; nhóm và thành viên vẫn giữ. Xếp nhóm ở Học sinh → Nhóm học.' },
     NHOM_TU_LAP: { label: 'Nhóm học: em tự lập nhóm bằng mã mời', yesno: ['Cho phép', 'Chỉ thầy xếp'], feat: 'nhom', def: 'CO', hint: 'Chỉ bạn cùng lớp vào được, nhóm tối đa 4 bạn, mỗi tuần em đổi nhóm tối đa 1 lần.' },
-    NHOM_XP_TUAN: { label: 'Nhóm học: XP thưởng khi nhóm đạt mục tiêu tuần', feat: 'nhom', def: '30', num: [0, 200], step: 5, hint: 'Mỗi em có góp vào mục tiêu được nhận (ngoài trần XP ngày). Từ 0 đến 200. Mặc định 30.' }
+    NHOM_XP_TUAN: { label: 'Nhóm học: XP thưởng khi nhóm đạt mục tiêu tuần', feat: 'nhom', def: '30', num: [0, 200], step: 5, hint: 'Mỗi em có góp vào mục tiêu được nhận (ngoài trần XP ngày). Từ 0 đến 200. Mặc định 30.' },
+    // Pha 14: huy hiệu
+    CHO_HUY_HIEU: { label: 'Huy hiệu cho học sinh', yesno: ['Bật', 'Tắt'], feat: 'huyHieu', def: 'CO', hint: 'Cần bật Thành tích. Tắt thì em không thấy huy hiệu; huy hiệu vẫn được ghi âm thầm. Tên, biểu tượng, cách mở và bật/tắt từng huy hiệu: sửa ở trang tính HuyHieu (điều kiện mở nằm trong code).' },
+    HH_NGAY_TET: { label: 'Huy hiệu: ngày mùng 1 Tết năm nay', feat: 'huyHieu', def: '06/02/2027', hint: 'Ghi dạng 06/02/2027. Dùng cho một huy hiệu ẩn (nộp bài nghiêm túc mùng 1 Tết).' }
   };
 
   async function viewSettings() {
@@ -1924,15 +1927,62 @@
       const capText = (r) => r.cap + (NV && r.nhanVat ? ' · ' + NV.tenCap(r.nhanVat, r.cap) : '');
       const n = (x) => Math.round(+x || 0).toLocaleString('vi-VN');
       const nvCol = App.has('nhiemVu') && !!d.nhiemVu; // Pha 11 (giáo viên tắt CHO_NHIEM_VU → ẩn 2 cột)
+      const hhCol = App.has('huyHieu') && d.hocSinh.some((r) => r.huyHieu); // Pha 14
       tbl.innerHTML = (d.bat ? '' : '<div class="notice" style="margin-bottom:10px">Học sinh chưa thấy mục Thành tích (công tắc đang tắt); XP vẫn được tính âm thầm.</div>')
-        + (d.hocSinh.length ? `<div class="table-wrap"><table class="gm-tbl"><thead><tr><th>Học sinh</th><th>Cấp</th><th class="n">XP tuần này</th><th class="n">XP tuần trước</th><th class="n">Tổng XP</th>${nvCol ? '<th class="n" title="Số nhiệm vụ xong / được giao hôm nay">NV hôm nay</th><th class="n" title="Số ngày trong tuần xong đủ nhiệm vụ">Ngày đủ NV</th>' : ''}</tr></thead><tbody>
-          ${d.hocSinh.map((r) => `<tr class="${r.xpTuan ? '' : 'gm-zero'}"><td>${esc(r.hoTen)}</td><td class="nowrap">${esc(capText(r))}</td><td class="n">${n(r.xpTuan)}</td><td class="n">${n(r.xpTuanTruoc)}</td><td class="n">${n(r.xp)}</td>${nvCol ? `<td class="n">${r.nvHomNay ? r.nvHomNay[0] + '/' + r.nvHomNay[1] : '–'}</td><td class="n">${n(r.nvTuan || 0)}/7</td>` : ''}</tr>`).join('')}</tbody></table></div>`
+        + (d.hocSinh.length ? `<div class="table-wrap"><table class="gm-tbl"><thead><tr><th>Học sinh</th><th>Cấp</th><th class="n">XP tuần này</th><th class="n">XP tuần trước</th><th class="n">Tổng XP</th>${nvCol ? '<th class="n" title="Số nhiệm vụ xong / được giao hôm nay">NV hôm nay</th><th class="n" title="Số ngày trong tuần xong đủ nhiệm vụ">Ngày đủ NV</th>' : ''}${hhCol ? '<th class="n" title="Số huy hiệu đã có · mở trong 7 ngày qua (không tính phần tính lại từ bài cũ)">🏅 Huy hiệu</th>' : ''}</tr></thead><tbody>
+          ${d.hocSinh.map((r) => `<tr class="${r.xpTuan ? '' : 'gm-zero'}"><td>${hhCol ? `<button type="button" class="linklike" data-hhem="${esc(r.id)}" title="Xem bộ sưu tập huy hiệu"><b>${esc(r.hoTen)}</b></button>` : esc(r.hoTen)}</td><td class="nowrap">${esc(capText(r))}</td><td class="n">${n(r.xpTuan)}</td><td class="n">${n(r.xpTuanTruoc)}</td><td class="n">${n(r.xp)}</td>${nvCol ? `<td class="n">${r.nvHomNay ? r.nvHomNay[0] + '/' + r.nvHomNay[1] : '–'}</td><td class="n">${n(r.nvTuan || 0)}/7</td>` : ''}${hhCol ? `<td class="n nowrap">${r.huyHieu ? n(r.huyHieu.tong) + (r.huyHieu.tuan ? ` · <b>+${n(r.huyHieu.tuan)}</b> tuần này` : '') : '–'}</td>` : ''}</tr>`).join('')}</tbody></table></div>`
           : '<div class="empty">Lớp này chưa có học sinh.</div>')
         + `<div class="muted small" style="margin-top:6px">Trần ${n(d.tran)} XP/ngày · Câu thoại: ${d.soCauThoai ? n(d.soCauThoai) + ' câu trong trang tính LoiThoai' : 'đang dùng câu mặc định (trang tính LoiThoai trống)'}. Tuần tính từ thứ Hai.${xpSheetUrl ? ` <a href="${esc(xpSheetUrl)}" target="_blank" rel="noopener" id="xpOpenSheet">Mở Sheet để sửa câu thoại (trang LoiThoai) ↗</a>` : ''}</div>`;
+      if (hhCol || (App.has('huyHieu') && d.huyHieu)) hhLopLoad(lop, tbl, d.huyHieu);
+      tbl.querySelectorAll('[data-hhem]').forEach((b) => { b.onclick = () => hhEmModal(b.dataset.hhem); });
     } catch (e) {
       const tbl = document.getElementById('xpWeekTbl') || body;
       tbl.innerHTML = `<div class="notice err">${esc(e.message)}</div>`;
     }
+  }
+
+  /* Pha 14: huy hiệu mới tuần này (để thầy khen trên lớp) + bộ sưu tập một em. */
+  const HH_HANG = { thuong: 'Thường', hiem: 'Hiếm', quy: 'Quý', an: 'Ẩn', dong: 'Đồng', bac: 'Bạc', vang: 'Vàng' };
+  const hhMd = (b, cls) => `<span class="gm-hh ${esc(b.hang || '')} ${cls || ''}" aria-hidden="true">${esc(b.icon || '🏅')}</span>`;
+  const hhNgayNgan = (d) => {
+    const t = new Date().toLocaleDateString('sv-SE'), hq = new Date(Date.now() - 864e5).toLocaleDateString('sv-SE');
+    if (d === t) return 'hôm nay';
+    if (d === hq) return 'hôm qua';
+    const p = String(d).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}` : '';
+  };
+  async function hhLopLoad(lop, tbl, bat) {
+    const box = document.createElement('div');
+    box.id = 'hhLop'; box.style.marginTop = '14px';
+    box.innerHTML = loadingHtml();
+    tbl.appendChild(box);
+    try {
+      const d = await api('adminHuyHieuLop', { lop });
+      if (!box.isConnected) return;
+      const ds = d.moiTuan || [];
+      box.innerHTML = `<b>🏅 Huy hiệu mới tuần này</b> <span class="muted small">(7 ngày qua, để thầy khen trên lớp)</span>
+        ${bat === false || d.bat === false ? '<div class="notice" style="margin:6px 0">Học sinh chưa thấy huy hiệu (Cài đặt "Huy hiệu cho học sinh" đang tắt hoặc Thành tích đang tắt); huy hiệu vẫn được ghi âm thầm.</div>' : ''}
+        ${ds.length ? `<ul class="gm-nh-feed" id="hhLopDs">${ds.map((x) => `<li><span style="color:var(--text);display:flex;gap:8px;align-items:center">${hhMd(x, 'sm')}<span><button type="button" class="linklike" data-hhem="${esc(x.studentId)}"><b>${esc(x.hoTen)}</b></button> · ${esc(x.ten)}</span></span><span>${esc(hhNgayNgan(x.ngay))}</span></li>`).join('')}</ul>`
+          : '<div class="muted small" style="margin-top:4px">Tuần này lớp chưa có em nào mở huy hiệu mới.</div>'}
+        <div class="muted small" style="margin-top:6px">Bấm tên một em để xem đủ bộ sưu tập. Trang tính HuyHieu: ${Math.round(+d.soDong || 0)} dòng (sửa tên, biểu tượng, tắt huy hiệu không hợp).</div>`;
+      box.querySelectorAll('[data-hhem]').forEach((b) => { b.onclick = () => hhEmModal(b.dataset.hhem); });
+    } catch (e) { if (box.isConnected) box.innerHTML = `<div class="notice err">${esc(e.message)}</div>`; }
+  }
+  async function hhEmModal(sid) {
+    let v;
+    try { v = await api('adminHuyHieuEm', { studentId: sid }); } catch (e) { toast(e.message, 'err'); return; }
+    const n = (x) => Math.round(+x || 0).toLocaleString('vi-VN');
+    const fmt = (d) => { const p = String(d || '').split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ''; };
+    const it = (b) => `<div class="gm-hh-it" title="${esc(b.moTa || '')}">${hhMd(b, b.ngay ? '' : 'khoa')}<b>${esc(b.ten)}</b><span class="muted">${b.ngay ? esc(fmt(b.ngay)) : b.tienDo ? n(b.tienDo[0]) + '/' + n(b.tienDo[1]) : 'chưa mở'}</span></div>`;
+    const bo = (v.bo || []).filter((b) => b.ma !== 'chuong' && b.n > 0).map((b) => `<details class="gm-hh-gvbo"${b.co ? ' open' : ''}><summary><b>${esc(b.icon)} ${esc(b.ten)}</b> <span class="muted small">${n(b.co)}/${n(b.n)}</span></summary>
+      <div class="gm-hh-grid">${(v.ds || []).filter((x) => x.bo === b.ma).map(it).join('')}</div></details>`).join('');
+    const H = v.chHang || [];
+    const ch = (v.ch || []).length ? `<details class="gm-hh-gvbo" open><summary><b>📖 Chương</b> <span class="muted small">${n(((v.bo || []).find((b) => b.ma === 'chuong') || {}).co)}</span></summary>
+      ${(v.ch || []).map((c) => `<div class="gm-hh-ch"><div><b>${esc(c.icon)} ${esc(c.ten)}</b>${c.lop ? ` <span class="muted small">lớp ${esc(c.lop)}</span>` : ''}<div class="muted small">${n(c.n)} câu gần nhất · ${n(c.tl)}% · ${n(c.d)} câu đúng · ${n(c.vd)} câu vận dụng</div></div>
+        <div class="m">${H.map((g) => `<span title="${esc(g.ten)}${c.hang[g.hang] ? ' · ' + esc(fmt(c.hang[g.hang])) : ''}">${hhMd({ icon: g.icon, hang: g.hang }, 'sm' + (c.hang[g.hang] ? '' : ' khoa'))}</span>`).join('')}</div></div>`).join('')}</details>` : '';
+    modal(`<h2 style="margin-bottom:2px">🏅 ${esc(v.hoTen)} <span class="muted small">${esc(v.lop || '')}</span></h2>
+      <div class="muted small">${n(v.tong)} / ${n(v.toiDa)} huy hiệu · thầy thấy cả huy hiệu ẩn · em đang trưng: ${(v.trung || []).length ? (v.trung || []).map((b) => esc(b.icon + ' ' + b.ten)).join(', ') : 'không'}</div>
+      <div id="hhEm" style="max-height:62vh;overflow:auto;margin-top:8px">${bo}${ch}</div>
+      <div class="modal-actions"><button class="btn" data-close="">Đóng</button></div>`, { wide: true });
   }
 
   boot();
