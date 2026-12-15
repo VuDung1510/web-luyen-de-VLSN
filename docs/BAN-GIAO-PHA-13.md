@@ -1,5 +1,7 @@
 # Bàn giao cho phiên mới — Pha 13 đang làm dở (15/12/2026)
 
+> **Đã làm xong 15/12/2026** (commit "Pha 13 xong"): các việc còn lại dưới đây đều đã làm. Giữ file để tra lại.
+
 Đọc sau `CLAUDE.md`, `docs/QUYET-DINH.md` và `docs/bao-cao/pha-13.md`.
 Nhánh `claude/epic-davinci-zozcvu`.
 
@@ -43,7 +45,7 @@ Kiểm thử máy chủ đã đạt:
    - Tăng số phiên bản ở `tests/pha6.test.js` (1.14.2 → 1.14.3), `README.md` và `docs/VIEC-GIAO-VIEN.md`.
    - Đặc tả `docs/spec/pha-13-nhom-hoc.md`: ghi 4 điểm vào mục 3 và mục 6.
    - `docs/QUYET-DINH.md`: thêm vào mục 4 Pha 13 và Nhật ký.
-   - Google Doc id `160yRH-KzpC_4YMsKrkrZiuZjpyrHsJduDwt5QScImHc`: thêm vào cùng chỗ, kèm dòng Nhật ký.
+   - Google Doc (id trong `CLAUDE.md`): thêm vào cùng chỗ, kèm dòng Nhật ký.
    - `docs/bao-cao/pha-13.md`: thêm mục "Duyệt 11/12 (Code.gs 1.14.3)".
 4. Chụp ảnh mới:
    - Ô "ngày cuối giữ lửa" ở trang chủ.

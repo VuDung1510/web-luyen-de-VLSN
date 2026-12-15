@@ -56,8 +56,10 @@ Khớp 5/7 (M1, M3, M4, M6, M7). Không khớp trực tiếp M2, M5 (M5: giữ n
 | Loại | Đếm gì | Mức (n bạn) |
 |---|---|---|
 | `NGAY` Ngày học (mặc định) | Ngày học của từng bạn trong tuần (ô `h`) | 3 × n |
-| `BAI` Bài làm nghiêm túc | Bài thi / bài luyện nộp có `hoc = true` (Pha 12), mỗi bài một lần | 4 × n |
+| `BAI` Bài làm nghiêm túc | Bài thi / bài luyện **được XP** nộp đề / làm xong đề luyện (sự kiện `NOP` hoặc `LUYEN`: đúng từ 1/3, còn lượt XP; thầy chốt 11/12/2026, Code.gs 1.14.3), mỗi bài một lần | 4 × n |
 | `SUA` Câu sửa trong Sổ tay | Câu được +XP khắc phục (Pha 10, câu lên màu thật) | 6 × n |
+- **Tuần lập nhóm** (thầy chốt 11/12/2026, Code.gs 1.14.3): chỉ riêng tuần nhóm được lập, mức = ⌈mức cả tuần × số ngày còn lại / 7⌉ (tính cả ngày lập, ít nhất 1). Ví dụ lập thứ Sáu (còn 3/7 ngày), nhóm 3 bạn loại Ngày học: ⌈9 × 3/7⌉ = 4. Từ tuần sau tính đủ cả tuần. Máy chủ: `nhomNgayTinh_`, `nhomMuc_`; view trả `mucTieu.ngayTinh`, `mucTieu.mucTheo`; thẻ Nhóm ghi "Tuần đầu của nhóm: mức tính theo N ngày còn lại".
+- **Mặc định** giữ `NGAY` (thầy chốt 11/12/2026); chỗ chọn loại có gợi ý "💡 Câu Sổ tay: cùng sửa câu sai — giúp lên điểm nhất".
 - **Chọn:** từ thứ Hai, bạn nào mở thẻ Nhóm trước thì chọn; đổi được khi tiến độ còn 0. Không ai chọn thì dùng `NGAY`. n chốt lúc chọn; bạn vào giữa tuần (nhóm đã có tiến độ) thì mức không tăng. Nhóm đã đạt thì ghi ngày đạt vào `mucTieu`, nên bạn rời hoặc bạn vào sau đó không làm mất "đạt" (soát G-2).
 - **Đổi thành viên:** ghi `doiNgay` (cột "Ngày đổi thành viên" của `Nhom`); lửa nhóm chốt theo nhóm cũ tới lúc đổi, từ ngày đổi tính theo nhóm mới (soát G-1). Em bị khóa tài khoản vẫn giữ chỗ trong 4 chỗ. Đổi thành viên thì mục tiêu tuần trước của nhóm được khép (đã đạt thì giữ, chưa đạt thì thôi): bạn mới mang số tuần trước sang không làm nhóm "đạt" lùi (kiểm thử N-KT1).
 - **Đếm:** mỗi em có bộ đếm tuần `tuanNhom` `{tuan, ngay, bai, sua, d, dBai, dSua}` (d… = hôm nay, cho mục "Gần đây"), cập nhật **trong cùng khóa và cùng lần ghi** của `xpAward_` (như nhiệm vụ Pha 11). Đếm cả khi em chưa có nhóm (vào nhóm giữa tuần thì mang số của tuần theo). Tiến độ nhóm = tổng bộ đếm tuần của các bạn hiện tại.
@@ -66,7 +68,7 @@ Khớp 5/7 (M1, M3, M4, M6, M7). Không khớp trực tiếp M2, M5 (M5: giữ n
 ### 4. Cổ vũ
 - 4 loại có sẵn: `COLEN` "💪 Cố lên!", `GIULUA` "🔥 Giữ lửa nhé!", `LAMDE` "📝 Làm đề nhanh đi", `HOCCUNG` "🤝 Học cùng nhau nha". Không chữ tự do.
 - Giới hạn: mỗi em **3 lượt/ngày**, mỗi bạn nhận **1 lượt từ một người/ngày**; chỉ cổ vũ bạn cùng nhóm.
-- Bạn nhận thấy ở **ô thông báo trang chủ** (một ô; thứ tự ưu tiên: lời nhắc của thầy → cổ vũ → nhóm đạt mục tiêu tuần → lửa đã tắt). Nhiều lượt chưa xem gộp: "Lan và Hùng cổ vũ em". Bấm × là đã xem.
+- Bạn nhận thấy ở **ô thông báo trang chủ** (một ô; thứ tự ưu tiên: lời nhắc của thầy → cổ vũ → ngày cuối giữ lửa nhóm → nhóm đạt mục tiêu tuần → lửa đã tắt). Nhiều lượt chưa xem gộp: "Lan và Hùng cổ vũ em". Bấm × là đã xem.
 
 ### 5. Mục "Gần đây" của nhóm
 Tối đa 5 dòng (thầy duyệt bản gọn 10/12/2026), 7 ngày gần nhất, dựng khi đọc: bạn sửa k câu trong Sổ tay hôm nay (`dSua`); cổ vũ trong nhóm; mốc nhóm (lửa nhóm 3/7/14/30 ngày, đạt mục tiêu tuần). **Không** có điểm, XP, tên đề, câu sai. Không có dòng "bạn đã học hôm nay" (thầy chốt 11/12/2026: ô của từng bạn đã cho biết).
@@ -76,6 +78,7 @@ Tối đa 5 dòng (thầy duyệt bản gọn 10/12/2026), 7 ngày gần nhất,
 - Trang mới **`CoVu`**: `id` · `luc` · `tu` · `den` · `nhom` · `loai` · `daXem`.
 - `ThanhTich` thêm 3 cột cuối: `nhom` (Mã nhóm) · `nhomDoi` (Tuần đổi nhóm gần nhất) · `tuanNhom` (Đếm tuần, JSON). Thưởng tuần dùng khóa chống trùng `once` sẵn có của `xpAward_`.
 - Cài đặt mới: `CHO_NHOM` (CO), `NHOM_TU_LAP` (CO), `NHOM_XP_TUAN` (30).
+- Không thêm cột hay cài đặt cho 4 điểm thầy chốt 11/12/2026 (Code.gs 1.14.3): `nhomTomTat_` trả thêm `nhom.cuoi` = hôm nay khi hôm nay là ngày cuối giữ lửa, nhóm còn lửa và chưa đủ bạn học → ô trang chủ "🔥 Nhóm X: hôm nay là ngày cuối giữ lửa" kèm nút Làm đề nhanh; nút × nhớ theo ngày (khóa `nhCuoiKey` ở trình duyệt).
 - Cả hai trang mới nằm trong `OPTIONAL_SHEETS` (Sheet cũ thiếu trang vẫn chạy; `setup` tạo).
 
 ### 7. Máy chủ (Code.gs; `FEATURES` thêm `"nhom"`)

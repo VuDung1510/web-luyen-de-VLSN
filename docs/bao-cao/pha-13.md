@@ -9,7 +9,7 @@ Mục tiêu khớp: **M1** (bạn réo nhau đi làm đề: nút "Làm đề nha
 - **Cổ vũ:** 4 câu có sẵn, 3 lượt/ngày, không có chat. Bạn được cổ vũ thấy ô thông báo ở trang chủ, có nút **Làm đề nhanh →**.
 - **Riêng tư:** bạn trong nhóm chỉ thấy tên gọi, nhân vật, cấp, đã học hôm nay chưa và số đóng góp. Không thấy điểm, XP, chuỗi ngày hay câu sai của nhau.
 - **Thầy:** tab **Học sinh → Nhóm học** để xem, tạo, sửa, chuyển em, xóa và xếp tự động. Có 3 cài đặt mới.
-- Cần **Code.gs 1.14.2**, dán ở **đợt A** (ngay sau pha này, xem `docs/VIEC-GIAO-VIEN.md`).
+- Cần **Code.gs 1.14.3** (sau khi thầy chốt 11/12), dán ở **đợt A** (ngay sau pha này, xem `docs/VIEC-GIAO-VIEN.md`).
 - Các bước kiểm:
   - Soát code: **đạt có điều kiện**, đã sửa hết 12 điểm.
   - Kiểm thử độc lập: **đạt có điều kiện**, đã sửa lỗi nên sửa.
@@ -78,9 +78,22 @@ Kết luận: **đạt có điều kiện**. Agent chạy 49 ca phía máy chủ
 4. **Mục tiêu mặc định.** Khách hàng gợi ý để mặc định là "Câu Sổ tay", vì loại này giúp sửa lỗi thật.
    **Đề xuất: giữ mặc định "Ngày học".** Lý do: em mới vào hoặc ít câu sai sẽ khó đạt "Câu Sổ tay". Thay vào đó, ở chỗ chọn loại, em sẽ ghi gợi ý nhỏ: "Câu Sổ tay: cùng sửa câu sai — giúp lên điểm nhất". Thầy đồng ý không?
 
+## Duyệt 11/12 (Code.gs 1.14.3)
+Thầy chốt cả 4 câu theo đề xuất. Đã làm:
+1. **Mục tiêu "Bài" chỉ đếm bài được XP** (nộp đề / làm xong đề luyện được XP: đúng từ 1/3, còn lượt XP). Làm lại đề đã hết lượt XP hoặc chọn bừa thì vẫn là ngày học, nhưng không thêm "Bài".
+2. **Ô "ngày cuối giữ lửa nhóm" ở trang chủ** khi nhóm còn lửa mà hôm nay chưa đủ bạn học; có nút Làm đề nhanh, × ẩn tới hết ngày. Xếp sau lời nhắc của thầy và cổ vũ.
+3. **Tuần lập nhóm tính mức theo số ngày còn lại** (làm tròn lên). Thẻ Nhóm ghi "Tuần đầu của nhóm: mức tính theo N ngày còn lại".
+4. **Giữ mặc định "Ngày học"**, thêm gợi ý "💡 Câu Sổ tay: cùng sửa câu sai — giúp lên điểm nhất" ở chỗ chọn loại.
+
+| Trang chủ: ngày cuối giữ lửa | Thẻ Nhóm: gợi ý Câu Sổ tay + tuần đầu |
+|---|---|
+| ![](anh/pha-13/16-trang-chu-ngay-cuoi.jpg) | ![](anh/pha-13/04-nhom-cua-em.jpg) |
+
+Kiểm thử lại: `tests/pha13.test.js` 24 ca (thêm TC-13.17), `tests/pha13-kiem-thu.test.js` 49 ca, `tests/pha13.e2e.js` 46 kiểm tra (làm bài đúng theo đáp án để bài được XP), `tests/pha13-kiem-thu.e2e.js` 40, máy chủ cũ 1.8.0 đạt; pha10/11/12 e2e và `tests/e2e.js` đạt; các test máy chủ khác đạt (trừ các mục biết trước của pha5-kiem-thu và pha8-kiem-thu).
+
 ## Việc giáo viên cần làm
 Đợt A, ngay sau pha này:
-1. Dán Code.gs bản cuối của đợt (hiện là 1.14.2).
+1. Dán Code.gs bản cuối của đợt (**1.14.3**).
 2. Triển khai Phiên bản mới.
 3. Chạy `setup` để thêm trang `Nhom`, `CoVu` và 3 cột của `ThanhTich`.
 4. Chạy `kiemTraSauTrienKhai`.

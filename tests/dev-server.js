@@ -149,6 +149,28 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end('{"ok":true}');
   }
+  // Pha 13 (1.14.3): /__dap → { mãĐề: { stt: { loai, dapAn } } } để e2e làm bài đúng (mục tiêu "Bài" chỉ đếm bài được XP).
+  if (!COMPAT && /^\/__dap\b/.test(req.url)) {
+    const out = {};
+    g.readTable_('CauHoi').forEach((q) => { (out[String(q.examId)] = out[String(q.examId)] || {})[String(q.stt)] = { loai: String(q.loai || ''), dapAn: String(q.dapAn || '') }; });
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify(out));
+  }
+  // Pha 13 (1.14.3): /__de2 chép đề mẫu DEMAU thành một đề mới đang mở (lượt 3 của DEMAU hết XP → bài không tính "Bài"); /__de2?xoa=ID xóa đề đó.
+  if (!COMPAT && /^\/__de2\b/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    const tok = g.call('loginAdminPassword', { password: adminPw }).data.token;
+    let r;
+    if (q.get('xoa')) r = g.call('adminDeleteExam', { token: tok, examId: q.get('xoa') });
+    else {
+      const src = g.call('adminGetExam', { token: tok, examId: 'DEMAU' }).data;
+      const ex = Object.assign({}, src.exam, { id: '', tieuDe: src.exam.tieuDe + ' (bản 2)', trangThai: 'MO', soLanLam: 0 });
+      r = g.call('adminSaveExam', { token: tok, exam: ex, questions: src.questions });
+    }
+    g.__MEMO();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify(r));
+  }
   if (!COMPAT && /^\/__nh\?/.test(req.url)) {
     const q = new URL(req.url, 'http://x').searchParams;
     const tok = g.call('loginAdminPassword', { password: adminPw }).data.token;

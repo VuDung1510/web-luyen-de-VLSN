@@ -61,18 +61,27 @@ async function adminLogin(pc) {
   if (await pc.$('#pw:visible')) { await pc.fill('#pw', process.env.ADMIN_PW || ''); await pc.click('#btnLogin'); }
   await pc.waitForSelector('text=Bài nộp mới nhất');
 }
-async function doExam(page) {
+async function doExam(page, examId) {
   await page.goto(BASE + '/#/');
   await page.waitForSelector('.exam-card a.btn-primary');
-  await page.click('.exam-card a.btn-primary');
+  if (examId) await page.goto(BASE + '/#/lam-bai/' + encodeURIComponent(examId));
+  else await page.click('.exam-card a.btn-primary');
   await page.waitForSelector('#btnStart');
   if (await page.$('[data-goal]')) await page.click('[data-goal]');
   await page.click('#btnStart');
   await page.waitForSelector('.timer');
+  // 1.14.3: mục tiêu "Bài" chỉ đếm bài được XP (đúng từ 1/3) → làm đúng theo đáp án lấy từ /__dap
+  const ma = decodeURIComponent((page.url().match(/#\/lam-bai\/([^/?]+)/) || [])[1] || '');
+  const dap = (await hook('dap'))[ma] || {};
   for (const q of await page.$$('.q')) {
-    const opt = await q.$('[data-opt="A"]'); if (opt) { await opt.click(); continue; }
-    const tf = await q.$$('[data-tf$=":D"]'); if (tf.length) { for (const b of tf) await b.click(); continue; }
-    const inp = await q.$('input'); if (inp) await inp.fill('1');
+    const k = dap[await q.getAttribute('data-stt')] || { dapAn: '' };
+    if (k.loai === 'DS') {
+      const key = String(k.dapAn).toUpperCase().replace(/Đ/g, 'D').replace(/[^DS]/g, '');
+      for (let i = 0; i < 4; i++) { const b = await q.$(`[data-tf="${i}:${key[i] || 'D'}"]`); if (b) await b.click(); }
+      continue;
+    }
+    const opt = await q.$(`[data-opt="${String(k.dapAn).toUpperCase().trim() || 'A'}"]`); if (opt) { await opt.click(); continue; }
+    const inp = await q.$('input'); if (inp) await inp.fill(String(k.dapAn).split('|')[0].trim() || '1');
   }
   await hook('tua?ms=' + 8 * 60000);
   await page.click('#btnSubmit');
@@ -242,7 +251,10 @@ function finish(browser) {
   check(`TC-13.24 dòng nhóm: 2/4 bạn đã học hôm nay, đủ giữ lửa, mục tiêu 1/${MUC(16)} bài`, /2\/4 bạn đã học hôm nay/.test(nrt) && /Đủ giữ lửa nhóm/.test(nrt) && new RegExp(`1/${MUC(16)} bài`).test(nrt), nrt);
   check('TC-13.24 dòng nhóm nằm sau dòng chuỗi', await page.evaluate(() => { const a = document.getElementById('stRes'), b = document.getElementById('nhRes'); return !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }));
   await (await page.$('#gmXp')).screenshot({ path: path.join(SHOTS, '07-ket-qua-dong-nhom.png') });
-  await hook(`tn?sid=${B.id}&bai=5`); await hook(`tn?sid=${C.id}&bai=5`); await hook(`tn?sid=${D.id}&bai=4`);
+  { // B + C + D = mức − 2 (A đã có 1 bài) → bài kế của A chạm mức
+    const n = MUC(16) - 2, b = Math.ceil(n / 3), c = Math.ceil((n - b) / 2);
+    await hook(`tn?sid=${B.id}&bai=${b}`); await hook(`tn?sid=${C.id}&bai=${c}`); await hook(`tn?sid=${D.id}&bai=${n - b - c}`);
+  }
   await doExam(page);
   nr = await page.$('#nhRes');
   const nrt2 = nr ? await nr.textContent() : '';
@@ -250,10 +262,14 @@ function finish(browser) {
   check('TC-13.24 bảng XP có dòng "Nhóm đạt mục tiêu tuần"', /Nhóm đạt mục tiêu tuần/.test(await page.textContent('#gmXp .gm-rows')));
   await (await page.$('#gmXp')).screenshot({ path: path.join(SHOTS, '08-ket-qua-dat-muc-tieu.png') });
   // khách hàng Pha 13: đã nhận +30 trước đó → bài sau ghi rõ "Nhóm đã đạt — em đã nhận +30 XP"
-  await doExam(page);
+  // DEMAU đã hết 2 lượt XP → bài thứ 3 làm đề bản 2 (bài được XP mới tính "Bài"), xong xóa đề này
+  const de2 = await hook('de2');
+  const de2Id = de2 && de2.data && de2.data.id;
+  await doExam(page, de2Id);
   const nrt3 = await page.textContent('#nhRes').catch(() => '');
   check('khách hàng: bài sau khi đã nhận → "✓ Nhóm đã đạt — em đã nhận +30 XP"', /Nhóm đã đạt — em đã nhận \+30 XP/.test(nrt3), nrt3);
   await (await page.$('#gmXp')).screenshot({ path: path.join(SHOTS, '08b-ket-qua-da-nhan.png') });
+  if (de2Id) await hook('de2?xoa=' + encodeURIComponent(de2Id));
   // D có góp → mở trang chủ thì nhận thưởng, ô 🎯
   const pD = await newPage(browser);
   await login(pD, D.id, D.pin);
