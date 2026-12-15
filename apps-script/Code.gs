@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.14.2';
+var APP_VERSION = '1.14.3';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -6384,6 +6384,16 @@ function nhomChot_(g, mems, now, doiBan, lichOf, them) {
   return lua;
 }
 
+/** Thầy chốt 11/12: tuần nhóm được lập thì mức tính theo số ngày còn lại (làm tròn lên). Trả số ngày tính (7 = cả tuần). */
+function nhomNgayTinh_(g, wk) {
+  var t = timeOf_(g && g.taoLuc);
+  if (!t || xpWeek_(t) !== wk) return 7;
+  return Math.max(1, 7 - nvDaysBetween_(wk, dayOf_(t)));
+}
+function nhomMuc_(g, loai, n, wk) {
+  var d = nhomNgayTinh_(g, wk), m = NHOM_HE_SO[loai] * n;
+  return d >= 7 ? m : Math.max(1, Math.ceil(m * d / 7));
+}
 /** Mục tiêu của tuần wk: đã chọn, hoặc mặc định NGAY theo số bạn hiện tại. */
 function nhomMucTieu_(g, n, wk) {
   var mt = parseJson_(g && g.mucTieu, null);
@@ -6391,7 +6401,7 @@ function nhomMucTieu_(g, n, wk) {
   var ra = function (x) { return { tuan: wk, loai: x.loai, muc: Math.round(num_(x.muc)), n: Math.round(num_(x.n)) || n, chon: !x.macDinh, dat: chuoiNgay_(x.dat), dong: !!x.dong }; };
   if (ok(mt) && str_(mt.tuan) === wk) return ra(mt);
   if (mt && ok(mt.truoc) && str_(mt.truoc.tuan) === wk) return ra(mt.truoc);
-  return { tuan: wk, loai: 'NGAY', muc: NHOM_HE_SO.NGAY * n, n: n, chon: false, dat: '', dong: false };
+  return { tuan: wk, loai: 'NGAY', muc: nhomMuc_(g, 'NGAY', n, wk), n: n, chon: false, dat: '', dong: false };
 }
 /** Bản ghi mục tiêu tuần (bỏ `truoc`). */
 function nhomMtGon_(x) {
@@ -6458,7 +6468,9 @@ function nhomNhan_(sid, s, ctx, now, ghi) {
 function nhomDem_(sid, s, passed, opts, chRes, now, dup) {
   var tn = s.tn || (s.tn = nhomTn_(null, now)), doi = false;
   if (chRes && chRes.moi) { tn.ngay += 1; doi = true; }
-  if (opts.hoc && !dup) { tn.bai += 1; tn.dBai += 1; doi = true; }
+  // thầy chốt 11/12 (khách hàng Pha 13): mục tiêu "Bài" chỉ đếm bài được XP nộp đề / làm xong đề luyện (đúng từ 1/3, còn lượt XP)
+  var baiTinh = !!opts.hoc && !dup && (passed || []).some(function (e) { return e.ma === 'NOP' || e.ma === 'LUYEN'; });
+  if (baiTinh) { tn.bai += 1; tn.dBai += 1; doi = true; }
   var sua = (passed || []).filter(function (e) { return e.ma === 'KHAC_PHUC'; }).length;
   if (sua) { tn.sua += sua; tn.dSua += sua; doi = true; }
   if (!nhomOn_()) return { doi: doi, thuong: [], view: null };
@@ -6479,7 +6491,7 @@ function nhomDem_(sid, s, passed, opts, chRes, now, dup) {
   // khách hàng Pha 13: nhóm đạt lúc em đang làm bài, em đã nhận +30 trước đó (ví dụ khi trang chủ tải) → trang kết quả nói rõ
   view.dat = !!mt.dat || view.tienDo >= mt.muc;
   view.daNhan = view.dat && !thuong.some(function (x) { return x.tuan === wk; }) && s.tn.nhan.indexOf(wk) >= 0 ? nhomXp_() : 0;
-  view.tang = (view.loai === 'NGAY' && chRes && chRes.moi) || (view.loai === 'BAI' && opts.hoc && !dup) || (view.loai === 'SUA' && sua > 0);
+  view.tang = (view.loai === 'NGAY' && chRes && chRes.moi) || (view.loai === 'BAI' && baiTinh) || (view.loai === 'SUA' && sua > 0);
   if (!view.hocMoi && !view.tang && !thuong.length) view = null; // bài không đổi gì của nhóm: không hiện dòng nhóm
   return { doi: doi, thuong: thuong, view: view };
 }
@@ -6494,6 +6506,7 @@ function nhomTomTat_(st, s0, now) {
   if (mems.length >= 2) {
     var lua = nhomLua_(g, mems, now);
     out.nhom.homNay = lua.homNay; out.nhom.can = lua.can; out.nhom.lua = lua.so;
+    if (lua.cuoi && !lua.datHomNay && lua.so > 0) out.nhom.cuoi = dayOf_(now); // thầy chốt 11/12: ngày cuối giữ lửa nhóm → ô thông báo trang chủ
     var thu = JSON.parse(JSON.stringify(s0)), s1 = s0;
     if (nhomNhan_(st.id, thu, ctx, now).length) { // kiểm trước ngoài khóa; nhận thật trong khóa
       var got = withLock_(function () {
@@ -6626,7 +6639,8 @@ function nhomView_(st, ctx, now) {
     coNhom: true, id: gid, ten: str_(g.ten), lop: str_(g.lop), ma: str_(g.ma), n: mems.length,
     lua: mems.length >= 2 ? { so: lua.so, max: lua.max, homNay: lua.homNay, can: lua.can, tat: lua.tat, cuoi: lua.cuoi, datHomNay: lua.datHomNay } : null,
     ban: ban,
-    mucTieu: mems.length >= 2 ? { loai: mt.loai, muc: mt.muc, n: mt.n, tienDo: tienDo, dat: dt.dat, doiDuoc: tienDo === 0 && !dt.dat, chon: mt.chon, tuan: wk, conNgay: conNgay } : null,
+    mucTieu: mems.length >= 2 ? { loai: mt.loai, muc: mt.muc, n: mt.n, ngayTinh: nhomNgayTinh_(g, wk),
+      mucTheo: { NGAY: nhomMuc_(g, 'NGAY', mt.chon ? mt.n : mems.length, wk), BAI: nhomMuc_(g, 'BAI', mt.chon ? mt.n : mems.length, wk), SUA: nhomMuc_(g, 'SUA', mt.chon ? mt.n : mems.length, wk) }, tienDo: tienDo, dat: dt.dat, doiDuoc: tienDo === 0 && !dt.dat, chon: mt.chon, tuan: wk, conNgay: conNgay } : null,
     ganDay: gd.slice(0, 5).map(function (x) { return { t: x.t, ngay: x.ngay, gio: x.gio || '' }; }),
     coVuCon: Math.max(0, COVU_NGAY - cvHomNay.length),
     roiDuoc: str_(tt && tt.nhomDoi) !== wk
@@ -6719,7 +6733,7 @@ function nhomDatMucTieu_(g, loai, n, wk) {
     if (str_(cu.tuan) === xpPrevWeek_(wk)) truoc = nhomMtGon_(cu);
     else if (cu.truoc && str_(cu.truoc.tuan) === xpPrevWeek_(wk)) truoc = nhomMtGon_(cu.truoc);
   }
-  var mt = { tuan: wk, loai: loai, muc: NHOM_HE_SO[loai] * n, n: n, truoc: truoc };
+  var mt = { tuan: wk, loai: loai, muc: nhomMuc_(g, loai, n, wk), n: n, truoc: truoc };
   updateRow_('Nhom', g._row, { mucTieu: JSON.stringify(mt), capNhat: fmtDateTime_(new Date()) }, 'id', g.id);
   return mt;
 }

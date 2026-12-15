@@ -161,12 +161,17 @@ function finish(browser) {
   await hook(`ch?sid=${B.id}&so=3&max=3&hoc=0,-1,-2`); // B đã học hôm nay
   await hook(`ch?sid=${C.id}&so=0`); await hook(`ch?sid=${D.id}&so=0`); // học sinh giả đã nộp bài lúc dựng máy: xóa lịch để đếm rõ
 
+  // thầy chốt 11/12: tuần nhóm được lập thì mức tính theo số ngày còn lại (theo ngày giờ VN của máy chủ thử)
+  const dowVN = (new Date(Date.now() + 7 * 3600e3).getUTCDay() + 6) % 7; // thứ Hai = 0
+  const MUC = (m) => (7 - dowVN >= 7 ? m : Math.max(1, Math.ceil(m * (7 - dowVN) / 7)));
   // ---------- TC-13.22: thẻ Nhóm ----------
   await tabNhom(page);
   const tiles = await page.$$eval('#nhCard .gm-nh-tile', (t) => t.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
-  check('TC-13.22 3 ô: lửa nhóm · 1/4 đã học, cần 2 · mục tiêu tuần 0/12', tiles.length === 3 && /ngày lửa nhóm/.test(tiles[0]) && /1\/4 đã học · cần 2/.test(tiles[1]) && /0\/12 mục tiêu tuần/.test(tiles[2]), tiles.join(' | '));
+  check(`TC-13.22 3 ô: lửa nhóm · 1/4 đã học, cần 2 · mục tiêu tuần 0/${MUC(12)}`, tiles.length === 3 && /ngày lửa nhóm/.test(tiles[0]) && /1\/4 đã học · cần 2/.test(tiles[1]) && new RegExp(`0/${MUC(12)} mục tiêu tuần`).test(tiles[2]), tiles.join(' | '));
   check('TC-13.22 4 bạn, B "✓ Đã học"', (await page.$$('#nhMem li')).length === 4 && (await page.$$('#nhMem .gm-nh-ok.co')).length === 1);
-  check('TC-13.22 mục tiêu tuần mặc định 12 ngày học', /Mục tiêu tuần: 12 ngày học/.test(await page.textContent('#nhGoal')));
+  const goalTxt = await page.textContent('#nhGoal');
+  check(`TC-13.22 mục tiêu tuần mặc định ${MUC(12)} ngày học`, new RegExp(`Mục tiêu tuần: ${MUC(12)} ngày học`).test(goalTxt), goalTxt);
+  check('thầy chốt 11/12: gợi ý "Câu Sổ tay … lên điểm nhất"; tuần đầu ghi rõ tính theo ngày còn lại', /Câu Sổ tay: cùng sửa câu sai/.test(goalTxt) && (dowVN === 0 || /Tuần đầu của nhóm: mức tính theo \d ngày còn lại/.test(goalTxt)), goalTxt);
   check('TC-13.22 Gần đây không có dòng "đã học hôm nay" (thầy chốt 11/12: ô bạn đã cho biết)', !(await page.$('#nhFeed')) || !/đã học hôm nay/.test(await page.textContent('#nhFeed')));
   const memTxt = await page.$$eval('#nhMem li', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' ')));
   check('TC-13.22 dòng bạn chỉ có tên, cấp, đã học/chưa, cổ vũ — không điểm, XP, chuỗi', memTxt.every((t) => !/XP|điểm|🔥|\d+[,.]\d/.test(t.replace(/Cấp \d+/, ''))), memTxt.join(' | '));
@@ -174,8 +179,8 @@ function finish(browser) {
 
   // mục tiêu: chọn BAI khi tiến độ 0
   await page.click('[data-nhmt="BAI"]');
-  await page.waitForFunction(() => /Mục tiêu tuần: 16 bài/.test((document.querySelector('#nhGoal') || {}).textContent || ''));
-  check('TC-13.22 chọn mục tiêu "Bài" → 16 bài (4 × 4)', true);
+  await page.waitForFunction((m) => new RegExp(`Mục tiêu tuần: ${m} bài`).test((document.querySelector('#nhGoal') || {}).textContent || ''), MUC(16));
+  check(`TC-13.22 chọn mục tiêu "Bài" → ${MUC(16)} bài (4 × 4, tuần đầu theo ngày còn lại)`, true);
   check('soát G-11: chọn loại xong focus vẫn ở nút "Bài"', await page.evaluate(() => document.activeElement && document.activeElement.dataset.nhmt === 'BAI'));
 
   // ---------- TC-13.23: cổ vũ ----------
@@ -234,7 +239,7 @@ function finish(browser) {
   let nr = await page.$('#nhRes');
   check('TC-13.24 kết quả có dòng nhóm', !!nr);
   const nrt = nr ? await nr.textContent() : '';
-  check('TC-13.24 dòng nhóm: 2/4 bạn đã học hôm nay, đủ giữ lửa, mục tiêu 1/16 bài', /2\/4 bạn đã học hôm nay/.test(nrt) && /Đủ giữ lửa nhóm/.test(nrt) && /1\/16 bài/.test(nrt), nrt);
+  check(`TC-13.24 dòng nhóm: 2/4 bạn đã học hôm nay, đủ giữ lửa, mục tiêu 1/${MUC(16)} bài`, /2\/4 bạn đã học hôm nay/.test(nrt) && /Đủ giữ lửa nhóm/.test(nrt) && new RegExp(`1/${MUC(16)} bài`).test(nrt), nrt);
   check('TC-13.24 dòng nhóm nằm sau dòng chuỗi', await page.evaluate(() => { const a = document.getElementById('stRes'), b = document.getElementById('nhRes'); return !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); }));
   await (await page.$('#gmXp')).screenshot({ path: path.join(SHOTS, '07-ket-qua-dong-nhom.png') });
   await hook(`tn?sid=${B.id}&bai=5`); await hook(`tn?sid=${C.id}&bai=5`); await hook(`tn?sid=${D.id}&bai=4`);

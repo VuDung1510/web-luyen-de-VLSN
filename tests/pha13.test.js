@@ -298,11 +298,12 @@ t('TC-13.7 thưởng tuần: đạt → bạn có góp +30 ngoài trần; góp 0
   const { ban } = nhom(w, 1);
   const b = ban[0];
   ok(w.call('nhomMucTieu', { loai: 'BAI' })); // mức 8 bài
-  const eid = w.makeExam();
   w.set({ XP_TRAN_NGAY: '' });
-  for (let i = 0; i < 7; i++) w.exam(eid);
+  const ds = Array.from({ length: 9 }, (_, i) => w.makeExam('Đề ' + i)); // mỗi đề chỉ 2 lượt đầu được XP → chỉ 2 lượt đầu đếm "Bài"
+  for (let i = 0; i < 7; i++) w.exam(ds[i]);
+  const eid = ds[8];
   const xp0 = Number(w.tt()['Tổng XP']);
-  const r = w.exam(eid); // bài thứ 8: nhóm đạt
+  const r = w.exam(ds[7]); // bài thứ 8: nhóm đạt
   assert.ok(r.xp.nhom.thuong.length === 1 && r.xp.nhom.thuong[0].xp === 30, 'có thưởng 30');
   const cong = r.xp.cong.find((x) => x.ma === 'NHOM_TUAN');
   assert.strictEqual(cong.xp, 30);
@@ -528,7 +529,7 @@ t('TC-13.13 (soát G-1) ngày học một mình trước khi có bạn không t�
 
 t('TC-13.14 (soát G-2, G-9) nhóm đã đạt mục tiêu tuần thì giữ: bạn mới vào / bạn rời không làm mất thưởng', () => {
   const w = world();
-  w.toDow(2);
+  w.toDow(1); // lập nhóm thứ Hai: mức cả tuần (thầy chốt 11/12: tuần lập nhóm giữa tuần tính theo ngày còn lại)
   const { ma, ban } = nhom(w, 2);
   const [b, c] = ban;
   setTn(w, 'HS0001', { ngay: 4 }); setTn(w, b.id, { ngay: 5 });   // 9/9
@@ -589,7 +590,7 @@ t('TC-13.15 (soát G-7, G-8, G-10) lửa lưu ngay khi làm bài; em bị khóa 
 
 t('TC-13.14c bạn vào giữa tuần khi nhóm đã bắt đầu: mức mặc định không tăng; nhóm chưa bắt đầu thì mức theo số bạn', () => {
   const w = world();
-  w.toDow(2);
+  w.toDow(1); // lập nhóm thứ Hai: mức cả tuần (thầy chốt 11/12: tuần lập nhóm giữa tuần tính theo ngày còn lại)
   const { ma } = nhom(w, 1);
   const c = w.hs('Bạn Thứ Ba');
   ok(w.call('nhomVao', { ma }, c.tok));                                // tiến độ 0: mức theo 3 bạn
@@ -614,6 +615,33 @@ t('TC-13.16 (khách hàng) đã nhận +30 trước khi nộp bài: trang kết 
   assert.ok(r.xp.nhom, 'có dòng nhóm');
   assert.deepStrictEqual([r.xp.nhom.dat, r.xp.nhom.daNhan, r.xp.nhom.thuong.length], [true, 30, 0]);
   assert.ok(!r.xp.cong.some((c) => c.ma === 'NHOM_TUAN'), 'không cộng lần 2');
+});
+
+t('TC-13.17 (thầy chốt 11/12) tuần đầu lập thứ Sáu: mức theo 3/7 ngày; mục tiêu "Bài" chỉ đếm bài được XP; ngày cuối giữ lửa có ô trang chủ', () => {
+  const w = world();
+  w.toDow(5);
+  const { ban } = nhom(w, 2);
+  let v = ok(w.call('nhomCuaEm'));
+  assert.deepStrictEqual([v.mucTieu.muc, v.mucTieu.ngayTinh, v.mucTieu.mucTheo.BAI], [4, 3, 6], '9×3/7 → 4; 12×3/7 → 6');
+  v = ok(w.call('nhomMucTieu', { loai: 'BAI' }));
+  assert.strictEqual(v.mucTieu.muc, 6);
+  // "Bài": lượt 3 cùng đề (hết lượt XP) không đếm; bài đúng < 1/3 không đếm
+  const eid = w.makeExam();
+  w.exam(eid); w.exam(eid); w.exam(eid);
+  w.exam(w.makeExam('Đề bừa'), { dung: 1 });
+  assert.strictEqual(JSON.parse(w.tt()['Đếm tuần nhóm (JSON)']).bai, 2);
+  // tuần sau: mức cả tuần
+  w.toDow(1);
+  assert.strictEqual(ok(w.call('nhomCuaEm', {}, w.relog(ban[0]).tok)).mucTieu.muc, 9);
+  // ngày cuối giữ lửa: thứ Hai cả nhóm học → lửa 1; Thứ Ba, Tư nghỉ; Thứ Năm là ngày cuối
+  hoc(w, 'HS0001'); hoc(w, ban[0].id);
+  ok(w.call('nhomCuaEm', {}, ban[0].tok));
+  w.next(3);
+  w.sTok = ok(w.g.call('loginPin', { studentId: 'HS0001', pin: '0101' })).token;
+  const x = ok(w.call('xpMe'));
+  assert.strictEqual(x.nhom.cuoi, w.today(), 'ngày cuối → có cờ cho ô trang chủ');
+  hoc(w, 'HS0001'); hoc(w, ban[0].id);
+  assert.ok(!ok(w.call('xpMe')).nhom.cuoi, 'đủ bạn học → hết nhắc');
 });
 
 console.log(passed + ' ca đạt');

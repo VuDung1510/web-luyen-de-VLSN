@@ -261,7 +261,7 @@ t('A9 em bị khóa: không tính vào n (cần ⌈3/2⌉ = 2) nhưng vẫn gi�
 for (const n of [2, 3, 4]) {
   t(`B1 nhóm ${n} bạn: mức NGAY ${3 * n} · BAI ${4 * n} · SUA ${6 * n}; đổi qua lại khi tiến độ 0`, () => {
     const w = world();
-    w.toDow(2);
+    w.toDow(1); // lập nhóm thứ Hai: mức cả tuần (thầy chốt 11/12: tuần lập nhóm giữa tuần tính theo ngày còn lại)
     nhom(w, n - 1);
     let v = w.v();
     assert.deepStrictEqual([v.mucTieu.loai, v.mucTieu.muc, v.mucTieu.chon, v.mucTieu.doiDuoc], ['NGAY', 3 * n, false, true], 'mặc định');
@@ -289,7 +289,7 @@ t('B2 tiến độ > 0: đổi loại → lỗi; bạn cùng nhóm cũng không 
 
 t('B3 bạn vào giữa tuần (nhóm đã có tiến độ, mục tiêu mặc định): chọn lại đúng loại đang có không được làm mức tăng', () => {
   const w = world();
-  w.toDow(2);
+  w.toDow(1); // lập nhóm thứ Hai: mức cả tuần (thầy chốt 11/12: tuần lập nhóm giữa tuần tính theo ngày còn lại)
   const { ma } = nhom(w, 2);
   w.setTn('HS0001', { ngay: 2 });
   const d = w.hs('Bạn Thứ Tư');

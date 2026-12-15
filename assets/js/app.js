@@ -1963,6 +1963,7 @@
     if (!b) return;
     const note = b.closest('#stNote');
     if (b.dataset.stx === 'khep') store.set(stKhepKey(), b.dataset.ngay);
+    else if (b.dataset.stx === 'nhcuoi') store.set(nhCuoiKey(), b.dataset.ngay);
     else if (b.dataset.stx === 'nhthuong') { const a = store.get(nhThuongKey(), []); store.set(nhThuongKey(), (Array.isArray(a) ? a : []).concat([b.dataset.tuan]).slice(-4)); }
     else if (b.dataset.stx === 'covu') api('coVuDaXem', { ids: String(b.dataset.ids || '').split(',').filter(Boolean) }).catch(() => { /* lỗi mạng: lần sau hiện lại */ });
     else api('nhacDaXem', { id: b.dataset.id }).catch(() => { /* lỗi mạng: lần sau lời nhắc hiện lại, không sao */ });
@@ -2031,6 +2032,7 @@
   const NH_LOAI_NGAN = { NGAY: 'ngày học', BAI: 'bài', SUA: 'câu Sổ tay' };
   const NH_COVU = { COLEN: '💪 Cố lên!', GIULUA: '🔥 Giữ lửa nhé!', LAMDE: '📝 Làm đề nhanh đi', HOCCUNG: '🤝 Học cùng nhau nha' };
   const nhThuongKey = () => 'ld_nh_thuong_' + ((user && user.id) || '');
+  const nhCuoiKey = () => 'ld_nh_cuoi_' + ((user && user.id) || '');
   const nhTenDs = (ds) => (ds.length <= 1 ? ds.join('') : ds.slice(0, -1).join(', ') + ' và ' + ds[ds.length - 1]);
   /** Ô thông báo của nhóm ở trang chủ (Cách A): cổ vũ chưa xem → nhóm vừa đạt mục tiêu tuần. */
   function nhNoteHtml(x) {
@@ -2043,6 +2045,13 @@
       return `<div class="card gm-st-note gm-nh-note" id="stNote" role="status"><span class="f" aria-hidden="true">${f}</span><div><b>${esc(tu)} cổ vũ em</b>
         <p>"${esc(cau.replace(/^\S+\s/, ''))}"${g && g.n >= 2 && g.homNay != null ? ` · nhóm ${xpInt(g.homNay)}/${xpInt(g.n)} bạn đã học` : ''}</p>${stGoHtml()}</div>
         <button class="x" type="button" data-stx="covu" data-ids="${esc(cv.ids.join(','))}" aria-label="Đã xem, ẩn lời cổ vũ">×</button></div>`;
+    }
+    // thầy chốt 11/12: ngày cuối giữ lửa nhóm (sau lời nhắc của thầy và cổ vũ)
+    if (g && g.cuoi && store.get(nhCuoiKey(), '') !== g.cuoi) {
+      const thieu = Math.max(1, (+g.can || 1) - (+g.homNay || 0));
+      return `<div class="card gm-st-note gm-nh-note" id="stNote" role="status"><span class="f" aria-hidden="true">🔥</span><div><b>Nhóm ${esc(g.ten)}: hôm nay là ngày cuối giữ lửa</b>
+        <p>Cần thêm ${xpInt(thieu)} bạn học hôm nay · nhóm ${xpInt(g.homNay)}/${xpInt(g.n)} bạn đã học.</p>${stGoHtml()}</div>
+        <button class="x" type="button" data-stx="nhcuoi" data-ngay="${esc(g.cuoi)}" aria-label="Ẩn thông báo">×</button></div>`;
     }
     const daAn = store.get(nhThuongKey(), []);
     const th = (x.nhomThuong || []).find((t) => !(Array.isArray(daAn) && daAn.includes(t.tuan)));
@@ -2144,7 +2153,8 @@
         <div class="gm-nh-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${xpInt(mt.muc)}" aria-valuenow="${xpInt(Math.min(mt.tienDo, mt.muc))}" aria-label="Tiến độ mục tiêu tuần: cả nhóm ${xpInt(mt.muc)} ${esc(NH_LOAI[mt.loai])}"><i style="width:${pct}%"></i></div>
         <div class="gm-nh-tdo"><b>${xpInt(mt.tienDo)} / ${xpInt(mt.muc)}</b><span>${mt.dat ? '✓ Đã đạt' : `Đạt: +${xpInt(v.thuong)} XP mỗi bạn có góp`}</span></div>
         <div class="gm-nh-gop">${v.ban.map((m) => `<span>${esc(m.ten)} <b>${xpInt(m.gop)}</b></span>`).join('')}</div>
-        ${mt.doiDuoc ? `<div class="gm-nh-chon"><span class="small muted">Chọn loại:</span><div class="seg" role="group" aria-label="Loại mục tiêu tuần">${Object.keys(NH_LOAI).map((k) => `<button type="button" data-nhmt="${k}" class="${k === mt.loai ? 'active' : ''}" aria-pressed="${k === mt.loai}" title="Cả nhóm ${xpInt((v.heSo || {})[k] * (mt.n || n))} ${esc(NH_LOAI[k])}">${esc(NH_LOAI_NGAN[k][0].toUpperCase() + NH_LOAI_NGAN[k].slice(1))}</button>`).join('')}</div></div>` : ''}</div>` : '';
+        ${mt.doiDuoc ? `<div class="gm-nh-chon"><span class="small muted">Chọn loại:</span><div class="seg" role="group" aria-label="Loại mục tiêu tuần">${Object.keys(NH_LOAI).map((k) => `<button type="button" data-nhmt="${k}" class="${k === mt.loai ? 'active' : ''}" aria-pressed="${k === mt.loai}" title="Cả nhóm ${xpInt((mt.mucTheo || {})[k] || (v.heSo || {})[k] * (mt.n || n))} ${esc(NH_LOAI[k])}">${esc(NH_LOAI_NGAN[k][0].toUpperCase() + NH_LOAI_NGAN[k].slice(1))}</button>`).join('')}</div></div>
+        <div class="gm-nh-hint">💡 Câu Sổ tay: cùng sửa câu sai — giúp lên điểm nhất.</div>` : ''}${mt.ngayTinh && mt.ngayTinh < 7 ? `<div class="gm-nh-hint">Tuần đầu của nhóm: mức tính theo ${xpInt(mt.ngayTinh)} ngày còn lại.</div>` : ''}</div>` : '';
     const feed = (v.ganDay || []).length ? `<div class="card" id="nhFeed"><div class="gm-nh-h"><b>Gần đây</b></div><ul class="gm-nh-feed">${v.ganDay.slice(0, 5).map((f) => `<li>${esc(f.t)}<span>${esc(nhNgay(f.ngay, f.gio))}</span></li>`).join('')}</ul></div>` : '';
     $app.innerHTML = head + `<div class="card" id="nhCard"><div class="gm-nh-h"><h2 style="margin:0">👥 ${esc(v.ten)}</h2><span>${esc(v.lop)} · ${xpInt(n)} bạn</span></div>${tiles}</div>
       <div class="card" id="nhBan"><div class="gm-nh-h"><b>Bạn trong nhóm</b>${n >= 2 ? `<span>còn ${xpInt(v.coVuCon)} lượt cổ vũ</span>` : ''}</div><ul class="gm-nh-mem" id="nhMem">${mem}</ul></div>
