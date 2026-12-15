@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu Pha 14 — Huy hiệu</title>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+<style>
+/* Mẫu Pha 14. Đổi màn bằng #s1 … #s10. Thành phần mới có tiền tố .gm-hh-*. Tên học sinh là ví dụ. Chỉ dùng biến màu có sẵn.
+   Danh mục huy hiệu (biến D) sinh cùng nguồn với bảng trong docs/spec/pha-14-huy-hieu.md. */
+
+
+
+/* Mẫu Pha 12. Đổi màn bằng #s1 … #s7 (thanh chọn màn ở cuối trang).
+   Thành phần mới có tiền tố .gm-st-* (sẽ chuyển vào assets/css/style.css khi làm).
+   Các lớp .gm-* của Pha 10 chép lại gọn để trang mẫu tự đứng được. Chỉ dùng biến màu có sẵn. */
+.gm-card{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 14px;text-decoration:none;color:inherit}
+.gm-ava{width:56px;height:56px;flex:none}
+.gm-ava img{width:100%;height:100%;display:block}
+.gm-main{flex:1;min-width:0}
+.gm-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-top b{font-size:.95rem}
+.gm-bar{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.gm-bar i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.gm-sub{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.gm-sub em{font-style:normal;color:var(--primary);font-weight:700}
+.gm-xp{border-left:6px solid var(--primary)}
+.gm-xp h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.gm-xp h3 span{font-size:1.5rem;color:var(--primary)}
+.gm-rows{margin:0;padding:0;list-style:none;font-size:.88rem}
+.gm-rows li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.gm-rows li b{color:var(--primary);white-space:nowrap}
+.gm-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.gm-tabs span{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.85rem;white-space:nowrap}
+.gm-tabs span.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.gm-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.gm-tbl td,.gm-tbl th{padding:7px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.gm-tbl td.n,.gm-tbl th.n{text-align:right;white-space:nowrap}
+.gm-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-tog{width:46px;height:26px;border-radius:999px;background:var(--primary);position:relative;flex:none}
+.gm-tog::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--surface)}
+.gm-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px;z-index:50}
+
+
+/* ===== Pha 12 (chép gọn để mẫu tự đứng) ===== */
+.gm-st-pill{display:inline-flex;align-items:center;gap:3px;font-size:.8rem;font-weight:800;white-space:nowrap;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--accent);border:1px solid var(--border)}
+.gm-st-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-left:6px solid var(--accent)}
+.gm-st-note .f{font-size:1.5rem;line-height:1.1}
+.gm-st-note p{margin:2px 0 0;font-size:.88rem}
+.gm-st-note .x{margin-left:auto;color:var(--muted);font-size:1.1rem;line-height:1}
+.gm-st-line{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem}
+.gm-st-line .f{font-size:1.6rem;line-height:1}
+.gm-st-line b{color:var(--accent)}
+.gm-st-big{width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--surface-2);border:3px solid var(--accent)}
+.gm-st-big b{display:block;font-size:2rem;line-height:1;color:var(--accent)}
+.gm-st-big span{font-size:.7rem;color:var(--muted)}
+.gm-st-hero{display:flex;gap:14px;align-items:center}
+/* ===== Pha 13: nhóm học (tiền tố .gm-nh-*) ===== */
+.gm-nh-note{border-left-color:var(--primary)}
+.gm-nh-line{display:block;font-size:.8rem;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+.gm-nh-line b{color:var(--text)}
+.gm-nh-code{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-top:10px}
+.gm-nh-code b{font-size:1.4rem;letter-spacing:.18em;font-family:ui-monospace,monospace}
+.gm-nh-mem{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;padding:0;list-style:none}
+.gm-nh-mem li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.gm-nh-mem .ava{width:40px;height:40px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden}
+.gm-nh-mem .ava img{width:100%;height:100%;display:block}
+.gm-nh-mem .who{flex:1;min-width:64px}
+.gm-nh-mem .who b{display:block}
+.gm-nh-mem .who span{font-size:.78rem;color:var(--muted)}
+.gm-nh-ok{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.gm-nh-ok.co{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-ok.chua{background:var(--surface-2);color:var(--muted)}
+.gm-nh-cv{min-height:36px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:.8rem;white-space:nowrap}
+.gm-nh-bar{height:12px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.gm-nh-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.gm-nh-gop{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gm-nh-gop span{font-size:.76rem;padding:2px 8px;border-radius:8px;background:var(--surface-2)}
+.gm-nh-feed{margin:4px 0 0;padding:0;list-style:none;font-size:.85rem}
+.gm-nh-feed li{padding:6px 0;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between;gap:8px}
+.gm-nh-feed li span{color:var(--muted);font-size:.76rem;white-space:nowrap}
+.gm-nh-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.gm-nh-names span{padding:8px;border-radius:10px;border:1px solid var(--border);text-align:center;font-size:.85rem}
+.gm-nh-names span.on{border:2px solid var(--primary);font-weight:700}
+.gm-nh-cvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.gm-nh-cvs span{padding:12px 8px;border-radius:12px;border:1px solid var(--border);text-align:center;font-size:.92rem}
+.gm-nh-grp{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0}
+.gm-nh-grp .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-nh-chip{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;padding:3px 8px;border-radius:999px;background:var(--surface-2);margin:4px 4px 0 0}
+.gm-nh-seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.gm-nh-seg span{padding:6px 14px;font-size:.85rem}
+.gm-nh-seg span.on{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-opt{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:14px}
+/* Thanh chọn màn của trang mẫu (không thuộc sản phẩm) */
+.gm-st-demo{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px;background:var(--surface);border-top:1px solid var(--border);z-index:60;font-size:.78rem}
+.gm-st-demo a{padding:4px 9px;border-radius:999px;border:1px solid var(--border);text-decoration:none;color:var(--text)}
+.gm-st-demo a.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+body{padding-bottom:48px}
+
+
+/* ===== Pha 14: huy hiệu (tiền tố .gm-hh-*) ===== */
+.gm-hh{--c:var(--primary);position:relative;width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;line-height:1;
+ background:var(--surface);border:3px solid var(--c);box-shadow:inset 0 0 0 3px var(--surface),inset 0 0 0 5px color-mix(in srgb,var(--c) 35%,transparent)}
+.gm-hh.hiem{--c:var(--nb-dd)} .gm-hh.quy{--c:var(--nb-vang)} .gm-hh.an{--c:var(--nb-ct)}
+.gm-hh.dong{--c:var(--bad)} .gm-hh.bac{--c:var(--nb-hkt)} .gm-hh.vang{--c:var(--nb-vang)}
+.gm-hh.khoa{filter:grayscale(1);opacity:.38;border-style:dashed}
+.gm-hh.hoi{--c:var(--nb-cr);border-style:dashed;color:var(--muted);font-weight:800;font-size:1.4rem}
+.gm-hh.sm{width:30px;height:30px;font-size:.95rem;border-width:2px;box-shadow:none}
+.gm-hh.lg{width:104px;height:104px;font-size:3.2rem;border-width:5px}
+.gm-hh .moi{position:absolute;top:-4px;right:-6px;font-size:.6rem;font-weight:800;background:var(--bad);color:var(--on-status);border-radius:999px;padding:1px 5px}
+.gm-hh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 8px;margin-top:8px}
+.gm-hh-it{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:.74rem;line-height:1.25}
+.gm-hh-it b{font-size:.78rem}
+.gm-hh-it .p{width:56px;height:5px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.gm-hh-it .p i{display:block;height:100%;background:var(--c,var(--primary))}
+.gm-hh-hero{display:flex;gap:14px;align-items:center}
+.gm-hh-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-hh-row .t{flex:1;min-width:0}
+.gm-hh-row .t b{display:block}
+.gm-hh-bar{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin-top:5px}
+.gm-hh-bar i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.gm-hh-new{display:flex;gap:10px;overflow-x:auto;padding:4px 2px}
+.gm-hh-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.74rem;color:var(--muted);margin-top:8px}
+.gm-hh-legend span{display:inline-flex;align-items:center;gap:4px}
+.gm-hh-legend i{width:10px;height:10px;border-radius:50%;border:2px solid var(--c);display:inline-block}
+.gm-hh-ch{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.gm-hh-ch .m{display:flex;gap:6px}
+.gm-hh-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-left:4px;vertical-align:top}
+.gm-hh-opt{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:.88rem}
+.gm-hh-tog{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-top:12px;font-size:.88rem}
+
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+ <a class="brand" href="#"><img class="brand-logo" src="../../../assets/img/logo-vlsn.png" alt=""><span>Luyện đề Vật lý</span></a>
+ <nav class="nav" id="nav"></nav>
+ <div class="spacer"></div>
+ <div class="row" id="user"></div>
+</div></header>
+<main class="container" id="app"></main>
+<footer class="footer"><div class="footer-brand">HỆ THỐNG GIÁO DỤC VẬT LÝ SIÊU NHẨM</div><div class="footer-slogan">VẬT LÝ SIÊU NHẨM - ĐỊNH HƯỚNG TRUYỀN CẢM HỨNG</div></footer>
+<div class="gm-st-demo" id="demo"></div>
+<script>
+{
+const D={"H": [["de1", "🌱", "Bước chân đầu tiên", "Nộp bài làm nghiêm túc đầu tiên (đề thi hoặc luyện tập)", "thuong", "de"], ["de10", "📝", "Mười đề trong tay", "10 bài làm nghiêm túc", "thuong", "de"], ["de50", "📚", "Năm mươi đề", "50 bài làm nghiêm túc", "hiem", "de"], ["de100", "🏛️", "Trăm đề thành tài", "100 bài làm nghiêm túc", "quy", "de"], ["thi10", "🎓", "Mười đề thi", "10 bài thi (đề của thầy) làm nghiêm túc", "thuong", "de"], ["that1", "⏱️", "Thi như thật", "Một đề thi từ 40 phút: trả lời mọi câu, dùng từ 80% thời gian", "thuong", "de"], ["that5", "🪑", "Năm lần như thật", "5 lần \"Thi như thật\"", "hiem", "de"], ["yen5", "🧘", "Ngồi yên như phòng thi", "5 bài thi liền nhau không rời trang lần nào", "hiem", "de"], ["lamlai", "🔂", "Sai đâu sửa đó", "Làm lại một đề thi, lượt sau hơn lượt đầu từ 1,5 điểm", "hiem", "de"], ["nhanh10", "🏃", "Mười đề nhanh", "Xong 10 đề nhanh 10 phút", "thuong", "de"], ["khampha", "🧭", "Nhà thám hiểm", "Làm câu thuộc 5 chương khác nhau", "thuong", "de"], ["mt1", "🎯", "Có hẹn với mục tiêu", "Lần đầu đạt mục tiêu điểm (mục tiêu không thấp hơn mức sàn của Pha 10)", "thuong", "diem"], ["mt5", "🎯", "Nói là làm", "Đạt mục tiêu điểm 5 lần", "hiem", "diem"], ["mt3", "🏹", "Ba phát trúng ba", "Đạt mục tiêu ở 3 bài thi liền nhau", "quy", "diem"], ["bac3", "🪜", "Bậc thang", "Điểm tăng ở 3 bài thi liền nhau", "hiem", "diem"], ["vuot", "🚀", "Vượt bóng mình", "Bài thi cao hơn điểm cao nhất trước đây của em từ 1 điểm", "hiem", "diem"], ["d7", "🥉", "Chạm mốc 7", "Một đề thi đủ (từ 20 câu) đạt từ 7 điểm", "thuong", "diem"], ["d8", "🥈", "Chạm mốc 8", "Một đề thi đủ đạt từ 8 điểm", "hiem", "diem"], ["d9", "🥇", "Chín phẩy", "Một đề thi đủ đạt từ 9 điểm", "quy", "diem"], ["d10", "💯", "Điểm 10 tròn trĩnh", "Một đề thi đủ đạt 10 điểm", "quy", "diem"], ["on7", "⚖️", "Phong độ ổn định", "5 bài thi đủ liền nhau đều từ 7 điểm", "quy", "diem"], ["p1het", "🅰️", "Phần I gọn gàng", "Đúng hết Phần I của một đề thi (từ 12 câu Phần I)", "hiem", "phan"], ["p2a", "✔️", "Đúng sai rạch ròi", "Lần đầu đúng đủ 4 ý của một câu Phần II", "thuong", "phan"], ["p2het", "🀄", "Bốn câu bốn điểm", "Đúng đủ 4 ý mọi câu Phần II của một đề thi (từ 4 câu)", "quy", "phan"], ["p3het", "✍️", "Phần III không trượt phát nào", "Đúng hết Phần III của một đề thi (từ 4 câu)", "quy", "phan"], ["p3_20", "🔢", "Tay tính chắc", "Tổng cộng 20 câu Phần III đúng", "thuong", "phan"], ["p3_100", "🧮", "Máy tính sống", "Tổng cộng 100 câu Phần III đúng", "hiem", "phan"], ["vd10", "🧠", "Vận dụng thành thạo", "Tổng cộng 10 câu mức Vận dụng / Vận dụng cao đúng", "thuong", "phan"], ["vd50", "🛰️", "Vận dụng bậc thầy", "Tổng cộng 50 câu Vận dụng / Vận dụng cao đúng", "hiem", "phan"], ["vdc1", "💎", "Viên kim cương đầu tiên", "Câu Vận dụng cao đúng đầu tiên", "hiem", "phan"], ["vdc10", "👑", "Mười viên kim cương", "10 câu Vận dụng cao đúng", "quy", "phan"], ["pl10", "🔍", "Nhìn thẳng vào lỗi", "Phân loại lỗi cho 10 câu sai", "thuong", "so"], ["gc10", "✏️", "Ghi chú có tâm", "10 ghi chú lỗi hợp lệ (từ 3 từ khác nhau)", "thuong", "so"], ["gc50", "📒", "Sổ tay dày dặn", "50 ghi chú lỗi hợp lệ", "hiem", "so"], ["kp1", "🩹", "Vá lỗi đầu tiên", "Khắc phục câu sai đầu tiên (đúng 2 lần ở 2 ngày khác nhau)", "thuong", "so"], ["kp25", "🛠️", "Thợ sửa lỗi", "Khắc phục 25 câu", "hiem", "so"], ["kp100", "🏗️", "Kỹ sư sửa lỗi", "Khắc phục 100 câu", "quy", "so"], ["dekp5", "🧾", "Năm đề khắc phục", "Xong 5 đề khắc phục", "thuong", "so"], ["kpct", "🧪", "Công thức nằm lòng", "Khắc phục 10 câu lỗi \"Nhớ nhầm công thức\"", "hiem", "so"], ["kpdd", "🎫", "Đọc đề như soát vé", "Khắc phục 10 câu lỗi \"Đọc sai đề / bỏ sót dữ kiện\"", "hiem", "so"], ["kptt", "➗", "Tính đâu chắc đó", "Khắc phục 10 câu lỗi \"Tính toán / quên đổi đơn vị\"", "hiem", "so"], ["kpsot", "🧷", "Không sót một ai", "Khắc phục 10 câu lỗi \"Sót ý / sót câu\"", "hiem", "so"], ["kphong", "🧱", "Lấp hổng kiến thức", "Khắc phục 10 câu lỗi \"Chưa biết làm\"", "hiem", "so"], ["sach", "🧹", "Sạch lỗi ngoo", "Một chương từng có từ 5 câu \"Sai ngoo\", nay không còn câu Sai ngoo nào chưa khắc phục", "quy", "so"], ["c3", "🔥", "Nhóm lửa", "Chuỗi 3 ngày học", "thuong", "chuoi"], ["c7", "📆", "Bảy ngày không tắt", "Chuỗi 7 ngày học", "thuong", "chuoi"], ["c21", "🏅", "21 ngày thành nếp", "Chuỗi 21 ngày học", "hiem", "chuoi"], ["c50", "🌋", "Núi lửa không ngủ", "Chuỗi 50 ngày học", "quy", "chuoi"], ["c100", "☄️", "Trăm ngày bền bỉ", "Chuỗi 100 ngày học", "quy", "chuoi"], ["the1", "🛡️", "Thẻ cứu nguy", "Thẻ giữ lửa cứu chuỗi lần đầu", "thuong", "chuoi"], ["cuoituan", "🎒", "Cuối tuần không xả vai", "Học cả thứ Bảy và Chủ nhật, 4 tuần liền", "hiem", "chuoi"], ["thang20", "🗓️", "Tháng chăm chỉ", "20 ngày học trong một tháng", "hiem", "chuoi"], ["nv1", "☑️", "Việc đầu tiên", "Xong nhiệm vụ ngày đầu tiên", "thuong", "nv"], ["nvngay", "⭐", "Ngày tròn việc", "Xong hết nhiệm vụ của một ngày", "thuong", "nv"], ["nv7", "🌟", "Bảy ngày tròn việc", "7 ngày xong hết nhiệm vụ (không cần liền)", "hiem", "nv"], ["nv30", "✨", "Ba mươi ngày tròn việc", "30 ngày xong hết nhiệm vụ", "quy", "nv"], ["nv100", "🏵️", "Trăm việc", "Xong 100 nhiệm vụ", "hiem", "nv"], ["nh1", "🤝", "Có hội có thuyền", "Vào nhóm học lần đầu", "thuong", "nhom"], ["nhl7", "🏕️", "Lửa nhóm bảy ngày", "Nhóm của em giữ lửa 7 ngày", "thuong", "nhom"], ["nhl30", "🎇", "Lửa nhóm ba mươi ngày", "Nhóm của em giữ lửa 30 ngày", "quy", "nhom"], ["nhmt", "🥅", "Cùng về đích", "Nhóm đạt mục tiêu tuần, em có góp", "thuong", "nhom"], ["nhmt4", "🏆", "Bốn tuần một lòng", "Nhóm đạt mục tiêu tuần 4 lần, lần nào em cũng góp", "hiem", "nhom"], ["cv20", "📣", "Người truyền lửa", "Cổ vũ bạn 20 lượt", "thuong", "nhom"], ["cvhoc", "💌", "Được cổ vũ là học", "Học trong ngày được bạn cổ vũ, 5 lần", "hiem", "nhom"], ["cap3", "🐣", "Lớn từng ngày", "Bạn đồng hành lên cấp 3", "thuong", "nvat"], ["cap5", "🌠", "Nửa chặng đường", "Bạn đồng hành lên cấp 5", "hiem", "nvat"], ["cap8", "🌌", "Gần chạm đỉnh", "Bạn đồng hành lên cấp 8", "quy", "nvat"], ["cap10", "🌈", "Đỉnh cao tiến hóa", "Bạn đồng hành lên cấp 10", "quy", "nvat"], ["ghost", "🛸", "Người về từ cõi xa", "Vắng từ 7 ngày rồi quay lại làm bài nghiêm túc", "an", "an"], ["dungday", "🤸", "Ngã là đứng dậy", "Lửa tắt rồi học lại ngay hôm sau, 3 lần", "an", "an"], ["gaclua", "🏮", "Người gác lửa", "Học đúng ngày cuối giữ lửa, 3 lần", "an", "an"], ["phoenix", "🔁", "Tro tàn bùng cháy", "Sau khi lửa tắt, dựng chuỗi mới từ 7 ngày", "an", "an"], ["newton", "🍎", "Quả táo của Newton", "Đúng một câu Phần III có đáp án 9,8 hoặc 9,81", "an", "an"], ["pi", "🥧", "Ngày số Pi", "Nộp bài nghiêm túc ngày 14/3", "an", "an"], ["khaibut", "🎆", "Khai bút đầu năm", "Nộp bài nghiêm túc ngày 1/1", "an", "an"], ["xongdat", "🧧", "Xông đất", "Nộp bài nghiêm túc mùng 1 Tết", "an", "an"], ["lodang", "🙃", "Thiên tài lơ đãng", "Một đề: sai một câu Nhận biết nhưng đúng mọi câu Vận dụng cao (đề có từ 2 câu VDC)", "an", "an"], ["lien10", "🎳", "Bách phát bách trúng", "10 câu đúng liền nhau theo thứ tự trong một đề", "an", "an"], ["phut89", "⏳", "Phút 89", "Nộp bài thi khi còn dưới 2 phút mà vẫn đạt mục tiêu", "an", "an"], ["chamchac", "🐢", "Chậm mà chắc", "Dùng từ 90% thời gian và đúng từ 80% số câu", "an", "an"], ["tiachop", "💨", "Tia chớp", "Đề nhanh đúng hết trong chưa tới nửa thời gian", "an", "an"], ["thamtu", "🕵️", "Thám tử soi lỗi", "Báo lỗi một câu và thầy đánh dấu câu đó \"Cần sửa\"", "an", "an"], ["quenmat", "🔄", "Quen mặt rồi nhé", "Câu đã khắc phục bị sai lại, rồi em khắc phục lần nữa", "an", "an"], ["donggio", "🕰️", "Đúng hẹn như đồng hồ", "5 ngày liền nộp bài trong cùng khung giờ (lệch không quá 30 phút)", "an", "an"], ["tamhanh", "🪐", "Tám hành tinh", "Trong một tuần làm câu thuộc 8 bài học khác nhau", "an", "an"], ["hotme", "🧺", "Hốt cả mẻ", "Mở 3 huy hiệu trong cùng một bài", "an", "an"], ["sankho", "🔦", "Thợ săn kho báu", "Mở 10 huy hiệu ẩn", "an", "an"]], "BO": [["de", "📝", "Làm đề"], ["diem", "📈", "Điểm và tiến bộ"], ["phan", "🧩", "Ba phần đề"], ["so", "📓", "Sổ tay và sửa lỗi"], ["chuong", "📖", "Chương"], ["chuoi", "🔥", "Chuỗi ngày"], ["nv", "✅", "Nhiệm vụ"], ["nhom", "👥", "Nhóm học"], ["nvat", "🌟", "Bạn đồng hành"], ["an", "🗝️", "Kho báu ẩn"]], "CH": [["12", "🌡️", "Vật lí nhiệt"], ["12", "🎈", "Khí lí tưởng"], ["12", "🧲", "Từ trường"], ["12", "☢️", "Vật lí hạt nhân"], ["11", "〰️", "Dao động"], ["11", "🌊", "Sóng"], ["11", "⚡", "Điện trường"], ["11", "🔌", "Dòng điện, mạch điện"], ["10", "📏", "Mở đầu"], ["10", "🏎️", "Động học"], ["10", "🍏", "Động lực học"], ["10", "🔋", "Năng lượng, công, công suất"], ["10", "🎱", "Động lượng"], ["10", "🎡", "Chuyển động tròn"], ["10", "🪢", "Biến dạng của vật rắn"]], "HANG": [["dong", "🥉", "Đồng", "Làm quen", "Đúng 20 câu của chương"], ["bac", "🥈", "Bạc", "Vững vàng", "Làm từ 40 câu của chương, tỉ lệ điểm từ 70%"], ["vang", "🥇", "Vàng", "Bậc thầy", "Làm từ 60 câu của chương, tỉ lệ điểm từ 85%, đúng từ 10 câu Vận dụng / Vận dụng cao"]]};
+const A='pha-10/';
+const st=k=>`<img src="${A}star${k}.png" alt="">`, sg=k=>`<img src="${A}sage${k}.png" alt="">`;
+const HH=Object.fromEntries(D.H.map(h=>[h[0],h]));
+const HANGTEN={thuong:'Thường',hiem:'Hiếm',quy:'Quý',an:'Ẩn'};
+// trạng thái mẫu của em Minh: đã mở / tiến độ
+const CO=new Set(['de1','de10','thi10','that1','nhanh10','khampha','mt1','mt5','bac3','vuot','d7','d8','p2a','p3_20','vd10','vdc1','pl10','gc10','kp1','kp25','dekp5','kpct','kpdd','c3','c7','c21','the1','nv1','nvngay','nv7','nh1','nhl7','nhmt','cv20','cap3','cap5','ghost','newton','lien10','hotme']);
+const MOI=new Set(['kpdd','p3_20','hotme']);
+const TD={de50:[23,50],de100:[23,100],that5:[2,5],yen5:[3,5],lamlai:null,mt3:[1,3],d9:null,d10:null,on7:[2,5],p1het:null,p2het:null,p3het:null,p3_100:[37,100],vd50:[18,50],vdc10:[3,10],gc50:[17,50],kp100:[31,100],kptt:[7,10],kpsot:[4,10],kphong:[6,10],sach:null,c50:[21,50],c100:[21,100],cuoituan:[2,4],thang20:[14,20],nv30:[9,30],nv100:[46,100],nhl30:[12,30],nhmt4:[2,4],cvhoc:[3,5],cap8:null,cap10:null};
+const md=(h,cls='',x='')=>`<span class="gm-hh ${h[4]} ${cls}" title="${h[2]}">${h[1]}${x}</span>`;
+const nav=(on,t,dot)=>{document.getElementById('nav').innerHTML=(t?['Tổng quan','Đề thi','Học sinh','Kết quả','Cài đặt']:['Trang chủ','Luyện tập','Sổ tay','Lịch sử','Thành tích']).map(x=>`<a class="${x===on?'active':''}">${x}${dot&&x==='Thành tích'?'<i class="gm-hh-dot" title="Có huy hiệu mới"></i>':''}</a>`).join('');
+ document.getElementById('user').innerHTML=t?'<span class="muted">Giáo viên</span>':'<span>Nguyễn Minh · 12A1</span>'};
+const tabs=on=>`<div class="gm-tabs">${['Nhân vật','Nhiệm vụ','Chuỗi ngày','Nhóm','Huy hiệu'].map(x=>`<span class="${x===on?'on':''}">${x}${x==='Huy hiệu'&&on!=='Huy hiệu'?' <i class="gm-hh-dot"></i>':''}</span>`).join('')}</div>`;
+const tong=D.H.length+D.CH.length*3, coCh=7, coTong=CO.size+coCh;
+const NAMES={s1:'1 Trang chủ',s2:'2 Huy hiệu',s3:'3 Một bộ sưu tập',s4:'4 Chi tiết',s5:'5 Chương',s6:'6 Kho báu ẩn',s7:'7 Kết quả',s8:'8 Lần đầu',s9:'9 Trưng ở nhóm',s10:'10 Giáo viên'};
+const legend=`<div class="gm-hh-legend">${[['thuong','Thường'],['hiem','Hiếm'],['quy','Quý'],['an','Ẩn']].map(x=>`<span class="gm-hh ${x[0]}" style="all:unset;display:inline-flex;align-items:center;gap:4px;--c:var(${x[0]==='thuong'?'--primary':x[0]==='hiem'?'--nb-dd':x[0]==='quy'?'--nb-vang':'--nb-ct'})"><i></i>${x[1]}</span>`).join('')}</div>`;
+const grid=bo=>`<div class="gm-hh-grid">${D.H.filter(h=>h[5]===bo).map(h=>{const co=CO.has(h[0]),t=TD[h[0]];
+ const c=`--c:var(${h[4]==='thuong'?'--primary':h[4]==='hiem'?'--nb-dd':h[4]==='quy'?'--nb-vang':'--nb-ct'})`;
+ return `<div class="gm-hh-it" style="${c}">${md(h,co?'':'khoa',MOI.has(h[0])?'<span class="moi">MỚI</span>':'')}<b>${h[2]}</b>${co?`<span class="muted">${MOI.has(h[0])?'hôm nay':'12/11'}</span>`:t?`<span class="p"><i style="width:${Math.round(t[0]/t[1]*100)}%"></i></span><span class="muted">${t[0]}/${t[1]}</span>`:'<span class="muted">chưa mở</span>'}</div>`}).join('')}</div>`;
+const S={
+ s1(){nav('Trang chủ',0,1);return `<h1>Xin chào, Minh 👋</h1>
+  <a class="card gm-card"><div class="gm-ava">${st(4)}</div><div class="gm-main"><div class="gm-top"><b>Cấp 5 · Ngôi sao</b><span class="gm-st-pill">🔥 21 ngày</span></div><div class="gm-bar"><i style="width:73%"></i></div><div class="gm-sub"><span>1.980 / 2.190 XP</span><em>Hôm nay +45 XP</em></div></div></a>
+  <div class="stats"><div class="stat"><b>23</b><span>Bài đã làm</span></div><div class="stat"><b>6,8</b><span>Điểm trung bình</span></div><div class="stat"><b>8,25</b><span>Điểm cao nhất</span></div><div class="stat"><b>1</b><span>Đề đang mở</span></div></div>
+  <h2>Đề đang mở</h2><div class="card exam-card"><span class="badge badge-good">Đang mở</span><h3>Kiểm tra giữa kỳ — Vật lý 12</h3><a class="btn btn-primary">Bắt đầu làm bài</a></div>
+  <div class="gm-hh-opt"><b>Trang chủ không thêm dòng nào</b> (đề xuất Q5). Khi em có huy hiệu mới, mục <b>Thành tích</b> ở menu có một <b>chấm đỏ</b> nhỏ; chấm mất khi em mở thẻ Huy hiệu. Huy hiệu mở lúc nộp bài thì báo ngay ở trang kết quả (màn 7).</div>`},
+ s2(){nav('Thành tích');return `<h1>Thành tích</h1>${tabs('Huy hiệu')}
+  <div class="card"><div class="gm-hh-hero"><div class="gm-st-big" style="border-color:var(--nb-vang)"><div><b>${coTong}</b><span>/ ${tong} huy hiệu</span></div></div>
+   <div><h3 style="margin:0">🏅 Bộ sưu tập của em</h3><div class="muted small">Huy hiệu là vật trang trí, không cộng vào điểm thật. Phần lớn mở được nhờ học thật: làm đề, sửa câu sai, tiến bộ.</div>${legend}</div></div>
+   <div style="margin-top:12px"><b>Mới mở</b><div class="gm-hh-new">${['kpdd','p3_20','hotme'].map(k=>`<div class="gm-hh-it" style="min-width:84px">${md(HH[k],'','<span class="moi">MỚI</span>')}<b>${HH[k][2]}</b></div>`).join('')}</div></div></div>
+  <div class="card"><b>Bộ sưu tập</b>${D.BO.map(b=>{const n=b[0]==='chuong'?D.CH.length*3:D.H.filter(h=>h[5]===b[0]).length,k=b[0]==='chuong'?coCh:D.H.filter(h=>h[5]===b[0]&&CO.has(h[0])).length;
+   return `<div class="gm-hh-row"><span class="gm-hh sm ${b[0]==='an'?'an':''}" style="${b[0]==='an'?'':'--c:var(--primary)'}">${b[1]}</span><div class="t"><b>${b[2]}</b><div class="gm-hh-bar"><i style="width:${Math.round(k/n*100)}%"></i></div></div><span class="muted small">${k}/${n} ›</span></div>`}).join('')}</div>
+  <div class="muted small">Gần mở: <b>Tính đâu chắc đó</b> 7/10 câu · <b>Tháng chăm chỉ</b> 14/20 ngày · <b>Ba phát trúng ba</b> 1/3 bài.</div>`},
+ s3(){nav('Thành tích');return `<h1>Thành tích</h1>${tabs('Huy hiệu')}<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📓 Sổ tay và sửa lỗi</h3><span class="muted small">‹ Bộ sưu tập</span></div>
+  <div class="muted small">${D.H.filter(h=>h[5]==='so'&&CO.has(h[0])).length}/${D.H.filter(h=>h[5]==='so').length} huy hiệu · bấm một huy hiệu để xem cách mở</div>${grid('so')}</div>
+  <div class="card"><h3 style="margin:0">📝 Làm đề</h3>${grid('de')}</div>`},
+ s4(){const h=S.s3();setTimeout(()=>{const x=HH.kpdd,d=document.createElement('div');d.className='gm-dim';d.innerHTML=`<div class="gm-st-modal" style="background:var(--surface);border-radius:18px;padding:20px;max-width:400px;width:100%;text-align:center">
+   <div style="display:flex;justify-content:center">${md(x,'lg')}</div><h3 style="margin:12px 0 2px">${x[2]}</h3><div class="muted small">Huy hiệu ${HANGTEN[x[4]]} · Sổ tay và sửa lỗi</div>
+   <p style="margin:10px 0 4px">${x[3]}.</p><div class="small"><b>Em mở hôm nay, 15/12/2026</b> · 9% bạn cùng lớp đã có</div>
+   <div class="gm-hh-tog" style="text-align:left"><div><b>Trưng ở thẻ của em trong nhóm</b><div class="muted small">Đang trưng 2/3. Bạn trong nhóm chỉ thấy huy hiệu em chọn trưng.</div></div><span class="gm-tog"></span></div>
+   <a class="btn" style="margin-top:12px;width:100%">Đóng</a></div>`;document.body.appendChild(d)},0);return h},
+ s5(){nav('Thành tích');const v={'Vật lí nhiệt':[1,1,0,'Vàng: 52/60 câu · 81%'],'Khí lí tưởng':[1,1,0,'Vàng: 61/60 câu · 79% (cần 85%)'],'Từ trường':[1,0,0,'Bạc: 28/40 câu'],'Vật lí hạt nhân':[1,0,0,'Bạc: 22/40 câu'],'Dao động':[1,1,0,'Vàng: 44/60 câu'],'Sóng':[1,0,0,'Bạc: 31/40 câu'],'Điện trường':[0,0,0,'Đồng: 12/20 câu đúng']};
+  const row=c=>{const s=v[c[2]]||[0,0,0,'Đồng: 0/20 câu đúng'];return `<div class="gm-hh-ch"><div><b>${c[1]} ${c[2]}</b><div class="muted small">${s[3]}</div></div><div class="m">${D.HANG.map((g,i)=>`<span class="gm-hh sm ${g[0]} ${s[i]?'':'khoa'}" title="${g[2]}">${g[1]}</span>`).join('')}</div></div>`};
+  return `<h1>Thành tích</h1>${tabs('Huy hiệu')}<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📖 Chương</h3><span class="muted small">${coCh}/${D.CH.length*3}</span></div>
+  <div class="muted small">Mỗi chương 3 hạng. 🥉 Đồng: ${D.HANG[0][4].toLowerCase()}. 🥈 Bạc: ${D.HANG[1][4].toLowerCase()}. 🥇 Vàng: ${D.HANG[2][4].toLowerCase()}. Tỉ lệ tính trên 60 câu gần nhất của chương, nên phản ánh sức học hiện tại.</div>
+  ${['12','11','10'].map(l=>`<div style="margin-top:12px"><b>Lớp ${l}</b>${D.CH.filter(c=>c[0]===l).map(row).join('')}</div>`).join('')}
+  <div class="muted small" style="margin-top:8px">Danh sách chương lấy tự động từ cột Chương của câu hỏi (kho câu hỏi); chương em chưa gặp câu nào thì ẩn.</div></div>`},
+ s6(){nav('Thành tích');const an=D.H.filter(h=>h[5]==='an');
+  return `<h1>Thành tích</h1>${tabs('Huy hiệu')}<div class="card"><h3 style="margin:0">🗝️ Kho báu ẩn</h3><div class="muted small">${an.filter(h=>CO.has(h[0])).length}/${an.length} · huy hiệu ẩn mở tình cờ, phần lớn để vui.</div>
+  <div class="gm-hh-opt" style="border-style:solid"><b>Cách A (đề xuất Q3): dấu ? kèm gợi ý mờ</b>
+  <div class="gm-hh-grid">${an.slice(0,9).map(h=>CO.has(h[0])?`<div class="gm-hh-it">${md(h)}<b>${h[2]}</b><span class="muted">${h[3]}</span></div>`:`<div class="gm-hh-it"><span class="gm-hh hoi">?</span><b>???</b><span class="muted">${{ghost:'',dungday:'Lửa tắt thì sao?',gaclua:'Ngày cuối…',phoenix:'Lửa tắt thì sao?',pi:'Một ngày đặc biệt của toán học',khaibut:'Đầu năm…',xongdat:'Đầu năm…',lodang:'Câu dễ và câu khó'}[h[0]]||'Liên quan bài làm'}</span></div>`).join('')}</div></div>
+  <div class="gm-hh-opt"><b>Cách B: hoàn toàn bí mật</b> — chỉ thấy huy hiệu đã mở và dòng "Còn ${an.length-an.filter(h=>CO.has(h[0])).length} huy hiệu ẩn chưa ai nói cho em biết 🤫".</div>
+  <div class="muted small" style="margin-top:10px">Không có huy hiệu nào khuyến khích thức khuya, bấm bừa, làm lại đề cũ để cày hay so bì với bạn.</div></div>`},
+ s7(){nav('Lịch sử');return `<h1>Kết quả: Kiểm tra giữa kỳ — Vật lý 12</h1><div class="card"><div class="score-hero"><div class="score-ring" style="--p:78"><div><b>7,8</b><span>/ 10 điểm</span></div></div><div><b>Mục tiêu 7,5 — đạt ✓</b><div class="muted small">22/28 câu đúng · 46 phút</div></div></div></div>
+  <div class="card gm-xp"><h3>Em nhận được <span>+77 XP</span></h3><ul class="gm-rows"><li><span>Nộp đề thi</span><b>+20</b></li><li><span>22 câu đúng</span><b>+22</b></li><li><span>Đạt mục tiêu điểm</span><b>+15</b></li><li><span>★ Xong hết nhiệm vụ hôm nay</span><b>+20</b></li></ul>
+   <div class="gm-st-line"><span class="f">🔥</span><div><b>Chuỗi 21 ngày học!</b></div></div>
+   <div class="gm-st-line" style="align-items:flex-start"><span class="f">🏅</span><div style="flex:1"><b>Em mở 3 huy hiệu mới!</b>
+    <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap">${['p3het','mt5','hotme'].map(k=>`<div class="gm-hh-it" style="width:88px">${md(HH[k])}<b>${HH[k][2]}</b></div>`).join('')}</div>
+    <a class="gm-st-go" style="display:inline-block;margin-top:6px">Xem bộ sưu tập →</a></div></div></div>
+  <div class="gm-hh-opt">Dòng 🏅 nằm cuối ô XP, sau dòng chuỗi và dòng nhóm. Huy hiệu không cộng XP (đề xuất Q1). Tối đa hiện 3 huy hiệu, còn lại ghi "và 2 huy hiệu khác".</div>`},
+ s8(){const h=S.s2();setTimeout(()=>{const d=document.createElement('div');d.className='gm-dim';d.innerHTML=`<div class="gm-st-modal" style="background:var(--surface);border-radius:18px;padding:20px;max-width:420px;width:100%;text-align:center">
+   <div style="font-size:2.4rem">🎁</div><h3 style="margin:6px 0 4px">Mục Huy hiệu vừa mở!</h3><p style="margin:0 0 10px">Từ những bài em đã làm trước đây, em đã có sẵn <b>9 huy hiệu</b>.</p>
+   <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${['de1','de10','thi10','mt1','d7','p2a','vd10','kp1','c7'].map(k=>md(HH[k],'sm')).join('')}</div>
+   <p class="muted small" style="margin:10px 0">Đề xuất Q2: tính lại từ bài đã nộp, Sổ tay và kỷ lục chuỗi. Không cộng XP cho phần tính lại.</p><a class="btn btn-primary" style="width:100%">Xem bộ sưu tập</a></div>`;document.body.appendChild(d)},0);return h},
+ s9(){nav('Thành tích');const M=[['Minh (em)','Cấp 5',st(4),['kpdd','c21','vuot']],['Lan','Cấp 6',st(6),['d9','kp25']],['Hùng','Cấp 4',sg(4),['newton']],['Vy','Cấp 3',sg(3),[]]];
+  return `<h1>Thành tích</h1>${tabs('Nhóm')}<div class="card"><b>Bạn trong nhóm</b><ul class="gm-nh-mem">${M.map(m=>`<li><span class="ava">${m[2]}</span><span class="who"><b>${m[0]}</b><span>${m[1]}</span></span><span style="display:flex;gap:4px">${m[3].map(k=>md(HH[k],'sm')).join('')}</span></li>`).join('')}</ul>
+  <div class="muted small" style="margin-top:8px">Mỗi bạn trưng tối đa 3 huy hiệu do chính mình chọn (đề xuất Q4). Không chọn thì không trưng gì. Huy hiệu điểm số (Chạm mốc 8, Chín phẩy…) chỉ hiện khi em tự chọn trưng.</div></div>
+  <div class="card"><b>Chọn huy hiệu để trưng</b><div class="muted small">Chọn tối đa 3 · đang chọn 3</div><div class="gm-hh-grid">${['kpdd','c21','vuot','kp25','vdc1','d8','nhl7','newton'].map((k,i)=>`<div class="gm-hh-it">${md(HH[k],'',i<3?'<span class="moi" style="background:var(--primary)">✓</span>':'')}<b>${HH[k][2]}</b></div>`).join('')}</div></div>`},
+ s10(){nav('Học sinh',1);return `<h1>Học sinh</h1><div class="gm-nh-seg"><span>Danh sách</span><span>Nhóm học</span><span class="on">Thành tích</span></div>
+  <div class="card"><table class="gm-tbl"><thead><tr><th>Học sinh</th><th class="n">Cấp</th><th class="n">XP tuần</th><th class="n">🔥</th><th class="n">🏅 Huy hiệu</th></tr></thead><tbody>
+  ${[['Nguyễn Minh',5,'410',21,'47 · +3 tuần này'],['Trần Lan',6,'380',14,'52 · +1'],['Lê Hùng',4,'190',3,'23'],['Phạm Vy',3,'40',0,'11']].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('')}</tbody></table>
+  <div style="margin-top:12px"><b>Huy hiệu mới tuần này</b> <span class="muted small">(để thầy khen trên lớp)</span>
+  <ul class="gm-nh-feed"><li><span style="color:var(--text)">${md(HH.p3het,'sm')} Minh · Phần III không trượt phát nào</span><span>hôm nay</span></li><li><span style="color:var(--text)">${md(HH.sach,'sm')} Lan · Sạch lỗi ngoo (Khí lí tưởng)</span><span>hôm qua</span></li><li><span style="color:var(--text)">${md(HH.kp25,'sm')} Hùng · Thợ sửa lỗi</span><span>T2</span></li></ul></div>
+  <div class="muted small" style="margin-top:8px">Bấm tên một em để xem đủ bộ sưu tập của em đó.</div></div>
+  <div class="card"><h3>Cài đặt</h3><div class="gm-switch"><div><b>Bật huy hiệu cho học sinh</b><div class="muted small">CHO_HUY_HIEU. Cần bật Thành tích. Tắt thì em không thấy; huy hiệu vẫn được ghi âm thầm.</div></div><span class="gm-tog"></span></div>
+  <div class="gm-switch"><div><b>Danh sách huy hiệu</b><div class="muted small">Trang tính <b>HuyHieu</b>: thầy sửa tên, biểu tượng, mô tả, tắt huy hiệu không hợp (đề xuất Q6). Điều kiện mở nằm trong code.</div></div><span class="muted small">${tong} dòng</span></div></div>`}
+};
+const go=()=>{const h=(location.hash||'#s1').slice(1);document.querySelectorAll('.gm-dim').forEach(e=>e.remove());document.getElementById('app').innerHTML=(S[h]||S.s1)();
+ document.getElementById('demo').innerHTML=Object.keys(NAMES).map(k=>`<a href="#${k}" class="${k===(S[h]?h:'s1')?'on':''}">${NAMES[k]}</a>`).join('')};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>
