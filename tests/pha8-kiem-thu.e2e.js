@@ -4,6 +4,7 @@
 //   NODE_PATH=$(npm root -g) LIBS_DIR=<node_modules có katex, chart.js> node tests/pha8-kiem-thu.e2e.js [new|compat|all]
 // Ảnh: docs/bao-cao/anh/pha-8/kt-*.png. Câu hỏi tự soạn; học sinh thử giả (PIN mặc định theo ngày sinh).
 const { chromium } = require('playwright');
+const { navClick } = require('./nav-helper');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -90,7 +91,7 @@ async function studentLogin(page, base, id, pin) {
   await page.selectOption('#selStudent', id || 'HS0001');
   await page.fill('#pin', pin || '0101');
   await page.click('#btnLogin');
-  await page.waitForSelector('a[href="#/lich-su"]', { timeout: 15000 });
+  await page.waitForSelector('#nav:not(.hidden) a[href="#/lich-su"]', { state: 'attached', timeout: 15000 });
   await page.waitForTimeout(300);
 }
 // Làm đề qua giao diện (bỏ trống) rồi nộp → trang kết quả
@@ -217,7 +218,7 @@ async function runNew(browser) {
   await settle(page, 600);
   await page.waitForFunction(() => /\(\d+\)/.test((document.querySelector('#navReview') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
   const navTxt = await page.$eval('#navReview', (e) => e.textContent.trim()).catch(() => '');
-  await page.click('#navReview');
+  await navClick(page, '#navReview');
   await page.waitForSelector('#rvChips');
   await settle(page, 800);
   const navTxt2 = await page.$eval('#navReview', (e) => e.textContent.trim()).catch(() => '');

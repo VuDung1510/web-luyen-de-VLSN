@@ -749,6 +749,56 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
+  /* ---------- thanh trên cùng: menu một hàng, thiếu chỗ thì thu vào nút ☰ ----------
+   * Điện thoại (≤ 640 px): menu luôn nằm trong nút ☰ (CSS). Máy tính: đo thật (theo phông và mức phóng to) — thiếu chỗ
+   * thì ẩn chữ cạnh logo (.nav-compact), vẫn thiếu thì thu menu vào nút ☰ (.nav-collapse). Bỏ lớp, đo, gắn lại trong
+   * cùng một lượt nên không nháy hình. Nút ☰ hiện tên mục đang mở. */
+  function setupTopbar() {
+    if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return; // chạy ngoài trình duyệt (kiểm thử Node)
+    const bar = document.querySelector('.topbar-in'), nav = document.getElementById('nav');
+    const btn = document.getElementById('navToggle'), txt = document.getElementById('navToggleText');
+    if (!bar || !nav) return;
+    const wide = () => window.innerWidth > 640;
+    const close = () => {
+      if (!nav.classList.contains('open')) return; // không ghi lại thuộc tính class khi không đổi (tránh vòng lặp MutationObserver)
+      nav.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    };
+    const fit = () => {
+      bar.classList.remove('nav-compact', 'nav-collapse');
+      bar.classList.toggle('nav-phone', !wide());
+      if (wide() && !nav.classList.contains('hidden')) {
+        const over = () => nav.scrollWidth > nav.clientWidth + 1;
+        if (over()) bar.classList.add('nav-compact');
+        if (over()) bar.classList.add('nav-collapse');
+      }
+      if (wide() && !bar.classList.contains('nav-collapse')) close();
+    };
+    const label = () => {
+      if (!txt) return;
+      const a = nav.querySelector('a.active');
+      const t = a ? a.textContent.replace(/\s+/g, ' ').trim() : 'Mục';
+      if (txt.textContent !== t) txt.textContent = t;
+    };
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = nav.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(open));
+      });
+      nav.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
+      document.addEventListener('click', (e) => { if (!nav.contains(e.target)) close(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+      window.addEventListener('hashchange', close);
+    }
+    fit(); label();
+    if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(fit)).observe(bar);
+    else window.addEventListener('resize', fit);
+    new MutationObserver(() => { fit(); label(); }).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  }
+  setupTopbar();
+
   const App = {
     CFG, store, api, has, leaveText, canTry, savePub, pubFresh, cached, cacheGet, cacheSet, cacheDel, cacheToken, clearCache, setCacheScope, newView, currentView, viewIs, skeletonHtml,
     esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, toast, modal, confirmBox, loadingHtml, withBusy,

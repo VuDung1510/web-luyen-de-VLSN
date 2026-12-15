@@ -1,4 +1,4 @@
-> Bản sao của Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (id `160yRH-KzpC_4YMsKrkrZiuZjpyrHsJduDwt5QScImHc`). Bản trên Drive là bản đúng. Chép lại lần cuối: 08/12/2026 (Code.gs 1.8.0 lên trang thật; Pha 8 Soát câu + Pha 9 Phòng thi gộp thành Code.gs 1.10.0).
+> Bản sao của Google Doc "Quyết định đã chốt — Web luyện đề VLSN" (id `160yRH-KzpC_4YMsKrkrZiuZjpyrHsJduDwt5QScImHc`). Bản trên Drive là bản đúng. Chép lại lần cuối: 10/12/2026 (menu đầu trang dạng nút ☰ trên điện thoại; Code.gs 1.8.0 lên trang thật; Pha 8 Soát câu + Pha 9 Phòng thi gộp thành Code.gs 1.10.0).
 
 # WEB LUYỆN ĐỀ VLSN — QUYẾT ĐỊNH ĐÃ CHỐT
 
@@ -76,6 +76,7 @@
 - Chỉ hiện thương hiệu trung tâm, không đưa tên giáo viên lên phần nhận diện.
 - **Bảng màu Sổ tay (chốt 26/11/2026, Pha 7):** được dùng thêm ngoài bảng màu Pha 5 — nền giấy kẻ, chấm mức độ đỏ/vàng/xanh, màu chữ nhãn đỏ #b42323 và xanh #1D6B3E, màu 6 loại lỗi. Màu loại lỗi đậm hơn khoảng 1,5 lần so với trang mẫu (độ tương phản với nền giấy ×1,5) để học sinh phân biệt rõ hơn: công thức #5347a0, đọc đề #215f92, tính toán #0c7069, sót #94396c, hổng kiến thức #4e5a6b, chưa phân loại #9fa5ae (giao diện tối chỉ đậm thêm màu chưa phân loại). Mã đầy đủ: biến `--nb-*` trong `assets/css/style.css`.
 - Pha 5 làm theo đúng mục này, ưu tiên dòng "Đổi màu và logo". (18/11/2026)
+- **Menu đầu trang (chốt 10/12/2026, giáo viên):** trên điện thoại (khổ ≤ 640 px) menu thu vào một nút ☰ ghi tên mục đang mở, bấm mới hiện danh sách (cả trang học sinh và trang quản trị). Trên máy tính giữ menu một hàng, không bao giờ tách xuống dòng riêng hay phải kéo trượt: thiếu chỗ thì thu nhỏ khoảng cách và ẩn chữ cạnh logo, vẫn thiếu (khung hẹp, phóng to chữ) thì cũng thu vào nút ☰.
 - **Form VLSN cho file Word đề** (Cowork, 10/11/2026): file Word đề tạo mới dựng từ mẫu MAU_CHUAN_WORD_VLSN.docx; khổ Letter dọc; lề 2 / 1,5 cm; font Cambria Math 12, giãn dòng 1,15; công thức gõ bằng Equation; header/footer, khung đầu đề, tiêu đề "PHẦN 1. TRẮC NGHIỆM NHIỀU LỰA CHỌN" / "PHẦN 2. TRẮC NGHIỆM ĐÚNG SAI" / "PHẦN 3. TRẮC NGHIỆM TRẢ LỜI NGẮN", phương án A–D đặt tab, Phần III có dòng "Đáp án của em", cuối đề "---------- HẾT ----------". (Liên quan Pha 3: bộ đọc file Word phải nhận dạng đúng mẫu này.)
 
 ## 7. Hiệu năng (Pha 1)
@@ -137,3 +138,4 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 04/12/2026 — Claude Code: Pha 8 (Soát câu) qua soát code + kiểm thử vòng 2 (ĐẠT); làm rõ đặc tả: nhóm Kết quả bất thường bỏ lượt bỏ trống, mỗi học sinh chỉ tính lượt đầu. Code.gs 1.9.0 để giáo viên dán sau khi gộp (LƯU Ý: Pha 9 trên nhánh khác cũng dùng số 1.9.0; pha gộp sau phải nâng lên 1.10.0). Để pha sau: chỉ mục kho vượt 2 MB khi kho gần đủ đáp án; khóa báo lỗi câu gõ tay theo Mã đề#STT.
 - 04/12/2026 — Claude Code: Pha 9 (Phòng thi, Code.gs 1.9.0) qua soát code vòng 2 và kiểm thử độc lập (TC-9.1–9.14 ĐẠT) trên nhánh `claude/affectionate-wozniak-1d25ss`; chờ giáo viên duyệt, gộp `main` rồi dán Code.gs 1.9.0. Sửa đặc tả: màn hình điện thoại mỗi lúc mở một khung (nháp hoặc máy tính).
 - 08/12/2026 — Claude Code: gộp Pha 8 (Soát câu) và Pha 9 (Phòng thi) vào một nhánh, sửa chỗ xung đột, nâng Code.gs lên **1.10.0** (gồm cả hai pha; bản 1.9.0 chưa từng lên máy chủ thật); chạy lại toàn bộ kiểm thử. Giáo viên dán Code.gs 1.10.0 một lần.
+- 10/12/2026 — Claude Code: giáo viên chốt menu đầu trang: điện thoại dùng nút ☰, máy tính giữ một hàng không tách dòng (mục 6). Sửa kiểm thử giao diện cho menu mới.

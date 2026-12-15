@@ -72,7 +72,7 @@ async function studentLogin(page, base) {
   await page.selectOption('#selStudent', 'HS0001');
   await page.fill('#pin', '0101');
   await page.click('#btnLogin');
-  await page.waitForSelector('a[href="#/lich-su"]', { timeout: 15000 });
+  await page.waitForSelector('#nav:not(.hidden) a[href="#/lich-su"]', { state: 'attached', timeout: 15000 });
   await page.waitForTimeout(400);
 }
 async function newPage(browser, vp, scheme, errs, tag) {
