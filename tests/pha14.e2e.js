@@ -154,7 +154,8 @@ function finish(browser) {
   await shot(page, '01-trang-chu-cham-do.png');
   await go(page, 'thanh-tich/huy-hieu', '#hhHero');
   const coSan = await page.$('#hhCoSanDlg');
-  check('TC-14.26 khung "Mục Huy hiệu vừa mở" hiện lần đầu', !!coSan && /em đã có sẵn/.test(await page.textContent('#hhCoSanDlg')));
+  check('TC-14.26 khung "Mục Huy hiệu vừa mở" hiện lần đầu', !!coSan && /em đã có sẵn/.test(await page.textContent('#hhCoSanDlg')),
+    coSan ? '' : `B=${B.id} soBai=${soBai[B.id]} có=${await page.$$eval('#hhBoCard .gm-hh:not(.khoa), .gm-hh-hero', (x) => x.length).catch(() => '?')} ${(await page.textContent('#hhHero')).slice(0, 120)}`);
   await page.waitForTimeout(600);
   await shot(page, '02-co-san.png');
   if (coSan) await page.click('#hhCoSanDlg [data-hhclose]');
@@ -192,6 +193,7 @@ function finish(browser) {
   check('TC-14.21 tổng / tối đa khớp máy chủ', ring.includes(String(api.tong)) && ring.includes(String(api.toiDa)), ring);
   check('TC-14.21 có 10 bộ sưu tập', (await page.$$('#hhBo .gm-hh-row')).length === 10, String((await page.$$('#hhBo .gm-hh-row')).length));
   check('TC-14.21 "Mới mở" có các huy hiệu mới, nhãn MỚI', (await page.$$('#hhMoi .gm-hh-it')).length >= 3 && (await page.$$('#hhMoi [data-hh="kp1"] .moi, #hhMoi [data-hh="newton"] .moi, #hhMoi [data-hh="CH:Dao động:bac"] .moi')).length === 3);
+  check('TC-14.21 "Gần mở" ghi cách mở', !!(await page.$('#hhGan li .gm-hh-ganmt')));
   check('TC-14.21 "Gần mở" tối đa 3 dòng', (await page.$$('#hhGan li')).length >= 1 && (await page.$$('#hhGan li')).length <= 3);
   check('TC-14.20 mở thẻ → chấm mất', !(await page.$('#navAchieve .gm-hh-dot')));
   check('TC-14.21 các dòng bộ sưu tập cao ≥ 44 px', await page.$$eval('#hhBo .gm-hh-row', (a) => a.every((x) => x.getBoundingClientRect().height >= 44)));
@@ -300,7 +302,11 @@ function finish(browser) {
   const mem = await p4.$$eval('#nhMem li', (ls) => ls.map((l) => ({ t: l.querySelector('.who b').textContent, n: l.querySelectorAll('.gm-hh-trung .gm-hh').length })));
   const me = mem.find((m) => /\(em\)/.test(m.t)), ban = mem.find((m) => !/\(em\)/.test(m.t));
   check('TC-14.27 bạn trong nhóm thấy đúng 3 huy hiệu trưng của nhau', ban && ban.n === 3 && me && me.n === 1, JSON.stringify(mem));
-  check('TC-14.27 nhãn đọc màn hình cho huy hiệu trưng', !!(await p4.$('.gm-hh-trung[aria-label*="trưng"]')));
+  check('TC-14.27 nhãn đọc màn hình cho huy hiệu trưng', !!(await p4.$('.gm-hh-trung summary[aria-label*="trưng"]')));
+  const tTrung = await p4.$$eval('.gm-hh-trung', (ds) => ds.map((d) => d.querySelector('small').checkVisibility()));
+  await p4.click('#nhMem li:not(:has(.who b:text("(em)"))) .gm-hh-trung summary').catch(() => p4.click('.gm-hh-trung summary'));
+  const tTen = await p4.$$eval('.gm-hh-trung[open] small', (s) => s.map((x) => x.textContent));
+  check('TC-14.27 bấm huy hiệu bạn trưng thì hiện tên', !tTrung.some(Boolean) && tTen.length === 1 && tTen[0].length > 3, JSON.stringify(tTen));
   check('TC-14.27 không tràn ngang 390 px', await noOverflow(p4));
   await shot(p4, '10-nhom-trung.png', true);
   await p4.context().close();

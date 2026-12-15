@@ -2272,7 +2272,8 @@
   function hhTrungHtml(m) {
     const t = (m && m.trung) || [];
     if (!t.length || !hhOn()) return '';
-    return `<span class="gm-hh-trung" role="img" aria-label="Huy hiệu ${esc(m.ten || '')} trưng: ${esc(t.map((b) => b.ten).join(', '))}">${t.map((b) => `<span title="${esc(b.ten)}">${hhMd(b, 'sm')}</span>`).join('')}</span>`;
+    // Bấm để xem tên (góp ý khách hàng Pha 14: trên điện thoại không có tooltip)
+    return `<details class="gm-hh-trung"><summary aria-label="Huy hiệu ${esc(m.ten || '')} trưng: ${esc(t.map((b) => b.ten).join(', '))}">${t.map((b) => `<span title="${esc(b.ten)}">${hhMd(b, 'sm')}</span>`).join('')}</summary><small class="muted">${t.map((b) => esc(b.ten)).join('<br>')}</small></details>`;
   }
 
   /** Tất cả huy hiệu (cố định + chương) dạng phẳng, để tìm theo mã. */
@@ -2347,7 +2348,7 @@
       <div class="card" id="hhBo"><b>Bộ sưu tập</b>${(v.bo || []).filter((b) => b.n > 0).map((b) => `<a class="gm-hh-row" href="#/thanh-tich/huy-hieu/${esc(b.ma)}">
         <span class="gm-hh sm ${b.ma === 'an' ? 'an' : ''}" aria-hidden="true">${esc(b.icon)}</span><span class="t"><b>${esc(b.ten)}</b><span class="gm-hh-bar"><i style="width:${Math.round((100 * b.co) / Math.max(1, b.n))}%"></i></span></span>
         <span class="muted small">${xpInt(b.co)}/${xpInt(b.n)} ›</span></a>`).join('')}</div>
-      ${gan.length ? `<div class="card" id="hhGan"><b>Gần mở</b><ul class="gm-hh-gan">${gan.map((b) => `<li><button type="button" class="linklike" data-hh="${esc(b.id)}">${esc(b.icon)} <b>${esc(b.ten)}</b></button><span>${xpInt(b.tienDo[0])}/${xpInt(b.tienDo[1])}</span></li>`).join('')}</ul></div>` : ''}
+      ${gan.length ? `<div class="card" id="hhGan"><b>Gần mở</b><ul class="gm-hh-gan">${gan.map((b) => `<li><button type="button" class="linklike" data-hh="${esc(b.id)}">${esc(b.icon)} <b>${esc(b.ten)}</b>${b.moTa ? `<small class="muted gm-hh-ganmt">${esc(b.moTa)}</small>` : ''}</button><span>${xpInt(b.tienDo[0])}/${xpInt(b.tienDo[1])}</span></li>`).join('')}</ul></div>` : ''}
       ${nhOn() ? `<div class="card" id="hhTrungCard"><div class="gm-nh-h"><b>Trưng ở thẻ nhóm</b><span>${xpInt(trung.length)}/3</span></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${trung.length ? trung.map((b) => `<span title="${esc(b.ten)}">${hhMd(b, 'sm')}</span>`).join('') : '<span class="muted small">Em chưa trưng huy hiệu nào. Không chọn thì bạn trong nhóm không thấy gì.</span>'}
         <a class="btn btn-sm" style="margin-left:auto" href="#/thanh-tich/huy-hieu/trung">Chọn huy hiệu trưng</a></div></div>` : ''}`;
