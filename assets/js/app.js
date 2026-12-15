@@ -2407,13 +2407,18 @@
     paint();
   }
   /** Hộp thoại dùng chung (focus nằm trong hộp, Esc / bấm nền để đóng). */
-  function hhDlg(id, html, onClick) {
+  function hhDlg(id, html, onClick, backSel) {
     const old = document.getElementById(id); if (old) old.remove();
     const back = document.activeElement;
     const d = document.createElement('div');
     d.className = 'gm-dim'; d.id = id;
     d.innerHTML = html;
-    const close = () => { d.remove(); document.removeEventListener('keydown', onKey, true); if (back && back.isConnected && back.focus) back.focus(); };
+    const close = () => {
+      d.remove(); document.removeEventListener('keydown', onKey, true);
+      // kiểm thử G-KT7: nút cũ đã bị vẽ lại → đưa focus về huy hiệu vừa xem
+      const to = back && back.isConnected && back !== document.body ? back : backSel ? $app.querySelector(backSel) : null;
+      if (to && to.focus) to.focus();
+    };
     const onKey = (e) => {
       if (!d.isConnected) { document.removeEventListener('keydown', onKey, true); return; }
       if (e.key === 'Escape') { e.preventDefault(); return close(); }
@@ -2463,7 +2468,7 @@
           if (App.currentView() === my) { renderHhTab(x, my, sub); hhDetail(hhAll(v)[b.id], v, x, my, sub); const s2 = document.getElementById('hhTrungSw'); if (s2) s2.focus(); }
         } catch (err) { toast(err.message, 'err'); }
       });
-    });
+    }, `[data-hh="${CSS.escape(b.id)}"]`);
   }
   /** Một lần khi mục mở (Q2): huy hiệu có sẵn từ bài cũ. */
   function hhCoSan(ds) {

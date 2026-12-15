@@ -1018,3 +1018,5 @@ a.stat { color: inherit; text-decoration: none; display: block; } a.stat:hover {
 .gm-hh-gvbo { border-bottom: 1px solid var(--border); padding: 6px 0; }
 .gm-hh-gvbo summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; }
 .gm-hh-gvbo .gm-hh-it { cursor: default; }
+#hhTrungCard .btn-sm { min-height: 44px; display: inline-flex; align-items: center; } /* kiểm thử G-KT9 */
+.gm-tabs a { min-height: 44px; display: inline-flex; align-items: center; } /* kiểm thử Pha 14 M-2: thẻ Thành tích đủ 44 px để chạm */

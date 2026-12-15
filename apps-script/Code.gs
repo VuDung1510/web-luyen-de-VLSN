@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.15.1';
+var APP_VERSION = '1.15.2';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -7137,7 +7137,9 @@ function hhParse_(v) {
   var arr = function (x) { return Array.isArray(x) ? x.map(str_).filter(String) : []; };
   var co = {};
   Object.keys(obj(o.co)).forEach(function (k) { var d = chuoiNgay_(o.co[k]); if (k && d) co[k] = d; });
-  return { v: 1, co: co, moi: arr(o.moi).slice(-HH_MOI_MAX), trung: arr(o.trung).slice(0, HH_TRUNG_MAX), dem: obj(o.dem), ch: obj(o.ch), x: obj(o.x),
+  var ch = {}; // kiểm thử N-KT3: bỏ mục chương hỏng (null, số, mảng)
+  Object.keys(obj(o.ch)).forEach(function (k) { var c = o.ch[k]; if (k && c && typeof c === 'object' && !Array.isArray(c)) ch[k] = c; });
+  return { v: 1, co: co, moi: arr(o.moi).slice(-HH_MOI_MAX), trung: arr(o.trung).slice(0, HH_TRUNG_MAX), dem: obj(o.dem), ch: ch, x: obj(o.x),
     tl: chuoiNgay_(o.tl), tlDs: arr(o.tlDs), tlXem: chuoiNgay_(o.tlXem) };
 }
 
@@ -7285,6 +7287,7 @@ function hhBai_(h, b, mo) {
     if (thi && b.lanDau != null && num_(b.diem) - num_(b.lanDau) >= 1.5 - 1e-9) mo('lamlai');
     return;
   }
+  if (!b.serious) return; // kiểm thử N-KT1: bài chưa nghiêm túc không đếm, không mở huy hiệu nào (kể cả ẩn)
   if (b.serious) {
     hhInc_(d, 'bai');
     if (b.kind === 'thi') hhInc_(d, 'thi');
@@ -7465,9 +7468,17 @@ function hhSoTayNb_(h, nb, mo) {
   var items = (nb && nb.items) || [], d = h.dem;
   var xanh = items.filter(function (x) { return x.mau === 'xanh'; });
   d.kp = Math.max(num_(d.kp) || 0, xanh.length);
-  ['CONG_THUC', 'DOC_DE', 'TINH_TOAN', 'SOT', 'HONG_KT'].forEach(function (m) {
+  // kiểm thử N-KT2: loại lỗi tính theo lúc câu lên xanh lần đầu máy thấy (đổi loại sau đó không đếm thêm)
+  var LOAI5 = ['CONG_THUC', 'DOC_DE', 'TINH_TOAN', 'SOT', 'HONG_KT'];
+  var kl = h.x.kpL && typeof h.x.kpL === 'object' && !Array.isArray(h.x.kpL) ? h.x.kpL : {};
+  xanh.forEach(function (x) {
+    var key = str_(x.key);
+    if (key && !(key in kl) && Object.keys(kl).length < 400) kl[key] = x.loi && LOAI5.indexOf(x.loi.ma) >= 0 ? x.loi.ma : '';
+  });
+  h.x.kpL = kl;
+  LOAI5.forEach(function (m) {
     var k = 'kp_' + m;
-    d[k] = Math.max(num_(d[k]) || 0, xanh.filter(function (x) { return x.loi && x.loi.ma === m; }).length);
+    d[k] = Math.max(num_(d[k]) || 0, Object.keys(kl).filter(function (key) { return kl[key] === m; }).length);
   });
   var byCh = {};
   items.forEach(function (x) {
@@ -7484,21 +7495,22 @@ function hhSoTayNb_(h, nb, mo) {
 function hhKiem_(h, mo, dm) {
   dm.ds.forEach(function (x) { if (x.dk && x.n && (num_(h.dem[x.dk]) || 0) >= x.n) mo(x.id); });
   Object.keys(h.ch).forEach(function (k) {
-    var c = h.ch[k], tl = hhTiLeCh_(c);
+    var c = h.ch[k], tl = hhTiLeCh_(c, true);
     if ((num_(c.d) || 0) >= HH_CH.DONG) mo('CH:' + k + ':dong');
     if ((num_(c.n) || 0) >= HH_CH.BAC_CAU && tl >= HH_CH.BAC_TL) mo('CH:' + k + ':bac');
     if ((num_(c.n) || 0) >= HH_CH.VANG_CAU && tl >= HH_CH.VANG_TL && (num_(c.vd) || 0) >= HH_CH.VANG_VD) mo('CH:' + k + ':vang');
   });
 }
 /** Tỉ lệ điểm (%) của các câu gần nhất của một chương. */
-function hhTiLeCh_(c) {
+function hhTiLeCh_(c, tho) {
   var g = Array.isArray(c && c.g) ? c.g : [];
   if (!g.length) return 0;
-  return Math.round(g.reduce(function (a, b) { return a + num_(b); }, 0) / g.length);
+  var tb = g.reduce(function (a, b) { return a + num_(b); }, 0) / g.length;
+  return tho ? tb : Math.floor(tb); // kiểm thử G-KT1: 69,5% không thành 70% (so ngưỡng bằng số chưa làm tròn)
 }
 /** Đếm huy hiệu ẩn đã mở → Thợ săn kho báu. */
 function hhAn_(h, mo, dm) {
-  h.dem.an = dm.ds.filter(function (x) { return x.bo === 'an' && x.id !== 'sankho' && h.co[x.id]; }).length;
+  h.dem.an = dm.ds.filter(function (x) { return x.bo === 'an' && x.bat && x.id !== 'sankho' && h.co[x.id]; }).length; // G-KT5: bỏ huy hiệu thầy tắt
   if (h.dem.an >= 10) mo('sankho');
 }
 
