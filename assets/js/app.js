@@ -372,6 +372,7 @@
         <div class="stats"><div class="stat"><b>${e.thoiGian}′</b><span>Thời gian</span></div><div class="stat"><b>${e.soCau}</b><span>Số câu</span></div>
           <div class="stat"><b>${e.soLanLam ? e.daLam + '/' + e.soLanLam : e.daLam}</b><span>Lượt đã làm</span></div>
           ${e.soNguoiLam ? `<div class="stat"><b>${e.soNguoiLam}</b><span>Bạn đã làm</span></div>` : ''}</div>
+        ${ldNoteHtml(e)}
         <ul class="small">
           <li>Đồng hồ bắt đầu chạy ngay khi bấm <b>Bắt đầu</b>. Hết giờ bài sẽ <b>tự động nộp</b>.</li>
           <li>Bài làm được lưu trên máy — lỡ tải lại trang vẫn làm tiếp được.</li>
@@ -379,7 +380,6 @@
           <li>Phần Đúng/Sai: chọn Đ hoặc S cho từng ý a, b, c, d.</li>
           <li>Có <b>giấy nháp</b> và <b>máy tính bỏ túi</b> ở thanh trên cùng khi làm bài.</li>
           ${App.has('leaveCount') ? '<li>Rời trang làm bài (chuyển tab, chuyển ứng dụng, tải lại trang) sẽ được <b>đếm số lần</b> và thầy cô thấy số này.</li>' : ''}</ul>
-        ${ldNoteHtml(e)}
         ${e.canStart ? (App.has('goal') ? goalBoxHtml(e) : '') + (notebookAllowed() ? '<div id="nbRemind"></div>' : '') + '<button class="btn btn-primary btn-block" id="btnStart">Bắt đầu làm bài</button>' : `<div class="notice warn">${esc(e.trangThaiText)} — bạn không thể làm đề này lúc này.</div>`}
         <div style="text-align:center;margin-top:12px"><a href="#/">← Quay lại</a></div></div>`;
       const goalIn = document.getElementById('goal');
@@ -2853,7 +2853,8 @@
   function ldNoteHtml(e) {
     if (!ldOn() || !LD[e.loaiDe] || !pub.showLeaderboard) return '';
     if (e.loaiDe === 'KIEM_TRA') {
-      return `<div class="gm-ld-note" id="ldNote"><span class="f" aria-hidden="true">📋</span><div><b>Đề kiểm tra.</b> Bảng xếp hạng hiện <b>tên thật</b>, chỉ 10 bạn đầu và vị trí của em${e.ketThuc ? `, sau giờ đóng đề (${ldGio(e.ketThuc)})` : ''}.</div></div>`;
+      const mo = e.ketThuc && !isNaN(new Date(e.ketThuc)) ? new Date(new Date(e.ketThuc).getTime() + ((+e.thoiGian || 0) + 2) * 60000) : null;
+      return `<div class="gm-ld-note" id="ldNote"><span class="f" aria-hidden="true">📋</span><div><b>Đề kiểm tra.</b> Bảng xếp hạng hiện <b>tên thật</b>, chỉ 10 bạn đầu và vị trí của em${mo ? `, từ <b>${ldGio(mo)}</b> (đóng đề lúc ${ldGio(e.ketThuc)}, chờ thêm ${(+e.thoiGian || 0) + 2} phút để bạn đang làm dở nộp xong)` : ''}.</div></div>`;
     }
     const td = e.loaiDe === 'THI_DUA';
     return `<div class="gm-ld-note" id="ldNote"><span class="f" aria-hidden="true">${td ? '🏆' : '📝'}</span><div><b>${td ? 'Đề thi đua.' : 'Đề luyện tập.'}</b> Bảng xếp hạng hiện biệt danh <b id="ldNoteTen">của em</b>, không hiện tên thật. <a href="#" id="ldNoteDoi">Đổi biệt danh</a></div></div>`;
@@ -2863,12 +2864,12 @@
     if (!a) return;
     const my = App.currentView();
     a.onclick = (ev) => { ev.preventDefault(); ldBdDlg(paint); };
-    function paint(v) { const t = document.getElementById('ldNoteTen'); if (t && v) t.textContent = v.ten; }
-    ldBdGet().then((v) => {
-      if (App.currentView() !== my) return;
-      paint(v);
-      ldBdMoi(v, paint);
-    }).catch(() => {});
+    function paint(v) {
+      const t = document.getElementById('ldNoteTen'); if (t && v) t.textContent = v.ten;
+      if (v) a.textContent = v.daChon || v.khoa ? 'Đổi biệt danh' : 'Tự chọn biệt danh khác';
+    }
+    // khách hàng Pha 15: hộp tự bật ở đây che phần lưu ý trước khi làm bài → chỉ ghi biệt danh, hộp mời chọn bật ở bảng xếp hạng
+    ldBdGet().then((v) => { if (App.currentView() === my) paint(v); }).catch(() => {});
   }
   /** Lần đầu gặp chỗ dùng biệt danh (đề Thi đua/Luyện tập, bảng biệt danh, XP tuần): mời chọn một lần, bỏ qua được (Q3). */
   function ldBdMoi(v, done) {
@@ -3010,11 +3011,11 @@
     store.set('ld_xh_de', examId);
     const loai = LD[d.loaiDe] ? d.loaiDe : 'KIEM_TRA', kt = loai === 'KIEM_TRA';
     const opt = d.exams.map((e) => `<option value="${esc(e.id)}" ${e.id === examId ? 'selected' : ''}>${(LD[e.loaiDe] || LD.KIEM_TRA)[1]} ${esc(e.tieuDe)}</option>`).join('');
-    let mo = kt ? 'Đề kiểm tra · tên thật · 10 bạn đầu và vị trí của em' : (loai === 'THI_DUA' ? 'Đề thi đua' : 'Đề luyện tập') + ' · biệt danh · 10 bạn đầu và vị trí của em';
+    let mo = kt ? 'Đề kiểm tra · tên thật · 10 bạn đầu và vị trí của em' : (loai === 'THI_DUA' ? 'Đề thi đua · biệt danh · tính lượt làm đầu tiên' : 'Đề luyện tập · biệt danh') + ' · 10 bạn đầu và vị trí của em';
     if (!d.choDong && d.total) mo += ` · ${d.total} bạn đã làm`;
     let body;
     if (d.choDong) {
-      body = `<div class="gm-ld-note" id="xhCho"><span class="f" aria-hidden="true">⏳</span><div>Bảng xếp hạng đề này hiện lúc <b>${ldGio(d.choDong)}</b>. ${d.me ? `Em đã nộp: <b>${fmtNum(d.me.diem)}</b> điểm.` : 'Em chưa nộp bài đề này.'}</div></div>`;
+      body = `<div class="gm-ld-note" id="xhCho"><span class="f" aria-hidden="true">⏳</span><div>Bảng xếp hạng đề này hiện lúc <b>${ldGio(d.choDong)}</b>, sau giờ đóng đề và thời gian làm bài (để bạn đang làm dở nộp xong). ${d.me ? `Em đã nộp: <b>${fmtNum(d.me.diem)}</b> điểm.` : 'Em chưa nộp bài đề này.'}</div></div>`;
     } else if (!d.rows.length) {
       body = '<div class="empty" style="padding:16px 0">Chưa có ai làm đề này.</div>';
     } else {
@@ -3022,7 +3023,7 @@
         ? (r) => ({ t: esc(r.hoTen), s: esc(r.lop) + (r.thoiGianLam ? ' · ⏱ ' + esc(r.thoiGianLam) : ''), n: fmtNum(r.diem) })
         : (r) => ({ ava: xhAva(r), t: esc(r.bietDanh), s: [r.cap ? 'Cấp ' + r.cap : '', r.thoiGianLam ? '⏱ ' + esc(r.thoiGianLam) : ''].filter(Boolean).join(' · '), n: fmtNum(r.diem) }));
       body += `<div class="gm-ld-note" id="xhMe"><span class="f" aria-hidden="true">🎯</span><div>${d.me
-        ? `Em hạng <b>${d.me.hang}/${d.total}</b>${kt ? '' : ` với biệt danh <b>${esc(d.me.bietDanh)}</b>`}. Lần làm tốt nhất của em được tính.`
+        ? `Em hạng <b>${d.me.hang}/${d.total}</b>${kt ? '' : ` với biệt danh <b>${esc(d.me.bietDanh)}</b>`}. ${loai === 'THI_DUA' ? 'Lượt làm đầu tiên của em được tính.' : 'Lần làm tốt nhất của em được tính.'}`
         : 'Em chưa làm đề này.'}${kt ? '' : ' <a href="#" id="xhDoiBd">Đổi biệt danh</a>'}</div></div>`;
     }
     $app.innerHTML = `<h1>Bảng xếp hạng</h1>${xhSeg('de')}

@@ -178,9 +178,9 @@ async function finish(browser) {
   // ======== G-KT4 Bàn phím trong hộp biệt danh: Tab / Shift+Tab, Enter, Esc, trả focus ========
   const p6 = await newPage(browser, 'mb', true);
   await login(p6, a1[6].id, a1[6].pin);
-  await go(p6, 'lam-bai/' + enc(TD), '#ldNote');
+  await go(p6, 'bang-xep-hang/' + enc(TD), '#xhList');
   await p6.waitForSelector('#ldBdDlg', { timeout: 5000 }).catch(() => {});
-  check('G-KT4 hộp tự mở ở trang giới thiệu đề Thi đua (tối)', !!(await p6.$('#ldBdDlg')));
+  check('G-KT4 hộp mời chọn mở ở bảng xếp hạng đề Thi đua lần đầu (tối)', !!(await p6.$('#ldBdDlg')));
   let tabOk = true;
   for (let i = 0; i < 14; i++) { await p6.keyboard.press('Tab'); if (!(await inDlg(p6))) tabOk = false; }
   for (let i = 0; i < 6; i++) { await p6.keyboard.press('Shift+Tab'); if (!(await inDlg(p6))) tabOk = false; }

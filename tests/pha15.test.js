@@ -338,4 +338,17 @@ t('TC-15.11 Sheet cũ (chưa setup): mọi đề là Kiểm tra, bảng biệt d
   assert.ok(set.includes('CHO_XH_XP_TUAN') && set.includes('BIET_DANH_TU_CAM'));
 });
 
+t('TC-15.12 (khách hàng) Thi đua chỉ tính lượt đầu, Luyện tập tính lần tốt nhất; từ cấm viết tắt / đọc chữ cái', () => {
+  const w = world();
+  const td = w.makeExam({ ex: { loaiDe: 'THI_DUA' } });
+  const lt = w.makeExam({ ex: { loaiDe: 'LUYEN_TAP' } });
+  [td, lt].forEach((e) => { w.exam(e, 3); w.exam(e, 8); });
+  const dTd = w.lb(td).me.diem, dLt = w.lb(lt).me.diem;
+  assert.ok(dTd < dLt, 'thi đua lấy lượt đầu (3 câu), luyện tập lấy lần tốt nhất (8 câu): ' + dTd + ' / ' + dLt);
+  assert.strictEqual(w.lb(td).total, 1, 'một em chỉ một dòng');
+  const loi = (ten) => err(w.call('bietDanhLuu', { ten }));
+  ['Con Lắc Đm', 'Photon Đmmm', 'Đ M Photon', 'Đờ Mờ Photon', 'Cờ Hó Photon', 'Photon Chó', 'Photon Vãi'].forEach((x) => assert.match(loi(x), /không phù hợp/, x));
+  ['Chong Chóng Photon', 'Vải Thiều Lượng Tử', 'Đậm Đà Photon'].forEach((x) => assert.strictEqual(w.g.bdCam_(x), false, x));
+});
+
 console.log(process.exitCode ? 'pha15.test: CÓ LỖI' : `pha15.test: ${passed} ca đạt`);

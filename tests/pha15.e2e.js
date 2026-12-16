@@ -154,20 +154,25 @@ function finish(browser) {
   check('TC-15.21 trang chủ 390 px không tràn ngang', await noOverflow(page));
   await shot(page, 'p15-02-trang-chu.png');
 
-  // giới thiệu đề thi đua + hộp chọn biệt danh tự mở lần đầu
+  // giới thiệu đề thi đua: chỉ dòng giải thích, KHÔNG tự bật hộp (khách hàng Pha 15: che phần lưu ý)
   await go(page, 'lam-bai/' + encodeURIComponent(td), '#ldNote');
+  await page.waitForTimeout(1200);
+  check('TC-15.22 đề Thi đua: dòng giải thích có biệt danh + link chọn', /Đề thi đua/.test(await txt(page, '#ldNote')) && /Tự chọn biệt danh khác/.test(await txt(page, '#ldNoteDoi')));
+  check('TC-15.22 trang giới thiệu không tự bật hộp biệt danh; dòng giải thích nằm trên phần lưu ý', !(await page.$('#ldBdDlg')) && (await page.evaluate(() => { const n = document.getElementById('ldNote'); const u = n && n.parentElement.querySelector('ul'); return !!u && !!(n.compareDocumentPosition(u) & Node.DOCUMENT_POSITION_FOLLOWING); })));
+  // lần đầu vào bảng xếp hạng biệt danh: hộp mời chọn
+  await go(page, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
   await page.waitForSelector('#ldBdDlg', { timeout: 5000 }).catch(() => {});
   const dlg = await page.$('#ldBdDlg');
-  check('TC-15.22 đề Thi đua: dòng giải thích có biệt danh + link Đổi', /Đề thi đua/.test(await txt(page, '#ldNote')) && !!(await page.$('#ldNoteDoi')));
-  check('TC-15.23 lần đầu: hộp chọn biệt danh tự mở, ≥ 3 gợi ý + 🎲', !!dlg && (await page.$$('#ldBdDlg [data-ldten]')).length >= 3 && !!(await page.$('#ldBdLai')));
+  check('TC-15.23 lần đầu vào bảng Thi đua: hộp chọn biệt danh mở, ≥ 3 gợi ý + 🎲', !!dlg && (await page.$$('#ldBdDlg [data-ldten]')).length >= 3 && !!(await page.$('#ldBdLai')));
   check('TC-15.23 focus nằm trong hộp', await page.evaluate(() => !!document.activeElement.closest('#ldBdDlg')));
   await shot(page, 'p15-04-chon-biet-danh.png');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
   check('TC-15.23 Esc bỏ qua được', !(await page.$('#ldBdDlg')));
-  await go(page, 'lam-bai/' + encodeURIComponent(td), '#ldNote');
+  await go(page, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
   await page.waitForTimeout(1200);
-  check('TC-15.23 hộp chỉ tự mở một lần', !(await page.$('#ldBdDlg')));
+  check('TC-15.23 hộp chỉ mời một lần', !(await page.$('#ldBdDlg')));
+  await go(page, 'lam-bai/' + encodeURIComponent(td), '#ldNote');
   await shot(page, 'p15-03-truoc-khi-lam.png');
   // tự đặt: từ cấm → báo lỗi; tên hợp lệ → lưu
   await page.click('#ldNoteDoi');
@@ -183,7 +188,7 @@ function finish(browser) {
   check('TC-15.24 lưu biệt danh: dòng giải thích hiện tên mới', /Mèo Lượng Tử/.test(await txt(page, '#ldNote')));
   // đề kiểm tra: dòng giải thích có giờ đóng
   await go(page, 'lam-bai/' + encodeURIComponent(kt2), '#ldNote');
-  check('TC-15.22 đề Kiểm tra: tên thật + giờ đóng', /tên thật/.test(await txt(page, '#ldNote')) && /sau giờ đóng đề \(\d{2}:\d{2} \d{2}\/\d{2}\)/.test(await txt(page, '#ldNote')) && !(await page.$('#ldBdDlg')));
+  check('TC-15.22 đề Kiểm tra: tên thật + giờ hiện bảng + giờ đóng', /tên thật/.test(await txt(page, '#ldNote')) && /từ \d{2}:\d{2} \d{2}\/\d{2} \(đóng đề lúc \d{2}:\d{2} \d{2}\/\d{2}, chờ thêm \d+ phút/.test(await txt(page, '#ldNote')) && !(await page.$('#ldBdDlg')));
 
   // ---------- xếp hạng ----------
   await go(page, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
@@ -192,6 +197,7 @@ function finish(browser) {
   check('TC-15.25 đề Thi đua: 10 bạn đầu + ⋯ + dòng của em', n10 === 11 && !!(await page.$('#xhList .gm-ld-gap')) && !!(await page.$('#xhList li.me:last-child')), 'n=' + n10);
   check('TC-15.25 đề Thi đua: không có tên thật, không có lớp', !hs.some((x) => tdTxt.includes(x.hoTen)) && !/12A\d/.test(tdTxt), tdTxt.slice(0, 160));
   check('TC-15.25 dòng của em có biệt danh + "(em)"; có ảnh nhân vật hoặc ô trống', /Mèo Lượng Tử \(em\)/.test(await txt(page, '#xhList li.me')) && (await page.$$('#xhList .ava')).length >= 10);
+  check('TC-15.25 Thi đua: ghi rõ chỉ tính lượt làm đầu tiên', /lượt làm đầu tiên/.test(await txt(page, '#xhMo')) && /Lượt làm đầu tiên của em được tính/.test(await txt(page, '#xhMe')));
   check('TC-15.25 "Em hạng N/M" dưới bảng', /Em hạng \d+\/14/.test(await txt(page, '#xhMe')), await txt(page, '#xhMe'));
   check('TC-15.25 thanh Theo đề | XP tuần', (await page.$$('#xhSeg a')).length === 2 && /Theo đề/.test(await txt(page, '#xhSeg a.on')));
   check('TC-15.25 ô chọn đề có biểu tượng loại', (await page.$$eval('#bExam option', (o) => o.map((x) => x.textContent))).some((t) => /^🏆 /.test(t)));
@@ -255,8 +261,10 @@ function finish(browser) {
   const dk = await newPage(browser, 'mb', true);
   await login(dk, ban.id, ban.pin);
   await go(dk, 'lam-bai/' + encodeURIComponent(lt), '#ldNote');
+  check('TC-15.30 tối: đề Luyện tập có dòng giải thích', /Đề luyện tập/.test(await txt(dk, '#ldNote')));
+  await go(dk, 'bang-xep-hang/' + encodeURIComponent(lt), '#xhMo');
   await dk.waitForSelector('#ldBdDlg');
-  check('TC-15.30 tối: đề Luyện tập có dòng giải thích, hộp biệt danh mở lần đầu', /Đề luyện tập/.test(await txt(dk, '#ldNote')));
+  check('TC-15.30 tối: lần đầu vào bảng Luyện tập, hộp biệt danh mở', true);
   await shot(dk, 'p15-04d-chon-biet-danh-toi.png');
   await dk.click('#ldBdDlg .gm-ld-x');
   check('TC-15.30 nút × đóng hộp', !(await dk.$('#ldBdDlg')));

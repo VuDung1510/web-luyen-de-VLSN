@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.16.1';
+var APP_VERSION = '1.16.2';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -7849,7 +7849,7 @@ var BD_TINH = ['Tốc Hành', 'Lặng Lẽ', 'Kiên Trì', 'Hiền Hòa', 'Chăm
   'Tự Tin', 'Ổn Định', 'Bứt Phá', 'Năng Động', 'Sáng Tạo', 'Cần Mẫn', 'Điềm Tĩnh', 'Nhiệt Huyết', 'Kiên Định', 'Lạc Quan'];
 // Từ cấm có sẵn. Từ ngắn so theo cả chữ (gõ không dấu cũng bắt: "lon" cấm nhưng "lớn" thì không); cụm dài so theo chuỗi liền.
 var BD_TU_CAM = ['địt', 'đụ', 'đéo', 'lồn', 'buồi', 'cặc', 'cứt', 'đĩ', 'điếm', 'dm', 'dmm', 'dcm', 'đcm', 'cđm', 'vcl', 'vkl', 'vl', 'cl', 'clm', 'clgt', 'cc',
-  'loz', 'lz', 'đjt', 'djt', 'đmm', 'cmm', 'cmn', 'dkm', 'đkm', 'vailon', 'vailoz', 'ngu', 'óc chó', 'chó chết', 'mẹ mày', 'bố mày', 'con đĩ',
+  'đm', 'đờ mờ', 'cờ hó', 'chó', 'vãi', 'loz', 'lz', 'đjt', 'djt', 'đmm', 'cmm', 'cmn', 'dkm', 'đkm', 'vailon', 'vailoz', 'ngu', 'óc chó', 'chó chết', 'mẹ mày', 'bố mày', 'con đĩ',
   'đồ ngu', 'thằng ngu', 'sex', 'fuck', 'fuk', 'shit', 'bitch', 'porn', 'dick', 'pussy', 'nigga', 'nigger', 'ditme', 'dit me', 'du ma', 'đụ má', 'đéo mẹ', 'vãi lồn'];
 /** Từ cấm còn chặn khi đổi dấu thanh (Lôn, đit) — chỉ những từ mà bản bỏ dấu thanh không phải từ thường. */
 var BD_TU_THANH = ['lồn', 'địt', 'cặc', 'buồi'];
@@ -8090,6 +8090,7 @@ function xhHocSinh_(req, st) {
     if (r.examId !== e.id) return;
     if (moBang && Date.now() >= moBang) { var nl = parseDate_(r.nopLuc); if (nl && nl.getTime() > moBang) return; }
     var cur = best[r.studentId];
+    if (loai === 'THI_DUA' && cur) return; // Thi đua: chỉ tính lượt đầu (KetQua ghi theo thứ tự nộp) — làm lại sau khi xem lời giải không leo hạng (khách hàng Pha 15)
     if (!cur || num_(r.diem) > num_(cur.diem) || (num_(r.diem) === num_(cur.diem) && num_(r.thoiGianGiay) < num_(cur.thoiGianGiay))) best[r.studentId] = r;
   });
   var hs = {};
