@@ -48,7 +48,7 @@ Nên sửa trước cái lỗ cày hạng ở đề Thi đua (đề xuất 1) v�
 | Góp ý | Đã sửa | Kiểm thử |
 |---|---|---|
 | 1. Thi đua cày hạng bằng làm lại | Bảng đề **Thi đua chỉ tính lượt làm đầu tiên**; bảng ghi rõ "tính lượt làm đầu tiên", dòng của em ghi "Lượt làm đầu tiên của em được tính". Luyện tập vẫn lấy lần tốt nhất (đề để ôn). **Chờ thầy xác nhận** | `pha15.test` TC-15.12; `pha15.e2e` TC-15.25 |
-| 2. Bộ lọc lọt từ viết tắt | Thêm "đm", "đờ mờ", "cờ hó", "chó", "vãi" vào từ cấm (chặn cả "Đmmm", "Đ M"). Vẫn nhận "Chong Chóng", "Vải Thiều", "Đậm Đà". "Báo thầy khi có biệt danh mới": chưa làm — trang Học sinh đã ghi "đổi hôm nay" để thầy liếc | `pha15.test` TC-15.12 |
+| 2. Bộ lọc lọt từ viết tắt | Thêm "đm", "đờ mờ", "cờ hó", "chó", "vãi" vào từ cấm (chặn cả "Đmmm", "Đ M"). Hai từ "chó", "vãi" chỉ chặn khi gõ đúng dấu, nên vẫn nhận "Vai Trò", "Cho Đi", "Chong Chóng", "Vải Thiều", "Đậm Đà". "Báo thầy khi có biệt danh mới": chưa làm — trang Học sinh đã ghi "đổi hôm nay" để thầy liếc | `pha15.test` TC-15.12 |
 | 3. Hộp biệt danh che phần lưu ý | Trang giới thiệu đề **không tự bật hộp** nữa; hộp mời chọn hiện **lần đầu vào bảng xếp hạng** biệt danh. Link ghi "Tự chọn biệt danh khác" | `pha15.e2e` TC-15.22, TC-15.23, TC-15.30 |
 | 4. Giờ lệch 17 phút | Trang đề Kiểm tra ghi giờ hiện bảng và lý do: "từ 03:14 18/12 (đóng đề lúc 02:57 18/12, chờ thêm 17 phút để bạn đang làm dở nộp xong)"; bảng chờ cũng giải thích | `pha15.e2e` TC-15.22 |
 | 5. Dòng giải thích nằm khuất | Đưa lên **trên** danh sách lưu ý (ngay dưới các ô số) | `pha15.e2e` TC-15.22 |

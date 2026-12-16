@@ -348,7 +348,7 @@ t('TC-15.12 (khách hàng) Thi đua chỉ tính lượt đầu, Luyện tập t�
   assert.strictEqual(w.lb(td).total, 1, 'một em chỉ một dòng');
   const loi = (ten) => err(w.call('bietDanhLuu', { ten }));
   ['Con Lắc Đm', 'Photon Đmmm', 'Đ M Photon', 'Đờ Mờ Photon', 'Cờ Hó Photon', 'Photon Chó', 'Photon Vãi'].forEach((x) => assert.match(loi(x), /không phù hợp/, x));
-  ['Chong Chóng Photon', 'Vải Thiều Lượng Tử', 'Đậm Đà Photon'].forEach((x) => assert.strictEqual(w.g.bdCam_(x), false, x));
+  ['Chong Chóng Photon', 'Vải Thiều Lượng Tử', 'Đậm Đà Photon', 'Sóng Vai Trò', 'Tia Cho Đi', 'Photon Vui Vai'].forEach((x) => assert.strictEqual(w.g.bdCam_(x), false, x));
 });
 
 console.log(process.exitCode ? 'pha15.test: CÓ LỖI' : `pha15.test: ${passed} ca đạt`);

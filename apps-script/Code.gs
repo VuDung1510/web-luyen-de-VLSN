@@ -7856,6 +7856,8 @@ var BD_TU_THANH = ['lồn', 'địt', 'cặc', 'buồi'];
 /** Từ cấm còn chặn khi dính liền chữ khác (Lồnto, Fuckboy). Bản không dấu chỉ xét từ ≥ 4 chữ để khỏi chặn nhầm "Long", "Nguyên". */
 var BD_TU_DINH = ['lồn', 'địt', 'cặc', 'buồi', 'loz', 'vcl', 'vkl', 'dcm', 'đcm', 'clgt', 'dkm', 'đkm', 'fuck', 'shit', 'bitch', 'porn', 'dick', 'pussy', 'nigga', 'nigger', 'sex'];
 var BD_TU_OK = ['cacbon', 'cacbonic', 'cacao', 'essex', 'sussex', 'dickens'];
+// Từ chỉ cấm khi gõ đúng dấu: bản không dấu là từ lành hay gặp ("Vai Trò", "Cho")
+var BD_TU_CO_DAU = ['chó', 'vãi'];
 /** Chữ được dùng trong biệt danh: chữ Việt, chữ Latin không dấu, số, dấu cách (không nhận chữ Nga, chữ toàn khổ, ký tự trống…). */
 var BD_CHU = /^[0-9 a-zàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]+$/;
 
@@ -7899,14 +7901,14 @@ function bdCam_(ten) {
     var ct = bdTu_(c);
     if (!ct.length) return false;
     if (ct.length === 1) {
-      var a = ct[0], s = bdStrip_(a), th = BD_TU_THANH.indexOf(a) >= 0 ? bdThanh_(a) : null;
+      var a = ct[0], s = BD_TU_CO_DAU.indexOf(a) >= 0 ? null : bdStrip_(a), th = BD_TU_THANH.indexOf(a) >= 0 ? bdThanh_(a) : null;
       var bang = function (p, w) { return p === a || (BD_ASCII.test(w) && p === s) || (!!th && bdThanh_(p) === th); };
       if (cand.some(function (w) { return bang(w, w); }) || cap.some(function (w) { return bang(w, w); })) return true;
       if (BD_TU_DINH.indexOf(a) < 0 && them.indexOf(c) < 0) return false;
       return cand.some(function (w) {
         if (w.length <= a.length || BD_TU_OK.indexOf(bdStrip_(w)) >= 0) return false;
         var dau = w.slice(0, a.length), cuoi = w.slice(-a.length);
-        var khop = function (p) { return p === a || (!!th && bdThanh_(p) === th) || (s.length >= 4 && BD_ASCII.test(w) && p === s); };
+        var khop = function (p) { return p === a || (!!th && bdThanh_(p) === th) || (!!s && s.length >= 4 && BD_ASCII.test(w) && p === s); };
         return khop(dau) || khop(cuoi);
       });
     }
