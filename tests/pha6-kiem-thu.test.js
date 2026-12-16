@@ -236,7 +236,7 @@ const after = snapshot(M);
   ok('6.3', 'không thêm/bớt hàng ở trang dữ liệu (không gieo lại HS/đề mẫu)', rowsChanged.length === 0, rowsChanged.map((n) => n + ' ' + growth[n].hang.join('→')));
   // Pha 9: KetQua thêm 2 cột rời trang, DeThi thêm "Trộn phương án" — vẫn chỉ thêm ở cuối
   ok('6.3', 'KetQua chỉ thêm cột "Mục tiêu" (+ 2 cột rời trang Pha 9) ở cuối (sau cột riêng của GV)', JSON.stringify(growth.KetQua.themCot) === JSON.stringify(['Mục tiêu', 'Số lần rời trang', 'Giây rời trang']), growth.KetQua.themCot);
-  ok('6.3', 'DeThi chỉ thêm "Trộn phương án" (Pha 9) + "Loại đề" (Pha 15) ở cuối', JSON.stringify(growth.DeThi.themCot) === JSON.stringify(['Trộn phương án', 'Loại đề']), growth.DeThi.themCot);
+  ok('6.3', 'DeThi chỉ thêm "Trộn phương án" (Pha 9) + "Loại đề", "Thầy đóng lúc" (Pha 15) ở cuối', JSON.stringify(growth.DeThi.themCot) === JSON.stringify(['Trộn phương án', 'Loại đề', 'Thầy đóng lúc']), growth.DeThi.themCot);
   ok('6.3', 'HocSinh chỉ thêm 3 cột biệt danh (Pha 15) ở cuối; CaiDat/"Bảng điểm tay" không thêm cột', JSON.stringify(growth.HocSinh.themCot) === JSON.stringify(['Biệt danh', 'Ngày đổi biệt danh', 'Khóa biệt danh']) && ['CaiDat', 'Bảng điểm tay'].every((n) => growth[n].themCot.length === 0), ['HocSinh', 'CaiDat'].map((n) => n + ':' + growth[n].themCot.join('|')));
   ok('6.3', 'CauHoi thêm 5 cột, cột đầu là "Mã câu kho" (theo VIEC-GIAO-VIEN A3)', growth.CauHoi.themCot.length === 5 && growth.CauHoi.themCot[0] === 'Mã câu kho', growth.CauHoi.themCot);
   const cdOld = before.CaiDat.map((r) => r[0]);

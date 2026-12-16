@@ -1534,7 +1534,7 @@
         onchange="this.closest('.gm-ld-pick').querySelectorAll('label').forEach((l) => l.classList.toggle('on', l.contains(this)))"><div><b>${LD[k][1]} ${LD[k][2]}</b><small>${LD[k][3]}</small></div></label>`).join('')}</div>
       <span class="hint">Đề có từ trước tự là <b>Kiểm tra</b>. XP, Sổ tay, nhận xét giống nhau ở cả 3 loại. Thầy luôn thấy tên thật ở tab Kết quả.</span></div>`;
   }
-  const bdHom = () => new Date().toLocaleDateString('sv-SE');
+  const bdHom = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }); // ngày theo giờ VN như máy chủ
   function bdCell(s) {
     const note = !s.bietDanh ? 'chưa chọn' : s.bietDanhDoi === bdHom() ? 'đổi hôm nay' : '';
     return `<span class="nowrap">${s.bietDanh ? esc(s.bietDanhTen) : `<span class="muted">(máy đặt: ${esc(s.bietDanhTen)})</span>`}</span>

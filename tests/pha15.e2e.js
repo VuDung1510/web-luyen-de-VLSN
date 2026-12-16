@@ -94,6 +94,7 @@ function finish(browser) {
   for (const x of hs) tok[x.id] = (await post({ action: 'loginPin', studentId: x.id, pin: x.pin })).data.token;
   let dap = {};
   /** Làm đề qua API với khoảng tỉ lệ câu đúng r (0..1). */
+  let TUA = 0; // tổng giờ đã tua đồng hồ máy chủ thử
   const lam = async (sid, examId, r) => {
     const s = (await post({ action: 'startExam', token: tok[sid], examId, mucTieu: '5' })).data;
     const k = dap[examId] || {}; const ans = {};
@@ -103,7 +104,8 @@ function finish(browser) {
       else if (q.loai === 'TL') ans[q.stt] = dung ? String(d.dapAn).split('|')[0].trim() : '999';
       else ans[q.stt] = dung ? String(d.dapAn).trim() : (String(d.dapAn).trim() === 'A' ? 'B' : 'A');
     });
-    await hook('tua?ms=' + (6 + (sid.charCodeAt(sid.length - 1) % 5)) * 60000);
+    const tuaMs = (6 + (sid.charCodeAt(sid.length - 1) % 5)) * 60000; TUA += tuaMs;
+    await hook('tua?ms=' + tuaMs);
     const x = await post({ action: 'submitExam', token: tok[sid], attemptToken: s.attemptToken, answers: ans });
     if (!x.ok) throw new Error('submitExam: ' + x.error);
   };
@@ -290,7 +292,10 @@ function finish(browser) {
   await pc.waitForSelector('[data-bdsua]');
   const stTxt = await txt(pc, '#stTable');
   check('TC-15.31 Học sinh: cột Biệt danh, em chưa chọn ghi "máy đặt" + "chưa chọn"', /Biệt danh/.test(stTxt) && /máy đặt/.test(stTxt) && /chưa chọn/.test(stTxt));
-  check('TC-15.31 em vừa đổi hôm nay ghi "đổi hôm nay"', /đổi hôm nay/.test(stTxt));
+  // máy chủ thử tua đồng hồ (TUA): chạy sát nửa đêm giờ VN thì ngày máy chủ ghi khác "hôm nay" của trình duyệt
+  const vn = (ms) => new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const doiSv = ((await post({ action: 'adminListStudents', token: aTok })).data || []).filter((x) => x.id === me.id).map((x) => x.bietDanhDoi).join();
+  check('TC-15.31 em vừa đổi hôm nay ghi "đổi hôm nay"', doiSv === vn(Date.now()) ? /đổi hôm nay/.test(stTxt) : !!doiSv, 'máy chủ ghi ' + doiSv + ', trình duyệt ' + vn(Date.now()) + ', tua ' + Math.round(TUA / 60000) + ' phút');
   await pc.click(`[data-bdsua="${ban.id}"]`);
   await pc.waitForSelector('#bdTen');
   await pc.fill('#bdTen', 'Con Lắc Kiên Trì');

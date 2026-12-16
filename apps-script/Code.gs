@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.16.2';
+var APP_VERSION = '1.16.3';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -41,7 +41,9 @@ var SCHEMA = {
     // Pha 9: thêm ở cuối (ô trống = KHONG)
     ['tronPA', 'Trộn phương án'],
     // Pha 15: KIEM_TRA (ô trống) / THI_DUA / LUYEN_TAP
-    ['loaiDe', 'Loại đề']
+    ['loaiDe', 'Loại đề'],
+    // Pha 15 (chốt sau báo cáo): giờ thầy bấm Đóng đề; xóa khi mở lại. Bảng Kiểm tra tính từ giờ này nếu sớm hơn Đóng lúc
+    ['dongLuc', 'Thầy đóng lúc']
   ],
   CauHoi: [
     ['examId', 'Mã đề'], ['stt', 'STT'], ['phan', 'Phần'], ['loai', 'Loại'], ['noiDung', 'Nội dung'],
@@ -1398,6 +1400,9 @@ function apiAdminSaveExam_(req) {
     if ('tronPA' in ex) obj.tronPA = yes_(ex.tronPA) ? 'CO' : 'KHONG';
     // Pha 15: trang quản trị cũ không gửi loaiDe → giữ giá trị đang có (ô trống = Kiểm tra)
     if ('loaiDe' in ex) obj.loaiDe = loaiDe_(ex);
+    // Pha 15: ghi giờ thầy đóng đề (chỉ lúc chuyển sang DONG), mở lại thì xóa
+    if (obj.trangThai === 'DONG') { if (!cur || cur.trangThai !== 'DONG' || !str_(cur.dongLuc)) obj.dongLuc = nowIso_(); }
+    else if (cur && str_(cur.dongLuc)) obj.dongLuc = '';
     var id;
     if (cur) { id = cur.id; updateRow_('DeThi', cur._row, obj, 'id', cur.id); }
     else {
@@ -8086,6 +8091,8 @@ function xhHocSinh_(req, st) {
   // Kiểm tra có giờ đóng: bảng mở sau giờ đóng + thời gian làm bài + 2 phút (bài làm dở lúc đóng đề nộp nốt),
   // và chỉ tính bài nộp trước lúc bảng mở — xem bảng rồi mới nộp thì không lên bảng (kiểm thử L-V3)
   var tDong = loai === 'KIEM_TRA' ? parseDate_(e.ketThuc) : null;
+  var tThay = loai === 'KIEM_TRA' && e.trangThai === 'DONG' ? parseDate_(e.dongLuc) : null; // thầy bấm Đóng đề sớm (chốt 16/12)
+  if (tThay && (!tDong || tThay.getTime() < tDong.getTime())) tDong = tThay;
   var moBang = tDong ? tDong.getTime() + (Math.max(0, num_(e.thoiGian)) + 2) * 60000 : 0;
   var best = {};
   readTable_('KetQua').forEach(function (r) {

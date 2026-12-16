@@ -351,4 +351,26 @@ t('TC-15.12 (khách hàng) Thi đua chỉ tính lượt đầu, Luyện tập t�
   ['Chong Chóng Photon', 'Vải Thiều Lượng Tử', 'Đậm Đà Photon', 'Sóng Vai Trò', 'Tia Cho Đi', 'Photon Vui Vai'].forEach((x) => assert.strictEqual(w.g.bdCam_(x), false, x));
 });
 
+t('TC-15.13 (chốt 16/12) thầy bấm Đóng đề sớm: bảng Kiểm tra hiện sau giờ bấm + thời gian làm bài + 2 phút; mở lại thì xóa giờ bấm', () => {
+  const w = world();
+  const fmt = (ms) => w.g.Utilities.formatDate(new Date(ms), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm');
+  const e = w.makeExam({ ex: { ketThuc: fmt(Date.now() + 5 * 86400e3), thoiGian: 30 } });
+  w.exam(e, 6);
+  assert.ok(w.lb(e).choDong, 'còn mở: chưa có bảng');
+  const dong = (st) => { w.login(); const d = ok(w.g.call('adminGetExam', { token: w.tTok, examId: e })); ok(w.g.call('adminSaveExam', { token: w.tTok, exam: Object.assign(d.exam, { trangThai: st }), questions: d.questions })); };
+  dong('DONG');
+  const luc = w.table('DeThi').find((r) => r['Mã đề'] === e)['Thầy đóng lúc'];
+  assert.ok(luc, 'ghi giờ thầy đóng');
+  const cho = w.lb(e).choDong;
+  assert.ok(cho && Math.abs(new Date(cho).getTime() - (new Date(luc).getTime() + 32 * 60000)) < 1000, 'bảng hiện sau giờ bấm + 30 + 2 phút: ' + cho);
+  dong('DONG'); // lưu lại khi đã đóng: giữ giờ cũ
+  assert.strictEqual(w.table('DeThi').find((r) => r['Mã đề'] === e)['Thầy đóng lúc'], luc);
+  w.g._tua(33 * 60000);
+  const b = w.lb(e);
+  assert.ok(!b.choDong && b.rows.length === 1, 'quá giờ: có bảng');
+  dong('MO');
+  assert.strictEqual(w.table('DeThi').find((r) => r['Mã đề'] === e)['Thầy đóng lúc'], '', 'mở lại: xóa giờ bấm');
+  assert.ok(w.lb(e).choDong, 'mở lại: về giờ Đóng lúc');
+});
+
 console.log(process.exitCode ? 'pha15.test: CÓ LỖI' : `pha15.test: ${passed} ca đạt`);

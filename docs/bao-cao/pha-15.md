@@ -24,7 +24,7 @@ Mục tiêu khớp:
 - **Bảng xếp hạng mới:** 10 bạn đầu và dòng của em. Thanh **Theo đề | XP tuần**; XP tuần có **Lớp | Cả trường**, tuần trước 🥇🥈🥉.
 - Học sinh không còn bảng "Tổng hợp"; thầy vẫn có.
 - Nộp bài không thêm lần ghi Sheet; xem bảng không ghi gì.
-- **Cần Code.gs 1.16.2**, dán ở **đợt B** (sau Pha 17). Trước đó web vẫn chạy kiểu cũ (không nhãn, không biệt danh).
+- **Cần Code.gs 1.16.3**, dán ở **đợt B** (sau Pha 17). Trước đó web vẫn chạy kiểu cũ (không nhãn, không biệt danh).
 - Kết quả các bước kiểm:
 
 | Bước | Kết luận | Tình trạng |
@@ -112,11 +112,21 @@ Chạy lại sau 1.16.2:
    - Bạn cùng nhóm thấy nhân vật + cấp của nhau; ở bảng XP tuần, cặp nhân vật + cấp thường chỉ khớp một dòng, nên biết được biệt danh, rồi biết điểm của bạn ở các đề Thi đua / Luyện tập.
    - **Đề xuất: chấp nhận** (bạn cùng nhóm vốn tự chọn vào nhóm, đã biết nhau; bảng chỉ có 10 bạn đầu và dòng của em). Nếu thầy không muốn: bỏ cấp ở bảng biệt danh, chỉ giữ ảnh nhân vật.
 
+## Duyệt 16/12 (Code.gs 1.16.3)
+Thầy chốt cả 5 câu theo đề xuất. Đã làm:
+1. **Bảng Kiểm tra hiện lúc giờ đóng + thời gian làm bài + 2 phút**, chỉ tính bài nộp trước lúc đó. Giữ nguyên.
+2. **Thầy bấm "Đóng đề" sớm:** máy ghi giờ bấm vào cột mới "Thầy đóng lúc" của `DeThi`; bảng Kiểm tra hiện sau giờ bấm + thời gian làm bài + 2 phút (lấy giờ sớm hơn giữa giờ bấm và "Đóng lúc"). Thầy mở lại đề thì máy xóa giờ bấm, bảng về theo "Đóng lúc". Ô "Đóng lúc" thầy đặt không bị đổi. Làm luôn ở bản này (sửa nhỏ, cùng dán ở đợt B).
+3. **Thi đua chỉ tính lượt làm đầu tiên.** Giữ nguyên.
+4. **Cấm "chó", "vãi"** (khi gõ có dấu). Giữ nguyên.
+5. **Bạn cùng nhóm đoán được biệt danh của nhau:** chấp nhận, không đổi.
+
+Kiểm thử lại: `pha15.test` 13 ca (thêm TC-15.13 cho câu 2); `pha15.e2e` 53 kiểm tra; `pha15-kiem-thu.e2e` 34 kiểm tra; các test máy chủ khác đạt. Sửa kèm: trang Học sinh của thầy tính "đổi hôm nay" theo giờ Việt Nam (như máy chủ), không theo giờ máy tính.
+
 ## Việc giáo viên cần làm
 **Đợt B**, sau Pha 17:
-1. Dán Code.gs bản cuối của đợt (Pha 15 cần từ **1.16.2** trở lên).
+1. Dán Code.gs bản cuối của đợt (Pha 15 cần từ **1.16.3** trở lên).
 2. Triển khai Phiên bản mới.
-3. Chạy `setup` để thêm cột Loại đề, 3 cột biệt danh và 2 cài đặt mới.
+3. Chạy `setup` để thêm cột Loại đề, Thầy đóng lúc, 3 cột biệt danh và 2 cài đặt mới.
 4. Chạy `kiemTraSauTrienKhai`.
 5. Nhắc học sinh tải lại trang (F5) một lần (L-N4).
 
