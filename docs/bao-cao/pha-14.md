@@ -161,7 +161,6 @@ Kiểm thử lại: `tests/pha14.e2e.js` 58 kiểm tra đạt (thêm 3 kiểm tr
 `CHO_HUY_HIEU` mặc định đã bật (CO).
 
 Việc còn từ trước:
-- Gộp PR #9 vào `main` (tick ô bỏ qua quy tắc) để web có giao diện mới.
-- Bật `CHO_THANH_TICH`.
+- Bật `CHO_THANH_TICH` nếu thầy chưa bật (PR #9 đã gộp vào `main` ngày 15/12).
 
 Chi tiết ở `docs/VIEC-GIAO-VIEN.md`.

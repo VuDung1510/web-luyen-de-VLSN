@@ -11,7 +11,7 @@ Pha 14 Huy hiệu đặt số **1.15.3** (1.15.0 + sửa sau soát code, kiểm 
 - ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
 - ☐ (Nếu muốn) mở trang tính `HuyHieu`, đọc tên và cách mở; sửa tên, biểu tượng, hoặc ghi KHONG ở cột "Bật" để tắt một huy hiệu. Muốn đổi điều kiện mở thì báo để sửa code.
 
-## Đợt A (game hóa Pha 10–13): dán Code.gs 1.14.3 MỘT LẦN — ĐÃ LÀM (thầy triển khai 15/12/2026; còn gộp PR vào `main` và bật Thành tích)
+## Đợt A (game hóa Pha 10–13): dán Code.gs 1.14.3 MỘT LẦN — ĐÃ LÀM (thầy triển khai 15/12/2026, PR #9 đã gộp vào `main` 15/12; còn bật Thành tích nếu chưa bật)
 
 Đây là đợt dán đầu tiên của phần game hóa (QUYET-DINH mục 8). Pha 10 đặt số **1.11.0** (sửa sau soát code: **1.11.1**; luật chống bấm bừa và ghi chú rác thầy duyệt 10/12: **1.11.2**; Pha 11 nhiệm vụ ngày: **1.12.0**, sửa sau soát code: **1.12.1**, sửa sau khách hàng dùng thử: **1.12.2**, thầy duyệt 10/12: **1.12.3**; Pha 12 chuỗi ngày + Cần nhắc: **1.13.0**, sửa sau soát + kiểm thử: **1.13.1**, đổi tên "chuỗi đã khép" thành "lửa đã tắt": **1.13.2**, thầy duyệt 10/12: **1.13.3**; Pha 13 nhóm học: **1.14.0**, sửa sau soát + kiểm thử: **1.14.1**, sửa sau khách hàng dùng thử: **1.14.2**, thầy chốt 11/12 sau báo cáo pha: **1.14.3**); các pha 11–13 có thể tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Nếu thầy chưa dán 1.10.0 (Pha 8 + 9, mục bên dưới) thì dán thẳng bản của đợt A là đủ, không cần dán 1.10.0 trước.
 
