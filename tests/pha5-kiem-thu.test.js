@@ -275,7 +275,8 @@ for (const [f, t] of Object.entries(SRC)) {
   const re = /[\w./-]*\.(png|svg|jpe?g|webp|ico|gif)\b|data:image\/[\w+.-]+/gi; let m;
   while ((m = re.exec(t))) imgPaths.push(`${f}:${m[0]}`);
 }
-const otherImg = imgPaths.filter((x) => !/assets\/img\/logo-vlsn\.png$/.test(x));
+// Hình nhân vật đồng hành (Pha 10, assets/img/nhan-vat/*.svg, ghép tên trong nhan-vat.js) không phải logo.
+const otherImg = imgPaths.filter((x) => !/assets\/img\/logo-vlsn\.png$/.test(x) && !/^assets\/js\/nhan-vat\.js:/.test(x));
 check('TC-5.5 chỉ một file logo', otherImg.length === 0, otherImg.length ? 'đường dẫn ảnh khác: ' + otherImg.join(', ') : `chỉ có ${imgPaths.length} chỗ trỏ assets/img/logo-vlsn.png (${[...new Set(imgPaths.map((x) => x.split(':')[0]))].join(', ')})`);
 
 // ================= TC-5.6 =================

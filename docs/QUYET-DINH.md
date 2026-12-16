@@ -197,3 +197,4 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 11/12/2026 — Claude Code: giáo viên duyệt thẻ Nhóm gọn chữ; chốt bỏ dòng "đã học hôm nay" khỏi mục Gần đây của nhóm (mục 4, Pha 13). Sửa 12 điểm soát code Pha 13.
 - 11/12/2026 — Claude Code: kiểm thử độc lập Pha 13 đạt có điều kiện, đã sửa N-KT1 (Code.gs 1.14.1); giáo viên chốt giữ luật bạn rời nhóm trước khi nhận thì không được +30 (mục 4, Pha 13).
 - 11/12/2026 — Claude Code: giáo viên chốt 4 câu hỏi cuối báo cáo Pha 13 theo đề xuất (mục 4, Pha 13). Code.gs 1.14.3 (làm xong 15/12/2026). Pha 13 xong; đợt A dán Code.gs 1.14.3.
+- 15/12/2026 — Claude Code: giáo viên đã dán Code.gs 1.14.3 (đợt A, gồm cả Pha 8 Soát câu + Pha 9 Phòng thi) lên máy chủ thật; kiemTraSauTrienKhai: TẤT CẢ ĐỀU ỔN (17 trang tính, 27 dòng cài đặt, đọc được kho và thư mục hình). Chạy lại toàn bộ kiểm thử trên main: đạt, trừ TC-8.13 (lỗi cũ, K-3). Không cần dán 1.10.0 riêng.
