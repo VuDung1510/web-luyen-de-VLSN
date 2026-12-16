@@ -2,12 +2,13 @@
 
 ## Đợt B (game hóa Pha 14–17): dán Code.gs bản cuối của đợt MỘT LẦN, sau khi xong Pha 17 và đã gộp vào `main` — CHƯA ĐẾN LÚC
 
-Pha 14 Huy hiệu đặt số **1.15.3** (1.15.0 + sửa sau soát code, kiểm thử, khách hàng); các pha 15–17 sẽ tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Trước khi dán, web vẫn chạy như Pha 13: thẻ Huy hiệu, chấm đỏ và dòng 🏅 tự ẩn.
+Pha 14 Huy hiệu đặt số **1.15.3** (1.15.0 + sửa sau soát code, kiểm thử, khách hàng); Pha 15 Loại đề + biệt danh đặt số **1.16.0**; các pha 16–17 sẽ tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Trước khi dán, web vẫn chạy như Pha 13: thẻ Huy hiệu, chấm đỏ và dòng 🏅 tự ẩn; bảng xếp hạng giữ kiểu cũ (chưa có loại đề, biệt danh, XP tuần).
 
 - ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
   - có thêm trang tính `HuyHieu` (87 huy hiệu cố định + 3 dòng mẫu cho huy hiệu Chương) — tổng cộng 18 trang tính của web;
   - trang `ThanhTich` có thêm cột cuối "Huy hiệu (JSON)" — máy tự ghi, thầy không sửa tay;
-  - trang `CaiDat` có thêm `CHO_HUY_HIEU` (CO) và `HH_NGAY_TET` (06/02/2027, ngày mùng 1 Tết — sửa mỗi năm).
+  - trang `CaiDat` có thêm `CHO_HUY_HIEU` (CO) và `HH_NGAY_TET` (06/02/2027, ngày mùng 1 Tết — sửa mỗi năm);
+  - (Pha 15) trang `DeThi` có thêm cột cuối "Loại đề" (ô trống = Kiểm tra, đề cũ giữ nguyên); trang `HocSinh` có thêm 3 cột cuối "Biệt danh", "Ngày đổi biệt danh", "Khóa biệt danh" (máy tự ghi; sửa / khóa ở trang quản trị → Học sinh); trang `CaiDat` có thêm `CHO_XH_XP_TUAN` (CO, bảng XP tuần) và `BIET_DANH_TU_CAM` (trống; thầy ghi thêm từ cấm, cách nhau dấu phẩy).
 - ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
 - ☐ (Nếu muốn) mở trang tính `HuyHieu`, đọc tên và cách mở; sửa tên, biểu tượng, hoặc ghi KHONG ở cột "Bật" để tắt một huy hiệu. Muốn đổi điều kiện mở thì báo để sửa code.
 

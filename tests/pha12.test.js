@@ -87,7 +87,7 @@ t('Cấu hình: features có "chuoi", 7 cột cuối ThanhTich, trang LoiNhac, 4
   const w = world();
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('chuoi'));
-  assert.match(p.version, /^1\.1[345]\./);
+  assert.match(p.version, /^1\.1[3456]\./);
   const h = w.g._sheets.ThanhTich._data()[0];
   assert.deepStrictEqual(h.slice(-12, -4), ['Nhiệm vụ (JSON)', 'Chuỗi hiện tại', 'Kỷ lục chuỗi', 'Ngày học cuối', 'Lịch học (JSON)', 'Thẻ giữ lửa còn', 'Tuần đã phát thẻ', 'Chuỗi vừa tắt lửa (JSON)']);
   assert.deepStrictEqual(w.g._sheets.LoiNhac._data()[0], ['Mã', 'Lúc gửi', 'Mã HS', 'Mã lý do', 'Lời nhắc', 'Kênh', 'Lúc em bấm ×']);
