@@ -12,23 +12,27 @@ Pha 14 Huy hiệu đặt số **1.15.3** (1.15.0 + sửa sau soát code, kiểm 
 - ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
 - ☐ (Nếu muốn) mở trang tính `HuyHieu`, đọc tên và cách mở; sửa tên, biểu tượng, hoặc ghi KHONG ở cột "Bật" để tắt một huy hiệu. Muốn đổi điều kiện mở thì báo để sửa code.
 
-## Đợt A (game hóa Pha 10–13): dán Code.gs 1.14.3 MỘT LẦN — ĐÃ LÀM (thầy triển khai 15/12/2026, PR #9 đã gộp vào `main` 15/12; còn bật Thành tích nếu chưa bật)
+## Đợt A (game hóa Pha 10–13): dán Code.gs 1.11.0 trở lên MỘT LẦN, sau khi xong Pha 13 và đã gộp vào `main` — ĐÃ DÁN 15/12/2026 (Code.gs 1.14.3)
+
+Giáo viên đã dán Code.gs **1.14.3** ngày 15/12/2026: `kiemTraSauTrienKhai` báo "TẤT CẢ ĐỀU ỔN" — đủ 17 trang tính, 27 dòng cài đặt, đọc được kho (13 164 hàng) và thư mục hình, tính năng `xp, nhiemVu, chuoi, nhom` (và `review, reportQ, shuffleOptions, leaveCount, takenCount` của Pha 8 + 9). Các bước còn ☐ bên dưới là việc dùng hằng ngày, thầy làm khi cần.
 
 Đây là đợt dán đầu tiên của phần game hóa (QUYET-DINH mục 8). Pha 10 đặt số **1.11.0** (sửa sau soát code: **1.11.1**; luật chống bấm bừa và ghi chú rác thầy duyệt 10/12: **1.11.2**; Pha 11 nhiệm vụ ngày: **1.12.0**, sửa sau soát code: **1.12.1**, sửa sau khách hàng dùng thử: **1.12.2**, thầy duyệt 10/12: **1.12.3**; Pha 12 chuỗi ngày + Cần nhắc: **1.13.0**, sửa sau soát + kiểm thử: **1.13.1**, đổi tên "chuỗi đã khép" thành "lửa đã tắt": **1.13.2**, thầy duyệt 10/12: **1.13.3**; Pha 13 nhóm học: **1.14.0**, sửa sau soát + kiểm thử: **1.14.1**, sửa sau khách hàng dùng thử: **1.14.2**, thầy chốt 11/12 sau báo cáo pha: **1.14.3**); các pha 11–13 có thể tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Nếu thầy chưa dán 1.10.0 (Pha 8 + 9, mục bên dưới) thì dán thẳng bản của đợt A là đủ, không cần dán 1.10.0 trước.
 
-- ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn, không mất dữ liệu). Sau khi chạy:
-  - có thêm 6 trang tính `ThanhTich` (XP, nhân vật của từng học sinh), `NhatKyXP` (nhật ký cộng XP), `LoiThoai` (câu thoại nhân vật), (Pha 12) `LoiNhac` (lời nhắc thầy gửi học sinh), và (Pha 13) `Nhom` (nhóm học), `CoVu` (cổ vũ giữa bạn cùng nhóm) — tổng cộng 17 trang tính của web (đợt B thêm `HuyHieu`);
+- ☑ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn, không mất dữ liệu). Sau khi chạy:
+  - có thêm 6 trang tính `ThanhTich` (XP, nhân vật của từng học sinh), `NhatKyXP` (nhật ký cộng XP), `LoiThoai` (câu thoại nhân vật), (Pha 12) `LoiNhac` (lời nhắc thầy gửi học sinh), và (Pha 13) `Nhom` (nhóm học), `CoVu` (cổ vũ giữa bạn cùng nhóm) — tổng cộng 17 trang tính của web;
   - trang `SoTay` có thêm cột cuối "Đã thưởng XP";
   - trang `ThanhTich` có cột "Nhiệm vụ (JSON)" (Pha 11) và 7 cột cuối của chuỗi ngày (Pha 12: Chuỗi hiện tại, Kỷ lục chuỗi, Ngày học cuối, Lịch học, Thẻ giữ lửa còn, Tuần đã phát thẻ, Chuỗi vừa tắt lửa) và 3 cột nhóm (Pha 13: Mã nhóm, Tuần đổi nhóm gần nhất, Đếm tuần nhóm) — máy tự ghi, thầy không sửa tay;
   - trang `CaiDat` có thêm `CHO_THANH_TICH` (mặc định KHONG) và `XP_TOI_DA_NGAY` (mặc định 250), `CHO_NHIEM_VU` (Pha 11, mặc định CO: nhiệm vụ ngày hiện cùng lúc với Thành tích), và 4 dòng Pha 12: `CHUOI_NGAY_NGHI` (ngày nghỉ chung, mặc định trống), `NHAC_SAU_NGAY` (3), `NHAC_XP_TUAN` (50), `NHAC_MAT_CHUOI` (5), và 3 dòng Pha 13: `CHO_NHOM` (CO), `NHOM_TU_LAP` (CO: em tự lập nhóm bằng mã mời), `NHOM_XP_TUAN` (30).
-- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
+- ☑ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`. (15/12/2026: không có dòng ❌.)
 - ☐ Mở trang tính `LoiThoai`, đọc và sửa câu thoại không hợp (cột "Bật" ghi KHONG để tắt một câu). Pha 11 thêm 20 câu cho tình huống em xong hết nhiệm vụ trong ngày — nếu trang tính đã có câu thoại từ trước, `setup` chỉ thêm 20 câu này, không đụng câu thầy đã sửa.
 - ☐ Khi muốn mở cho học sinh: trang quản trị → **Cài đặt** → khung **Thành tích** → bật. Muốn mở Thành tích nhưng chưa mở nhiệm vụ ngày thì đặt **Nhiệm vụ ngày** = Tắt. Trước đó XP vẫn được tính âm thầm từ lúc dán máy chủ mới.
 - ☐ (Pha 12) Trang quản trị → **Cài đặt** → khung **Chuỗi ngày**: nhập ngày nghỉ chung (Tết 2027, nghỉ lễ…), xem lại 3 ngưỡng của danh sách **Cần nhắc**. Mỗi tuần một lần xem khung **⚠️ Cần nhắc** ở **Tổng quan**; nhắc riêng từng em (gửi trên web hoặc chép gửi Zalo), không đăng danh sách vào nhóm lớp.
 - ☐ (Pha 13) Trang quản trị → **Học sinh** → **Nhóm học**: để các em tự lập nhóm 2–4 bạn bằng mã mời, hoặc bấm **Xếp tự động** cho từng lớp. Muốn chỉ thầy xếp: **Cài đặt** → `NHOM_TU_LAP` = KHONG. Nói với lớp: bạn trong nhóm chỉ thấy "đã học hôm nay" và phần góp vào mục tiêu tuần, không thấy điểm của nhau.
 - ☐ (Claude làm cùng thầy, soát Pha 10 N-2) Một buổi cả lớp nộp đề cùng lúc: xem trang quản trị có bài nộp nào chậm hoặc báo lỗi không. Mỗi lần nộp nay có thêm bước cộng XP; nếu chậm, Claude sẽ gộp bước này vào lần ghi kết quả.
 
-## Pha 8 + Pha 9 — Soát câu hỏi và Phòng thi: dán Code.gs 1.10.0 MỘT LẦN, sau khi cả hai đã gộp vào `main` — CHƯA LÀM
+## Pha 8 + Pha 9 — Soát câu hỏi và Phòng thi: dán Code.gs 1.10.0 MỘT LẦN, sau khi cả hai đã gộp vào `main` — ĐÃ CÓ TRONG 1.14.3 (15/12/2026)
+
+Thầy dán thẳng Code.gs 1.14.3 của đợt A (gồm cả Pha 8 + 9), không cần dán 1.10.0 riêng. `kiemTraSauTrienKhai` 15/12/2026 đã có trang tính `SoatCau`, `BaoLoiCau` và dòng "Soát câu (Pha 8) … học sinh báo lỗi câu: đang BẬT". Các bước dưới đây giữ để tham khảo; còn nên thử tay: tab **Soát câu**, ô **Trộn phương án A–D**, nhãn "Rời trang".
 
 Pha 8 và Pha 9 làm song song, cùng đặt số 1.9.0; ngày 08/12/2026 đã gộp chung thành **Code.gs 1.10.0** (bản 1.9.0 không dùng nữa). Thầy chỉ dán **một lần**.
 
