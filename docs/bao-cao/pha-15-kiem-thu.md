@@ -8,7 +8,7 @@ File kiểm thử thêm:
 - `tests/pha15-kiem-thu.test.js`: máy chủ, 26 ca (mã M-…). Ca "GHI NHẬN" in ra lỗi tìm thấy nhưng không làm hỏng bộ test. Chạy bản khác: `CODE_PATH=<Code.gs> node tests/pha15-kiem-thu.test.js`.
 - `tests/pha15-kiem-thu.e2e.js`: giao diện như học sinh thật, 30 kiểm tra (mã G-KT…), 390×844 sáng/tối, 1280×800 sáng/tối, bàn phím, ô bấm, tương phản, giáo viên, trang cũ. File **tự chạy dev-server trong cùng tiến trình** (để ghi thẳng vào Sheet giả như thầy sửa tay) và tự tắt khi xong: `PORT=8841 HS_MAU=20 node tests/pha15-kiem-thu.e2e.js [thư mục ảnh]`.
 
-Ảnh chụp: chỉ để soát, không đưa vào repo (`kt15-01` … `kt15-12`, chụp khi chạy e2e).
+Ảnh chụp: `anh/pha-15/kiem-thu/kt15-01` … `kt15-12` (chụp khi chạy e2e, sau khi người làm sửa).
 
 ## Tóm tắt cho giáo viên
 - **Kết luận: ĐẠT có điều kiện.** Không có lỗi Nặng. Có **5 lỗi Vừa** nên sửa trước khi gộp, **9 lỗi Nhẹ**.
