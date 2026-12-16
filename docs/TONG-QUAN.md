@@ -67,6 +67,7 @@ Trình duyệt ──► GitHub Pages (index.html, admin.html, assets/) ──�
 | Tài liệu | Nội dung |
 |---|---|
 | `CLAUDE.md` | Quy tắc bắt buộc cho mọi phiên Claude |
+| `docs/TRANG-THAI.md` | Sổ giao ca: việc đang làm, nhánh nào phiên nào giữ, PR, việc chờ thầy (hook `.claude/hooks/dau-phien.sh` in ra đầu mỗi phiên) |
 | `README.md` | Cài đặt, hướng dẫn dùng cho giáo viên, cấu trúc thư mục |
 | `docs/QUYET-DINH.md` | Bản chép các quyết định đã chốt (bản đúng nằm trên Drive) |
 | `docs/BAN-GIAO.md` | Lịch sử các pha, môi trường kiểm thử, các lỗi đã gặp |
