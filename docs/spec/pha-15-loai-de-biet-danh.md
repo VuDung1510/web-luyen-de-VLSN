@@ -1,6 +1,6 @@
 # Pha 15 — Loại đề, biệt danh và xếp hạng XP tuần
 
-**Trạng thái: chờ giáo viên duyệt** (thiết kế `docs/spec/mau/pha-15.html`, 9 màn, cùng đặc tả này; 8 câu hỏi ở cuối). Soạn 16/12/2026.
+**Trạng thái: Giáo viên đã duyệt 16/12/2026, chốt Q1–Q8 theo đề xuất — đang làm** (thiết kế `docs/spec/mau/pha-15.html`, 9 màn, cùng đặc tả này; 8 câu hỏi ở cuối). Soạn 16/12/2026.
 
 Ảnh các màn: `docs/bao-cao/anh/pha-15/thiet-ke/s1.jpg` … `s9.jpg`.
 
