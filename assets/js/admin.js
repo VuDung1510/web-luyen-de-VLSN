@@ -1552,7 +1552,10 @@
         const inp = m.querySelector('#bdTen'); inp.focus();
         m.querySelector('#bdLuu').onclick = (e) => withBusy(e.currentTarget, async () => {
           try {
-            const r = await api('adminBietDanhSua', { id: s.id, ten: inp.value.trim(), khoa: m.querySelector('#bdKhoa').checked });
+            const body = { id: s.id, khoa: m.querySelector('#bdKhoa').checked };
+            const ten = inp.value.trim().replace(/\s+/g, ' ');
+            if (ten !== (s.bietDanh || '')) body.ten = ten; // chỉ bấm Khóa thì không gửi tên (khóa được cả biệt danh không còn qua luật, soát S-7)
+            const r = await api('adminBietDanhSua', body);
             Object.assign(s, { bietDanh: r.bietDanh, bietDanhTen: r.bietDanhTen, bietDanhKhoa: r.bietDanhKhoa });
             close('ok'); toast('Đã lưu biệt danh: ' + r.bietDanhTen, 'ok'); redraw();
           } catch (err) { toast(err.message, 'err'); }

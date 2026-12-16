@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.16.0';
+var APP_VERSION = '1.16.1';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -5697,6 +5697,7 @@ function apiXpChon_(req) {
     var s = xpState_(row, now);
     s.nhanVat = h;
     xpSave_(st.id, row, s, now);
+    try { var cx = scriptCache_(); if (cx) cx.remove('xhnv'); } catch (e) { /* bỏ qua */ } // bảng xếp hạng thấy nhân vật mới ngay
   });
   return { nhanVat: h, cau: xpPick_(xpLines_(h, 'CHON'), 1)[0] || '' };
 }
@@ -7847,19 +7848,26 @@ var BD_TINH = ['Tốc Hành', 'Lặng Lẽ', 'Kiên Trì', 'Hiền Hòa', 'Chăm
   'Bình Tĩnh', 'Dũng Cảm', 'Tò Mò', 'Thông Thái', 'Siêu Tốc', 'Lấp Lánh', 'Mạnh Mẽ', 'Ung Dung', 'Chính Xác', 'Tỉnh Táo',
   'Tự Tin', 'Ổn Định', 'Bứt Phá', 'Năng Động', 'Sáng Tạo', 'Cần Mẫn', 'Điềm Tĩnh', 'Nhiệt Huyết', 'Kiên Định', 'Lạc Quan'];
 // Từ cấm có sẵn. Từ ngắn so theo cả chữ (gõ không dấu cũng bắt: "lon" cấm nhưng "lớn" thì không); cụm dài so theo chuỗi liền.
-var BD_TU_CAM = ['địt', 'đụ', 'đéo', 'lồn', 'buồi', 'cặc', 'cứt', 'đĩ', 'dm', 'dmm', 'dcm', 'đcm', 'vcl', 'vkl', 'vl', 'cl', 'clm', 'cc', 'loz', 'lz',
-  'đjt', 'djt', 'đmm', 'cmm', 'cmn', 'ngu', 'óc chó', 'chó chết', 'mẹ mày', 'bố mày', 'con đĩ', 'đồ ngu', 'thằng ngu', 'sex', 'fuck', 'shit',
-  'bitch', 'porn', 'dick', 'pussy', 'nigga', 'ditme', 'dit me', 'du ma', 'đụ má', 'đéo mẹ'];
+var BD_TU_CAM = ['địt', 'đụ', 'đéo', 'lồn', 'buồi', 'cặc', 'cứt', 'đĩ', 'điếm', 'dm', 'dmm', 'dcm', 'đcm', 'cđm', 'vcl', 'vkl', 'vl', 'cl', 'clm', 'clgt', 'cc',
+  'loz', 'lz', 'đjt', 'djt', 'đmm', 'cmm', 'cmn', 'dkm', 'đkm', 'vailon', 'vailoz', 'ngu', 'óc chó', 'chó chết', 'mẹ mày', 'bố mày', 'con đĩ',
+  'đồ ngu', 'thằng ngu', 'sex', 'fuck', 'fuk', 'shit', 'bitch', 'porn', 'dick', 'pussy', 'nigga', 'nigger', 'ditme', 'dit me', 'du ma', 'đụ má', 'đéo mẹ', 'vãi lồn'];
+/** Từ cấm còn chặn khi đổi dấu thanh (Lôn, đit) — chỉ những từ mà bản bỏ dấu thanh không phải từ thường. */
+var BD_TU_THANH = ['lồn', 'địt', 'cặc', 'buồi'];
+/** Từ cấm còn chặn khi dính liền chữ khác (Lồnto, Fuckboy). Bản không dấu chỉ xét từ ≥ 4 chữ để khỏi chặn nhầm "Long", "Nguyên". */
+var BD_TU_DINH = ['lồn', 'địt', 'cặc', 'buồi', 'loz', 'vcl', 'vkl', 'dcm', 'đcm', 'clgt', 'dkm', 'đkm', 'fuck', 'shit', 'bitch', 'porn', 'dick', 'pussy', 'nigga', 'nigger', 'sex'];
+var BD_TU_OK = ['cacbon', 'cacbonic', 'cacao', 'essex', 'sussex', 'dickens'];
+/** Chữ được dùng trong biệt danh: chữ Việt, chữ Latin không dấu, số, dấu cách (không nhận chữ Nga, chữ toàn khổ, ký tự trống…). */
+var BD_CHU = /^[0-9 a-zàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]+$/;
 
 function bdStrip_(t) { return String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase(); }
-/** Chữ thường, gộp ký tự lặp (fuuuck → fuck), tách theo từ. */
-function bdTu_(t) {
-  return String(t == null ? '' : t).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-    .split(/\s+/).filter(String).map(function (w) { return w.replace(/(.)\1+/gu, '$1'); });
-}
+/** Bỏ dấu thanh (huyền, sắc, hỏi, ngã, nặng), giữ ă â ê ô ơ ư đ. */
+function bdThanh_(t) { return String(t).normalize('NFD').replace(/[̣̀́̃̉]/g, '').normalize('NFC'); }
+/** Chữ thường NFC, tách theo từ. */
+function bdTu_(t) { return String(t == null ? '' : t).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(/\s+/).filter(String); }
+function bdGopLap_(w) { return w.replace(/(.)\1+/gu, '$1'); } // fuuuck → fuck
 /** Khóa so trùng: không dấu, không cách, chữ thường. */
 function bdKhoa_(t) { return bdStrip_(String(t == null ? '' : t)).replace(/[^a-z0-9]/g, ''); }
-/** Gộp các chữ cái rời liền nhau thành một từ (Đ.é.o → đéo, d m → dm). */
+/** Gộp các chữ cái rời liền nhau thành một từ (d m → dm). */
 function bdDinh_(tu) {
   var out = [], run = '';
   tu.concat(['..']).forEach(function (w) {
@@ -7869,18 +7877,42 @@ function bdDinh_(tu) {
   });
   return out;
 }
+var BD_ASCII = /^[a-z0-9]+$/;
 function bdCam_(ten) {
-  var tu0 = bdTu_(ten), tu = tu0.concat(bdDinh_(tu0));
-  var tuKD = tu.map(bdStrip_), lien = tu0.map(bdStrip_).join('');
+  var tu0 = bdTu_(ten);
+  if (!tu0.length) return false;
+  var cand = [], add = function (w) { if (w && cand.indexOf(w) < 0) cand.push(w); };
+  tu0.forEach(function (w) {
+    add(w); add(bdGopLap_(w));
+    if (/\d/.test(w) && /\p{L}/u.test(w)) { // số thay chữ: L0n, Đ1t, sh1t
+      [w.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't'), w.replace(/0/g, 'o').replace(/1/g, 'l')]
+        .forEach(function (x) { add(x); add(bdGopLap_(x)); });
+    }
+  });
+  var cap = []; // hai từ liền nhau ghép lại (l ồn, ng u): chỉ so trọn từ
+  tu0.forEach(function (w, i) { if (i + 1 < tu0.length) { cap.push(w + tu0[i + 1]); cap.push(bdGopLap_(w + tu0[i + 1])); } });
+  bdDinh_(tu0).forEach(function (w) { cap.push(w); cap.push(bdGopLap_(w)); });
+  var lien = tu0.join(''), lienDs = [lien, bdGopLap_(lien), tu0.map(bdGopLap_).join('')];
+  var het = tu0.every(function (w) { return BD_ASCII.test(w); }); // gõ không dấu cả câu
   var them = String(getSetting_('BIET_DANH_TU_CAM') || '').split(/[,;]+/).map(function (x) { return x.trim(); }).filter(String);
   return BD_TU_CAM.concat(them).some(function (c) {
     var ct = bdTu_(c);
     if (!ct.length) return false;
-    var ckd = ct.map(bdStrip_);
-    if (ct.length === 1 && ckd[0].length <= 4) { // một từ ngắn: so cả từ
-      return tu.some(function (w, i) { return tuKD[i] === ckd[0] && (w === tuKD[i] || w === ct[0]); });
+    if (ct.length === 1) {
+      var a = ct[0], s = bdStrip_(a), th = BD_TU_THANH.indexOf(a) >= 0 ? bdThanh_(a) : null;
+      var bang = function (p, w) { return p === a || (BD_ASCII.test(w) && p === s) || (!!th && bdThanh_(p) === th); };
+      if (cand.some(function (w) { return bang(w, w); }) || cap.some(function (w) { return bang(w, w); })) return true;
+      if (BD_TU_DINH.indexOf(a) < 0 && them.indexOf(c) < 0) return false;
+      return cand.some(function (w) {
+        if (w.length <= a.length || BD_TU_OK.indexOf(bdStrip_(w)) >= 0) return false;
+        var dau = w.slice(0, a.length), cuoi = w.slice(-a.length);
+        var khop = function (p) { return p === a || (!!th && bdThanh_(p) === th) || (s.length >= 4 && BD_ASCII.test(w) && p === s); };
+        return khop(dau) || khop(cuoi);
+      });
     }
-    return lien.indexOf(ckd.join('')) >= 0;
+    var cj = ct.join('');
+    if (lienDs.some(function (x) { return x.indexOf(cj) >= 0; })) return true;
+    return het && lienDs.some(function (x) { return x.indexOf(bdStrip_(cj)) >= 0; }); // chỉ so không dấu khi em gõ không dấu (khỏi chặn nhầm "Đồ Ngủ")
   });
 }
 function bdHash_(s) {
@@ -7889,30 +7921,60 @@ function bdHash_(s) {
   h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; h ^= h >>> 16;
   return h >>> 0;
 }
-/** Biệt danh ghép cố định theo mã học sinh. */
+/** Ứng viên thứ k của một em: thứ tự riêng theo mã HS trộn khóa bí mật (không đoán ngược được từ mã HS). */
+function bdUngVien_(id, k) {
+  var n = BD_DANH.length * BD_TINH.length;
+  var i = (bdHash_(secret_().slice(0, 16) + ':bd:' + id) + k * 7919) % n; // 7919 nguyên tố cùng nhau với n → đi hết mọi cặp
+  return BD_DANH[i % BD_DANH.length] + ' ' + BD_TINH[Math.floor(i / BD_DANH.length)];
+}
+var BD_AUTO_ = null;
+/** Biệt danh máy gán của mọi em: theo thứ tự mã HS, mỗi em lấy ứng viên đầu tiên chưa ai dùng (không trùng nhau, không trùng biệt danh tự đặt). */
+function bdAutoMap_() {
+  readTable_('HocSinh');
+  var src = MEMO_.HocSinh;
+  if (BD_AUTO_ && BD_AUTO_.src === src && BD_AUTO_.cam === getSetting_('BIET_DANH_TU_CAM')) return BD_AUTO_.map;
+  var map = {}, dung = {};
+  (src || []).forEach(function (x) { if (str_(x.bietDanh)) dung[bdKhoa_(x.bietDanh)] = 1; });
+  // em đã tự đặt thì không giữ chỗ biệt danh máy gán: em chọn/giữ biệt danh không làm biệt danh máy gán của bạn khác đổi theo
+  (src || []).filter(function (x) { return !str_(x.bietDanh); }).map(function (x) { return str_(x.id); }).filter(String).sort().forEach(function (id) {
+    for (var k = 0; k < 200; k++) {
+      var t = bdUngVien_(id, k), kk = bdKhoa_(t);
+      if (t.length > 20 || dung[kk] || bdCam_(t)) continue;
+      dung[kk] = 1; map[id] = t; return;
+    }
+  });
+  BD_AUTO_ = { src: src, cam: getSetting_('BIET_DANH_TU_CAM'), map: map };
+  return map;
+}
+/** Biệt danh máy gán cố định theo mã học sinh. */
 function bdAuto_(id) {
-  var dn = BD_DANH[bdHash_('bd:' + id) % BD_DANH.length], k = bdHash_(id + ':bt') % BD_TINH.length;
-  for (var i = 0; i < BD_TINH.length; i++) { // giữ trong 20 ký tự như luật biệt danh
-    var t = dn + ' ' + BD_TINH[(k + i) % BD_TINH.length];
-    if (t.length <= 20) return t;
-  }
-  return dn;
+  var m = bdAutoMap_()[str_(id)];
+  if (m) return m;
+  for (var k = 0; k < 200; k++) { var t = bdUngVien_(id, k); if (t.length <= 20 && !bdCam_(t)) return t; }
+  return BD_DANH[0];
 }
 function bdTen_(st) { return str_(st && st.bietDanh) || bdAuto_(st && st.id); }
-/** Kiểm luật một biệt danh; trả chuỗi lỗi hoặc ''. Không xét lượt đổi. */
-function bdLoi_(ten, sid, all) {
+/** Kiểm luật một biệt danh; trả chuỗi lỗi hoặc ''. Không xét lượt đổi. ai: 'em' | 'thay' (cách xưng trong lời báo). */
+function bdLoi_(ten, sid, all, ai) {
+  var cuoi = ai === 'thay' ? ' Thầy chọn biệt danh khác.' : ' Em chọn biệt danh khác nhé.';
   if (ten.length < 3 || ten.length > 20) return 'Biệt danh dài 3–20 ký tự.';
-  if (!/^[\p{L}\p{N} ]+$/u.test(ten)) return 'Biệt danh chỉ gồm chữ, số và dấu cách.';
-  if (bdCam_(ten)) return 'Biệt danh có từ không phù hợp. Em chọn biệt danh khác nhé.';
-  var k = bdKhoa_(ten);
+  if (!BD_CHU.test(ten.toLowerCase())) return 'Biệt danh chỉ gồm chữ tiếng Việt, số và dấu cách.';
+  if (/\d{5,}/.test(ten.replace(/ /g, ''))) return 'Biệt danh không ghi dãy số dài (số điện thoại, mã…).' + cuoi;
+  if (bdCam_(ten)) return 'Biệt danh có từ không phù hợp.' + cuoi;
+  var k = bdKhoa_(ten), kd = ' ' + bdTu_(ten).map(bdKhoa_).join(' ') + ' ';
+  var la = function (x) { // tên thật: cả họ tên, tên gọi, hoặc hai chữ cuối ("Văn An")
+    var p = String(x.hoTen || '').trim().split(/\s+/).filter(String);
+    if (!p.length) return false;
+    if (bdKhoa_(x.hoTen) === k || bdKhoa_(p[p.length - 1]) === k) return true;
+    return p.length > 2 && kd.indexOf(' ' + p.slice(-2).map(bdKhoa_).join(' ') + ' ') >= 0;
+  };
   var trung = all.some(function (x) {
-    if (x.id === sid) return false;
-    var p = String(x.hoTen || '').trim().split(/\s+/);
-    return bdKhoa_(bdTen_(x)) === k || bdKhoa_(x.hoTen) === k || (p.length > 1 && bdKhoa_(p[p.length - 1]) === k);
+    if (x.id === sid) return la(x); // tên thật của chính em cũng không dùng (bạn khác nhận ra)
+    return bdKhoa_(bdTen_(x)) === k || la(x);
   });
-  return trung ? 'Đã có bạn dùng biệt danh hoặc tên này. Em chọn biệt danh khác nhé.' : '';
+  return trung ? 'Đã có bạn dùng biệt danh hoặc tên này, hoặc đây là tên thật.' + cuoi : '';
 }
-function bdGon_(t) { return String(t == null ? '' : t).normalize('NFC').replace(/\s+/g, ' ').trim(); }
+function bdGon_(t) { return String(typeof t === 'string' ? t : '').normalize('NFC').replace(/\s+/g, ' ').trim(); }
 /** 3 gợi ý ghép chưa ai dùng. */
 function bdGoiY_(all, n) {
   var dung = {};
@@ -7949,11 +8011,12 @@ function apiBietDanhLuu_(req) {
     var st = all.filter(function (x) { return x.id === me.id; })[0];
     if (!st) throw new Error('Không tìm thấy học sinh.');
     if (yes_(st.bietDanhKhoa)) throw new Error('Thầy đã khóa biệt danh của em. Muốn đổi thì em nhắn thầy nhé.');
-    if (ten === bdTen_(st)) return { ten: ten, daChon: true, doiTu: bdDoiTu_(st, now) };
+    var cu = str_(st.bietDanh);
+    if (cu && ten === cu) return { ten: ten, daChon: true, doiTu: bdDoiTu_(st, now) }; // không đổi gì
     var lanDau = !str_(st.bietDanh); // chưa chọn, hoặc thầy vừa đưa về biệt danh máy gán: chọn được ngay
     var doiTu = lanDau ? '' : bdDoiTu_(st, now);
     if (doiTu) throw new Error('Em đã đổi biệt danh tuần này. Em đổi được lại từ thứ Hai ' + doiTu.split('-').reverse().join('/') + '.');
-    var loi = bdLoi_(ten, st.id, all);
+    var loi = ten === bdAuto_(st.id) ? '' : bdLoi_(ten, st.id, all, 'em'); // giữ biệt danh máy gán: ghi lại cho chắc (soát S-5)
     if (loi) throw new Error(loi);
     var obj = { bietDanh: ten, bietDanhDoi: lanDau ? '' : dayOf_(now) };
     updateRow_('HocSinh', st._row, obj, 'id', st.id);
@@ -7971,7 +8034,7 @@ function apiAdminBietDanhSua_(req) {
     if (!st) throw new Error('Không tìm thấy học sinh.');
     var obj = {};
     if ('ten' in req) { // chỉ bấm Khóa thì không đụng biệt danh
-      if (ten) { var loi = bdLoi_(ten, st.id, all); if (loi) throw new Error(loi); }
+      if (ten) { var loi = bdLoi_(ten, st.id, all, 'thay'); if (loi) throw new Error(loi); }
       obj.bietDanh = ten;
     }
     if ('khoa' in req) obj.bietDanhKhoa = yes_(req.khoa) ? 'CO' : ''; // Sheet cũ: lần ghi đầu tự thêm cột (headerOf_)
@@ -7997,11 +8060,15 @@ function xhCat_(rows) {
 /** Nhân vật + cấp của các em (một lần đọc ThanhTich), chỉ khi bật Thành tích. */
 function xhNv_() {
   if (!thanhTichOn_()) return null;
-  var m = {};
+  var c = scriptCache_(), m = null; // soát S-4: đệm 5 phút, khỏi đọc cả trang ThanhTich mỗi lượt xem bảng
+  try { m = JSON.parse((c && c.get('xhnv')) || 'null'); } catch (e) { m = null; }
+  if (m) return m;
+  m = {};
   readTable_('ThanhTich').forEach(function (r) {
     var id = str_(r.studentId);
     if (id) m[id] = { nhanVat: XP_HUONG.indexOf(str_(r.nhanVat)) >= 0 ? str_(r.nhanVat) : '', cap: xpLevel_(Math.max(0, num_(r.xp))) };
   });
+  try { if (c) c.put('xhnv', JSON.stringify(m), 300); } catch (e) { /* quá lớn thì thôi đệm */ }
   return m;
 }
 
@@ -8014,9 +8081,14 @@ function xhHocSinh_(req, st) {
   if (!e) throw new Error('Không tìm thấy đề.');
   var loai = loaiDe_(e);
   out.loaiDe = loai; out.examId = e.id;
+  // Kiểm tra có giờ đóng: bảng mở sau giờ đóng + thời gian làm bài + 2 phút (bài làm dở lúc đóng đề nộp nốt),
+  // và chỉ tính bài nộp trước lúc bảng mở — xem bảng rồi mới nộp thì không lên bảng (kiểm thử L-V3)
+  var tDong = loai === 'KIEM_TRA' ? parseDate_(e.ketThuc) : null;
+  var moBang = tDong ? tDong.getTime() + (Math.max(0, num_(e.thoiGian)) + 2) * 60000 : 0;
   var best = {};
   readTable_('KetQua').forEach(function (r) {
     if (r.examId !== e.id) return;
+    if (moBang && Date.now() >= moBang) { var nl = parseDate_(r.nopLuc); if (nl && nl.getTime() > moBang) return; }
     var cur = best[r.studentId];
     if (!cur || num_(r.diem) > num_(cur.diem) || (num_(r.diem) === num_(cur.diem) && num_(r.thoiGianGiay) < num_(cur.thoiGianGiay))) best[r.studentId] = r;
   });
@@ -8028,10 +8100,9 @@ function xhHocSinh_(req, st) {
   }).sort(function (a, b) { return (b.diem - a.diem) || (a.thoiGianGiay - b.thoiGianGiay); });
   xhHang_(rows, function (r) { return r.diem + '|' + r.thoiGianGiay; });
   if (loai === 'KIEM_TRA') {
-    var t = parseDate_(e.ketThuc);
-    if (t && Date.now() < t.getTime()) { // Q2: chưa tới giờ đóng đề → chỉ có điểm của em
+    if (moBang && Date.now() < moBang) { // Q2: chưa tới giờ đóng đề (+ thời gian làm bài) → chỉ có điểm của em
       var mine = rows.filter(function (r) { return r.laToi; })[0];
-      out.choDong = e.ketThuc;
+      out.choDong = new Date(moBang).toISOString();
       out.me = mine ? { diem: mine.diem, thoiGianLam: mine.thoiGianLam, laToi: true } : null;
       return out;
     }
@@ -8056,7 +8127,7 @@ function apiXepHangXpTuan_(req) {
   if (!xhXpOn_()) throw new Error('Giáo viên đang tắt xếp hạng XP tuần.');
   var truong = req.pham === 'truong';
   var now = Date.now(), wk = xpWeek_(now);
-  var ck = 'xhxp_' + wk + '_' + (truong ? '*' : String(st.lop).replace(/[^\w]/g, '_'));
+  var ck = 'xhxp_' + wk + '_' + (truong ? '*' : bdHash_('lop:' + st.lop).toString(36)); // soát S-8: "12 Lý" và "12 Lí" khác khóa
   var c = scriptCache_(), d = null;
   try { d = JSON.parse(c.get(ck) || 'null'); } catch (e) { d = null; }
   if (!d) {

@@ -2867,9 +2867,19 @@
     ldBdGet().then((v) => {
       if (App.currentView() !== my) return;
       paint(v);
-      // lần đầu gặp đề dùng biệt danh: mời chọn một lần, bỏ qua được (Q3)
-      if (!v.daChon && !v.khoa && !store.get(ldBdKey(), false)) { store.set(ldBdKey(), true); ldBdDlg(paint, v); }
+      ldBdMoi(v, paint);
     }).catch(() => {});
+  }
+  /** Lần đầu gặp chỗ dùng biệt danh (đề Thi đua/Luyện tập, bảng biệt danh, XP tuần): mời chọn một lần, bỏ qua được (Q3). */
+  function ldBdMoi(v, done) {
+    if (v.daChon || v.khoa || store.get(ldBdKey(), false)) return;
+    store.set(ldBdKey(), true);
+    ldBdDlg(done, v);
+  }
+  function ldBdMoiXh(redraw) {
+    if (store.get(ldBdKey(), false)) return;
+    const my = App.currentView();
+    ldBdGet().then((v) => { if (App.currentView() === my) ldBdMoi(v, redraw); }).catch(() => {});
   }
 
   /** Hộp chọn / đổi biệt danh. done(v) gọi sau khi lưu. */
@@ -3004,7 +3014,7 @@
     if (!d.choDong && d.total) mo += ` · ${d.total} bạn đã làm`;
     let body;
     if (d.choDong) {
-      body = `<div class="gm-ld-note" id="xhCho"><span class="f" aria-hidden="true">⏳</span><div>Bảng xếp hạng đề này hiện sau giờ đóng đề, <b>${ldGio(d.choDong)}</b>. ${d.me ? `Em đã nộp: <b>${fmtNum(d.me.diem)}</b> điểm.` : 'Em chưa nộp bài đề này.'}</div></div>`;
+      body = `<div class="gm-ld-note" id="xhCho"><span class="f" aria-hidden="true">⏳</span><div>Bảng xếp hạng đề này hiện lúc <b>${ldGio(d.choDong)}</b>. ${d.me ? `Em đã nộp: <b>${fmtNum(d.me.diem)}</b> điểm.` : 'Em chưa nộp bài đề này.'}</div></div>`;
     } else if (!d.rows.length) {
       body = '<div class="empty" style="padding:16px 0">Chưa có ai làm đề này.</div>';
     } else {
@@ -3020,7 +3030,9 @@
         <div class="muted small" style="margin-bottom:6px" id="xhMo">${mo}. Bằng điểm thì ai làm nhanh hơn đứng trên.</div>${body}</div>`;
     document.getElementById('bExam').onchange = (e) => { location.hash = '#/bang-xep-hang/' + encodeURIComponent(e.target.value); };
     const doi = document.getElementById('xhDoiBd');
-    if (doi) doi.onclick = (e) => { e.preventDefault(); ldBdDlg(() => { App.newView(); viewBoard(examId); }); };
+    const lai = () => { App.newView(); viewBoard(examId); };
+    if (doi) doi.onclick = (e) => { e.preventDefault(); ldBdDlg(lai); };
+    if (!kt) ldBdMoiXh(lai); // soát S-9
   }
 
   function viewXpTuan() {
@@ -3053,6 +3065,7 @@
       if (!b || b.dataset.xhpham === pham) return;
       store.set('ld_xh_pham', b.dataset.xhpham); App.newView(); viewXpTuan();
     };
+    ldBdMoiXh(() => { App.newView(); viewXpTuan(); }); // soát S-9
   }
 
   /* bảng xếp hạng kiểu cũ (máy chủ chưa có Pha 15) */

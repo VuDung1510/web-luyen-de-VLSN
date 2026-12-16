@@ -209,7 +209,7 @@ function finish(browser) {
   // đề kiểm tra còn mở: chỉ hiện điểm của em
   await page.selectOption('#bExam', kt2);
   await page.waitForSelector('#xhCho');
-  check('TC-15.27 đề Kiểm tra còn mở: chưa có bảng, có giờ đóng + điểm em đã nộp', !(await page.$('#xhList')) && /hiện sau giờ đóng đề/.test(await txt(page, '#xhCho')) && /Em đã nộp/.test(await txt(page, '#xhCho')));
+  check('TC-15.27 đề Kiểm tra còn mở: chưa có bảng, có giờ đóng + điểm em đã nộp', !(await page.$('#xhList')) && /hiện lúc/.test(await txt(page, '#xhCho')) && /Em đã nộp/.test(await txt(page, '#xhCho')));
   await shot(page, 'p15-05b-xh-cho-dong.png');
   // mở mục Xếp hạng không có đề: nhớ đề vừa xem
   await go(page, 'bang-xep-hang', '#bExam');
@@ -254,14 +254,27 @@ function finish(browser) {
   // chế độ tối
   const dk = await newPage(browser, 'mb', true);
   await login(dk, ban.id, ban.pin);
-  await go(dk, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
-  await shot(dk, 'p15-06d-xh-thi-dua-toi.png');
   await go(dk, 'lam-bai/' + encodeURIComponent(lt), '#ldNote');
   await dk.waitForSelector('#ldBdDlg');
   check('TC-15.30 tối: đề Luyện tập có dòng giải thích, hộp biệt danh mở lần đầu', /Đề luyện tập/.test(await txt(dk, '#ldNote')));
   await shot(dk, 'p15-04d-chon-biet-danh-toi.png');
   await dk.click('#ldBdDlg .gm-ld-x');
   check('TC-15.30 nút × đóng hộp', !(await dk.$('#ldBdDlg')));
+  await go(dk, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
+  await dk.waitForTimeout(800);
+  check('TC-15.30 đã mời một lần: vào bảng biệt danh không mời lại', !(await dk.$('#ldBdDlg')));
+  await shot(dk, 'p15-06d-xh-thi-dua-toi.png');
+  // em lần đầu vào thẳng mục Xếp hạng (bảng biệt danh): được mời chọn (soát S-9)
+  const c2 = await newPage(browser);
+  await login(c2, a2[0].id, a2[0].pin, '12A2');
+  await go(c2, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
+  await c2.waitForSelector('#ldBdDlg', { timeout: 5000 }).catch(() => {});
+  check('TC-15.30 lần đầu vào bảng Thi đua: hộp chọn biệt danh mở', !!(await c2.$('#ldBdDlg')));
+  await c2.click('#ldBdDlg [data-ldten]');
+  await c2.click('#ldBdOk');
+  await c2.waitForSelector('#ldBdDlg', { state: 'detached' });
+  await c2.waitForSelector('#xhMe');
+  check('TC-15.30 giữ biệt danh máy gán: máy chủ ghi là đã chọn (soát S-5)', (await post({ action: 'bietDanhCuaEm', token: tok[a2[0].id] })).data.daChon === true);
 
   // ---------- giáo viên: biệt danh + cài đặt (màn 9) ----------
   await pc.goto(BASE + '/admin.html#/hoc-sinh');

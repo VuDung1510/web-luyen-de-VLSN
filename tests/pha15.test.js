@@ -163,10 +163,23 @@ t('TC-15.5 biệt danh — lọc: từ cấm (có dấu, không dấu, hoa, ký 
   assert.match(loi('Bình'), /Đã có bạn/);
   assert.match(loi('ab'), /3–20/);
   assert.match(loi('Một Biệt Danh Rất Dài Quá'), /3–20/);
-  assert.match(loi('Photon <b>'), /chữ, số/);
-  assert.match(loi('Photon 😀'), /chữ, số/);
+  assert.match(loi('Photon <b>'), /chữ tiếng Việt, số/);
+  assert.match(loi('Photon 😀'), /chữ tiếng Việt, số/);
   ok(w.call('bietDanhLuu', { ten: '  Mèo   Lượng Tử 7 ' }));
   assert.strictEqual(w.g.findStudent_('HS0001').bietDanh, 'Mèo Lượng Tử 7');
+  // soát Pha 15 S-1: đường vòng qua bộ lọc
+  ['Fuckboy', 'Lồnto', 'vailon', 'Lôn Tốc Hành', 'Photon đit', 'Ócchó', 'l ồn photon', 'Hạt ng u', 'Photon Clgt', 'Mèo dkm', 'Điếm Lượng Tử', 'Nigger'].forEach((x) => assert.match(loi(x), /không phù hợp/, x));
+  ['Nеutrino Tốc', 'ㅤㅤㅤ', 'Ｐhoton Hạt', '𝐏hoton Hạt', 'Photon\u200bHạt'].forEach((x) => assert.match(loi(x), /chữ tiếng Việt, số|3–20/, x));
+  // S-12: không chặn nhầm
+  const kt = w.hs('Em Kiểm Tra');
+  ['Con Diều Lượng Tử', 'Gấu Đồ Ngủ', 'Rồng Long Lanh', 'Nguyên Tử Cacbon', 'Đi Tìm Photon'].forEach((x) => assert.strictEqual(w.g.bdCam_(x), false, x));
+  ok(w.call('bietDanhLuu', { ten: 'Gấu Đồ Ngủ' }, kt.tok));
+  // S-6: tên thật của chính em, hai chữ cuối tên bạn
+  assert.match(loi('Học Sinh Mẫu'), /tên thật/);
+  assert.match(loi('Thị Bình Tốc Hành'), /tên thật/);
+  // giáo viên: lời báo xưng Thầy
+  w.login();
+  assert.match(err(w.g.call('adminBietDanhSua', { token: w.tTok, id: kt.id, ten: 'Photon Vcl' })), /Thầy chọn/);
 });
 
 t('TC-15.6 biệt danh — đổi: lần đầu không tính lượt; đổi lần hai trong tuần bị từ chối; thứ Hai đổi được; khóa; thầy sửa không tính lượt', () => {
@@ -220,6 +233,18 @@ t('TC-15.7 biệt danh máy gán: cố định theo mã HS, không lộ tên th�
   const set = new Set();
   for (let i = 1; i <= 200; i++) { const t = w.g.bdAuto_('HS' + String(i).padStart(4, '0')); set.add(t); assert.ok(t.length <= 20 && !w.g.bdCam_(t), t); }
   assert.ok(set.size > 150, 'đa dạng: ' + set.size);
+  // soát S-2: biệt danh máy gán của các em trong Sheet không trùng nhau; S-3: phụ thuộc khóa bí mật (không suy ngược từ mã HS)
+  for (let i = 0; i < 60; i++) w.hs('Bạn Số ' + i, i % 2 ? '12A1' : '12A2');
+  w.g.__MEMO();
+  const hs = w.g.readTable_('HocSinh').map((x) => w.g.bdTen_(x));
+  assert.strictEqual(new Set(hs.map(w.g.bdKhoa_)).size, hs.length, 'trùng biệt danh máy gán');
+  const props = w.g.PropertiesService.getScriptProperties(), cu = props.getProperty('SECRET');
+  const ds = () => [3, 4, 5, 6, 7, 8].map((i) => w.g.bdUngVien_('HS000' + i, 0)).join('|');
+  const truoc = ds();
+  props.setProperty('SECRET', 'khoa-khac-' + 'x'.repeat(40)); w.g.__MEMO();
+  assert.notStrictEqual(ds(), truoc, 'biệt danh máy gán phải phụ thuộc khóa bí mật');
+  props.setProperty('SECRET', cu); w.g.__MEMO();
+  assert.strictEqual(ds(), truoc);
   for (let i = 0; i < 20; i++) {
     const g = ok(w.call('bietDanhCuaEm')).goiY;
     assert.strictEqual(new Set(g).size, 3);
