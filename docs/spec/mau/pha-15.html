@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu Pha 15 — Loại đề, biệt danh và xếp hạng</title>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+<style>
+/* Mẫu Pha 15. Đổi màn bằng #s1 … #s9. Thành phần mới có tiền tố .gm-ld-*. Tên và biệt danh là ví dụ. Chỉ dùng biến màu có sẵn. */
+.gm-card{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 14px;text-decoration:none;color:inherit}
+.gm-ava{width:56px;height:56px;flex:none}
+.gm-ava img{width:100%;height:100%;display:block}
+.gm-main{flex:1;min-width:0}
+.gm-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-top b{font-size:.95rem}
+.gm-bar{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.gm-bar i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.gm-sub{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.gm-sub em{font-style:normal;color:var(--primary);font-weight:700}
+.gm-xp{border-left:6px solid var(--primary)}
+.gm-xp h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.gm-xp h3 span{font-size:1.5rem;color:var(--primary)}
+.gm-rows{margin:0;padding:0;list-style:none;font-size:.88rem}
+.gm-rows li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.gm-rows li b{color:var(--primary);white-space:nowrap}
+.gm-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.gm-tabs span{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.85rem;white-space:nowrap}
+.gm-tabs span.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.gm-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.gm-tbl td,.gm-tbl th{padding:7px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.gm-tbl td.n,.gm-tbl th.n{text-align:right;white-space:nowrap}
+.gm-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-tog{width:46px;height:26px;border-radius:999px;background:var(--primary);position:relative;flex:none}
+.gm-tog::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--surface)}
+.gm-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px;z-index:50}
+
+
+/* ===== Pha 12 (chép gọn để mẫu tự đứng) ===== */
+.gm-st-pill{display:inline-flex;align-items:center;gap:3px;font-size:.8rem;font-weight:800;white-space:nowrap;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--accent);border:1px solid var(--border)}
+.gm-st-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-left:6px solid var(--accent)}
+.gm-st-note .f{font-size:1.5rem;line-height:1.1}
+.gm-st-note p{margin:2px 0 0;font-size:.88rem}
+.gm-st-note .x{margin-left:auto;color:var(--muted);font-size:1.1rem;line-height:1}
+.gm-st-line{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem}
+.gm-st-line .f{font-size:1.6rem;line-height:1}
+.gm-st-line b{color:var(--accent)}
+.gm-st-big{width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--surface-2);border:3px solid var(--accent)}
+.gm-st-big b{display:block;font-size:2rem;line-height:1;color:var(--accent)}
+.gm-st-big span{font-size:.7rem;color:var(--muted)}
+.gm-st-hero{display:flex;gap:14px;align-items:center}
+/* ===== Pha 13: nhóm học (tiền tố .gm-nh-*) ===== */
+.gm-nh-note{border-left-color:var(--primary)}
+.gm-nh-line{display:block;font-size:.8rem;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+.gm-nh-line b{color:var(--text)}
+.gm-nh-code{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-top:10px}
+.gm-nh-code b{font-size:1.4rem;letter-spacing:.18em;font-family:ui-monospace,monospace}
+.gm-nh-mem{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;padding:0;list-style:none}
+.gm-nh-mem li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.gm-nh-mem .ava{width:40px;height:40px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden}
+.gm-nh-mem .ava img{width:100%;height:100%;display:block}
+.gm-nh-mem .who{flex:1;min-width:64px}
+.gm-nh-mem .who b{display:block}
+.gm-nh-mem .who span{font-size:.78rem;color:var(--muted)}
+.gm-nh-ok{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.gm-nh-ok.co{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-ok.chua{background:var(--surface-2);color:var(--muted)}
+.gm-nh-cv{min-height:36px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:.8rem;white-space:nowrap}
+.gm-nh-bar{height:12px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.gm-nh-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.gm-nh-gop{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gm-nh-gop span{font-size:.76rem;padding:2px 8px;border-radius:8px;background:var(--surface-2)}
+.gm-nh-feed{margin:4px 0 0;padding:0;list-style:none;font-size:.85rem}
+.gm-nh-feed li{padding:6px 0;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between;gap:8px}
+.gm-nh-feed li span{color:var(--muted);font-size:.76rem;white-space:nowrap}
+.gm-nh-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.gm-nh-names span{padding:8px;border-radius:10px;border:1px solid var(--border);text-align:center;font-size:.85rem}
+.gm-nh-names span.on{border:2px solid var(--primary);font-weight:700}
+.gm-nh-cvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.gm-nh-cvs span{padding:12px 8px;border-radius:12px;border:1px solid var(--border);text-align:center;font-size:.92rem}
+.gm-nh-grp{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0}
+.gm-nh-grp .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-nh-chip{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;padding:3px 8px;border-radius:999px;background:var(--surface-2);margin:4px 4px 0 0}
+.gm-nh-seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.gm-nh-seg span{padding:6px 14px;font-size:.85rem}
+.gm-nh-seg span.on{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-opt{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:14px}
+
+/* ===== Pha 15: loại đề, biệt danh, xếp hạng (tiền tố .gm-ld-*) ===== */
+.gm-ld-loai{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);white-space:nowrap}
+.gm-ld-loai.kt{color:var(--primary);border-color:var(--primary)}
+.gm-ld-loai.td{color:var(--accent);border-color:var(--accent)}
+.gm-ld-loai.lt{color:var(--muted)}
+.gm-ld-pick{display:grid;gap:8px;margin:8px 0}
+.gm-ld-pick label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
+.gm-ld-pick label.on{border:2px solid var(--primary);background:var(--primary-soft)}
+.gm-ld-pick input{width:auto;min-height:0;margin-top:4px}
+.gm-ld-pick small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.gm-ld-note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem;margin:10px 0}
+.gm-ld-note .f{font-size:1.4rem;line-height:1.1}
+.gm-ld-seg{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:0 0 10px}
+.gm-ld-seg span{flex:1;text-align:center;padding:9px 6px;font-size:.88rem;min-height:44px;display:flex;align-items:center;justify-content:center}
+.gm-ld-seg span.on{background:var(--primary);color:var(--primary-ink);font-weight:700}
+.gm-ld-rank{margin:0;padding:0;list-style:none}
+.gm-ld-rank li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border)}
+.gm-ld-rank li.me{background:var(--primary-soft);border-radius:10px;font-weight:700}
+.gm-ld-rank .h{width:32px;text-align:center;font-weight:800}
+.gm-ld-rank .ava{width:34px;height:34px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden}
+.gm-ld-rank .ava img{width:100%;height:100%;display:block}
+.gm-ld-rank .t{flex:1;min-width:0}
+.gm-ld-rank .t span{display:block;font-size:.76rem;color:var(--muted);font-weight:400}
+.gm-ld-rank .n{font-weight:800;white-space:nowrap}
+.gm-ld-gap{text-align:center;color:var(--muted);font-size:.8rem;padding:4px 0}
+.gm-ld-goi{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.gm-ld-goi span{padding:8px 12px;border-radius:999px;border:1px solid var(--border);font-size:.88rem}
+.gm-ld-goi span.on{border:2px solid var(--primary);font-weight:700}
+.gm-ld-opt{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:.88rem}
+/* Thanh chọn màn của trang mẫu (không thuộc sản phẩm) */
+.gm-st-demo{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px;background:var(--surface);border-top:1px solid var(--border);z-index:60;font-size:.78rem}
+.gm-st-demo a{padding:4px 9px;border-radius:999px;border:1px solid var(--border);text-decoration:none;color:var(--text)}
+.gm-st-demo a.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+body{padding-bottom:48px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+ <a class="brand" href="#"><img class="brand-logo" src="../../../assets/img/logo-vlsn.png" alt=""><span>Luyện đề Vật lý</span></a>
+ <nav class="nav" id="nav"></nav>
+ <div class="spacer"></div>
+ <div class="row" id="user"></div>
+</div></header>
+<main class="container" id="app"></main>
+<footer class="footer"><div class="footer-brand">HỆ THỐNG GIÁO DỤC VẬT LÝ SIÊU NHẨM</div><div class="footer-slogan">VẬT LÝ SIÊU NHẨM - ĐỊNH HƯỚNG TRUYỀN CẢM HỨNG</div></footer>
+<div class="gm-st-demo" id="demo"></div>
+<script>
+{
+const A='pha-10/';
+const st=k=>`<img src="${A}star${k}.png" alt="">`;
+const sg=k=>`<img src="${A}sage${k}.png" alt="">`;
+const nav=(on,t)=>{document.getElementById('nav').innerHTML=(t?['Tổng quan','Đề thi','Học sinh','Kết quả','Cài đặt']:['Trang chủ','Luyện tập','Sổ tay','Lịch sử','Thành tích']).map(x=>`<a class="${x===on?'active':''}">${x}</a>`).join('');document.getElementById('user').innerHTML=t?'<b>Giáo viên</b>':'<b>Minh</b><span class="muted small">· 12A1</span><a class="btn btn-sm">Đăng xuất</a>'};
+// Ô nhân vật Pha 10, góc phải đổi "Thành tích →" thành viên chuỗi. Cả ô vẫn bấm được → Thành tích.
+const gmCard=(pill,hn='Hôm nay +45 XP')=>`<a class="card gm-card"><div class="gm-ava">${st(4)}</div><div class="gm-main"><div class="gm-top"><b>Cấp 5 · Ngôi sao</b>${pill}</div><div class="gm-bar"><i style="width:73%"></i></div><div class="gm-sub"><span>1.980 / 2.190 XP</span><em>${hn}</em></div></div></a>`;
+
+const stats=`<div class="stats"><div class="stat"><b>12</b><span>Bài đã làm</span></div><div class="stat"><b>6,8</b><span>Điểm trung bình</span></div><div class="stat"><b>8,25</b><span>Điểm cao nhất</span></div><div class="stat"><b>1</b><span>Đề đang mở</span></div></div>`;
+const exam=`<h2>Đề đang mở</h2><div class="grid grid-3"><div class="card exam-card"><div class="row" style="justify-content:space-between"><span class="badge badge-good">Đang mở</span></div><h3>Kiểm tra giữa kỳ — Vật lý 12</h3><div class="muted small">Đủ 3 phần như đề thi tốt nghiệp THPT.</div><div class="exam-meta"><span>⏱ 50 phút</span><span>📝 28 câu</span></div><a class="btn btn-primary">Bắt đầu làm bài</a></div></div>`;
+
+const navS=(on,t)=>{document.getElementById('nav').innerHTML=(t?['Tổng quan','Đề thi','Học sinh','Kết quả','Cài đặt']:['Trang chủ','Luyện tập','Sổ tay','Lịch sử','Xếp hạng','Thành tích']).map(x=>`<a class="${x===on?'active':''}">${x}</a>`).join('')};
+const L={kt:'📋 Kiểm tra',td:'🏆 Thi đua',lt:'📝 Luyện tập'};
+const loai=k=>`<span class="gm-ld-loai ${k}">${L[k]}</span>`;
+const ex=(k,t,m,c,s)=>`<div class="card exam-card"><div class="row" style="justify-content:space-between;gap:6px"><span class="badge badge-good">Đang mở</span>${loai(k)}</div><h3>${t}</h3><div class="muted small">${s}</div><div class="exam-meta"><span>⏱ ${m} phút</span><span>📝 ${c} câu</span></div><a class="btn btn-primary">Bắt đầu làm bài</a></div>`;
+const rank=(rows)=>`<ul class="gm-ld-rank">${rows.map(r=>r==='gap'?'<li class="gm-ld-gap" style="display:block;border:0">⋯</li>':`<li class="${r.me?'me':''}"><span class="h">${r.h<=3?['','🥇','🥈','🥉'][r.h]:r.h}</span>${r.a?`<span class="ava">${r.a}</span>`:''}<span class="t">${r.t}${r.s?`<span>${r.s}</span>`:''}</span><span class="n">${r.n}</span></li>`).join('')}</ul>`;
+const NAMES={s1:'1 GV: Loại đề',s2:'2 Trang chủ',s3:'3 Trước khi làm',s4:'4 Chọn biệt danh',s5:'5 XH đề Kiểm tra',s6:'6 XH đề Thi đua',s7:'7 XH XP tuần',s8:'8 Thành tích: biệt danh',s9:'9 GV: biệt danh + cài đặt'};
+const S={
+ s1(){navS('Đề thi',1);return `<h1>Sửa đề</h1><div class="card"><div class="field"><label>Tên đề</label><input value="Kiểm tra giữa kỳ — Vật lý 12"></div>
+  <div class="field"><label>Loại đề</label><div class="gm-ld-pick">
+   <label class="on"><input type="radio" checked><div><b>📋 Kiểm tra</b><small>Đánh giá năng lực. Bảng xếp hạng hiện <b>tên thật</b>, chỉ top 10 và vị trí của em; hiện sau giờ đóng đề (Q2). Tính thưởng điểm thi cao (Pha 17).</small></div></label>
+   <label><input type="radio"><div><b>🏆 Thi đua</b><small>Mở cho <b>mọi lớp</b> (hoặc các lớp thầy ghi ở ô "Dành cho lớp", Q8), xếp hạng chung, hiện <b>biệt danh</b>.</small></div></label>
+   <label><input type="radio"><div><b>📝 Luyện tập</b><small>Làm để ôn. Bảng xếp hạng hiện <b>biệt danh</b>. Không tính thưởng điểm thi cao.</small></div></label></div>
+   <span class="hint">Đề đã có trước Pha 15 tự là <b>Kiểm tra</b> (như hiện nay, đề xuất Q1). XP, Sổ tay, nhận xét giống nhau ở cả 3 loại.</span></div>
+  <div class="field"><label>Dành cho lớp</label><input value="12A1, 12A2"></div>
+  <div class="row" style="gap:8px"><div class="field" style="flex:1"><label>Mở lúc</label><input value="18/12/2026 19:00"></div><div class="field" style="flex:1"><label>Đóng lúc</label><input value="18/12/2026 21:00"></div></div>
+  <a class="btn btn-primary">Lưu đề</a></div>
+  <div class="card"><b>Danh sách đề</b><table class="gm-tbl" style="margin-top:6px"><thead><tr><th>Đề</th><th>Loại</th><th class="n">Bài nộp</th></tr></thead><tbody>
+  <tr><td>Kiểm tra giữa kỳ — Vật lý 12</td><td>${loai('kt')}</td><td class="n">58</td></tr><tr><td>Thi đua tuần 3 — Sóng cơ</td><td>${loai('td')}</td><td class="n">143</td></tr><tr><td>Ôn tập Khí lí tưởng</td><td>${loai('lt')}</td><td class="n">37</td></tr></tbody></table></div>`},
+ s2(){navS('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>${gmCard('<span class="gm-st-pill">🔥 9 ngày</span>')}${stats}
+  <h2>Đề đang mở</h2><div class="grid grid-3">${ex('kt','Kiểm tra giữa kỳ — Vật lý 12',50,28,'Đủ 3 phần như đề thi tốt nghiệp THPT.')}${ex('td','Thi đua tuần 3 — Sóng cơ',25,14,'Cả trường cùng làm, xếp hạng theo biệt danh.')}${ex('lt','Ôn tập Khí lí tưởng',30,18,'Đề ôn của thầy.')}</div>
+  <div class="gm-ld-opt">Mỗi thẻ đề có thêm một nhãn loại. Trang chủ không thêm ô nào; nút "Bắt đầu làm bài" giữ như cũ (M5).</div>`},
+ s3(){navS('Trang chủ');return `<h1>Thi đua tuần 3 — Sóng cơ</h1><div class="card">${loai('td')}<div class="exam-meta" style="margin:10px 0"><span>⏱ 25 phút</span><span>📝 14 câu</span><span>🏫 Mọi lớp</span></div>
+  <div class="gm-ld-note"><span class="f">🏆</span><div><b>Đề thi đua cả trường.</b> Bảng xếp hạng hiện biệt danh <b>Neutrino Tốc Hành</b> của em, không hiện tên thật. <a>Đổi biệt danh</a></div></div>
+  <a class="btn btn-primary" style="width:100%">Bắt đầu làm bài</a></div>
+  <div class="card"><b>Với đề Kiểm tra, dòng này ghi:</b><div class="gm-ld-note"><span class="f">📋</span><div><b>Đề kiểm tra.</b> Bảng xếp hạng lớp hiện <b>tên thật</b>, chỉ 10 bạn đầu và vị trí của em, sau giờ đóng đề (21:00 18/12).</div></div>
+  <b>Với đề Luyện tập:</b><div class="gm-ld-note"><span class="f">📝</span><div><b>Đề luyện tập.</b> Bảng xếp hạng hiện biệt danh của em.</div></div></div>`},
+ s4(){const h=S.s3();setTimeout(()=>{const d=document.createElement('div');d.className='gm-dim';d.innerHTML=`<div style="background:var(--surface);border-radius:18px;padding:18px;max-width:420px;width:100%"><h3 style="margin:0 0 4px">Chọn biệt danh của em</h3>
+   <div class="muted small">Biệt danh hiện ở bảng xếp hạng đề Thi đua, đề Luyện tập và XP tuần. Bạn khác không biết đó là em.</div>
+   <div class="gm-ld-goi"><span class="on">Neutrino Tốc Hành</span><span>Photon Lặng Lẽ</span><span>Con Lắc Kiên Trì</span><span>🎲 Gợi ý khác</span></div>
+   <label class="small">Hoặc tự đặt (3–20 ký tự)</label><input placeholder="VD: Mèo Lượng Tử" style="width:100%;margin:4px 0 6px">
+   <div class="muted small">Không dùng từ tục, tên thật của bạn khác hay số điện thoại. Đổi được 1 lần mỗi tuần. Thầy xem và sửa được.</div>
+   <a class="btn btn-primary" style="width:100%;margin-top:12px">Dùng "Neutrino Tốc Hành"</a></div>`;document.body.appendChild(d)},0);return h},
+ s5(){navS('Xếp hạng');const R=[{h:1,t:'Trần Thị Lan',s:'12A1',n:'9,50'},{h:2,t:'Lê Văn Hùng',s:'12A1',n:'9,25'},{h:3,t:'Phạm Thu Vy',s:'12A2',n:'9,00'},{h:4,t:'Đỗ Minh Quân',s:'12A1',n:'8,75'},{h:5,t:'Bùi Ánh',s:'12A2',n:'8,50'},{h:6,t:'Ngô Trang',s:'12A1',n:'8,50'},{h:7,t:'Vũ Hà',s:'12A2',n:'8,25'},{h:8,t:'Hoàng Nam',s:'12A1',n:'8,00'},{h:9,t:'Đặng Linh',s:'12A1',n:'8,00'},{h:10,t:'Mai Phúc',s:'12A2',n:'7,75'},'gap',{h:17,t:'Nguyễn Minh (em)',s:'12A1',n:'7,25',me:1}];
+  return `<h1>Xếp hạng</h1><div class="gm-ld-seg"><span class="on">Theo đề</span><span>XP tuần</span></div>
+  <div class="card"><select style="width:100%;margin-bottom:8px"><option>📋 Kiểm tra giữa kỳ — Vật lý 12</option></select>
+  <div class="muted small" style="margin-bottom:6px">Đề kiểm tra · tên thật · 10 bạn đầu và vị trí của em · 58 bạn đã làm</div>${rank(R)}
+  <div class="gm-ld-note"><span class="f">🎯</span><div>Em hạng <b>17/58</b>. Lần làm tốt nhất của em được tính.</div></div></div>
+  <div class="card"><b>Khi đề còn mở</b> (trước 21:00 18/12, đề xuất Q2)<div class="gm-ld-note"><span class="f">⏳</span><div>Bảng xếp hạng đề này hiện sau giờ đóng đề, <b>21:00 18/12</b>. Em đã nộp: 7,25 điểm.</div></div></div>`},
+ s6(){navS('Xếp hạng');const R=[{h:1,a:st(7),t:'Con Lắc Kiên Trì',s:'Cấp 8',n:'9,64'},{h:2,a:sg(6),t:'Mèo Lượng Tử',s:'Cấp 6',n:'9,29'},{h:3,a:st(5),t:'Hạt Higgs Hiền',s:'Cấp 5',n:'9,29'},{h:4,a:sg(4),t:'Sóng Dừng Đứng Yên',s:'Cấp 4',n:'8,93'},{h:5,a:st(6),t:'Tia Gamma',s:'Cấp 6',n:'8,57'},'gap',{h:12,a:st(4),t:'Neutrino Tốc Hành (em)',s:'Cấp 5',n:'7,86',me:1}];
+  return `<h1>Xếp hạng</h1><div class="gm-ld-seg"><span class="on">Theo đề</span><span>XP tuần</span></div>
+  <div class="card"><select style="width:100%;margin-bottom:8px"><option>🏆 Thi đua tuần 3 — Sóng cơ</option></select>
+  <div class="muted small" style="margin-bottom:6px">Đề thi đua · cả trường · biệt danh · 143 bạn đã làm</div>${rank(R)}
+  <div class="gm-ld-note"><span class="f">🎯</span><div>Em hạng <b>12/143</b> với biệt danh <b>Neutrino Tốc Hành</b>.</div></div></div>
+  <div class="gm-ld-opt">Đề Thi đua và Luyện tập: hiện biệt danh + nhân vật + cấp, <b>không hiện lớp</b> (để không đoán ra ai, đề xuất Q5). Bằng điểm thì ai làm nhanh hơn đứng trên. Hiện 10 bạn đầu và vị trí của em (đề xuất Q6).</div>`},
+ s7(){navS('Xếp hạng');const R=[{h:1,a:st(6),t:'Con Lắc Kiên Trì',s:'Cấp 8',n:'1 240 XP'},{h:2,a:sg(5),t:'Mèo Lượng Tử',s:'Cấp 6',n:'980 XP'},{h:3,a:st(4),t:'Neutrino Tốc Hành (em)',s:'Cấp 5',n:'865 XP',me:1},{h:4,a:sg(4),t:'Photon Lặng Lẽ',s:'Cấp 4',n:'720 XP'},{h:5,a:st(3),t:'Tia Gamma',s:'Cấp 6',n:'610 XP'},{h:6,a:sg(3),t:'Hạt Higgs Hiền',s:'Cấp 5',n:'540 XP'}];
+  return `<h1>Xếp hạng</h1><div class="gm-ld-seg"><span>Theo đề</span><span class="on">XP tuần</span></div>
+  <div class="card"><div class="gm-ld-seg" style="max-width:320px"><span class="on">Lớp 12A1</span><span>Cả trường</span></div>
+  <div class="muted small" style="margin-bottom:6px">Tuần 14/12 – 20/12 · tính lại từ 0 vào thứ Hai · biệt danh</div>${rank(R)}
+  <div class="gm-ld-note"><span class="f">⚡</span><div>Em cần thêm <b>116 XP</b> để lên hạng 2. Làm một đề thi nghiêm túc được khoảng 40–60 XP.</div></div></div>
+  <div class="card"><b>Tuần trước</b><div class="muted small">🥇 Mèo Lượng Tử · 🥈 Con Lắc Kiên Trì · 🥉 Tia Gamma</div></div>
+  <div class="gm-ld-opt">XP vẫn có trần 250 XP/ngày, nên không cày được quá mức (đề xuất Q7). Bảng này cần bật Thành tích.</div>`},
+ s8(){navS('Thành tích');return `<h1>Thành tích</h1><div class="gm-tabs">${['Nhân vật','Nhiệm vụ','Chuỗi ngày','Nhóm','Huy hiệu'].map(x=>`<span class="${x==='Nhân vật'?'on':''}">${x}</span>`).join('')}</div>
+  <div class="card"><div class="gm-st-hero"><div class="gm-ava" style="width:80px;height:80px">${st(4)}</div><div><h3 style="margin:0">Cấp 5 · Ngôi sao</h3><div class="muted small">1.980 / 2.190 XP</div></div></div>
+  <div class="gm-switch" style="margin-top:10px"><div><b>Biệt danh: Neutrino Tốc Hành</b><div class="muted small">Hiện ở xếp hạng đề Thi đua, Luyện tập và XP tuần. Đổi lần tới từ thứ Hai 21/12.</div></div><a class="btn btn-sm">Đổi</a></div></div>`},
+ s9(){navS('Học sinh',1);return `<h1>Học sinh</h1><div class="card"><table class="gm-tbl"><thead><tr><th>Học sinh</th><th>Lớp</th><th>Biệt danh</th><th></th></tr></thead><tbody>
+  ${[['Nguyễn Minh','12A1','Neutrino Tốc Hành',''],['Trần Lan','12A1','Con Lắc Kiên Trì',''],['Lê Hùng','12A1','Mèo Lượng Tử','đổi hôm nay'],['Phạm Vy','12A2','(gợi ý: Tia Gamma)','chưa chọn']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]} <span class="muted small">${r[3]}</span></td><td class="n"><a class="btn btn-sm">Sửa</a></td></tr>`).join('')}</tbody></table>
+  <div class="muted small" style="margin-top:8px">Thầy sửa biệt danh của em nào cũng được (không tính vào lượt đổi của em). Có thể khóa: em không tự đổi nữa.</div></div>
+  <div class="card"><h3>Cài đặt</h3>
+  <div class="gm-switch"><div><b>Bảng xếp hạng</b><div class="muted small">HIEN_BANG_XEP_HANG (đã có). Tắt thì em không thấy mục Xếp hạng.</div></div><span class="gm-tog"></span></div>
+  <div class="gm-switch"><div><b>Xếp hạng XP tuần</b><div class="muted small">CHO_XH_XP_TUAN. Cần bật Thành tích.</div></div><span class="gm-tog"></span></div>
+  <div class="gm-switch"><div><b>Từ cấm trong biệt danh</b><div class="muted small">BIET_DANH_TU_CAM: thêm từ, cách nhau dấu phẩy. Máy đã có sẵn danh sách từ tục cơ bản.</div></div><a class="btn btn-sm">Sửa</a></div>
+  <div class="gm-switch"><div><b>Tên viết tắt ở đề Kiểm tra</b><div class="muted small">BXH_AN_TEN (đã có): Nguyễn V. A thay cho tên đủ.</div></div><span class="gm-tog" style="background:var(--surface-2)"></span></div></div>`}
+};
+const go=()=>{const h=(location.hash||'#s1').slice(1);document.querySelectorAll('.gm-dim').forEach(e=>e.remove());document.getElementById('app').innerHTML=(S[h]||S.s1)();
+ document.getElementById('demo').innerHTML=Object.keys(NAMES).map(k=>`<a href="#${k}" class="${k===(S[h]?h:'s1')?'on':''}">${NAMES[k]}</a>`).join('')};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>
