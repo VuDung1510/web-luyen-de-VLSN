@@ -338,7 +338,7 @@
     else if (e.lastResultId) btn = `<a class="btn" href="#/ket-qua/${encodeURIComponent(e.lastResultId)}">Xem kết quả</a>`;
     else btn = `<button class="btn" disabled>${esc(e.trangThaiText)}</button>`;
     return `<div class="card exam-card">
-      <div class="row" style="justify-content:space-between"><span class="badge ${e.open ? 'badge-good' : ''}">${esc(e.trangThaiText)}</span>
+      <div class="row" style="justify-content:space-between;gap:6px"><span class="row" style="gap:6px"><span class="badge ${e.open ? 'badge-good' : ''}">${esc(e.trangThaiText)}</span>${ldPill(e.loaiDe)}</span>
         ${e.diemCaoNhat != null ? `<span class="badge ${App.scoreClass(e.diemCaoNhat)}">Cao nhất: ${fmtNum(e.diemCaoNhat)}</span>` : ''}</div>
       <h3>${esc(e.tieuDe)}</h3>
       ${e.moTa ? `<div class="muted small">${esc(e.moTa)}</div>` : ''}
@@ -379,6 +379,7 @@
           <li>Phần Đúng/Sai: chọn Đ hoặc S cho từng ý a, b, c, d.</li>
           <li>Có <b>giấy nháp</b> và <b>máy tính bỏ túi</b> ở thanh trên cùng khi làm bài.</li>
           ${App.has('leaveCount') ? '<li>Rời trang làm bài (chuyển tab, chuyển ứng dụng, tải lại trang) sẽ được <b>đếm số lần</b> và thầy cô thấy số này.</li>' : ''}</ul>
+        ${ldNoteHtml(e)}
         ${e.canStart ? (App.has('goal') ? goalBoxHtml(e) : '') + (notebookAllowed() ? '<div id="nbRemind"></div>' : '') + '<button class="btn btn-primary btn-block" id="btnStart">Bắt đầu làm bài</button>' : `<div class="notice warn">${esc(e.trangThaiText)} — bạn không thể làm đề này lúc này.</div>`}
         <div style="text-align:center;margin-top:12px"><a href="#/">← Quay lại</a></div></div>`;
       const goalIn = document.getElementById('goal');
@@ -402,6 +403,7 @@
           showXp();
         }
       }
+      ldIntroWire(e);
       const b = document.getElementById('btnStart');
       nbExamReminder(b); // Pha 7b: "Điều cần nhớ" từ sổ tay, phải tick "Em đã đọc" mới bắt đầu được
       if (b) b.onclick = () => withBusy(b, async () => {
@@ -1640,6 +1642,7 @@
     if (arg === 'nhom') { if (nhOn()) return renderNhTab(x, my); history.replaceState(null, '', '#/thanh-tich'); }
     if (arg === 'huy-hieu') { if (hhOn()) return renderHhTab(x, my, location.hash.split('/')[3] || ''); history.replaceState(null, '', '#/thanh-tich'); }
     renderAchieve(x);
+    ldBdRow(my);
   }
 
   function renderAchieve(x) {
@@ -1667,7 +1670,7 @@
       return `<tr><td>${esc(t)}${l ? `<br><span class="muted small">${esc(l)}</span>` : ''}</td><td class="n">+${xpInt(luat[ma] != null ? luat[ma] : 0)}</td></tr>`;
     }).join('');
     $app.innerHTML = `<h1>Thành tích</h1>${nvTabsHtml(x, 'nhanVat')}
-      <div class="card" id="gmHero">${hero}</div>
+      <div class="card" id="gmHero">${hero}${ldOn() ? '<div class="gm-ld-bd hidden" id="ldBdRow"></div>' : ''}</div>
       <div class="card"><b>Hành trình 10 cấp${x.nhanVat ? '' : ' (xem trước: ' + esc(H.ten) + ')'}</b><ul class="gm-path" id="gmPath">${path}</ul></div>
       <div class="card"><b>Cách nhận XP</b><table class="gm-tbl" id="gmRules"><tbody>${rows}</tbody></table>
         <div class="muted small" style="margin-top:6px" id="gmTran">Tối đa ${xpInt(x.tran)} XP mỗi ngày. Hôm nay em đã nhận ${xpInt(x.homNay)} XP. XP không cộng vào điểm thật.</div></div>`;
@@ -2431,7 +2434,7 @@
       if (!d.isConnected) { document.removeEventListener('keydown', onKey, true); return; }
       if (e.key === 'Escape') { e.preventDefault(); return close(); }
       if (e.key !== 'Tab') return;
-      const f = Array.from(d.querySelectorAll('button:not([disabled]), a[href]'));
+      const f = Array.from(d.querySelectorAll('button:not([disabled]), a[href], input'));
       const i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
@@ -2442,7 +2445,7 @@
     const f = d.querySelector('[data-hhfocus]') || d.querySelector('button, a[href]'); if (f) f.focus();
     return { d, close };
   }
-  window.addEventListener('hashchange', () => { ['hhDlg', 'hhCoSanDlg'].forEach((k) => { const d = document.getElementById(k); if (d) d.remove(); }); });
+  window.addEventListener('hashchange', () => { ['hhDlg', 'hhCoSanDlg', 'ldBdDlg'].forEach((k) => { const d = document.getElementById(k); if (d) d.remove(); }); });
   /** Chi tiết một huy hiệu: cách mở, ngày mở, % bạn cùng lớp đã có, bật/tắt trưng. */
   function hhDetail(b, v, x, my, sub) {
     if (!b) return;
@@ -2823,8 +2826,237 @@
     }
   }
 
+  /* ---------- Pha 15: loại đề, biệt danh, xếp hạng — docs/spec/pha-15-loai-de-biet-danh.md, mẫu docs/spec/mau/pha-15.html ---------- */
+  const LD = { KIEM_TRA: ['kt', '📋', 'Kiểm tra'], THI_DUA: ['td', '🏆', 'Thi đua'], LUYEN_TAP: ['lt', '📝', 'Luyện tập'] };
+  /** Máy chủ có Pha 15 (loại đề + biệt danh). Máy chủ cũ: không nhãn, xếp hạng kiểu cũ. */
+  const ldOn = () => App.has('loaiDe');
+  const ldPill = (k) => (ldOn() && LD[k] ? `<span class="gm-ld-loai ${LD[k][0]}">${LD[k][1]} ${LD[k][2]}</span>` : '');
+  const ldBdKey = () => 'ld_bd_hoi_' + (user && user.id); // đã mời chọn biệt danh một lần
+  const ldNgay = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().slice(0, 2).join('/') : '');
+  /** Giờ đóng đề gọn: "21:00 18/12". */
+  const ldGio = (v) => {
+    const d = new Date(v);
+    if (isNaN(d)) return esc(App.fmtDateIso(v));
+    const p = (n) => String(n).padStart(2, '0');
+    return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}`;
+  };
+  let ldBdMem = null; // { uid, v } biệt danh vừa tải
+
+  async function ldBdGet(force) {
+    if (!force && ldBdMem && ldBdMem.uid === user.id) return ldBdMem.v;
+    const v = await api('bietDanhCuaEm');
+    ldBdMem = { uid: user.id, v };
+    return v;
+  }
+
+  /** Trang giới thiệu đề: một dòng nói bảng xếp hạng của loại đề này hiện gì. */
+  function ldNoteHtml(e) {
+    if (!ldOn() || !LD[e.loaiDe] || !pub.showLeaderboard) return '';
+    if (e.loaiDe === 'KIEM_TRA') {
+      return `<div class="gm-ld-note" id="ldNote"><span class="f" aria-hidden="true">📋</span><div><b>Đề kiểm tra.</b> Bảng xếp hạng hiện <b>tên thật</b>, chỉ 10 bạn đầu và vị trí của em${e.ketThuc ? `, sau giờ đóng đề (${ldGio(e.ketThuc)})` : ''}.</div></div>`;
+    }
+    const td = e.loaiDe === 'THI_DUA';
+    return `<div class="gm-ld-note" id="ldNote"><span class="f" aria-hidden="true">${td ? '🏆' : '📝'}</span><div><b>${td ? 'Đề thi đua.' : 'Đề luyện tập.'}</b> Bảng xếp hạng hiện biệt danh <b id="ldNoteTen">của em</b>, không hiện tên thật. <a href="#" id="ldNoteDoi">Đổi biệt danh</a></div></div>`;
+  }
+  function ldIntroWire(e) {
+    const a = document.getElementById('ldNoteDoi');
+    if (!a) return;
+    const my = App.currentView();
+    a.onclick = (ev) => { ev.preventDefault(); ldBdDlg(paint); };
+    function paint(v) { const t = document.getElementById('ldNoteTen'); if (t && v) t.textContent = v.ten; }
+    ldBdGet().then((v) => {
+      if (App.currentView() !== my) return;
+      paint(v);
+      // lần đầu gặp đề dùng biệt danh: mời chọn một lần, bỏ qua được (Q3)
+      if (!v.daChon && !v.khoa && !store.get(ldBdKey(), false)) { store.set(ldBdKey(), true); ldBdDlg(paint, v); }
+    }).catch(() => {});
+  }
+
+  /** Hộp chọn / đổi biệt danh. done(v) gọi sau khi lưu. */
+  async function ldBdDlg(done, v0) {
+    let v = v0;
+    if (!v) { try { v = await ldBdGet(true); } catch (err) { toast(err.message, 'err'); return; } }
+    let goiY = (v.goiY || []).slice();
+    let sel = v.daChon ? '' : v.ten;
+    const chips = () => (v.daChon ? [] : [v.ten]).concat(goiY);
+    const nut = () => { const t = (document.getElementById('ldBdIn') || {}).value; const x = (t || '').trim() || sel; return x ? `Dùng “${esc(x)}”` : 'Chọn một biệt danh'; };
+    const body = () => {
+      if (v.khoa) return `<div class="gm-ld-note"><span class="f" aria-hidden="true">🔒</span><div>Thầy đã khóa biệt danh <b>${esc(v.ten)}</b> của em. Muốn đổi thì em nhắn thầy nhé.</div></div>`;
+      if (v.doiTu) return `<div class="gm-ld-note"><span class="f" aria-hidden="true">🗓️</span><div>Em đang dùng <b>${esc(v.ten)}</b>. Mỗi tuần đổi được 1 lần, em đổi lại được từ <b>thứ Hai ${esc(ldNgay(v.doiTu))}</b>.</div></div>`;
+      return `<div class="gm-ld-goi" id="ldBdGoi" role="group" aria-label="Gợi ý biệt danh">${chips().map((t, i) =>
+          `<button type="button" class="${t === sel ? 'on' : ''}" aria-pressed="${t === sel}" data-ldten="${esc(t)}"${i === 0 ? ' data-hhfocus' : ''}>${esc(t)}</button>`).join('')}
+          <button type="button" id="ldBdLai">🎲 Gợi ý khác</button></div>
+        <label class="small" for="ldBdIn">Hoặc tự đặt (3–20 ký tự)</label>
+        <input id="ldBdIn" maxlength="20" autocomplete="off" placeholder="VD: Mèo Lượng Tử" style="width:100%;margin:4px 0 6px">
+        <div class="muted small">Không dùng từ tục, tên thật của bạn khác hay số điện thoại. ${v.daChon ? 'Đổi được 1 lần mỗi tuần.' : 'Lần chọn này không tính lượt đổi; sau đó đổi được 1 lần mỗi tuần.'} Thầy xem và sửa được.</div>
+        <div class="gm-ld-err" id="ldBdErr" role="alert"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:12px" id="ldBdOk">${nut()}</button>`;
+    };
+    const { d, close } = hhDlg('ldBdDlg', `<div class="gm-modal gm-ld-dlg" role="dialog" aria-modal="true" aria-labelledby="ldBdT">
+      <button type="button" class="gm-ld-x" data-hhclose aria-label="Đóng">×</button>
+      <h3 id="ldBdT" style="margin:0 0 4px">${v.daChon ? 'Đổi biệt danh' : 'Chọn biệt danh của em'}</h3>
+      <div class="muted small">Biệt danh hiện ở bảng xếp hạng đề Thi đua, đề Luyện tập và XP tuần. Bạn khác không biết đó là em.</div>
+      <div id="ldBdBody">${body()}</div>
+      <button type="button" class="btn" style="width:100%;margin-top:8px" data-hhclose>${v.khoa || v.doiTu ? 'Đóng' : 'Để sau'}</button></div>`, async (e) => {
+      const c = e.target.closest('[data-ldten]');
+      if (c) { sel = c.dataset.ldten; const inp = document.getElementById('ldBdIn'); if (inp) inp.value = ''; paint(); d.querySelector(`[data-ldten="${CSS.escape(sel)}"]`).focus(); return; }
+      if (e.target.closest('#ldBdLai')) {
+        try { const n = await api('bietDanhCuaEm'); goiY = n.goiY || []; if (sel !== v.ten) sel = ''; paint(); const b = d.querySelector('#ldBdLai'); if (b) b.focus(); } catch (err) { toast(err.message, 'err'); }
+        return;
+      }
+      const ok = e.target.closest('#ldBdOk');
+      if (!ok) return;
+      const inp = document.getElementById('ldBdIn');
+      const ten = ((inp && inp.value) || '').trim().replace(/\s+/g, ' ') || sel;
+      const er = document.getElementById('ldBdErr');
+      if (!ten) { er.textContent = 'Em chọn một gợi ý hoặc tự gõ biệt danh.'; return; }
+      if (ten.length < 3 || ten.length > 20) { er.textContent = 'Biệt danh dài 3–20 ký tự.'; if (inp) inp.focus(); return; }
+      await withBusy(ok, async () => {
+        try {
+          const r = await api('bietDanhLuu', { ten });
+          ldBdMem = { uid: user.id, v: Object.assign({}, v, { ten: r.ten, daChon: true, doiTu: r.doiTu || '' }) };
+          close();
+          toast(`Đã lưu biệt danh “${r.ten}”.`, 'ok');
+          if (done) done(ldBdMem.v);
+        } catch (err) { er.textContent = err.message; if (inp) inp.focus(); }
+      });
+    });
+    function paint() {
+      const g = d.querySelector('#ldBdGoi'); if (!g) return;
+      const inp = d.querySelector('#ldBdIn'), val = inp.value;
+      d.querySelector('#ldBdBody').innerHTML = body();
+      const inp2 = d.querySelector('#ldBdIn'); inp2.value = val; wireIn();
+    }
+    function wireIn() {
+      const inp = d.querySelector('#ldBdIn'); if (!inp) return;
+      inp.oninput = () => {
+        if (inp.value.trim() && sel) { sel = ''; d.querySelectorAll('[data-ldten]').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); }
+        d.querySelector('#ldBdOk').innerHTML = nut(); d.querySelector('#ldBdErr').textContent = '';
+      };
+      inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('#ldBdOk').click(); } };
+    }
+    wireIn();
+  }
+
+  /** Thành tích → Nhân vật: dòng biệt danh + nút Đổi. */
+  function ldBdRow(my) {
+    if (!ldOn()) return;
+    const box = document.getElementById('ldBdRow');
+    if (!box) return;
+    const paint = (v) => {
+      if (App.currentView() !== my || !box.isConnected) return;
+      const sub = v.khoa ? 'Thầy đã khóa biệt danh này.' : v.doiTu ? `Đổi lần tới từ thứ Hai ${esc(ldNgay(v.doiTu))}.` : v.daChon ? 'Mỗi tuần đổi được 1 lần.' : 'Máy đặt sẵn, em đổi được.';
+      box.innerHTML = `<div style="flex:1;min-width:0"><b>Biệt danh: <span id="ldBdTen">${esc(v.ten)}</span></b>
+        <div class="muted small">Hiện ở xếp hạng đề Thi đua, Luyện tập và XP tuần. ${sub}</div></div>
+        ${v.khoa ? '' : '<button class="btn btn-sm" id="ldBdDoi">Đổi</button>'}`;
+      box.classList.remove('hidden');
+      const b = document.getElementById('ldBdDoi');
+      if (b) b.onclick = () => ldBdDlg(paint);
+    };
+    ldBdGet(true).then(paint).catch(() => {});
+  }
+
   /* ---------- bảng xếp hạng ---------- */
-  function viewBoard(examId) {
+  /** XP tuần có cho học sinh không (máy chủ bật CHO_XH_XP_TUAN và Thành tích). */
+  const xhXpOn = () => ldOn() && xpOn() && !!(pub && pub.xhXpTuan);
+  async function viewBoard(arg) {
+    if (!store.get('ld_pub', null)) { // chưa biết máy chủ có Pha 15 chưa: hỏi cấu hình trước khi chọn kiểu bảng
+      const my = App.currentView();
+      $app.innerHTML = App.skeletonHtml('table');
+      await refreshPub();
+      if (App.currentView() !== my) return;
+    }
+    if (!ldOn()) return viewBoardCu(arg);
+    if (arg === 'xp-tuan') return xhXpOn() ? viewXpTuan() : (location.hash = '#/bang-xep-hang');
+    const examId = arg || store.get('ld_xh_de', '') || '';
+    return cached('xh15_' + examId, () => api('leaderboard', { examId }),
+      (d) => renderBoard15(d, examId), { skeleton: () => { $app.innerHTML = App.skeletonHtml('table'); } })
+      .catch((e) => {
+        // đề đã nhớ không còn (đã xóa / không còn dành cho lớp em): quay về chọn đề
+        if (examId && !arg && /Không tìm thấy đề/.test(e.message)) { store.set('ld_xh_de', ''); return viewBoard(''); }
+        $app.innerHTML = errorBox(e);
+      });
+  }
+  const xhSeg = (on) => (xhXpOn() ? `<nav class="gm-ld-seg" aria-label="Kiểu xếp hạng" id="xhSeg">
+      <a href="#/bang-xep-hang" class="${on === 'de' ? 'on' : ''}" ${on === 'de' ? 'aria-current="page"' : ''}>Theo đề</a>
+      <a href="#/bang-xep-hang/xp-tuan" class="${on === 'xp' ? 'on' : ''}" ${on === 'xp' ? 'aria-current="page"' : ''}>XP tuần</a></nav>` : '');
+  /** Danh sách hạng: 10 bạn đầu, "⋯", dòng của em (nếu ngoài 10). */
+  function xhList(d, line) {
+    const li = (r) => {
+      const x = line(r);
+      return `<li class="${r.laToi ? 'me' : ''}"><span class="h">${medal(r.hang)}</span>${x.ava != null ? `<span class="ava">${x.ava}</span>` : ''}
+        <span class="t">${x.t}${r.laToi ? ' <small>(em)</small>' : ''}${x.s ? `<span>${x.s}</span>` : ''}</span><span class="n">${x.n}</span></li>`;
+    };
+    return `<ol class="gm-ld-rank" id="xhList">${d.rows.map(li).join('')}${d.ngoai && d.me ? '<li class="gm-ld-gap" aria-hidden="true">⋯</li>' + li(d.me) : ''}</ol>`;
+  }
+  const xhAva = (r) => (r.nhanVat && NV ? NV.img(r.nhanVat, r.cap || 1, 34, '') : r.nhanVat === undefined ? null : '');
+  function renderBoard15(d, examId) {
+    if (d.chonDe) {
+      if (!d.exams.length) { $app.innerHTML = `<h1>Bảng xếp hạng</h1>${xhSeg('de')}<div class="card empty">Chưa có đề nào.</div>`; return; }
+      const id = d.exams[d.exams.length - 1].id; // đề mới nhất
+      history.replaceState(null, '', '#/bang-xep-hang/' + encodeURIComponent(id));
+      App.newView(); return viewBoard(id);
+    }
+    store.set('ld_xh_de', examId);
+    const loai = LD[d.loaiDe] ? d.loaiDe : 'KIEM_TRA', kt = loai === 'KIEM_TRA';
+    const opt = d.exams.map((e) => `<option value="${esc(e.id)}" ${e.id === examId ? 'selected' : ''}>${(LD[e.loaiDe] || LD.KIEM_TRA)[1]} ${esc(e.tieuDe)}</option>`).join('');
+    let mo = kt ? 'Đề kiểm tra · tên thật · 10 bạn đầu và vị trí của em' : (loai === 'THI_DUA' ? 'Đề thi đua' : 'Đề luyện tập') + ' · biệt danh · 10 bạn đầu và vị trí của em';
+    if (!d.choDong && d.total) mo += ` · ${d.total} bạn đã làm`;
+    let body;
+    if (d.choDong) {
+      body = `<div class="gm-ld-note" id="xhCho"><span class="f" aria-hidden="true">⏳</span><div>Bảng xếp hạng đề này hiện sau giờ đóng đề, <b>${ldGio(d.choDong)}</b>. ${d.me ? `Em đã nộp: <b>${fmtNum(d.me.diem)}</b> điểm.` : 'Em chưa nộp bài đề này.'}</div></div>`;
+    } else if (!d.rows.length) {
+      body = '<div class="empty" style="padding:16px 0">Chưa có ai làm đề này.</div>';
+    } else {
+      body = xhList(d, kt
+        ? (r) => ({ t: esc(r.hoTen), s: esc(r.lop) + (r.thoiGianLam ? ' · ⏱ ' + esc(r.thoiGianLam) : ''), n: fmtNum(r.diem) })
+        : (r) => ({ ava: xhAva(r), t: esc(r.bietDanh), s: [r.cap ? 'Cấp ' + r.cap : '', r.thoiGianLam ? '⏱ ' + esc(r.thoiGianLam) : ''].filter(Boolean).join(' · '), n: fmtNum(r.diem) }));
+      body += `<div class="gm-ld-note" id="xhMe"><span class="f" aria-hidden="true">🎯</span><div>${d.me
+        ? `Em hạng <b>${d.me.hang}/${d.total}</b>${kt ? '' : ` với biệt danh <b>${esc(d.me.bietDanh)}</b>`}. Lần làm tốt nhất của em được tính.`
+        : 'Em chưa làm đề này.'}${kt ? '' : ' <a href="#" id="xhDoiBd">Đổi biệt danh</a>'}</div></div>`;
+    }
+    $app.innerHTML = `<h1>Bảng xếp hạng</h1>${xhSeg('de')}
+      <div class="card"><select id="bExam" aria-label="Chọn đề" style="width:100%;margin-bottom:8px">${opt}</select>
+        <div class="muted small" style="margin-bottom:6px" id="xhMo">${mo}. Bằng điểm thì ai làm nhanh hơn đứng trên.</div>${body}</div>`;
+    document.getElementById('bExam').onchange = (e) => { location.hash = '#/bang-xep-hang/' + encodeURIComponent(e.target.value); };
+    const doi = document.getElementById('xhDoiBd');
+    if (doi) doi.onclick = (e) => { e.preventDefault(); ldBdDlg(() => { App.newView(); viewBoard(examId); }); };
+  }
+
+  function viewXpTuan() {
+    const pham = store.get('ld_xh_pham', 'lop') === 'truong' ? 'truong' : 'lop';
+    return cached('xhxp_' + pham, () => api('xepHangXpTuan', { pham }),
+      (d) => renderXpTuan(d, pham), { skeleton: () => { $app.innerHTML = App.skeletonHtml('table'); } })
+      .catch((e) => { $app.innerHTML = `<h1>Bảng xếp hạng</h1>${xhSeg('xp')}` + errorBox(e); });
+  }
+  function renderXpTuan(d, pham) {
+    const tu = new Date(d.tuan + 'T00:00:00'), den = new Date(tu.getTime() + 6 * 86400000);
+    const dm = (x) => String(x.getDate()).padStart(2, '0') + '/' + String(x.getMonth() + 1).padStart(2, '0');
+    let note;
+    if (!d.me) note = 'Em chưa có XP tuần này. Làm một đề hoặc nhiệm vụ ngày là có tên trên bảng.';
+    else if (d.me.hang === 1) note = `Em đang đứng đầu ${pham === 'lop' ? 'lớp' : 'cả trường'} tuần này 🎉`;
+    else if (d.tren != null) {
+      const tr = d.rows.filter((r) => r.xpTuan === d.tren)[0];
+      note = `Em hạng <b>${d.me.hang}/${d.total}</b>. Em cần thêm <b>${xpInt(d.tren - d.me.xpTuan)} XP</b> để ${tr ? 'lên hạng ' + tr.hang : 'bằng bạn ngay trên'}. Làm một đề nghiêm túc được khoảng 40–60 XP.`;
+    } else note = `Em hạng <b>${d.me.hang}/${d.total}</b>.`;
+    const truoc = (d.truoc || []).map((r) => `${medal(r.hang)} ${esc(r.bietDanh)}`).join(' · ');
+    $app.innerHTML = `<h1>Bảng xếp hạng</h1>${xhSeg('xp')}
+      <div class="card"><div class="gm-ld-seg gm-ld-seg2" role="group" aria-label="Phạm vi" id="xhPham">
+          <button type="button" data-xhpham="lop" class="${pham === 'lop' ? 'on' : ''}" aria-pressed="${pham === 'lop'}">Lớp ${esc(d.lop || user.lop)}</button>
+          <button type="button" data-xhpham="truong" class="${pham === 'truong' ? 'on' : ''}" aria-pressed="${pham === 'truong'}">Cả trường</button></div>
+        <div class="muted small" style="margin-bottom:6px" id="xhMo">Tuần ${dm(tu)} – ${dm(den)} · tính lại từ 0 vào thứ Hai · biệt danh</div>
+        ${d.rows.length ? xhList(d, (r) => ({ ava: xhAva(r), t: esc(r.bietDanh), s: r.cap ? 'Cấp ' + r.cap : '', n: xpInt(r.xpTuan) + ' XP' })) : '<div class="empty" style="padding:16px 0">Tuần này chưa bạn nào có XP.</div>'}
+        <div class="gm-ld-note" id="xhMe"><span class="f" aria-hidden="true">⚡</span><div>${note}</div></div></div>
+      ${truoc ? `<div class="card" id="xhTruoc"><b>Tuần trước</b><div class="muted small">${truoc}</div></div>` : ''}`;
+    document.getElementById('xhPham').onclick = (e) => {
+      const b = e.target.closest('[data-xhpham]');
+      if (!b || b.dataset.xhpham === pham) return;
+      store.set('ld_xh_pham', b.dataset.xhpham); App.newView(); viewXpTuan();
+    };
+  }
+
+  /* bảng xếp hạng kiểu cũ (máy chủ chưa có Pha 15) */
+  function viewBoardCu(examId) {
     const lopOnly = store.get('ld_board_lop', false);
     return cached('board_' + (examId || '') + '_' + (lopOnly ? 1 : 0), () => api('leaderboard', { examId, lop: lopOnly ? user.lop : '' }),
       (d) => renderBoard(d, examId, lopOnly), { skeleton: () => { $app.innerHTML = App.skeletonHtml('table'); } })
@@ -2846,7 +3078,7 @@
         </tbody></table></div>` : '<div class="card empty">Chưa có ai làm bài.</div>';
       $app.innerHTML = h;
       document.getElementById('bExam').onchange = (e) => { location.hash = '#/bang-xep-hang/' + encodeURIComponent(e.target.value); };
-      document.getElementById('bLop').onchange = (e) => { store.set('ld_board_lop', e.target.checked); App.newView(); viewBoard(examId); };
+      document.getElementById('bLop').onchange = (e) => { store.set('ld_board_lop', e.target.checked); App.newView(); viewBoardCu(examId); };
     }
   }
   const medal = (n) => (n === 1 ? '🥇' : n === 2 ? '🥈' : n === 3 ? '🥉' : n);

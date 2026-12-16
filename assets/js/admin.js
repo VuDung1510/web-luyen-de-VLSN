@@ -330,10 +330,11 @@
 
   function renderExams(list) {
     {
+      const ldCo = App.has('loaiDe'); // Pha 15
       $app.innerHTML = `<div class="card-title"><h1 style="margin:0">Đề thi</h1><a class="btn btn-primary" href="#/de-thi/moi">+ Tạo đề mới</a></div>
-        ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Tên đề</th><th>Trạng thái</th><th>Lớp</th><th class="num">Số câu</th><th class="num">Phút</th><th class="num">Lượt nộp</th><th class="num">Điểm TB</th><th></th></tr></thead><tbody>
+        ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Tên đề</th>${ldCo ? '<th>Loại</th>' : ''}<th>Trạng thái</th><th>Lớp</th><th class="num">Số câu</th><th class="num">Phút</th><th class="num">Lượt nộp</th><th class="num">Điểm TB</th><th></th></tr></thead><tbody>
         ${list.map((e) => `<tr><td><b>${esc(e.tieuDe)}</b><div class="muted small">${esc(e.id)}${e.ketThuc ? ' · hạn ' + esc(App.fmtDateIso(e.ketThuc)) : ''}</div></td>
-          <td><span class="badge ${e.trangThaiText === 'Đang mở' ? 'badge-good' : ''}">${esc(e.trangThaiText)}</span></td>
+          ${ldCo ? `<td>${ldPill(e.loaiDe)}</td>` : ''}<td><span class="badge ${e.trangThaiText === 'Đang mở' ? 'badge-good' : ''}">${esc(e.trangThaiText)}</span></td>
           <td>${esc(e.lop || 'Tất cả')}</td><td class="num">${e.soCau}</td><td class="num">${e.thoiGian}</td><td class="num">${e.soBai}</td>
           <td class="num">${e.diemTB == null ? '—' : fmtNum(e.diemTB)}</td>
           <td class="nowrap"><a class="btn btn-sm" href="#/de-thi/sua/${encodeURIComponent(e.id)}">Sửa</a>
@@ -374,7 +375,7 @@
   async function viewEditor(examId) {
     $app.onclick = null;
     $app.innerHTML = loadingHtml();
-    let exam = { tieuDe: '', lop: '', moTa: '', thoiGian: 50, trangThai: 'NHAP', batDau: '', ketThuc: '', soLanLam: 0, hienLoiGiai: 'NGAY', tronCau: false, tronPA: false };
+    let exam = { tieuDe: '', lop: '', moTa: '', thoiGian: 50, trangThai: 'NHAP', batDau: '', ketThuc: '', soLanLam: 0, hienLoiGiai: 'NGAY', tronCau: false, tronPA: false, loaiDe: 'KIEM_TRA' };
     let qs = [];
     let hasResults = false;
     if (examId) {
@@ -399,6 +400,7 @@
       <div class="card"><div class="form-grid">
         <div class="field" style="grid-column:1/-1"><label>Tên đề *</label><input id="eTitle" value="${esc(exam.tieuDe)}" placeholder="VD: Đề luyện thi TN THPT số 1"></div>
         <div class="field" style="grid-column:1/-1"><label>Mô tả</label><input id="eDesc" value="${esc(exam.moTa)}" placeholder="Ghi chú ngắn cho học sinh (không bắt buộc)"></div>
+        ${App.has('loaiDe') ? ldPickHtml(exam.loaiDe) : ''}
         <div class="field"><label>Thời gian làm bài (phút)</label><input id="eTime" type="number" min="1" value="${exam.thoiGian}"></div>
         <div class="field"><label>Dành cho lớp</label><input id="eClass" value="${esc(exam.lop)}" placeholder="Để trống = tất cả" list="classList"><span class="hint">Nhiều lớp cách nhau dấu phẩy: 12A1, 12A2</span></div>
         <div class="field"><label>Trạng thái</label><select id="eStatus">${Object.keys(STATUS).map((k) => `<option value="${k}" ${exam.trangThai === k ? 'selected' : ''}>${STATUS[k]}</option>`).join('')}</select></div>
@@ -565,6 +567,8 @@
       };
       const so = document.getElementById('eShuffleOpt');
       if (so) ex.tronPA = so.value;
+      const ld = document.querySelector('input[name="eLoai"]:checked');
+      if (ld) ex.loaiDe = ld.value; // Pha 15: trang không có ô này (máy chủ cũ) thì không gửi, máy chủ giữ loại cũ
       const payload = qs.filter((q) => q.noiDung.trim() || q.hinhAnh.trim() || q.A.trim()).map((q) => Object.assign({}, q, { dapAn: q.loai === 'DS' ? String(q.dapAn).replace(/Đ/g, 'D') : q.dapAn }));
       try {
         const r = await api('adminSaveExam', { exam: ex, questions: payload });
@@ -1518,6 +1522,44 @@
     return studentsCache;
   }
 
+  /* ================= Pha 15: loại đề, biệt danh — docs/spec/pha-15-loai-de-biet-danh.md §5 ================= */
+  const LD = { KIEM_TRA: ['kt', '📋', 'Kiểm tra', 'Đánh giá năng lực. Bảng xếp hạng hiện <b>tên thật</b>, chỉ 10 bạn đầu và vị trí của em, hiện sau giờ đóng đề (không đặt giờ đóng thì hiện ngay).'],
+    THI_DUA: ['td', '🏆', 'Thi đua', 'Mở cho <b>mọi lớp</b> khi để trống ô "Dành cho lớp" (ghi lớp thì chỉ các lớp đó). Xếp hạng chung, hiện <b>biệt danh</b>, không hiện lớp.'],
+    LUYEN_TAP: ['lt', '📝', 'Luyện tập', 'Làm để ôn. Bảng xếp hạng hiện <b>biệt danh</b>.'] };
+  const ldPill = (k) => { const x = LD[k] || LD.KIEM_TRA; return `<span class="gm-ld-loai ${x[0]}">${x[1]} ${x[2]}</span>`; };
+  function ldPickHtml(v) {
+    v = LD[v] ? v : 'KIEM_TRA';
+    return `<div class="field" style="grid-column:1/-1"><span class="lbl" id="eLoaiL" style="font-weight:600">Loại đề</span><div class="gm-ld-pick" role="radiogroup" aria-labelledby="eLoaiL" id="eLoai">
+      ${Object.keys(LD).map((k) => `<label class="${k === v ? 'on' : ''}"><input type="radio" name="eLoai" value="${k}" ${k === v ? 'checked' : ''}
+        onchange="this.closest('.gm-ld-pick').querySelectorAll('label').forEach((l) => l.classList.toggle('on', l.contains(this)))"><div><b>${LD[k][1]} ${LD[k][2]}</b><small>${LD[k][3]}</small></div></label>`).join('')}</div>
+      <span class="hint">Đề có từ trước tự là <b>Kiểm tra</b>. XP, Sổ tay, nhận xét giống nhau ở cả 3 loại. Thầy luôn thấy tên thật ở tab Kết quả.</span></div>`;
+  }
+  const bdHom = () => new Date().toLocaleDateString('sv-SE');
+  function bdCell(s) {
+    const note = !s.bietDanh ? 'chưa chọn' : s.bietDanhDoi === bdHom() ? 'đổi hôm nay' : '';
+    return `<span class="nowrap">${s.bietDanh ? esc(s.bietDanhTen) : `<span class="muted">(máy đặt: ${esc(s.bietDanhTen)})</span>`}</span>
+      ${note ? `<span class="muted small">${note}</span>` : ''}${s.bietDanhKhoa ? ' <span class="badge" title="Em không tự đổi được">🔒 khóa</span>' : ''}
+      <button class="btn btn-sm" data-bdsua="${esc(s.id)}" aria-label="Sửa biệt danh của ${esc(s.hoTen)}">Sửa</button>`;
+  }
+  function bdDialog(s, redraw) {
+    if (!s) return;
+    modal(`<h2>Biệt danh của ${esc(s.hoTen)}</h2>
+      <div class="field"><label for="bdTen">Biệt danh</label><input id="bdTen" maxlength="20" value="${esc(s.bietDanh || '')}" placeholder="${esc(s.bietDanhTen)}">
+        <span class="hint">3–20 ký tự. Để trống = dùng biệt danh máy đặt (<b>${esc(s.bietDanhTen)}</b>). Thầy sửa không tính vào lượt đổi của em.</span></div>
+      <label class="row small" style="gap:8px"><input type="checkbox" id="bdKhoa" style="width:auto;min-height:0" ${s.bietDanhKhoa ? 'checked' : ''}> Khóa: em không tự đổi biệt danh nữa</label>
+      <div class="modal-actions"><button class="btn" data-close="">Hủy</button><button class="btn btn-primary" id="bdLuu">Lưu</button></div>`, {
+      onOpen(m, close) {
+        const inp = m.querySelector('#bdTen'); inp.focus();
+        m.querySelector('#bdLuu').onclick = (e) => withBusy(e.currentTarget, async () => {
+          try {
+            const r = await api('adminBietDanhSua', { id: s.id, ten: inp.value.trim(), khoa: m.querySelector('#bdKhoa').checked });
+            Object.assign(s, { bietDanh: r.bietDanh, bietDanhTen: r.bietDanhTen, bietDanhKhoa: r.bietDanhKhoa });
+            close('ok'); toast('Đã lưu biệt danh: ' + r.bietDanhTen, 'ok'); redraw();
+          } catch (err) { toast(err.message, 'err'); }
+        });
+      }
+    });
+  }
   async function viewStudents() {
     $app.onclick = null;
     $app.innerHTML = loadingHtml();
@@ -1530,15 +1572,16 @@
         ${nhaSeg('ds')}<div class="row" style="margin-bottom:12px"><select id="fLop" style="width:auto"><option value="">Tất cả lớp</option>${classes.map((c) => `<option ${c === f.lop ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
           <input id="fQ" placeholder="Tìm theo tên…" value="${esc(f.q)}" style="max-width:280px"></div>
         <div id="stTable"></div>`;
+      const bdCo = App.has('loaiDe') && sts.length && 'bietDanhTen' in sts[0]; // Pha 15
       const draw = () => {
         const lop = document.getElementById('fLop').value, q = document.getElementById('fQ').value.trim().toLowerCase();
         store.set('ld_st_filter', { lop, q });
         const rows = sts.filter((s) => (!lop || s.lop === lop) && (!q || s.hoTen.toLowerCase().includes(q)))
           .sort((a, b) => a.lop.localeCompare(b.lop, 'vi') || lastName(a.hoTen).localeCompare(lastName(b.hoTen), 'vi'));
-        document.getElementById('stTable').innerHTML = rows.length ? `<div class="table-wrap"><table><thead><tr><th>Mã</th><th>Họ tên</th><th>Lớp</th><th>Ngày sinh</th><th>PIN</th><th>Google</th><th class="num">Số bài</th><th class="num">Điểm TB</th><th></th></tr></thead><tbody>
+        document.getElementById('stTable').innerHTML = rows.length ? `<div class="table-wrap"><table><thead><tr><th>Mã</th><th>Họ tên</th><th>Lớp</th><th>Ngày sinh</th><th>PIN</th><th>Google</th>${bdCo ? '<th>Biệt danh</th>' : ''}<th class="num">Số bài</th><th class="num">Điểm TB</th><th></th></tr></thead><tbody>
           ${rows.map((s) => `<tr${s.trangThai === 'KHOA' ? ' style="opacity:.55"' : ''}><td class="small">${esc(s.id)}</td><td><b>${esc(s.hoTen)}</b>${s.trangThai === 'KHOA' ? ' <span class="badge badge-bad">Đã khóa</span>' : ''}</td>
             <td>${esc(s.lop)}</td><td>${esc(s.ngaySinh)}</td><td><code>${esc(s.pin)}</code>${s.pinRieng ? ' <span class="badge">riêng</span>' : ''}</td>
-            <td class="small">${esc(s.email || '')}</td><td class="num">${s.soBai}</td><td class="num">${s.diemTB == null ? '—' : fmtNum(s.diemTB)}</td>
+            <td class="small">${esc(s.email || '')}</td>${bdCo ? `<td>${bdCell(s)}</td>` : ''}<td class="num">${s.soBai}</td><td class="num">${s.diemTB == null ? '—' : fmtNum(s.diemTB)}</td>
             <td class="nowrap"><button class="btn btn-sm" data-edit="${esc(s.id)}">Sửa</button><a class="btn btn-sm" href="#/ket-qua" data-res="${esc(s.id)}">Bài làm</a></td></tr>`).join('')}
           </tbody></table></div>` : '<div class="card empty">Không có học sinh phù hợp.</div>';
       };
@@ -1551,6 +1594,8 @@
       $app.onclick = (e) => {
         const ed = e.target.closest('[data-edit]');
         if (ed) studentDialog(sts.find((s) => s.id === ed.dataset.edit));
+        const bd = e.target.closest('[data-bdsua]');
+        if (bd) bdDialog(sts.find((s) => s.id === bd.dataset.bdsua), draw);
         const rs = e.target.closest('[data-res]');
         if (rs) store.set('ld_res_filter', { examId: '', lop: '', studentId: rs.dataset.res });
       };
@@ -1818,8 +1863,8 @@
   const SETTING_UI = {
     TEN_UNG_DUNG: { label: 'Tên trang web' },
     TEN_GIAO_VIEN: { label: 'Tên giáo viên', hint: 'Không hiển thị trên trang học sinh (chỉ dùng nội bộ)' },
-    HIEN_BANG_XEP_HANG: { label: 'Bảng xếp hạng cho học sinh', yesno: ['Hiện', 'Ẩn'] },
-    BXH_AN_TEN: { label: 'Tên trên bảng xếp hạng', yesno: ['Viết tắt (Nguyễn V. An)', 'Đầy đủ'] },
+    HIEN_BANG_XEP_HANG: { label: 'Bảng xếp hạng cho học sinh', yesno: ['Hiện', 'Ẩn'], hint: 'Ẩn thì em không thấy mục Xếp hạng. Thầy luôn xem được kết quả đủ tên ở tab Kết quả.' },
+    BXH_AN_TEN: { label: 'Tên trên bảng xếp hạng', yesno: ['Viết tắt (Nguyễn V. An)', 'Đầy đủ'], hint: 'Từ Pha 15: chỉ áp dụng cho đề Kiểm tra (đề Thi đua, Luyện tập luôn hiện biệt danh). Em luôn thấy tên đủ của mình.' },
     GUI_EMAIL_KHI_NOP: { label: 'Gửi email cho giáo viên mỗi khi có bài nộp', yesno: ['Có', 'Không'] },
     EMAIL_GIAO_VIEN: { label: 'Email Google của giáo viên', hint: 'Dùng để đăng nhập trang quản trị bằng Google và nhận email báo kết quả. Nhiều email cách nhau dấu phẩy.' },
     CHO_LIEN_KET_GOOGLE: { label: 'Học sinh tự liên kết Google (xác minh bằng PIN)', yesno: ['Cho phép', 'Không'] },
@@ -1848,7 +1893,10 @@
     NHOM_XP_TUAN: { label: 'Nhóm học: XP thưởng khi nhóm đạt mục tiêu tuần', feat: 'nhom', def: '30', num: [0, 200], step: 5, hint: 'Mỗi em có góp vào mục tiêu được nhận (ngoài trần XP ngày). Từ 0 đến 200. Mặc định 30.' },
     // Pha 14: huy hiệu
     CHO_HUY_HIEU: { label: 'Huy hiệu cho học sinh', yesno: ['Bật', 'Tắt'], feat: 'huyHieu', def: 'CO', hint: 'Cần bật Thành tích. Tắt thì em không thấy huy hiệu; huy hiệu vẫn được ghi âm thầm. Tên, biểu tượng, cách mở và bật/tắt từng huy hiệu: sửa ở trang tính HuyHieu (điều kiện mở nằm trong code).' },
-    HH_NGAY_TET: { label: 'Huy hiệu: ngày mùng 1 Tết năm nay', feat: 'huyHieu', def: '06/02/2027', hint: 'Ghi dạng 06/02/2027. Dùng cho một huy hiệu ẩn (nộp bài nghiêm túc mùng 1 Tết).' }
+    HH_NGAY_TET: { label: 'Huy hiệu: ngày mùng 1 Tết năm nay', feat: 'huyHieu', def: '06/02/2027', hint: 'Ghi dạng 06/02/2027. Dùng cho một huy hiệu ẩn (nộp bài nghiêm túc mùng 1 Tết).' },
+    // Pha 15: loại đề, biệt danh, XP tuần
+    CHO_XH_XP_TUAN: { label: 'Xếp hạng XP tuần', yesno: ['Bật', 'Tắt'], feat: 'loaiDe', def: 'CO', hint: 'Cần bật Thành tích và Bảng xếp hạng. Em xem XP tuần theo lớp hoặc cả trường, hiện biệt danh, tính lại từ 0 mỗi thứ Hai.' },
+    BIET_DANH_TU_CAM: { label: 'Từ cấm trong biệt danh', feat: 'loaiDe', def: '', wide: true, hint: 'Thêm từ, cách nhau dấu phẩy. Máy đã có sẵn danh sách từ tục cơ bản (có dấu và không dấu). Biệt danh đang dùng không tự đổi: thầy sửa ở Học sinh.' }
   };
 
   async function viewSettings() {

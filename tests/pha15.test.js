@@ -197,6 +197,21 @@ t('TC-15.6 biệt danh — đổi: lần đầu không tính lượt; đổi l�
   // danh sách học sinh của thầy có biệt danh
   const ds = ok(w.g.call('adminListStudents', { token: w.tTok }));
   assert.ok(ds[0].bietDanhTen && 'bietDanhKhoa' in ds[0]);
+  // chỉ bấm Khóa (không gửi ten) thì không đụng biệt danh
+  const b2 = w.hs('Trần Văn Khoa');
+  ok(w.g.call('adminBietDanhSua', { token: w.tTok, id: b2.id, ten: 'Mèo Lượng Tử' }));
+  const kk = ok(w.g.call('adminBietDanhSua', { token: w.tTok, id: b2.id, khoa: true }));
+  assert.ok(kk.bietDanhKhoa && kk.bietDanh === 'Mèo Lượng Tử', JSON.stringify(kk));
+  // Sheets tự đổi ô "Ngày đổi biệt danh" sang ngày (dd/MM/yyyy): luật 1 lần/tuần vẫn giữ
+  ok(w.g.call('adminBietDanhSua', { token: w.tTok, id: 'HS0001', ten: '', khoa: false }));
+  ok(w.call('bietDanhLuu', { ten: 'Photon Lần Năm' }));
+  ok(w.call('bietDanhLuu', { ten: 'Photon Lần Sáu' }));
+  const d = w.g._sheets.HocSinh._data(), ci = d[0].indexOf('Ngày đổi biệt danh'), ri = d.findIndex((r) => r[0] === 'HS0001');
+  const iso = d[ri][ci]; assert.match(iso, /^\d{4}-\d{2}-\d{2}$/);
+  d[ri][ci] = iso.split('-').reverse().join('/'); clearCache(w.g); w.g.__MEMO();
+  assert.match(err(w.call('bietDanhLuu', { ten: 'Photon Lần Bảy' })), /thứ Hai/);
+  const ds2 = ok(w.g.call('adminListStudents', { token: w.tTok }));
+  assert.strictEqual(ds2.find((x) => x.id === 'HS0001').bietDanhDoi, iso);
 });
 
 t('TC-15.7 biệt danh máy gán: cố định theo mã HS, không lộ tên thật, qua bộ lọc; gợi ý không trùng biệt danh đang dùng', () => {

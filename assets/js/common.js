@@ -22,6 +22,7 @@
     notebook: 'notebook', notebookItem: 'notebook',
     adminReviewList: 'review', adminReviewMark: 'review', reportQuestion: 'reportQ',
     xpMe: 'xp', xpChon: 'xp', adminXpLop: 'xp', nvDoi: 'nhiemVu',
+    bietDanhCuaEm: 'loaiDe', bietDanhLuu: 'loaiDe', xepHangXpTuan: 'loaiDe', adminBietDanhSua: 'loaiDe', // Pha 15
     nhacDaXem: 'chuoi', adminCanNhac: 'chuoi', adminNhac: 'chuoi', adminHocSinhChuoi: 'chuoi',
     nhomCuaEm: 'nhom', nhomTao: 'nhom', nhomVao: 'nhom', nhomRoi: 'nhom', nhomDoiMa: 'nhom', nhomMucTieu: 'nhom', nhomCoVu: 'nhom', coVuDaXem: 'nhom',
     adminNhomList: 'nhom', adminNhomLuu: 'nhom', adminNhomXoa: 'nhom', adminNhomXep: 'nhom', adminNhomDoiMa: 'nhom'

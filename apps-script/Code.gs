@@ -1296,7 +1296,7 @@ function apiAdminListStudents_(req) {
       id: s.id, hoTen: s.hoTen, lop: s.lop, ngaySinh: s.ngaySinh, pin: pinOf_(s), pinRieng: !!String(s.pin || '').trim(),
       email: s.email, trangThai: s.trangThai || 'HOAT_DONG', ngayTao: s.ngayTao,
       soBai: t ? t.n : 0, diemTB: t ? round2_(t.sum / t.n) : null,
-      bietDanh: str_(s.bietDanh), bietDanhTen: bdTen_(s), bietDanhDoi: str_(s.bietDanhDoi), bietDanhKhoa: yes_(s.bietDanhKhoa) // Pha 15
+      bietDanh: str_(s.bietDanh), bietDanhTen: bdTen_(s), bietDanhDoi: chuoiNgay_(s.bietDanhDoi), bietDanhKhoa: yes_(s.bietDanhKhoa) // Pha 15
     };
   });
 }
@@ -7927,8 +7927,8 @@ function bdGoiY_(all, n) {
 }
 /** Thứ Hai em được đổi lại ('' = đổi được ngay). Lần chọn đầu và giáo viên sửa không ghi ngày. */
 function bdDoiTu_(st, now) {
-  var d = str_(st.bietDanhDoi);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  var d = chuoiNgay_(st.bietDanhDoi); // Sheets có thể tự đổi ô sang ngày (dd/MM/yyyy)
+  if (!d) return '';
   var wkDoi = xpWeek_(new Date(d + 'T12:00:00+07:00').getTime());
   if (wkDoi !== xpWeek_(now)) return '';
   var p = wkDoi.split('-').map(Number);
@@ -7937,7 +7937,7 @@ function bdDoiTu_(st, now) {
 function apiBietDanhCuaEm_(req) {
   var st = requireStudent_(req);
   var all = readTable_('HocSinh');
-  return { ten: bdTen_(st), daChon: !!str_(st.bietDanh), goiY: bdGoiY_(all, 3), doiTu: bdDoiTu_(st, Date.now()), khoa: yes_(st.bietDanhKhoa) };
+  return { ten: bdTen_(st), daChon: !!str_(st.bietDanh), goiY: bdGoiY_(all, 3), doiTu: str_(st.bietDanh) ? bdDoiTu_(st, Date.now()) : '', khoa: yes_(st.bietDanhKhoa) };
 }
 
 function apiBietDanhLuu_(req) {
@@ -7950,11 +7950,11 @@ function apiBietDanhLuu_(req) {
     if (!st) throw new Error('Không tìm thấy học sinh.');
     if (yes_(st.bietDanhKhoa)) throw new Error('Thầy đã khóa biệt danh của em. Muốn đổi thì em nhắn thầy nhé.');
     if (ten === bdTen_(st)) return { ten: ten, daChon: true, doiTu: bdDoiTu_(st, now) };
-    var doiTu = bdDoiTu_(st, now);
+    var lanDau = !str_(st.bietDanh); // chưa chọn, hoặc thầy vừa đưa về biệt danh máy gán: chọn được ngay
+    var doiTu = lanDau ? '' : bdDoiTu_(st, now);
     if (doiTu) throw new Error('Em đã đổi biệt danh tuần này. Em đổi được lại từ thứ Hai ' + doiTu.split('-').reverse().join('/') + '.');
     var loi = bdLoi_(ten, st.id, all);
     if (loi) throw new Error(loi);
-    var lanDau = !str_(st.bietDanh);
     var obj = { bietDanh: ten, bietDanhDoi: lanDau ? '' : dayOf_(now) };
     updateRow_('HocSinh', st._row, obj, 'id', st.id);
     return { ten: ten, daChon: true, doiTu: lanDau ? '' : bdDoiTu_(Object.assign({}, st, obj), now) };
@@ -7969,12 +7969,15 @@ function apiAdminBietDanhSua_(req) {
     var all = readTable_('HocSinh', { fresh: true });
     var st = all.filter(function (x) { return x.id === req.id; })[0];
     if (!st) throw new Error('Không tìm thấy học sinh.');
-    if (ten) { var loi = bdLoi_(ten, st.id, all); if (loi) throw new Error(loi); }
-    var obj = { bietDanh: ten };
+    var obj = {};
+    if ('ten' in req) { // chỉ bấm Khóa thì không đụng biệt danh
+      if (ten) { var loi = bdLoi_(ten, st.id, all); if (loi) throw new Error(loi); }
+      obj.bietDanh = ten;
+    }
     if ('khoa' in req) obj.bietDanhKhoa = yes_(req.khoa) ? 'CO' : ''; // Sheet cũ: lần ghi đầu tự thêm cột (headerOf_)
     updateRow_('HocSinh', st._row, obj, 'id', st.id);
     var moi = Object.assign({}, st, obj);
-    return { id: st.id, bietDanh: ten, bietDanhTen: bdTen_(moi), bietDanhKhoa: yes_(moi.bietDanhKhoa) };
+    return { id: st.id, bietDanh: str_(moi.bietDanh), bietDanhTen: bdTen_(moi), bietDanhKhoa: yes_(moi.bietDanhKhoa) };
   });
 }
 
