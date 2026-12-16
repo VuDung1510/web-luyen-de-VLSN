@@ -193,6 +193,9 @@ function finish(browser) {
   check('TC-14.21 tổng / tối đa khớp máy chủ', ring.includes(String(api.tong)) && ring.includes(String(api.toiDa)), ring);
   check('TC-14.21 có 10 bộ sưu tập', (await page.$$('#hhBo .gm-hh-row')).length === 10, String((await page.$$('#hhBo .gm-hh-row')).length));
   check('TC-14.21 "Mới mở" có các huy hiệu mới, nhãn MỚI', (await page.$$('#hhMoi .gm-hh-it')).length >= 3 && (await page.$$('#hhMoi [data-hh="kp1"] .moi, #hhMoi [data-hh="newton"] .moi, #hhMoi [data-hh="CH:Dao động:bac"] .moi')).length === 3);
+  check('Duyệt 16/12: bộ Chương đứng đầu danh sách', (await page.getAttribute('#hhBo .gm-hh-row', 'href')).endsWith('/chuong'));
+  const canOn = await page.textContent('#hhCanOn').catch(() => '');
+  check('Duyệt 16/12: dòng "Chương cần ôn" là chương tỉ lệ thấp nhất', /Chương cần ôn: Dao động · 80%/.test(canOn.replace(/\s+/g, ' ')), canOn);
   check('TC-14.21 "Gần mở" ghi cách mở', !!(await page.$('#hhGan li .gm-hh-ganmt')));
   check('TC-14.21 "Gần mở" tối đa 3 dòng', (await page.$$('#hhGan li')).length >= 1 && (await page.$$('#hhGan li')).length <= 3);
   check('TC-14.20 mở thẻ → chấm mất', !(await page.$('#navAchieve .gm-hh-dot')));
@@ -220,6 +223,7 @@ function finish(browser) {
   check('TC-14.22 Esc đóng hộp', !(await page.$('#hhDlg')));
   await page.goto(BASE + '/#/thanh-tich/huy-hieu/trung');
   await page.waitForSelector('#hhTrungSel');
+  check('Duyệt 16/12: màn chọn trưng nhắc huy hiệu điểm lộ mốc điểm', /mốc điểm em từng đạt/.test(await page.textContent('#hhTrungSel')));
   for (const id of ['de1', 'de10']) await page.click(`[data-hht="${id}"]`);
   check('TC-14.22 đang chọn 3', /đang chọn 3/.test(await page.textContent('#hhTrungDem')));
   await page.click('[data-hht="d7"]');

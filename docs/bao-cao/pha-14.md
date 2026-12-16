@@ -135,6 +135,22 @@ Ghi chú để thầy nhớ (không cần trả lời):
 - **Sửa tên mẫu của huy hiệu Chương** ở trang `HuyHieu`: giữ chữ `{chuong}` trong tên, ví dụ "Đồng {chuong}". Thiếu chữ này thì mọi chương cùng một tên.
 - **Ô "Ngày mùng 1 Tết"** (`HH_NGAY_TET`, cho huy hiệu Xông đất): đầu mỗi năm học thầy sửa sang ngày Tết năm mới. Để trống thì máy dùng 06/02/2027.
 
+## Duyệt 16/12 (giao diện, không đổi Code.gs)
+Thầy chốt cả 4 câu theo đề xuất. Đã làm:
+1. **Lượt 2 vẫn tính huy hiệu** (như XP), lượt 3 trở đi không tính. Giữ nguyên.
+2. **Kho báu ẩn chỉ tính bài nghiêm túc.** Giữ nguyên.
+3. **Bộ Chương đứng đầu danh sách**, và dưới vòng số có dòng **"📖 Chương cần ôn: X · N%"**.
+   - Đó là chương có tỉ lệ thấp nhất trong các chương em đã làm từ 20 câu.
+   - Bấm vào dòng này thì mở bộ Chương.
+   - Em chưa có chương nào đủ 20 câu thì không hiện dòng này.
+4. **Huy hiệu điểm khi trưng cho nhóm:** em vẫn tự chọn trưng được. Màn chọn trưng ghi "📈 Huy hiệu điểm cho bạn biết mốc điểm em từng đạt". Màn chi tiết của huy hiệu điểm cũng ghi câu này cạnh công tắc trưng.
+
+| Thẻ Huy hiệu: Chương lên đầu, "Chương cần ôn" | Màn chọn trưng |
+|---|---|
+| ![](anh/pha-14/03-the-huy-hieu.jpg) | ![](anh/pha-14/06-chon-trung.jpg) |
+
+Kiểm thử lại: `tests/pha14.e2e.js` 58 kiểm tra đạt (thêm 3 kiểm tra cho các điểm trên).
+
 ## Việc giáo viên cần làm
 **Đợt B**, sau Pha 17:
 1. Dán Code.gs bản cuối của đợt (Pha 14 cần từ **1.15.3** trở lên).

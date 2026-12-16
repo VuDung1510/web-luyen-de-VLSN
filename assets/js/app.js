@@ -2342,10 +2342,16 @@
       .sort((a, b) => b.tienDo[0] / b.tienDo[1] - a.tienDo[0] / a.tienDo[1]).slice(0, 3);
     const legend = `<div class="gm-hh-legend">${HH_LEGEND.map((k) => `<span class="${k}"><i aria-hidden="true"></i>${HH_HANG_TEN[k]}</span>`).join('')}</div>`;
     const trung = (v.trung || []);
+    // thầy chốt 16/12: bộ Chương lên đầu + dòng "Chương cần ôn" (tỉ lệ thấp nhất trong các chương đã làm đủ mức Đồng)
+    const bos = (v.bo || []).filter((b) => b.n > 0).sort((a, b) => (b.ma === 'chuong') - (a.ma === 'chuong'));
+    const dong = (v.chNguong || {}).DONG || 20;
+    const yeu = (v.ch || []).filter((c) => c.n >= dong).sort((a, b) => a.tl - b.tl)[0];
+    const canOn = yeu ? `<a class="gm-hh-canon" id="hhCanOn" href="#/thanh-tich/huy-hieu/chuong">📖 Chương cần ôn: <b>${esc(yeu.ten)}</b> · ${xpInt(Math.floor(yeu.tl))}% <span aria-hidden="true">›</span></a>` : '';
     $app.innerHTML = head + `<div class="card" id="hhHero"><div class="gm-hh-hero"><div class="gm-st-big gm-hh-ring"><div><b>${xpInt(v.tong)}</b><span>/ ${xpInt(v.toiDa)} huy hiệu</span></div></div>
         <div><h2 style="margin:0;font-size:1.15rem">🏅 Bộ sưu tập của em</h2><div class="muted small">Huy hiệu là vật trang trí, không cộng XP và không cộng vào điểm thật. Phần lớn mở được nhờ học thật: làm đề, sửa câu sai, tiến bộ.</div>${legend}</div></div>
+        ${canOn}
         ${moi.length ? `<div style="margin-top:12px" id="hhMoi"><b>Mới mở</b><div class="gm-hh-new">${moi.slice(0, 12).map(hhItem).join('')}</div></div>` : ''}</div>
-      <div class="card" id="hhBo"><b>Bộ sưu tập</b>${(v.bo || []).filter((b) => b.n > 0).map((b) => `<a class="gm-hh-row" href="#/thanh-tich/huy-hieu/${esc(b.ma)}">
+      <div class="card" id="hhBo"><b>Bộ sưu tập</b>${bos.map((b) => `<a class="gm-hh-row" href="#/thanh-tich/huy-hieu/${esc(b.ma)}">
         <span class="gm-hh sm ${b.ma === 'an' ? 'an' : ''}" aria-hidden="true">${esc(b.icon)}</span><span class="t"><b>${esc(b.ten)}</b><span class="gm-hh-bar"><i style="width:${Math.round((100 * b.co) / Math.max(1, b.n))}%"></i></span></span>
         <span class="muted small">${xpInt(b.co)}/${xpInt(b.n)} ›</span></a>`).join('')}</div>
       ${gan.length ? `<div class="card" id="hhGan"><b>Gần mở</b><ul class="gm-hh-gan">${gan.map((b) => `<li><button type="button" class="linklike" data-hh="${esc(b.id)}">${esc(b.icon)} <b>${esc(b.ten)}</b>${b.moTa ? `<small class="muted gm-hh-ganmt">${esc(b.moTa)}</small>` : ''}</button><span>${xpInt(b.tienDo[0])}/${xpInt(b.tienDo[1])}</span></li>`).join('')}</ul></div>` : ''}
@@ -2383,6 +2389,7 @@
     const paint = () => {
       $app.innerHTML = head + `<div class="card" id="hhTrungSel"><div class="gm-nh-h"><h2 style="margin:0;font-size:1.15rem">Chọn huy hiệu để trưng</h2>${hhBack()}</div>
         <div class="muted small" id="hhTrungDem" aria-live="polite">Chọn tối đa 3 · đang chọn ${xpInt(sel.length)}. Bạn trong nhóm chỉ thấy huy hiệu em chọn trưng.</div>
+        <div class="muted small" id="hhTrungDiem">📈 Huy hiệu điểm cho bạn biết mốc điểm em từng đạt.</div>
         ${co.length ? `<div class="gm-hh-grid">${co.map((b) => { const on = sel.includes(b.id); return `<button type="button" class="gm-hh-it${on ? ' on' : ''}" data-hht="${esc(b.id)}" aria-pressed="${on}">${hhMd(b, '', on ? '<span class="moi ok">✓</span>' : '')}<b>${esc(b.ten)}</b></button>`; }).join('')}</div>`
           : '<p class="muted small">Em chưa có huy hiệu nào. Làm một bài nghiêm túc là có huy hiệu đầu tiên.</p>'}
         <button class="btn btn-primary" style="width:100%;margin-top:12px" id="hhTrungLuu">Lưu</button></div>`;
@@ -2446,7 +2453,7 @@
     const chTd = !co && b.chuong ? `<div class="small">${esc(hhChTien(b.chuong, v))}</div>` : '';
     const ngay = co ? `<b>Em mở ${b.ngay === xpToday() ? 'hôm nay, ' : 'ngày '}${esc(hhNgay(b.ngay))}</b>` : '<b>Em chưa mở</b>';
     const tl = b.tiLe != null && !hoi ? ` · ${xpInt(b.tiLe)}% bạn cùng lớp đã có` : '';
-    const tog = co && nhOn() ? `<div class="gm-hh-tog"><div><b>Trưng ở thẻ của em trong nhóm</b><div class="muted small">Đang trưng ${xpInt(trung.length)}/3. Bạn trong nhóm chỉ thấy huy hiệu em chọn trưng.</div></div>
+    const tog = co && nhOn() ? `<div class="gm-hh-tog"><div><b>Trưng ở thẻ của em trong nhóm</b><div class="muted small">Đang trưng ${xpInt(trung.length)}/3. Bạn trong nhóm chỉ thấy huy hiệu em chọn trưng.${b.bo === 'diem' ? ' Huy hiệu điểm cho bạn biết mốc điểm em từng đạt.' : ''}</div></div>
       <button type="button" class="gm-hh-sw${dangTrung ? ' on' : ''}" id="hhTrungSw" role="switch" aria-checked="${dangTrung}" aria-label="Trưng ${esc(b.ten)} ở thẻ nhóm"><i></i></button></div>` : '';
     hhDlg('hhDlg', `<div class="gm-modal gm-hh-dlg" role="dialog" aria-modal="true" aria-labelledby="hhDlgT">
       <div style="display:flex;justify-content:center">${hoi ? '<span class="gm-hh hoi lg" aria-hidden="true">?</span>' : hhMd(b, 'lg' + (co ? '' : ' khoa'))}</div>

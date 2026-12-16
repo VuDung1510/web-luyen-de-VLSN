@@ -1,6 +1,6 @@
 # Pha 14 — Huy hiệu công khai và ẩn
 
-**Trạng thái: Giáo viên đã duyệt 15/12/2026, chốt Q1–Q8 theo đề xuất — đang làm** (thiết kế `docs/spec/mau/pha-14.html` 10 màn + đặc tả này; Q1–Q8 ở cuối). Soạn 15/12/2026.
+**Trạng thái: Giáo viên đã duyệt 15/12/2026, chốt Q1–Q8 theo đề xuất; xong 16/12/2026 (Code.gs 1.15.3), thầy chốt thêm 4 câu sau báo cáo pha — xem `docs/bao-cao/pha-14.md` mục "Duyệt 16/12"** (thiết kế `docs/spec/mau/pha-14.html` 10 màn + đặc tả này; Q1–Q8 ở cuối). Soạn 15/12/2026.
 Nguồn: QUYET-DINH mục 4 "Game hóa" (huy hiệu công khai và ẩn) và "bổ sung 2 (2)" (huy hiệu là vật trang trí, không ảnh hưởng điểm thật, nên làm càng nhiều càng tốt); bảng tiến độ: "chia thành bộ sưu tập; phần lớn gắn với tiến bộ thật: hết lỗi Sai ngoo một chủ đề, vượt mục tiêu, Phần III đúng hết". Tham khảo 99 huy hiệu của web thói quen (5 loại: dễ, mốc, khó, tình cờ, hài).
 
 ## Tóm tắt cho giáo viên
