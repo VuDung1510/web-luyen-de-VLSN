@@ -10,7 +10,7 @@ Cập nhật lần cuối: 16/12/2026 (phiên Pha 15)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 15 — Loại đề và biệt danh | `claude/epic-davinci-zozcvu` | phiên Pha 15 | Thầy duyệt Q1–Q8 16/12; đã làm xong máy chủ (Code.gs 1.16.1) + giao diện, soát code + kiểm thử độc lập đã sửa; đang cho khách hàng dùng thử, rồi báo cáo `docs/bao-cao/pha-15.md` |
+| Pha 15 — Loại đề và biệt danh | `claude/epic-davinci-zozcvu` | phiên Pha 15 | **Xong**, báo cáo `docs/bao-cao/pha-15.md` (Code.gs 1.16.2). Chờ thầy trả lời 5 câu hỏi; trả lời xong thì sửa theo ý thầy rồi sang Pha 16 |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -20,10 +20,13 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #10, #9, #8 (15/12): TC-5.8; Pha 10–13 game hóa; menu ☰.
 
 ## Chưa gộp vào main
-- `claude/epic-davinci-zozcvu`: Pha 14 Huy hiệu (xong, Code.gs 1.15.3) + Pha 15 (đang làm, Code.gs 1.16.1; đã gộp `main` sau PR #12). Code.gs dán ở **đợt B** (sau Pha 17).
+- `claude/epic-davinci-zozcvu`: Pha 14 Huy hiệu (xong, Code.gs 1.15.3) + Pha 15 (xong, Code.gs 1.16.2; đã gộp `main` sau PR #12). Code.gs dán ở **đợt B** (sau Pha 17).
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Máy chủ Apps Script
 - Bản đang chạy thật: **1.14.3** (thầy dán 15/12/2026, đợt A). Bản kế tiếp dán ở đợt B.
 
 ## Chờ thầy
+- **Pha 15: trả lời 5 câu hỏi** ở `docs/bao-cao/pha-15.md`: (1) bảng Kiểm tra hiện lúc giờ đóng + thời gian làm bài + 2 phút; (2) bấm Đóng đề sớm thì bảng hiện theo giờ bấm; (3) Thi đua chỉ tính lượt đầu; (4) cấm "chó", "vãi" (khi gõ có dấu); (5) bạn cùng nhóm đoán được biệt danh của nhau.
+- Chọn: gộp nhánh `claude/epic-davinci-zozcvu` (Pha 14 + 15) vào `main` bây giờ hay đợi hết đợt B — nhánh chưa có PR.
+- PR #6 (đổi tông màu): quyết gộp hay đóng.
