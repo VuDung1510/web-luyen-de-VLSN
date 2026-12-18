@@ -539,7 +539,9 @@ function apiPublicConfig_() {
     nhiemVu: nvOn_(),
     nhom: nhomOn_(), // Pha 13
     huyHieu: hhOn_(), // Pha 14
-    xhXpTuan: xhXpOn_() // Pha 15
+    xhXpTuan: xhXpOn_(), // Pha 15
+    hoiDap: hdOn_(), // Pha 16
+    phongHoc: phOn_()
   };
 }
 

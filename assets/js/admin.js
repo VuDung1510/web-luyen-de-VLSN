@@ -93,7 +93,7 @@
         return viewExams();
       case 'ngan-hang': nav('bank'); return parts[1] === 'pool' ? viewPool() : viewBank();
       case 'soat-cau': nav('review'); return viewReview();
-      case 'hoc-sinh': nav('students'); return parts[1] === 'nhom' && App.has('nhom') ? viewNhom() : viewStudents();
+      case 'hoc-sinh': nav('students'); return parts[1] === 'nhom' && App.has('nhom') ? viewNhom() : parts[1] === 'hoi-dap' && App.has('hoiDap') ? viewHoiDapGv() : viewStudents();
       case 'ket-qua': nav('results'); return parts[1] === 'xem' ? viewResult(parts[2]) : viewResults();
       case 'bang-diem': nav('gradebook'); return viewGradebook();
       case 'cai-dat': nav('settings'); return viewSettings();
@@ -172,7 +172,9 @@
         <div class="stat"><b>${d.counts.results}</b><span>Lượt nộp bài</span></div>
         <div class="stat"><b>${d.counts.today}</b><span>Bài nộp hôm nay</span></div>
         <div class="stat"><b>${d.avg == null ? '—' : fmtNum(d.avg)}</b><span>Điểm TB toàn bộ</span></div>
-        ${App.has('chuoi') && d.canNhac != null ? `<a class="stat" href="#cnCard" id="cnStat"><b>${d.canNhac}</b><span>⚠️ Cần nhắc</span></a>` : ''}</div>
+        ${App.has('chuoi') && d.canNhac != null ? `<a class="stat" href="#cnCard" id="cnStat"><b>${d.canNhac}</b><span>⚠️ Cần nhắc</span></a>` : ''}
+        ${App.has('hoiDap') && d.hoiDap ? `<a class="stat" href="#/hoc-sinh/hoi-dap" id="hdStat"><b>${d.hoiDap.canXem}</b><span>🙋 Câu hỏi cần thầy xem</span></a>` : ''}</div>
+      ${App.has('hoiDap') && d.hoiDap && (d.hoiDap.canXem || d.hoiDap.chuaGiang) ? `<div class="notice" id="hdLine" style="margin-bottom:16px">🙋 ${d.hoiDap.canXem} câu hỏi cần thầy xem, ${d.hoiDap.chuaGiang} câu chưa ai giảng quá 24 giờ. <a href="#/hoc-sinh/hoi-dap">Mở Hỏi đáp →</a></div>` : ''}
       ${App.has('chuoi') ? `<div class="card" id="cnCard"><h2 style="margin:0">⚠️ Cần nhắc</h2><div id="cnBody">${loadingHtml()}</div></div>` : ''}
       <div class="card-title"><h2 style="margin:0">Bài nộp mới nhất</h2><a href="#/ket-qua">Xem tất cả →</a></div>
       ${resultsTable(d.recent, false)}`;
@@ -1606,7 +1608,7 @@
   }
   /* ================= NHÓM HỌC (Pha 13) — docs/spec/pha-13-nhom-hoc.md §9 ================= */
   const NHA_LOAI = { NGAY: 'ngày học', BAI: 'bài', SUA: 'câu Sổ tay' };
-  const nhaSeg = (on) => (App.has('nhom') ? `<div class="gm-nh-seg" role="tablist"><a href="#/hoc-sinh" role="tab" aria-selected="${on === 'ds'}" class="${on === 'ds' ? 'on' : ''}">Danh sách</a><a href="#/hoc-sinh/nhom" role="tab" aria-selected="${on === 'nhom'}" class="${on === 'nhom' ? 'on' : ''}">Nhóm học</a></div>` : '');
+  const nhaSeg = (on) => (App.has('nhom') ? `<div class="gm-nh-seg" role="tablist"><a href="#/hoc-sinh" role="tab" aria-selected="${on === 'ds'}" class="${on === 'ds' ? 'on' : ''}">Danh sách</a><a href="#/hoc-sinh/nhom" role="tab" aria-selected="${on === 'nhom'}" class="${on === 'nhom' ? 'on' : ''}">Nhóm học</a>${App.has('hoiDap') ? `<a href="#/hoc-sinh/hoi-dap" role="tab" aria-selected="${on === 'hoiDap'}" class="${on === 'hoiDap' ? 'on' : ''}">Hỏi đáp</a>` : ''}</div>` : '');
   async function viewNhom() {
     $app.onclick = null;
     $app.innerHTML = `<h1>Học sinh</h1>${nhaSeg('nhom')}${loadingHtml()}`;
@@ -1787,6 +1789,96 @@
     w.document.close();
   }
 
+  /* ================= Pha 16: Hỏi đáp trong nhóm — docs/spec/pha-16-hoc-cung-nhau.md §8 (màn 9) ================= */
+  const HDG_LOC = [['can_xem', 'Cần xem'], ['chua_giang', 'Chưa ai giảng > 24 giờ'], ['tat_ca', 'Tất cả']];
+  const hdgCau = (c) => [c.phan, c.stt ? 'Câu ' + c.stt : '', c.bai && c.bai !== 'Khác' ? c.bai : c.td].filter(Boolean).join(' · ');
+  const hdgIcon = (x) => (x.canXem ? '🚩' : x.chuaGiang ? '⏳' : x.chuaHieu ? '🤔' : x.trangThai === 'HIEU' ? '❤️' : x.trangThai === 'DONG' ? '📁' : '🙋');
+  async function viewHoiDapGv() {
+    $app.onclick = null;
+    $app.innerHTML = `<h1>Học sinh</h1>${nhaSeg('hoiDap')}<div id="hdgBody">${loadingHtml()}</div><div id="hdgDet"></div>`;
+    const my = App.currentView ? App.currentView() : null;
+    let loc = store.get('ld_hdg_loc', 'can_xem'), lop = store.get('ld_hdg_lop', ''), d;
+    const body = () => document.getElementById('hdgBody');
+    const load = async () => {
+      body().innerHTML = loadingHtml();
+      try { d = await api('adminHoiDapList', { loc, lop }); } catch (e) { body().innerHTML = errorBox(e); return; }
+      if (my && App.currentView() !== my) return;
+      draw();
+    };
+    const draw = () => {
+      body().innerHTML = `${!d.bat.hoiDap ? '<div class="notice warn small">Hỏi đáp đang tắt với học sinh (Cài đặt → Hỏi đáp trong nhóm; cần bật cả Thành tích và Nhóm học). Thầy vẫn xem và xử lý được câu cũ.</div>' : ''}
+        <div class="card"><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center">${HDG_LOC.map(([k, t]) => `<button type="button" class="btn btn-sm${k === loc ? ' btn-primary' : ''}" data-hdgloc="${k}" aria-pressed="${k === loc}">${esc(t)} (${d.dem[k] || 0})</button>`).join('')}
+          <select id="hdgLop" aria-label="Lọc theo lớp" style="width:auto"><option value="">Mọi lớp</option>${d.lop.map((l) => `<option ${l === lop ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+        ${d.ds.length ? `<div style="overflow-x:auto"><table class="gm-tbl"><thead><tr><th></th><th>Nhóm · câu</th><th>Hỏi</th><th></th></tr></thead><tbody>${d.ds.map((x) => `<tr>
+          <td aria-hidden="true">${hdgIcon(x)}</td><td><b>${esc(x.nhom.lop)} · ${esc(x.nhom.ten)}</b><div class="muted small">${esc(hdgCau(x.cau))}</div></td>
+          <td>${x.canXem ? '<b>Có lời bị báo cáo (đang ẩn)</b><br>' : ''}${esc(x.tu)}: "${rich(x.dau)}"<div class="muted small">${esc(x.luc)} · ${x.soGiang ? x.soGiang + ' lời giảng' : 'chưa ai giảng' + (x.chuaGiang ? ' (' + x.gio + ' giờ)' : '')}${x.trangThai === 'HIEU' ? ' · đã hiểu' : x.trangThai === 'DONG' ? ' · đã đóng' : x.chuaHieu ? ' · vẫn chưa hiểu' : ''}</div></td>
+          <td class="n"><button class="btn btn-sm" data-hdgmo="${esc(x.id)}">Mở</button></td></tr>`).join('')}</tbody></table></div>`
+          : `<div class="empty muted">${loc === 'can_xem' ? 'Không có lời nào bị báo cáo. 👍' : loc === 'chua_giang' ? 'Không có câu hỏi nào chờ quá 24 giờ.' : 'Chưa có câu hỏi nào.'}</div>`}
+        <div class="muted small" style="margin-top:8px">Học sinh chỉ thấy câu hỏi của nhóm mình. Lời bị báo cáo tự ẩn với cả nhóm cho tới khi thầy bỏ ẩn.</div></div>`;
+      math(body());
+    };
+    $app.onclick = (e) => {
+      const l = e.target.closest('[data-hdgloc]');
+      if (l) { loc = l.dataset.hdgloc; store.set('ld_hdg_loc', loc); load(); return; }
+      const m = e.target.closest('[data-hdgmo]');
+      if (m) openDet(m.dataset.hdgmo, m);
+    };
+    $app.onchange = (e) => { if (e.target.id === 'hdgLop') { lop = e.target.value; store.set('ld_hdg_lop', lop); load(); } };
+    const msgHtml = (m, laHoi) => {
+      const an = m.an ? `<span class="gm-hd-tag chua">${m.an === 'CHO_THAY' ? 'Bị báo cáo · đang ẩn' : m.an === 'THAY_AN' ? 'Thầy đã ẩn' : 'Đã xóa'}</span>` : '';
+      const bc = m.baoCao && m.baoCao.length ? ` · <span class="muted">${esc(m.baoCao.join(', '))} báo cáo</span>` : '';
+      const btns = [];
+      if (m.an) btns.push(`<button class="btn btn-sm btn-primary" data-hdgan="BO" data-id="${esc(m.id)}">Bỏ ẩn (không có gì sai)</button>`);
+      else btns.push(`<button class="btn btn-sm" data-hdgan="AN" data-id="${esc(m.id)}">Ẩn</button>`);
+      btns.push(`<button class="btn btn-sm btn-danger" data-hdgan="XOA" data-id="${esc(m.id)}" data-hoi="${laHoi ? 1 : ''}">${laHoi ? 'Xóa cả câu hỏi' : 'Xóa'}</button>`);
+      return `<div class="gm-hd-msg${m.tu.gv ? ' thay' : ''}"><div class="ava">${m.tu.gv ? 'GV' : esc((m.tu.ten || '?').slice(0, 1))}</div><div class="b">
+        <div class="who"><b>${esc(m.tu.ten)}</b> · ${laHoi ? 'hỏi' : 'giảng'} · ${esc(m.luc)} ${an}${bc}${!laHoi && m.hieu ? ' · <span class="gm-hd-tag hieu">❤️ Đã hiểu</span>' : ''}</div>
+        ${m.noiDung ? `<p>${rich(m.noiDung)}</p>` : ''}${m.coAnh ? `<div class="gm-hd-img gm-hd-wait" data-hdanh="${esc(m.id)}">Đang tải ảnh…</div>` : ''}
+        ${m.tu.gv && !laHoi ? '' : `<div class="gm-hd-acts">${btns.join('')}</div>`}</div></div>`;
+    };
+    const det = () => document.getElementById('hdgDet');
+    async function openDet(id, btn, v) {
+      if (!v) {
+        try { v = await withBusy(btn, () => api('adminHoiDapXem', { id })); } catch (e) { toast(e.message, 'err'); return; }
+      }
+      const da = v.dapAn != null ? `<details class="nb-sol"><summary>Đáp án và lời giải</summary><div class="small">Đáp án: <b>${esc(String(v.dapAn))}</b></div>${v.loiGiai ? `<div class="solution">${rich(v.loiGiai)}</div>` : ''}</details>` : '';
+      det().innerHTML = `<div class="card" id="hdgCard"><div class="gm-hd-sec"><h3>${v.nhom ? esc(v.nhom.lop + ' · ' + v.nhom.ten) : 'Câu hỏi'}</h3><button class="btn btn-sm" id="hdgDong">Đóng</button></div>
+        <div class="gm-hd-cau"><span class="gm-hd-tag">${esc(hdgCau(v.cau))}</span>${v.chan ? `<div class="muted small">${esc(v.chan)} (học sinh đang không xem được)</div>` : ''}
+          ${v.noiDung != null ? `<div style="margin-top:6px">${rich(v.noiDung)}</div>${v.hinhAnh ? `<img class="q-img" src="${esc(v.hinhAnh)}" alt="">` : ''}` : '<div class="muted small">Câu đã bị gỡ.</div>'}</div>${da}
+        ${msgHtml(v.hoi, true)}${v.giang.map((m) => msgHtml(m, false)).join('')}
+        <label class="small" for="hdgTa" style="display:block;margin-top:10px"><b>✍️ Thầy giảng câu này</b> <span class="muted">(học sinh thấy "Thầy"; không có XP; công thức đặt giữa hai dấu đô-la ($))</span></label>
+        <textarea id="hdgTa" class="gm-hd-ta" maxlength="1500"></textarea>
+        <button class="btn btn-primary" id="hdgGui" style="margin-top:8px">Gửi lời giảng</button></div>`;
+      math(det());
+      det().querySelectorAll('[data-hdanh]').forEach((el) => {
+        api('hoiDapAnh', { id: el.dataset.hdanh }).then((r) => { el.outerHTML = `<img class="gm-hd-img" src="data:${esc(r.mime || 'image/jpeg')};base64,${r.b64}" alt="Ảnh của học sinh">`; })
+          .catch(() => { el.textContent = 'Chưa tải được ảnh.'; });
+      });
+      det().querySelector('#hdgCard').scrollIntoView({ block: 'start' });
+      det().querySelector('#hdgDong').onclick = () => { det().innerHTML = ''; };
+      det().querySelector('#hdgGui').onclick = (e) => {
+        const t = det().querySelector('#hdgTa').value.trim();
+        if (!t) { det().querySelector('#hdgTa').focus(); return; }
+        withBusy(e.currentTarget, async () => { try { const r = await api('adminHoiDapGiang', { id, noiDung: t }); toast('Đã gửi lời giảng.', 'ok'); openDet(id, null, r); load(); } catch (err) { toast(err.message, 'err'); } });
+      };
+      det().querySelectorAll('[data-hdgan]').forEach((b) => {
+        b.onclick = async () => {
+          const an = b.dataset.hdgan;
+          if (an === 'XOA' && !await confirmBox(b.dataset.hoi ? 'Xóa cả câu hỏi?' : 'Xóa lời này?', b.dataset.hoi ? 'Câu hỏi và mọi lời giảng sẽ biến mất với học sinh. Ảnh vào thùng rác Drive.' : 'Lời này biến mất với học sinh. Ảnh (nếu có) vào thùng rác Drive.', 'Xóa', true)) return;
+          withBusy(b, async () => {
+            try {
+              await api('adminHoiDapAn', { id: b.dataset.id, an });
+              toast(an === 'BO' ? 'Đã bỏ ẩn.' : an === 'AN' ? 'Đã ẩn với học sinh.' : 'Đã xóa.', 'ok');
+              if (an === 'XOA' && b.dataset.hoi) det().innerHTML = ''; else openDet(id, null);
+              load();
+            } catch (err) { toast(err.message, 'err'); }
+          });
+        };
+      });
+    }
+    load();
+  }
+
   /* ================= KẾT QUẢ ================= */
   function viewResults() {
     $app.onclick = null;
@@ -1899,7 +1991,13 @@
     HH_NGAY_TET: { label: 'Huy hiệu: ngày mùng 1 Tết năm nay', feat: 'huyHieu', def: '06/02/2027', hint: 'Ghi dạng 06/02/2027. Dùng cho một huy hiệu ẩn (nộp bài nghiêm túc mùng 1 Tết).' },
     // Pha 15: loại đề, biệt danh, XP tuần
     CHO_XH_XP_TUAN: { label: 'Xếp hạng XP tuần', yesno: ['Bật', 'Tắt'], feat: 'loaiDe', def: 'CO', hint: 'Cần bật Thành tích và Bảng xếp hạng. Em xem XP tuần theo lớp hoặc cả trường, hiện biệt danh, tính lại từ 0 mỗi thứ Hai.' },
-    BIET_DANH_TU_CAM: { label: 'Từ cấm trong biệt danh', feat: 'loaiDe', def: '', wide: true, hint: 'Thêm từ, cách nhau dấu phẩy. Máy đã có sẵn danh sách từ tục cơ bản (có dấu và không dấu). Biệt danh đang dùng không tự đổi: thầy sửa ở Học sinh.' }
+    BIET_DANH_TU_CAM: { label: 'Từ cấm trong biệt danh', feat: 'loaiDe', def: '', wide: true, hint: 'Thêm từ, cách nhau dấu phẩy. Máy đã có sẵn danh sách từ tục cơ bản (có dấu và không dấu). Biệt danh đang dùng không tự đổi: thầy sửa ở Học sinh.' },
+    // Pha 16: học cùng nhau
+    CHO_HOI_DAP: { label: 'Hỏi đáp trong nhóm', yesno: ['Bật', 'Tắt'], feat: 'hoiDap', def: 'CO', hint: 'Cần bật Thành tích và Nhóm học. Em hỏi nhóm câu đã làm sai (sau khi được xem lời giải), bạn giảng bằng chữ hoặc ảnh. Tắt thì ẩn nút Hỏi nhóm; dữ liệu giữ nguyên. Xem ở Học sinh → Hỏi đáp.' },
+    CHO_PHONG_HOC: { label: 'Phòng học chung', yesno: ['Bật', 'Tắt'], feat: 'hoiDap', def: 'CO', hint: 'Cả nhóm hẹn giờ cùng làm một đề (đề nhanh một bài hoặc câu cả nhóm hay sai), nộp xong xem mỗi câu mấy bạn đúng (không tên, không điểm). Đủ bạn làm xong: mỗi em +10 XP.' },
+    HOI_DAP_XP: { label: 'Hỏi đáp: XP mỗi lần giảng được "Hiểu rồi"', feat: 'hoiDap', def: '10', num: [0, 50], step: 1, hint: 'Mỗi câu hỏi chỉ một lời giảng được XP. Thầy giảng không có XP. Từ 0 đến 50.' },
+    HOI_DAP_XP_NGAY: { label: 'Hỏi đáp: XP giảng tối đa mỗi ngày', feat: 'hoiDap', def: '30', num: [0, 200], step: 5, hint: 'Vẫn nằm trong trần XP ngày chung. Từ 0 đến 200.' },
+    HOI_DAP_TU_CAM: { label: 'Từ cấm trong hỏi đáp', feat: 'hoiDap', def: '', wide: true, hint: 'Thêm từ, cách nhau dấu phẩy. Máy có sẵn danh sách từ tục (như biệt danh), chặn cả số điện thoại và đường link. Ảnh hỏi đáp lưu ở thư mục Drive "Luyện đề — Ảnh hỏi đáp nhóm", không chia sẻ công khai.' }
   };
 
   async function viewSettings() {

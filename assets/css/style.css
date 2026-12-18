@@ -1070,3 +1070,64 @@ a.stat { color: inherit; text-decoration: none; display: block; } a.stat:hover {
 .gm-ld-pick label.on { border: 2px solid var(--primary); background: var(--primary-soft); }
 .gm-ld-pick input { width: auto; min-height: 0; margin-top: 4px; }
 .gm-ld-pick small { display: block; color: var(--muted); font-size: .82rem; margin-top: 2px; }
+
+/* ===== Pha 16: học cùng nhau (tiền tố .gm-hd-*) — docs/spec/mau/pha-16.html ===== */
+.gm-hd-sec { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 8px; }
+.gm-hd-sec h3 { margin: 0; font-size: 1.02rem; }
+.gm-hd-list { margin: 0; padding: 0; list-style: none; }
+.gm-hd-list > li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 2px; border-bottom: 1px solid var(--border); }
+.gm-hd-list > li:last-child { border-bottom: 0; }
+.gm-hd-list > li:has(> .gm-hd-li) { padding: 0; }
+.gm-hd-li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 2px; width: 100%; color: inherit; text-decoration: none; min-height: 44px; }
+.gm-hd-li:hover .t b { text-decoration: underline; }
+.gm-hd-list .f { font-size: 1.3rem; line-height: 1.2; flex: none; }
+.gm-hd-list .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gm-hd-list .t > b { display: block; font-size: .92rem; }
+.gm-hd-list .t > span { display: block; font-size: .8rem; color: var(--muted); }
+.gm-hd-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); margin-left: 4px; vertical-align: 1px; }
+.gm-hd-tag { display: inline-block; font-size: .74rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap; }
+.gm-hd-tag.hieu { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+.gm-hd-tag.chua { color: var(--warn); border-color: var(--warn); }
+.gm-hd-n { font-weight: 800; color: var(--accent); white-space: nowrap; font-size: .85rem; }
+.gm-hd-phong { border-left: 6px solid var(--accent); }
+.gm-hd-phong .g { font-size: 1.6rem; font-weight: 800; color: var(--accent); line-height: 1; flex: none; }
+.gm-hd-cau { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; font-size: .92rem; margin: 8px 0; overflow-wrap: anywhere; }
+.gm-hd-cau .pa { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; margin-top: 6px; }
+@media (max-width: 480px) { .gm-hd-cau .pa { grid-template-columns: 1fr; } }
+.gm-hd-msg { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.gm-hd-msg .ava { width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--surface-2); overflow: hidden; display: grid; place-items: center; font-weight: 800; font-size: .8rem; }
+.gm-hd-msg .ava img { width: 100%; height: 100%; display: block; }
+.gm-hd-msg .b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gm-hd-msg .who { font-size: .8rem; color: var(--muted); }
+.gm-hd-msg .who b { color: var(--text); font-size: .88rem; }
+.gm-hd-msg p { margin: 4px 0; font-size: .94rem; white-space: pre-line; }
+.gm-hd-msg.thay .who b { color: var(--primary); }
+.gm-hd-msg.duoc { background: var(--primary-soft); border-radius: 12px; padding: 10px; border: 0; margin: 6px 0; }
+.gm-hd-img { display: block; width: 100%; max-width: 420px; border-radius: 10px; border: 1px solid var(--border); margin: 6px 0; }
+.gm-hd-wait { height: 120px; display: grid; place-items: center; color: var(--muted); font-size: .85rem; background: var(--surface-2); }
+.gm-hd-wait.err { height: auto; padding: 8px; }
+.gm-hd-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.gm-hd-acts .btn { min-height: 44px; }
+.gm-hd-flag { margin-left: auto; font-size: .95rem; color: var(--muted); white-space: nowrap; min-width: 44px; min-height: 44px; display: grid; place-items: center; text-align: center; align-self: flex-start; }
+.gm-hd-ta { width: 100%; min-height: 110px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font: inherit; background: var(--surface); color: var(--text); resize: vertical; }
+.gm-hd-prev { border: 1px dashed var(--border); border-radius: 10px; padding: 8px 10px; font-size: .92rem; margin: 6px 0; white-space: pre-line; overflow-wrap: anywhere; }
+.gm-hd-prev small { display: block; color: var(--muted); font-size: .74rem; margin-bottom: 2px; }
+.gm-hd-ph { display: flex; gap: 10px; align-items: center; border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin: 6px 0; flex-wrap: wrap; }
+.gm-hd-ph img { width: 72px; height: 54px; object-fit: cover; border-radius: 6px; flex: none; }
+.gm-hd-ph .small { flex: 1; min-width: 140px; }
+.gm-hd-ss { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.gm-hd-ss td, .gm-hd-ss th { padding: 8px 4px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+.gm-hd-ss tr.nhieu td { background: var(--surface-2); }
+.gm-hd-ss .ok { color: var(--primary); font-weight: 800; }
+.gm-hd-ss .sai { color: var(--warn); font-weight: 800; }
+.gm-hd-bar { display: inline-block; width: 56px; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; vertical-align: middle; margin-right: 6px; border: 1px solid var(--border); }
+.gm-hd-bar i { display: block; height: 100%; background: var(--primary); }
+.gm-hd-time { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.gm-hd-time button { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: .86rem; min-height: 44px; cursor: pointer; }
+.gm-hd-time button.on { border: 2px solid var(--primary); font-weight: 700; }
+.gm-hd-lock { opacity: .75; }
+.gm-hd-hide { border: 1px dashed var(--warn); border-radius: 10px; padding: 8px 10px; color: var(--muted); font-size: .86rem; margin: 6px 0; }
+.gm-hd-nb { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.gm-hd-nb .btn { min-height: 40px; }
+.gm-hd-rv { margin-top: 4px; }
+.gm-hd-bl summary { cursor: pointer; color: var(--primary); min-height: 32px; }
