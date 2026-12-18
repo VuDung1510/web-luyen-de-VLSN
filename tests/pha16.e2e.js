@@ -88,6 +88,7 @@ async function lamPhong(page) {
     const n = +((/Câu thử (\d)/.exec(txt) || [])[1] || 1);
     const o = await q.$(`[data-opt="${DAP[n - 1]}"]`); if (o) await o.click();
   }
+  await hook('tua?ms=' + 5 * 60000); // làm ≥ 1/3 thời gian: đề chung mới tính "cùng làm xong" (1.17.2)
   await page.click('#btnSubmit');
   await page.click('[data-close="ok"]');
   await page.waitForSelector('.score-ring', { timeout: 15000 });
@@ -201,6 +202,13 @@ function finish(browser) {
   await A.waitForSelector('#hdMsgs img.gm-hd-img + *, #hdMsgs .gm-hd-msg:nth-child(2) img.gm-hd-img', { timeout: 15000 }).catch(() => {});
   check('Trang câu hỏi 390 px không tràn ngang', await noOverflow(A));
   await shot(A, 's6-trang-cau-hoi.png', true);
+  // khách hàng Pha 16: hiểu rồi thì có nút làm lại câu đã sai; chạm ảnh để phóng to
+  check('Sau Hiểu rồi: nút "🔁 Làm lại câu đã sai"', !!(await A.$('#hdLamLaiBtn')));
+  await A.click('[data-hdzoom]');
+  await A.waitForSelector('.gm-hd-big img');
+  const bw = await A.$eval('.gm-hd-big img', (i) => i.getBoundingClientRect().width);
+  check('Chạm ảnh lời giải → hộp ảnh lớn (≥ 300 px)', bw >= 300, String(bw));
+  await A.keyboard.press('Escape');
   await go(pB, '#/', '#stNote');
   const nB = await pB.textContent('#stNote');
   check('Trang chủ B: "… đã hiểu nhờ em giảng · +10 XP"', /đã hiểu nhờ em giảng · \+10 XP/.test(nB), nB);

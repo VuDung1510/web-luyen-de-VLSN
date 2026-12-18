@@ -362,7 +362,7 @@ t('TC-16.8 phòng học chung: khung giờ, một phòng mỗi nhóm, cùng bộ
   // nộp: a đúng hết, b sai câu đầu
   const nop = (s, h, saiDau) => {
     const ans = {}; s.questions.forEach((q, i) => { const st = +/Câu thử (\d)/.exec(q.noiDung)[1]; const dd = w.qs[st - 1].dapAn; ans[q.stt] = saiDau && i === 0 ? (dd === 'A' ? 'B' : 'A') : dd; });
-    w.g._tua(3 * MIN);
+    w.g._tua(4 * MIN); // ≥ 1/3 thời gian làm (luật XP luyện tập)
     return ok(w.call('submitExam', { attemptToken: s.attemptToken, answers: ans }, h));
   };
   const r1 = nop(s1, w.a, false);
@@ -586,6 +586,26 @@ t('TC-16.12b phòng: đang mở hôm nay vẫn hẹn được ngày mai; phòng 
   w.next(); w.g._tua(3 * 3600e3); // b nộp quá hạn phòng nhiều giờ
   const r2 = w.call('submitExam', { attemptToken: s2.attemptToken, answers: ans(s2) }, b);
   if (r2.ok) assert.ok(!r2.data.phong || !r2.data.phong.xp);
+  assert.strictEqual(w.log('HS0001', 'PHONG').length + w.log(b.id, 'PHONG').length, 0);
+});
+
+t('TC-16.12c đề chung bấm bừa (nộp sau 30 giây / đúng < 1/3) không tính "cùng làm xong", không +10 XP', () => {
+  const w = world();
+  const n = nhom(w, 1), b = n.ban[0];
+  const e = w.makeExam({ loai: 'LUYEN_TAP' });
+  w.lam(e, w.a, [1, 2]); w.lam(e, b, [1, 2]);
+  w.closeExam(e); clearCache(w.g);
+  const m15 = 15 * MIN, gio = Math.ceil((w.now() + 60 * MIN) / m15) * m15;
+  const v = ok(w.call('phongHen', { kieu: 'CHUNG_SAI', gio }));
+  w.g._tua(gio - w.now() + MIN);
+  const s1 = ok(w.call('phongBatDau', { id: v.cur.id })), s2 = ok(w.call('phongBatDau', { id: v.cur.id }, b));
+  const dung = (s) => { const o = {}; s.questions.forEach((q) => { const st = +/Câu thử (\d)/.exec(q.noiDung)[1]; o[q.stt] = w.qs[st - 1].dapAn; }); return o; };
+  w.g._tua(30 * 1000);
+  ok(w.call('submitExam', { attemptToken: s1.attemptToken, answers: dung(s1) })); // đúng hết nhưng nộp sau 30 giây
+  w.g._tua(5 * MIN);
+  const r2 = ok(w.call('submitExam', { attemptToken: s2.attemptToken, answers: dung(s2) }, b));
+  assert.strictEqual(r2.phong.soNop, 2); assert.ok(!r2.phong.duThuong); assert.strictEqual(r2.phong.xp, 0);
+  ok(w.call('hoiDapNhom'));
   assert.strictEqual(w.log('HS0001', 'PHONG').length + w.log(b.id, 'PHONG').length, 0);
 });
 

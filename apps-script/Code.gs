@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.17.1';
+var APP_VERSION = '1.17.2';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -8618,7 +8618,7 @@ function hdView_(qid, me, now, gv) {
   var theo = hdArr_(q.theoDoi), hieu = hdArr_(q.hieu), laHoi = str_(q.tu) === me, laTheo = theo.indexOf(me) >= 0;
   var g = ctx.byId[gid];
   var out = { id: qid, cau: hdNhan_(ref), trangThai: tt, chan: chan, nhom: g ? { ten: str_(g.ten), lop: str_(g.lop) } : null, soTheoDoi: theo.length,
-    theoDoi: theo.map(function (s) { return hdTen_(ctx, s); }), soHieu: hieu.length };
+    theoDoi: theo.map(function (s) { return hdTen_(ctx, s); }), soHieu: hieu.length, toiHieu: hieu.indexOf(me) >= 0 };
   if (chan && !gv) { out.khoa = true; return out; }
   var res = nbResolve_([ref])[0];
   if (res.q) {
@@ -8877,9 +8877,20 @@ function phBaiNop_(pid, fresh) {
 }
 function phDaNop_(pid, sid, fresh) { return phBaiNop_(pid, fresh).some(function (r) { return str_(r.studentId) === sid; }); }
 /** G-6: chỉ tính bài bắt đầu trước khi phòng đóng và nộp trong thời gian làm (+5 phút) sau đó. */
-function phHopLe_(p, rows) {
+function phHopLe_(p, rows, nghiem) {
   var het = phHet_(p), tre = (Math.max(5, num_(p.phut) || 10) + 5) * 60000;
-  return rows.filter(function (r) { var b = timeOf_(r.batDauLuc), n = timeOf_(r.nopLuc); return (!b || b <= het) && (!n || n <= het + tre); });
+  return rows.filter(function (r) { var b = timeOf_(r.batDauLuc), n = timeOf_(r.nopLuc); return (!b || b <= het) && (!n || n <= het + tre) && (!nghiem || phNghiemTuc_(p, r)); });
+}
+/** Khách hàng Pha 16: bài đề chung chỉ tính "cùng làm xong" khi đạt luật XP luyện tập (làm ≥ nửa số câu, ≥ 1/3 thời gian, đúng ≥ 1/3). */
+function phNghiemTuc_(p, r) {
+  var ct = parseJson_(r.chiTiet, null);
+  if (!Array.isArray(ct)) return true; // hàng cũ không có chi tiết
+  var items = ct.map(function (d) {
+    var a = d.a, co = a != null && a !== '' && !(typeof a === 'object' && !Object.keys(a).length);
+    return { answered: co, correct: num_(d.c) === 1 };
+  });
+  var dur = Math.max(5, num_(p.phut) || 10) * 60;
+  return !xpSerious_(items, num_(r.thoiGianGiay), dur) && xpDuDung_(items);
 }
 /** Trong khóa: hủy mọi lời hẹn còn chờ (khi giáo viên tắt phòng học chung / nhóm). */
 function phHuyCho_() {
@@ -8903,7 +8914,7 @@ function phView_(st, gid, ctx, now) {
     id: str_(p.id), kieu: str_(p.kieu), tieuDe: str_(p.tieuDe), soCau: hdArr_(p.qids).length, phut: num_(p.phut),
     gio: timeOf_(p.gio), gioTxt: phNhanGio_(p, now), het: Utilities.formatDate(new Date(phHet_(p)), TZ, 'HH:mm'), trangThai: tt,
     taoBoi: hdTen_(ctx, str_(p.taoBoi)), toiTao: str_(p.taoBoi) === st.id, nhanLoi: nhan.map(function (s) { return s === st.id ? 'em' : hdTen_(ctx, s); }),
-    toiNhan: nhan.indexOf(st.id) >= 0, soNop: nop.length, daNop: nop.indexOf(st.id) >= 0, duThuong: phDuThuong_(nop.length, n),
+    toiNhan: nhan.indexOf(st.id) >= 0, soNop: nop.length, daNop: nop.indexOf(st.id) >= 0, duThuong: phDuThuong_(phSoNop_(phHopLe_(p, phBaiNop_(str_(p.id)), true)).length, n),
     daThuong: hdArr_(p.thuong).indexOf(st.id) >= 0, huyDuoc: str_(p.taoBoi) === st.id && tt === 'CHO'
   };
   return out;
@@ -8916,7 +8927,7 @@ function phNhan_(st, gid, ctx, now) {
     return str_(p.nhom) === gid && str_(p.trangThai) !== 'HUY' && phTrangThai_(p, now) !== 'CHO' && now - timeOf_(p.gio) < PH_GIU_NGAY * 86400000 && hdArr_(p.thuong).indexOf(st.id) < 0;
   });
   ds.forEach(function (p) {
-    var pid = str_(p.id), nop = phSoNop_(phHopLe_(p, phBaiNop_(pid)));
+    var pid = str_(p.id), nop = phSoNop_(phHopLe_(p, phBaiNop_(pid), true));
     if (nop.indexOf(st.id) < 0 || !phDuThuong_(nop.length, n)) return;
     var moi = false; // G-9: đánh dấu đã thưởng trước rồi mới cộng XP
     try {
@@ -8945,9 +8956,9 @@ function phSauNop_(st, pid, now) {
   var p = phRows_().filter(function (x) { return str_(x.id) === pid; })[0];
   if (!p) return null;
   var nhan = gid === str_(p.nhom) ? phNhan_(st, gid, ctx, now) : [];
-  var nop = phSoNop_(phHopLe_(p, phBaiNop_(pid, true))), n = gid ? (ctx.mem[gid] || []).length : 0;
+  var all = phBaiNop_(pid, true), nop = phSoNop_(phHopLe_(p, all)), nt = phSoNop_(phHopLe_(p, all, true)), n = gid ? (ctx.mem[gid] || []).length : 0;
   return { id: pid, tieuDe: str_(p.tieuDe), soNop: nop.length, n: n, xp: nhan.filter(function (x) { return x.id === pid; }).reduce(function (a, x) { return a + x.xp; }, 0),
-    duThuong: phDuThuong_(nop.length, n), canThem: Math.max(0, Math.max(2, Math.ceil(n / 2)) - nop.length) };
+    duThuong: phDuThuong_(nt.length, n), canThem: Math.max(0, Math.max(2, Math.ceil(n / 2)) - nt.length), emTinh: nt.indexOf(st.id) >= 0 };
 }
 
 /** Bộ câu đề nhanh một bài (luật Đề nhanh có sẵn), chọn một lần khi hẹn. */
@@ -9060,7 +9071,7 @@ function apiPhongSoSanh_(req) {
   var c = hdCtxChan_(now);
   return {
     id: pid, tieuDe: str_(p.tieuDe), n: (ctx.mem[gid] || []).length, soNop: nop.length, rid: str_(mine.id), diem: num_(mine.diem),
-    daThuong: hdArr_(p.thuong).indexOf(st.id) >= 0, duThuong: phDuThuong_(nop.length, (ctx.mem[gid] || []).length), xp: XP_LUAT.PHONG,
+    daThuong: hdArr_(p.thuong).indexOf(st.id) >= 0, duThuong: phDuThuong_(phSoNop_(phHopLe_(p, rows, true)).length, (ctx.mem[gid] || []).length), xp: XP_LUAT.PHONG,
     ds: ct.map(function (d) {
       var q = map[d.q], em = num_(d.sc) >= num_(d.m) - 1e-9, key = str_(d.k || d.q);
       var chan = hdLyDoChan_({ ex: '', q: d.q, k: d.k || '' }, c);

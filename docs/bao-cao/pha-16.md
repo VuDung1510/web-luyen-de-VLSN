@@ -22,14 +22,14 @@ Mục tiêu khớp:
 - **Giáo viên:** Học sinh → Nhóm học → **Hỏi đáp** (lọc Cần xem / Chưa ai giảng quá 24 giờ / Tất cả; thầy giảng kèm ảnh, ẩn, bỏ ẩn, xóa); Tổng quan có dòng "🙋 N câu hỏi cần thầy xem"; Cài đặt thêm 5 dòng.
 - Ảnh nằm trong thư mục Drive "Luyện đề — Ảnh hỏi đáp nhóm", **không chia sẻ**; chỉ bạn trong nhóm và thầy xem được, qua máy chủ.
 - Nộp bài thường không đọc thêm trang tính nào của Pha 16.
-- **Cần Code.gs 1.17.1**, dán ở **đợt B** (sau Pha 17). Trước đó web chạy như Pha 15: không có nút Hỏi nhóm, thẻ Nhóm như cũ.
+- **Cần Code.gs 1.17.2**, dán ở **đợt B** (sau Pha 17). Trước đó web chạy như Pha 15: không có nút Hỏi nhóm, thẻ Nhóm như cũ.
 - Kết quả các bước kiểm:
 
 | Bước | Kết luận | Tình trạng |
 |---|---|---|
 | Soát code | Đạt có điều kiện (3 Vừa, 16 Nhẹ) | Đã sửa 18; để sau 1 (G-13, đệm đọc Sheet). |
 | Kiểm thử độc lập | Đạt có điều kiện (6 Vừa, 10 Nhẹ) | Đã sửa 14; giữ 1 (K-4 phần nộp sát giờ); **1 câu hỏi cho thầy** (K-10). |
-| Khách hàng | (đang chạy) | |
+| Khách hàng | "Dùng được nhưng nên sửa" — 7/7 mục tiêu | Đã sửa 6 điểm; giữ 3 (giải thích bên dưới). |
 
 ## Ảnh
 
@@ -48,13 +48,13 @@ Mục tiêu khớp:
 Ảnh khác ở `anh/pha-16/` (thẻ Nhóm trên máy tính, câu hỏi của em, cài đặt của thầy). Ảnh kiểm thử ở `anh/pha-16/kiem-thu/`, ảnh khách hàng ở `anh/pha-16/khach-hang/`.
 
 ## Người làm
-- **Máy chủ (`Code.gs` 1.17.0 → 1.17.1):**
+- **Máy chủ (`Code.gs` 1.17.0 → 1.17.2):**
   - 2 trang tính mới: `HoiDap` (câu hỏi + lời giảng), `NhomPhong` (lời hẹn làm đề chung); `ThanhTich` thêm cột "Xem hỏi đáp lúc". `setup` tự tạo; Sheet cũ chưa setup vẫn chạy, lần ghi đầu tự tạo.
   - 5 cài đặt: `CHO_HOI_DAP`, `CHO_PHONG_HOC` (mặc định CO), `HOI_DAP_XP` (10), `HOI_DAP_XP_NGAY` (30), `HOI_DAP_TU_CAM`.
   - 21 lệnh mới (học sinh: hỏi, giảng, hiểu rồi, chưa hiểu, theo dõi, đóng, báo cáo, ảnh, hẹn, nhận lời, hủy, bắt đầu, so sánh…; thầy: danh sách, xem, giảng, ẩn/xóa).
   - Bài làm đề chung ghi ở `KetQuaLuyenTap` (Kiểu "Đề chung của nhóm", Mã đề = mã phòng).
 - **Giao diện:** `app.js`, `admin.js`, `common.js`, `style.css`. Điện thoại 390 px, máy tính, chế độ tối; máy chủ cũ (1.8.0) thì không hiện gì mới.
-- **Kiểm thử:** `tests/pha16.test.js` 17 ca; `tests/pha16.e2e.js` 39 kiểm tra (có ca giả lập máy chủ cũ).
+- **Kiểm thử:** `tests/pha16.test.js` 18 ca; `tests/pha16.e2e.js` 41 kiểm tra (có ca giả lập máy chủ cũ).
 
 ## Soát code (`docs/bao-cao/pha-16-soat.md`)
 Kết luận: **đạt có điều kiện**, không có lỗi Nặng. Phần tốt: không đường nào lộ đáp án của đề đang mở; bạn ngoài nhóm không xem / giảng / tải ảnh được; so sánh chỉ có số đếm; không có lỗi XSS. Đã sửa ở 1.17.1:
@@ -88,13 +88,28 @@ Kết luận: **đạt có điều kiện**, không có lỗi Nặng. Agent ch�
 - **K-15:** bạn đã bị khóa tài khoản không chiếm suất XP của câu hỏi.
 - **K-16:** độ dài đếm theo ký tự thật (emoji = 1, chữ gõ tổ hợp không bị tính gấp đôi); câu hỏi chỉ gồm dấu chấm không gửi được.
 
-Chạy lại trên 1.17.1:
-- Đạt: `pha16.test` 17 ca; `pha16-kiem-thu.test` 26 ca (còn 8 ghi nhận: K-10 từ tục không dấu → câu hỏi 1; K-4 nộp sát giờ → giữ như trên); `pha16.e2e` 39; `pha16-kiem-thu.e2e` 32 (0 ghi nhận); `pha11.e2e`, `pha12.e2e` 36, `pha13.e2e` 46; test máy chủ khác; `scan-secrets` sạch.
-- Không đạt, có cả trên mã trước khi sửa (không do pha này, phụ thuộc dữ liệu mẫu): `pha14.e2e` TC-14.22 (dòng "% bạn cùng lớp"), `pha15.e2e` TC-15.28 (đếm bảng lớp; TC-15.25 đạt khi chạy với 14 học sinh mẫu). Em sẽ xem ở bước sau.
+Chạy lại trên 1.17.2 (sau cả góp ý khách hàng):
+- Đạt: `pha16.test` 18 ca; `pha16-kiem-thu.test` 26 ca (còn 7 ghi nhận: K-10 từ tục không dấu → câu hỏi 1; K-4 nộp sát giờ → giữ như trên); `pha16.e2e` 41; `pha16-kiem-thu.e2e` 32 (0 ghi nhận); `pha11.e2e`, `pha12.e2e` 36, `pha13.e2e` 46; test máy chủ khác; `scan-secrets` sạch.
+- Người kiểm thử ghi bài đề chung nộp sau 3 phút; nay cần ≥ 1/3 thời gian nên em đổi thành 5 phút trong `lamPhong` của `pha16-kiem-thu.test.js` (không đổi gì khác).
+- Không đạt, có cả trên mã trước khi sửa (không do pha này): `pha14.e2e` TC-14.22 (dòng "% bạn cùng lớp"; nghi đệm 10 phút của tỉ lệ lớp), `pha15.e2e` TC-15.28 (đếm bảng lớp; TC-15.25 đạt khi chạy với 14 học sinh mẫu). Để một việc riêng, không sửa trong pha này.
 - Lỗi biết từ trước: mục của pha5-kiem-thu và pha8-kiem-thu; `pha11.test` TC-11.2 thỉnh thoảng trượt.
 
 ## Khách hàng đánh giá (`docs/bao-cao/pha-16-khach-hang.md`)
-(đang chạy)
+Khách hàng dùng 3 tài khoản cùng nhóm trên điện thoại 390 px. Điểm: M1 3 · M2 3 · M3 4 · M4 3 · M5 3 · M6 4 · M7 3. Kết luận **"Dùng được nhưng nên sửa"**.
+- **Khách hàng thấy chạy trọn vòng:** hỏi có công thức + ảnh 4000×3000 (tự nén còn 104 KB), bạn giảng có ảnh, "Hiểu rồi" → bạn +10 XP và thấy ở trang chủ; "Mình cũng chưa hiểu", "Vẫn chưa hiểu", 🚩 ẩn ngay; đề Kiểm tra đang mở bị chặn hỏi.
+- **Đã sửa (1.17.2):**
+  1. **Đề chung bấm bừa vẫn +10 XP** (nộp sau 2 giây, đúng 1/9 câu). Giờ bài đề chung chỉ tính "cùng làm xong" khi đạt luật XP luyện tập: làm ≥ nửa số câu, ≥ 1/3 thời gian, đúng ≥ 1/3. Số "mấy bạn đã nộp" vẫn đếm mọi bài.
+  2. **Hiểu rồi xong không có cách làm lại câu** (M2): thêm nút **🔁 Làm lại câu đã sai** trên trang câu hỏi (mở đề Luyện câu đã sai, câu sai gần nhất trước).
+  3. **Ảnh lời giải nhỏ, không phóng to được:** chạm ảnh mở hộp ảnh cỡ lớn.
+  4. **Lời báo trang chủ sai ngữ cảnh** ("Bạn trong nhóm đang chờ em" cho cả người hỏi): mỗi loại việc có lời riêng ("…đang chờ em giảng", "Đọc lời giảng, hiểu rồi thì bấm Hiểu rồi"…); hết trần XP thì không ghi "XP đã cộng".
+  5. **Người hỏi thấy nút "Giảng" trên câu của mình:** đổi thành "✍️ Em tự ghi lời giải" (nút phụ).
+  6. Link "Hỏi nhóm câu này" ở trang kết quả cao 44 px (trước là chữ 13 px).
+- **Giữ, có lý do:**
+  - **Không thấy "Câu cả nhóm hay sai" trong hộp hẹn:** câu của đề Luyện tập **còn mở** chưa làm lại được (luật Sổ tay có từ trước), nên chưa vào đề chung. Đề đóng là có.
+  - **An sai cùng câu mà không được báo:** lời "… nhờ nhóm giảng" chỉ hiện khi câu chưa ai giảng; Bình giảng trước nên An không còn thấy. An vẫn thấy câu trong Hỏi đáp của nhóm.
+  - **Lời giảng "ok" kèm một ảnh trắng vẫn gửi được:** máy không đọc được nội dung ảnh. Không có XP nếu người hỏi không bấm "Hiểu rồi"; bạn bấm 🚩 thì ẩn ngay.
+- **Để pha sau:** từ Sổ tay cần 5 lần chạm mới tới nút Hỏi nhóm; trang kết quả của đề Kiểm tra còn mở vẫn hiện link "Hỏi nhóm câu này" (bấm vào mới báo chặn, không lộ gì).
+- Khách hàng chưa thử phần của thầy, chế độ tối, trần 30 XP/ngày.
 
 ## Câu hỏi cho giáo viên
 1. **Từ tục gõ không dấu** (K-10): "deo hieu", "d m ban", "đ.m", "đ3o" lọt bộ lọc hỏi đáp; thầy thêm "khốn" thì "khon" vẫn lọt.
@@ -104,7 +119,7 @@ Chạy lại trên 1.17.1:
 
 ## Việc giáo viên cần làm
 **Đợt B**, sau Pha 17:
-1. Dán Code.gs bản cuối của đợt (Pha 16 cần từ **1.17.1** trở lên).
+1. Dán Code.gs bản cuối của đợt (Pha 16 cần từ **1.17.2** trở lên).
 2. Triển khai Phiên bản mới.
 3. Chạy `setup` để thêm 2 trang `HoiDap`, `NhomPhong`, cột "Xem hỏi đáp lúc" và 5 cài đặt.
 4. Chạy `kiemTraSauTrienKhai`.

@@ -1137,3 +1137,7 @@ a.stat { color: inherit; text-decoration: none; display: block; } a.stat:hover {
 .gm-hd-x { min-width: 44px; min-height: 44px; font-size: 1.4rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .gm-hd-msg .btn-sm, .gm-hd-acts .btn-sm, #hdPh .btn-sm { min-height: 44px; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* khách hàng Pha 16: ảnh lời giải chạm để phóng to */
+.gm-hd-zoom { display: block; padding: 0; border: 0; background: none; cursor: zoom-in; text-align: left; width: 100%; max-width: 420px; }
+.gm-hd-zoomh { display: block; font-size: .8rem; color: var(--muted); min-height: 24px; }
+.gm-hd-big img { display: block; width: 100%; height: auto; border-radius: 8px; }

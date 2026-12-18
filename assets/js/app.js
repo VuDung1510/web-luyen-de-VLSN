@@ -2251,9 +2251,10 @@
     const e = h.ds[0], f = HD_ICON[e.loai] || '🙋';
     const go = e.loai === 'HEN' ? ['#/thanh-tich/nhom', 'Xem lời hẹn →'] : e.loai === 'PHONG_XP' ? ['#/phong/' + encodeURIComponent(e.id), 'Xem so sánh →']
       : e.loai === 'NHO' ? ['#/hoi-dap/' + encodeURIComponent(e.id), 'Giảng giúp →'] : ['#/hoi-dap/' + encodeURIComponent(e.id), 'Xem →'];
-    const them = h.moi > 1 ? `Còn ${xpInt(h.moi - 1)} việc mới khác trong nhóm.` : 'Bạn trong nhóm đang chờ em.';
+    const LOI = { NHO: 'Bạn trong nhóm đang chờ em giảng.', CHUA_HIEU: 'Giảng thêm hoặc theo dõi cùng bạn nhé.', GIANG: 'Đọc lời giảng, hiểu rồi thì bấm "Hiểu rồi".', HEN: 'Nhận lời để bạn biết em sẽ làm cùng.' };
+    const them = (LOI[e.loai] || '') + (h.moi > 1 ? ` Còn ${xpInt(h.moi - 1)} việc mới khác trong nhóm.` : ''); // khách hàng Pha 16: lời báo đúng ngữ cảnh
     return `<div class="card gm-st-note gm-nh-note gm-hd-note" id="stNote" role="status"><span class="f" aria-hidden="true">${f}</span><div><b>${esc(e.text)}</b>
-      <p>${e.loai === 'HIEU' || e.loai === 'PHONG_XP' ? 'XP đã cộng vào tổng XP của em.' : esc(them)}</p><a class="gm-st-go" href="${go[0]}">${go[1]}</a></div>
+      <p>${(e.loai === 'HIEU' || e.loai === 'PHONG_XP') && e.xp ? 'XP đã cộng vào tổng XP của em.' : e.loai === 'HIEU' ? 'Cảm ơn em đã giảng cho bạn.' : esc(them.trim())}</p><a class="gm-st-go" href="${go[0]}">${go[1]}</a></div>
       <button class="x" type="button" data-stx="hd" aria-label="Đã xem, ẩn thông báo nhóm">×</button></div>`;
   }
   /** Câu (nội dung, hình, phương án). opt.dapAn: hiện đáp án + lời giải; opt.baiLam: bài làm của em (ẩn, bấm mới hiện). */
@@ -2353,10 +2354,19 @@
       const id = el.dataset.hdanh;
       el.removeAttribute('data-hdanh');
       api('hoiDapAnh', { id }).then((r) => {
-        el.outerHTML = `<img class="gm-hd-img" src="data:${esc(r.mime || 'image/jpeg')};base64,${r.b64}" alt="${esc(el.dataset.alt || 'Ảnh lời giải')}">`;
+        const src = `data:${esc(r.mime || 'image/jpeg')};base64,${r.b64}`, alt = esc(el.dataset.alt || 'Ảnh lời giải');
+        el.outerHTML = `<button type="button" class="gm-hd-zoom" data-hdzoom="1" aria-label="Phóng to ảnh"><img class="gm-hd-img" src="${src}" alt="${alt}"><span class="gm-hd-zoomh" aria-hidden="true">🔍 Chạm để phóng to</span></button>`;
       }).catch(() => { el.textContent = 'Chưa tải được ảnh.'; el.classList.add('err'); });
     });
   }
+  // khách hàng Pha 16: chạm ảnh lời giải để xem cỡ lớn
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-hdzoom]');
+    if (!b) return;
+    const im = b.querySelector('img');
+    modal(`<div class="gm-hd-sec"><h3>Ảnh lời giải</h3><button type="button" class="linklike gm-hd-x" data-close="" aria-label="Đóng">×</button></div>
+      <div class="gm-hd-big"><img src="${im.src}" alt="${esc(im.alt)}"></div>`, { wide: true });
+  });
   const hdAva = (tu) => (tu.gv ? 'GV' : nhAva(tu, 36));
   /** Một lời (hỏi hoặc giảng) trên trang câu hỏi. */
   function hdMsgHtml(m, laHoi, v) {
@@ -2391,7 +2401,10 @@
     }
     const q = v.quyen || {};
     const acts = [];
-    if (q.giang) acts.push('<button class="btn btn-primary" id="hdGiangBtn">✍️ Giảng' + (v.giang.length ? ' thêm' : '') + '</button>');
+    if (q.giang) acts.push('<button class="btn ' + (v.hoi.tu.toi ? '' : 'btn-primary') + '" id="hdGiangBtn">✍️ ' + (v.hoi.tu.toi ? 'Em tự ghi lời giải' : 'Giảng' + (v.giang.length ? ' thêm' : '')) + '</button>');
+    // khách hàng Pha 16 (M2): hiểu rồi thì làm lại ngay câu đã sai
+    const daHieu = !!v.toiHieu;
+    if (daHieu && practiceAllowed()) acts.unshift('<button class="btn btn-primary" id="hdLamLaiBtn">🔁 Làm lại câu đã sai</button>');
     if (q.chuaHieu) acts.push('<button class="btn" id="hdChuaBtn">🤔 Vẫn chưa hiểu</button>');
     if (q.theoDoi) acts.push('<button class="btn" id="hdTheoBtn">🙋 Mình cũng chưa hiểu</button>');
     if (q.dong) acts.push('<button class="btn" id="hdDongBtn">Đóng câu hỏi</button>');
@@ -2420,6 +2433,7 @@
       };
     });
     const on = (sel, fn) => { const b = document.getElementById(sel); if (b) b.onclick = () => fn(b); };
+    on('hdLamLaiBtn', (b) => startPractice(b, { kieu: 'CAU_SAI' }));
     on('hdChuaBtn', (b) => run(b, async () => { const r = await api('hoiDapChuaHieu', { id }); toast('Đã báo cả nhóm: em vẫn chưa hiểu.', 'ok'); return r; }, '#hdGiangBtn'));
     on('hdTheoBtn', (b) => run(b, async () => { const r = await api('hoiDapTheoDoi', { id }); toast('Em đã theo dõi câu này. Có lời giảng mới em sẽ thấy ở trang chủ.', 'ok'); return r; }, '#hdCard'));
     on('hdDongBtn', async (b) => { if (await confirmBox('Đóng câu hỏi?', 'Câu hỏi vẫn đọc được nhưng không ai giảng thêm.', 'Đóng câu hỏi')) run(b, () => api('hoiDapDong', { id }), '#hdCard'); });

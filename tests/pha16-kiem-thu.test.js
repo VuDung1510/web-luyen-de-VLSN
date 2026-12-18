@@ -435,7 +435,7 @@ function lamPhong(w, pid, h, sau) {
   const s = ok(w.call('phongBatDau', { id: pid }, h));
   const ans = {};
   s.questions.forEach((q) => { const st = +/Câu thử (\d)/.exec(q.noiDung)[1]; ans[q.stt] = w.qs[st - 1].dapAn; });
-  w.g._tua(sau == null ? 3 * MIN : sau);
+  w.g._tua(sau == null ? 5 * MIN : sau); // 1.17.2: ≥ 1/3 thời gian làm mới tính thưởng đề chung
   return w.call('submitExam', { attemptToken: s.attemptToken, answers: ans }, h);
 }
 
