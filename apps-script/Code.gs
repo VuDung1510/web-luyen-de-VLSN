@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.17.0';
+var APP_VERSION = '1.17.1';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -1633,6 +1633,7 @@ function apiAdminSaveSettings_(req) {
       var r = rows.filter(function (x) { return x.khoa === k; })[0];
       if (r) updateRow_('CaiDat', r._row, { giaTri: v }, 'khoa', k);
       else appendRows_('CaiDat', [{ khoa: k, giaTri: v, ghiChu: '' }]);
+      if ((k === 'CHO_PHONG_HOC' || k === 'CHO_NHOM') && v && !yes_(v)) phHuyCho_(); // K-14 (đặc tả §9): tắt phòng → lời hẹn đang chờ coi như hủy
     });
     return true;
   });
@@ -5147,7 +5148,7 @@ function xpAward_(st, evs, now, opts) {
         var so = Math.max(0, Math.round(e.so == null ? 1 : e.so));
         if (!per || !so) return;
         var lim = e.lim != null ? e.lim : XP_GIOI_HAN[e.ma]; // Pha 16: giới hạn giảng/ngày tính theo cài đặt
-        if (lim) {
+        if (lim || e.lim === 0) { // Pha 16 (G-1): e.lim = 0 nghĩa là hết lượt, không phải không giới hạn
           var con = Math.max(0, lim - (num_(s.dem[e.ma]) || 0));
           if (so > con) { so = con; hetLuot[e.ma] = 1; }
           if (!so) return;
@@ -8255,6 +8256,18 @@ function hdOn_() { if (!nhomOn_()) return false; var v = str_(getSetting_('CHO_H
 function phOn_() { if (!nhomOn_()) return false; var v = str_(getSetting_('CHO_PHONG_HOC')); return v === '' || yes_(v); }
 function hdXp_() { return nhacSo_('HOI_DAP_XP', 10, 0, 50); }
 function hdXpNgay_() { return nhacSo_('HOI_DAP_XP_NGAY', 30, 0, 200); }
+/** Cột "thuong" của câu hỏi: "<mã lời giảng>" hoặc "<mã>|<XP thật>" (G-12). */
+function hdThuongId_(q) { return str_(q.thuong).split('|')[0]; }
+function hdThuongXp_(q) { var p = str_(q.thuong).split('|'); return p.length > 1 ? Math.max(0, Math.round(num_(p[1]))) : hdXp_(); }
+/** Cột "chuaHieu": "<lúc>|<mã HS bấm>" (G-10; bản cũ chỉ có lúc). */
+function hdChLuc_(q) { return timeOf_(str_(q.chuaHieu).split('|')[0]); }
+function hdChAi_(q) { return str_(q.chuaHieu).split('|')[1] || ''; }
+/** K-16: chuẩn hóa NFC, đếm theo ký tự thật (emoji = 1), cần có chữ hoặc số. */
+function hdChuan_(t) { var s = str_(t).replace(/\r/g, ''); return s.normalize ? s.normalize('NFC') : s; }
+function hdDai_(s) { return Array.from(String(s || '')).length; }
+function hdCoChu_(s) { return /[0-9A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/.test(String(s || '')); }
+/** K-2: có ảnh thật (base64 sau dấu phẩy không rỗng). */
+function hdCoAnh_(b64) { return String(b64 || '').replace(/^data:[^,]*,/, '').replace(/\s/g, '').length > 0; }
 function hdCan_(st) { if (!hdOn_()) throw new Error(HD_OFF); return st; }
 function phCan_(st) { if (!phOn_()) throw new Error(PH_OFF); return st; }
 function hdMa_(p, now) { return p + now.toString(36) + Math.floor(Math.random() * 46656).toString(36); }
@@ -8280,11 +8293,14 @@ function hdCam_(t) {
     return false;
   });
 }
+/** G-3: link, tên miền phổ biến, mạng xã hội; số điện thoại VN (0… hoặc +84…, nhận dấu cách/chấm/gạch). Số vật lý như 300000000 không bị chặn. */
+var HD_LINK_RE = /https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|vn|net|org|me|io|ly|gg|link|info|xyz|site|online|app)\b|\bzalo\b|facebook|\bfb\.|tiktok|instagram|messenger|\bt\.me\b/i;
+var HD_SDT_RE = /(?:\+84[ .\-]?|(?:^|[^\d.,])0)(?:[1-9]\d{8}(?!\d)|\d{2,3}[ .\-]\d{3}[ .\-]\d{3,4}(?!\d))/;
 /** '' nếu gửi được; không thì lời báo cho em. */
 function hdLoiChu_(t) {
   var s = String(t || '');
-  if (/https?:\/\/|www\./i.test(s)) return 'Lời của em có đường link. Hỏi đáp chỉ dùng trong web, em bỏ link đi nhé.';
-  if (/\d(?:[ \-]?\d){8,}/.test(s)) return 'Lời của em có dãy số dài (giống số điện thoại). Em bỏ đi nhé.';
+  if (HD_LINK_RE.test(s)) return 'Lời của em có đường link hoặc tên mạng xã hội. Hỏi đáp chỉ dùng trong web, em bỏ đi nhé.';
+  if (HD_SDT_RE.test(s)) return 'Lời của em có số giống số điện thoại. Em bỏ đi nhé.';
   if (hdCam_(s)) return 'Lời của em có từ không phù hợp. Em sửa lại nhé.';
   return '';
 }
@@ -8300,15 +8316,23 @@ function hdThuMuc_() {
 }
 /** Lưu ảnh JPEG (base64, đã nén trên máy em) vào thư mục riêng, KHÔNG chia sẻ. → mã file hoặc ''. */
 function hdLuuAnh_(b64, ma) {
-  var data = String(b64 || '').replace(/^data:[^,]+,/, '');
+  var data = String(b64 || '').replace(/^data:[^,]*,/, '').replace(/\s/g, '');
   if (!data) return '';
+  if (!/^[A-Za-z0-9+\/]+={0,2}$/.test(data)) throw new Error('Ảnh không đọc được. Em chọn lại ảnh nhé.'); // K-13
   if (data.length > Math.ceil(HD_ANH_MAX / 3) * 4 + 8) throw new Error('Ảnh quá lớn (tối đa 800 KB sau khi nén). Em chụp lại gần hơn hoặc chọn ảnh khác.');
   var bytes;
   try { bytes = Utilities.base64Decode(data); } catch (e) { throw new Error('Ảnh không đọc được.'); }
-  if (!bytes || bytes.length < 4 || bytes.length > HD_ANH_MAX) throw new Error('Ảnh quá lớn (tối đa 800 KB sau khi nén).');
+  if (!bytes || bytes.length < 4) throw new Error('Ảnh không đọc được. Em chọn lại ảnh nhé.');
+  if (bytes.length > HD_ANH_MAX) throw new Error('Ảnh quá lớn (tối đa 800 KB sau khi nén).');
   if ((bytes[0] & 255) !== 255 || (bytes[1] & 255) !== 216 || (bytes[2] & 255) !== 255) throw new Error('Ảnh phải là JPEG (trang web tự nén ảnh trước khi gửi).');
   var f = hdThuMuc_().createFile(Utilities.newBlob(bytes, 'image/jpeg', 'hd-' + ma + '.jpg'));
   return f.getId();
+}
+var HD_ANH_NGAY = 10; // G-5: số ảnh mỗi em mỗi ngày
+function hdDemAnh_(sid, now) {
+  var d = dayOf_(now);
+  var n = hdRows_().filter(function (r) { return str_(r.tu) === sid && str_(r.anh) && dayOf_(timeOf_(r.luc)) === d; }).length;
+  if (n >= HD_ANH_NGAY) throw new Error('Hôm nay em đã gửi ' + HD_ANH_NGAY + ' ảnh. Em viết bằng chữ hoặc mai gửi tiếp nhé.');
 }
 function hdXoaAnh_(id) { if (!id) return; try { DriveApp.getFileById(id).setTrashed(true); } catch (e) { /* bỏ qua */ } }
 
@@ -8399,7 +8423,7 @@ function hdNhomRows_(gid, fresh) {
 function hdCuoi_(q, reps) {
   var best = { t: timeOf_(q.luc), tu: str_(q.tu) };
   (reps || []).forEach(function (r) { var t = timeOf_(r.luc); if (t > best.t) best = { t: t, tu: str_(r.tu) }; });
-  var ch = timeOf_(q.chuaHieu);
+  var ch = hdChLuc_(q);
   if (ch > best.t) best = { t: ch, tu: str_(q.tu) };
   return best;
 }
@@ -8410,8 +8434,8 @@ function hdTomCau_(q, reps, ctx, me, now, xem, c) {
   return {
     id: str_(q.id), cau: hdNhan_(ref), dau: chan || an ? '' : hdDau_(q.noiDung), an: an, chan: chan,
     tu: hdNguoi_(ctx, str_(q.tu), me), trangThai: tt, soGiang: giang.length, thayGiang: giang.some(function (r) { return str_(r.tu) === 'GV'; }),
-    chuaHieu: tt === 'MO' && !!timeOf_(q.chuaHieu), toiTheoDoi: theo.indexOf(me) >= 0, soTheoDoi: theo.length, toiHieu: hieu.indexOf(me) >= 0,
-    luc: hdGio_(timeOf_(q.luc)), cuoi: hdGio_(cuoi.t), moi: !!xem && cuoi.t > xem && cuoi.tu !== me, _t: cuoi.t, _ch: timeOf_(q.chuaHieu)
+    chuaHieu: tt === 'MO' && !!hdChLuc_(q), toiTheoDoi: theo.indexOf(me) >= 0, soTheoDoi: theo.length, toiHieu: hieu.indexOf(me) >= 0,
+    luc: hdGio_(timeOf_(q.luc)), cuoi: hdGio_(cuoi.t), moi: !!xem && cuoi.t > xem && cuoi.tu !== me, _t: cuoi.t, _ch: hdChLuc_(q)
   };
 }
 function hdXepCau_(a, b) {
@@ -8463,14 +8487,15 @@ function hdSuKien_(gid, me, ctx, now, xem) {
     nr.qs.forEach(function (q) {
       var tu = str_(q.tu), tt = hdTrangThai_(q, now), t = timeOf_(q.luc), theo = hdArr_(q.theoDoi);
       if (tu !== me && tt === 'MO' && !str_(q.an) && t > xem && !(nr.rep[str_(q.id)] || []).length) ev.push({ t: t, loai: 'NHO', id: str_(q.id), text: hdTen_(ctx, tu) + ' nhờ nhóm giảng ' + cau(q) });
-      var ch = timeOf_(q.chuaHieu);
-      if (tu !== me && tt === 'MO' && ch > xem) ev.push({ t: ch, loai: 'CHUA_HIEU', id: str_(q.id), text: hdTen_(ctx, tu) + ' vẫn chưa hiểu ' + cau(q) });
+      var ch = hdChLuc_(q), ai = hdChAi_(q) || tu; // G-10: ghi đúng bạn bấm; người hỏi cũng được báo
+      if (ai !== me && tt === 'MO' && ch > xem && (tu === me || theo.indexOf(me) >= 0 || (nr.rep[str_(q.id)] || []).some(function (r) { return str_(r.tu) === me; })))
+        ev.push({ t: ch, loai: 'CHUA_HIEU', id: str_(q.id), text: hdTen_(ctx, ai) + ' vẫn chưa hiểu ' + cau(q) });
       (nr.rep[str_(q.id)] || []).forEach(function (r) {
         var rt = timeOf_(r.luc), rtu = str_(r.tu);
         if (rtu !== me && rt > xem && !str_(r.an) && (tu === me || theo.indexOf(me) >= 0)) ev.push({ t: rt, loai: 'GIANG', id: str_(q.id), text: hdTen_(ctx, rtu) + ' vừa giảng ' + cau(q) + ' em hỏi' });
         var hc = timeOf_(r.capNhat);
         if (rtu === me && str_(r.trangThai) === 'HIEU' && hc > xem) {
-          var xp = str_(q.thuong) === str_(r.id) ? hdXp_() : 0;
+          var xp = hdThuongId_(q) === str_(r.id) ? hdThuongXp_(q) : 0;
           ev.push({ t: hc, loai: 'HIEU', id: str_(q.id), xp: xp, text: hdTen_(ctx, tu) + ' đã hiểu nhờ em giảng' + (xp ? ' · +' + xp + ' XP' : '') });
         }
       });
@@ -8608,8 +8633,8 @@ function hdView_(qid, me, now, gv) {
     if (an && !gv) { o.an = true; o.anNote = an === HD_AN.CHO_THAY ? 'Lời này đang ẩn: có bạn báo cáo, chờ thầy xem.' : 'Thầy đã ẩn lời này.'; return o; }
     o.noiDung = str_(r.noiDung); o.coAnh = !!str_(r.anh);
     if (gv) { o.an = an; o.baoCao = hdArr_(r.baoCao).map(function (s) { return hdTen_(ctx, s.split('@')[0]); }); }
-    if (!laCau) { o.hieu = str_(r.trangThai) === 'HIEU'; o.duocXp = str_(q.thuong) === str_(r.id); }
-    o.baoCaoDuoc = !gv && tu !== me;
+    if (!laCau) { o.hieu = str_(r.trangThai) === 'HIEU'; o.duocXp = hdThuongId_(q) === str_(r.id) && hdThuongXp_(q) > 0; if (o.duocXp) o.xp = hdThuongXp_(q); } // K-7: chỉ khi thật sự được XP
+    o.baoCaoDuoc = !gv && tu !== me && tu !== 'GV';
     o.hieuDuoc = !gv && !laCau && tu !== me && (laHoi || laTheo) && tt !== 'DONG';
     return o;
   };
@@ -8639,9 +8664,9 @@ function hdLayCau_(qid, st, fresh) {
 
 function apiHoiDapHoi_(req) {
   var st = hdCan_(requireStudent_(req));
-  var now = Date.now(), noiDung = str_(req.noiDung).replace(/\r/g, '');
-  if (noiDung.length < HD_HOI_MIN) throw new Error('Em viết rõ chỗ chưa hiểu (ít nhất ' + HD_HOI_MIN + ' ký tự).');
-  if (noiDung.length > HD_HOI_MAX) throw new Error('Câu hỏi tối đa ' + HD_HOI_MAX + ' ký tự.');
+  var now = Date.now(), noiDung = hdChuan_(req.noiDung);
+  if (hdDai_(noiDung) < HD_HOI_MIN || !hdCoChu_(noiDung)) throw new Error('Em viết rõ chỗ chưa hiểu (ít nhất ' + HD_HOI_MIN + ' ký tự).');
+  if (hdDai_(noiDung) > HD_HOI_MAX) throw new Error('Câu hỏi tối đa ' + HD_HOI_MAX + ' ký tự.');
   var loi = hdLoiChu_(noiDung);
   if (loi) throw new Error(loi);
   var key = str_(req.key);
@@ -8650,17 +8675,24 @@ function apiHoiDapHoi_(req) {
   if (x.go) throw new Error('Câu đã bị gỡ khỏi đề hoặc ngân hàng.');
   var ref = hdRefOf_(x), chan = hdLyDoChan_(ref, hdCtxChan_(now));
   if (chan) throw new Error(chan);
-  var id = hdMa_('H', now), anh = str_(req.anh) ? hdLuuAnh_(req.anh, id) : '';
+  var c0 = nhomCtx_(false), g0 = c0.of[st.id];
+  if (!g0 || (c0.mem[g0] || []).length < 2) throw new Error('Em vào nhóm (từ 2 bạn) để hỏi bạn nhé.');
+  if (hdCoAnh_(req.anh)) hdDemAnh_(st.id, now); // G-5: kiểm quyền + trần ảnh trước khi lưu ảnh lên Drive
+  var id = hdMa_('H', now), anh = hdCoAnh_(req.anh) ? hdLuuAnh_(req.anh, id) : '';
   try {
     var kq = withLock_(function () {
       var ctx = nhomCtx_(true), gid = ctx.of[st.id];
       if (!gid || (ctx.mem[gid] || []).length < 2) throw new Error('Em vào nhóm (từ 2 bạn) để hỏi bạn nhé.');
       var nr = hdNhomRows_(gid, true), today = dayOf_(now);
       var cur = nr.qs.filter(function (q) { return str_(q.cau) === key && hdTrangThai_(q, now) === 'MO'; })[0];
-      if (cur) return { trung: str_(cur.id) };
+      if (cur) {
+        var th0 = hdArr_(cur.theoDoi); // G-11: hỏi trùng → em theo dõi chung câu đó
+        if (str_(cur.tu) !== st.id && th0.indexOf(st.id) < 0) { th0.push(st.id); updateRow_('HoiDap', cur._row, { theoDoi: JSON.stringify(th0) }, 'id', str_(cur.id)); }
+        return { trung: str_(cur.id) };
+      }
       var mine = hdRows_().filter(function (r) { return str_(r.tu) === st.id && !str_(r.cha); });
       if (mine.filter(function (q) { return dayOf_(timeOf_(q.luc)) === today; }).length >= HD_MOI_NGAY) throw new Error('Hôm nay em đã hỏi ' + HD_MOI_NGAY + ' câu. Mai hỏi tiếp nhé.');
-      if (mine.filter(function (q) { return str_(q.an) !== HD_AN.XOA && hdTrangThai_(q, now) === 'MO'; }).length >= HD_MO_TOI_DA) throw new Error('Em đang có ' + HD_MO_TOI_DA + ' câu hỏi chưa xong. Bấm "Hiểu rồi" hoặc đóng bớt câu cũ rồi hỏi tiếp.');
+      if (mine.filter(function (q) { return str_(q.nhom) === gid && str_(q.an) !== HD_AN.XOA && hdTrangThai_(q, now) === 'MO'; }).length >= HD_MO_TOI_DA) /* K-3: chỉ tính câu của nhóm hiện tại */ throw new Error('Em đang có ' + HD_MO_TOI_DA + ' câu hỏi chưa xong. Bấm "Hiểu rồi" hoặc đóng bớt câu cũ rồi hỏi tiếp.');
       var luc = fmtDateTime_(new Date(now));
       appendRows_('HoiDap', [{ id: id, luc: luc, nhom: gid, tu: st.id, cha: '', cau: key, ref: JSON.stringify(ref), noiDung: noiDung, anh: anh,
         trangThai: 'MO', theoDoi: '', hieu: '', thuong: '', chuaHieu: '', baoCao: '', an: '', capNhat: luc }]);
@@ -8673,11 +8705,16 @@ function apiHoiDapHoi_(req) {
 
 /** Thêm một lời giảng (học sinh hoặc 'GV'). */
 function hdThemGiang_(qid, tu, st, noiDung, anhB64, now) {
-  var id = hdMa_('G', now), anh = str_(anhB64) ? hdLuuAnh_(anhB64, id) : '';
+  if (st) { // G-5: kiểm trước khi lưu ảnh
+    var q0 = hdLayCau_(qid, st, false).q;
+    if (hdTrangThai_(q0, now) === 'DONG') throw new Error('Câu hỏi đã đóng.');
+    if (hdCoAnh_(anhB64)) hdDemAnh_(st.id, now);
+  }
+  var id = hdMa_('G', now), anh = hdCoAnh_(anhB64) ? hdLuuAnh_(anhB64, id) : '';
   try {
     withLock_(function () {
       var o = hdLayCau_(qid, st, true), q = o.q;
-      if (hdTrangThai_(q, now) === 'DONG') throw new Error('Câu hỏi đã đóng.');
+      if (st && hdTrangThai_(q, now) === 'DONG') throw new Error('Câu hỏi đã đóng.'); // G-7: thầy vẫn giảng được câu đã đóng
       if (st && hdLyDoChan_(parseJson_(q.ref, {}) || {}, hdCtxChan_(now))) throw new Error('Câu này đang nằm trong đề đang mở — tạm chưa giảng được.');
       var luc = fmtDateTime_(new Date(now));
       appendRows_('HoiDap', [{ id: id, luc: luc, nhom: str_(q.nhom), tu: tu, cha: qid, cau: str_(q.cau), ref: '', noiDung: noiDung, anh: anh,
@@ -8689,9 +8726,9 @@ function hdThemGiang_(qid, tu, st, noiDung, anhB64, now) {
 }
 function apiHoiDapGiang_(req) {
   var st = hdCan_(requireStudent_(req));
-  var now = Date.now(), noiDung = str_(req.noiDung).replace(/\r/g, '');
-  if (noiDung.length > HD_GIANG_MAX) throw new Error('Lời giảng tối đa ' + HD_GIANG_MAX + ' ký tự.');
-  if (!str_(req.anh) && noiDung.length < HD_GIANG_MIN) throw new Error('Lời giảng cần có ảnh hoặc ít nhất ' + HD_GIANG_MIN + ' ký tự, để bạn hiểu được.');
+  var now = Date.now(), noiDung = hdChuan_(req.noiDung), coAnh = hdCoAnh_(req.anh); // K-2: ảnh rỗng không tính là có ảnh
+  if (hdDai_(noiDung) > HD_GIANG_MAX) throw new Error('Lời giảng tối đa ' + HD_GIANG_MAX + ' ký tự.');
+  if (!coAnh && (hdDai_(noiDung) < HD_GIANG_MIN || !hdCoChu_(noiDung))) throw new Error('Lời giảng cần có ảnh hoặc ít nhất ' + HD_GIANG_MIN + ' ký tự, để bạn hiểu được.');
   var loi = noiDung ? hdLoiChu_(noiDung) : '';
   if (loi) throw new Error(loi);
   hdThemGiang_(str_(req.id), st.id, st, noiDung, req.anh, now);
@@ -8716,7 +8753,8 @@ function apiHoiDapHieu_(req) {
     if (hieu.indexOf(st.id) < 0) hieu.push(st.id);
     var sua = { hieu: JSON.stringify(hieu), capNhat: luc };
     if (laHoi) { sua.trangThai = 'HIEU'; sua.chuaHieu = ''; }
-    var tu = str_(r.tu), cho = !str_(q.thuong) && tu !== 'GV' && tu !== str_(q.tu) && hdXp_() > 0;
+    var tu = str_(r.tu), ng = tu !== 'GV' ? findStudent_(tu) : null; // K-15: bạn đã bị khóa không giữ suất XP
+    var cho = !str_(q.thuong) && !!ng && ng.trangThai !== 'KHOA' && tu !== str_(q.tu) && hdXp_() > 0 && hdXpNgay_() >= hdXp_(); // G-1
     if (cho) sua.thuong = gid;
     updateRow_('HoiDap', q._row, sua, 'id', qid);
     return cho ? tu : '';
@@ -8725,7 +8763,14 @@ function apiHoiDapHieu_(req) {
     var nguoi = findStudent_(thuong);
     if (nguoi && nguoi.trangThai !== 'KHOA') {
       var xp = hdXp_(), lim = Math.floor(hdXpNgay_() / xp);
-      xpAward_(nguoi, [{ ma: 'GIANG', nguon: 'HD:' + qid, xp: xp, lim: lim }], now, { once: 'hd_' + qid });
+      var res = lim >= 1 ? xpAward_(nguoi, [{ ma: 'GIANG', nguon: 'HD:' + qid, xp: xp, lim: lim }], now, { once: 'hd_' + qid }) : null;
+      var got = res ? (res.cong || []).filter(function (c) { return c.ma === 'GIANG'; })[0] : null;
+      try { // G-12: ghi số XP thật (hết trần ngày → 0) để thông báo đúng
+        withLock_(function () {
+          var q2 = hdRows_(true).filter(function (x) { return str_(x.id) === qid; })[0];
+          if (q2 && hdThuongId_(q2) === gid) updateRow_('HoiDap', q2._row, { thuong: gid + '|' + (got ? got.xp : 0) }, 'id', qid);
+        }, 5000);
+      } catch (e) { /* chỉ để hiện thông báo */ }
     }
   }
   return hdView_(qid, st.id, now, false);
@@ -8739,7 +8784,7 @@ function apiHoiDapChuaHieu_(req) {
     if (!laHoi && hdArr_(q.theoDoi).indexOf(st.id) < 0) throw new Error('Chỉ bạn hỏi (hoặc bạn bấm "Mình cũng chưa hiểu") mới bấm được.');
     if (hdTrangThai_(q, now) === 'DONG') throw new Error('Câu hỏi đã đóng.');
     var luc = fmtDateTime_(new Date(now));
-    var sua = { chuaHieu: luc, capNhat: luc, hieu: JSON.stringify(hdArr_(q.hieu).filter(function (s) { return s !== st.id; })) };
+    var sua = { chuaHieu: luc + '|' + st.id, capNhat: luc, hieu: JSON.stringify(hdArr_(q.hieu).filter(function (s) { return s !== st.id; })) };
     if (laHoi) sua.trangThai = 'MO';
     updateRow_('HoiDap', q._row, sua, 'id', qid);
   });
@@ -8763,7 +8808,7 @@ function apiHoiDapDong_(req) {
   var st = hdCan_(requireStudent_(req));
   var now = Date.now(), qid = str_(req.id);
   withLock_(function () {
-    var q = hdLayCau_(qid, st, true).q;
+    var q = hdLayCau_(qid, null, true).q; // K-3: đã rời nhóm vẫn đóng được câu mình hỏi
     if (str_(q.tu) !== st.id) throw new Error('Chỉ bạn hỏi mới đóng được câu hỏi.');
     if (str_(q.trangThai) !== 'DONG') updateRow_('HoiDap', q._row, { trangThai: 'DONG', capNhat: fmtDateTime_(new Date(now)) }, 'id', qid);
   });
@@ -8780,6 +8825,7 @@ function apiHoiDapBaoCao_(req) {
     qid = str_(r.cha) || id;
     hdLayCau_(qid, st, false);
     if (str_(r.tu) === st.id) throw new Error('Em không báo cáo lời của chính mình được.');
+    if (str_(r.tu) === 'GV') throw new Error('Đây là lời của thầy cô. Có gì chưa rõ em hỏi trực tiếp thầy cô nhé.'); // G-8
     var bc = hdArr_(r.baoCao);
     if (bc.some(function (s) { return s.split('@')[0] === st.id; })) return;
     bc.push(st.id + '@' + fmtDateTime_(new Date(now)));
@@ -8830,6 +8876,17 @@ function phBaiNop_(pid, fresh) {
   return rowsWhere_('KetQuaLuyenTap', 'examId', pid).filter(function (r) { return str_(r.kieu) === 'PHONG'; });
 }
 function phDaNop_(pid, sid, fresh) { return phBaiNop_(pid, fresh).some(function (r) { return str_(r.studentId) === sid; }); }
+/** G-6: chỉ tính bài bắt đầu trước khi phòng đóng và nộp trong thời gian làm (+5 phút) sau đó. */
+function phHopLe_(p, rows) {
+  var het = phHet_(p), tre = (Math.max(5, num_(p.phut) || 10) + 5) * 60000;
+  return rows.filter(function (r) { var b = timeOf_(r.batDauLuc), n = timeOf_(r.nopLuc); return (!b || b <= het) && (!n || n <= het + tre); });
+}
+/** Trong khóa: hủy mọi lời hẹn còn chờ (khi giáo viên tắt phòng học chung / nhóm). */
+function phHuyCho_() {
+  if (!ss_().getSheetByName('NhomPhong')) return;
+  var now = Date.now();
+  phRows_(true).forEach(function (p) { if (phTrangThai_(p, now) === 'CHO') updateRow_('NhomPhong', p._row, { trangThai: 'HUY' }, 'id', str_(p.id)); });
+}
 function phSoNop_(rows) { var m = {}; rows.forEach(function (r) { m[str_(r.studentId)] = 1; }); return Object.keys(m); }
 function phDuThuong_(soNop, n) { return soNop >= 2 && soNop >= Math.ceil(n / 2); }
 
@@ -8838,7 +8895,7 @@ function phView_(st, gid, ctx, now) {
   var ds = phRows_().filter(function (p) { return str_(p.nhom) === gid && str_(p.trangThai) !== 'HUY'; })
     .sort(function (a, b) { return timeOf_(b.gio) - timeOf_(a.gio); });
   var p = ds.filter(function (x) { var t = phTrangThai_(x, now); return t === 'CHO' || t === 'MO'; }).pop() || null;
-  var out = { henDuoc: !p, n: n, xp: XP_LUAT.PHONG, cur: null };
+  var out = { henDuoc: !ds.some(function (x) { return phTrangThai_(x, now) === 'CHO'; }), n: n, xp: XP_LUAT.PHONG, cur: null }; // G-14
   if (!p) p = ds.filter(function (x) { return phTrangThai_(x, now) === 'XONG' && now - phHet_(x) < 86400000; })[0] || null;
   if (!p) return out;
   var nop = phSoNop_(phBaiNop_(str_(p.id))), nhan = hdArr_(p.nhanLoi), tt = phTrangThai_(p, now);
@@ -8859,18 +8916,23 @@ function phNhan_(st, gid, ctx, now) {
     return str_(p.nhom) === gid && str_(p.trangThai) !== 'HUY' && phTrangThai_(p, now) !== 'CHO' && now - timeOf_(p.gio) < PH_GIU_NGAY * 86400000 && hdArr_(p.thuong).indexOf(st.id) < 0;
   });
   ds.forEach(function (p) {
-    var pid = str_(p.id), nop = phSoNop_(phBaiNop_(pid));
+    var pid = str_(p.id), nop = phSoNop_(phHopLe_(p, phBaiNop_(pid)));
     if (nop.indexOf(st.id) < 0 || !phDuThuong_(nop.length, n)) return;
+    var moi = false; // G-9: đánh dấu đã thưởng trước rồi mới cộng XP
+    try {
+      withLock_(function () {
+        var cur = phRows_(true).filter(function (x) { return str_(x.id) === pid; })[0];
+        if (!cur) return;
+        var th = hdArr_(cur.thuong);
+        if (th.indexOf(st.id) >= 0) return;
+        th.push(st.id);
+        updateRow_('NhomPhong', cur._row, { thuong: JSON.stringify(th) }, 'id', pid);
+        moi = true;
+      }, 5000);
+    } catch (e) { return; }
+    if (!moi) return;
     var res = xpAward_(st, [{ ma: 'PHONG', nguon: 'PH:' + pid }], now, { once: 'ph_' + pid + '_' + st.id });
     if (!res) return;
-    withLock_(function () {
-      var cur = phRows_(true).filter(function (x) { return str_(x.id) === pid; })[0];
-      if (!cur) return;
-      var th = hdArr_(cur.thuong);
-      if (th.indexOf(st.id) >= 0) return;
-      th.push(st.id);
-      updateRow_('NhomPhong', cur._row, { thuong: JSON.stringify(th) }, 'id', pid);
-    }, 5000);
     var got = (res.cong || []).filter(function (c) { return c.ma === 'PHONG'; })[0];
     if (got && got.xp) out.push({ id: pid, xp: got.xp });
   });
@@ -8883,7 +8945,7 @@ function phSauNop_(st, pid, now) {
   var p = phRows_().filter(function (x) { return str_(x.id) === pid; })[0];
   if (!p) return null;
   var nhan = gid === str_(p.nhom) ? phNhan_(st, gid, ctx, now) : [];
-  var nop = phSoNop_(phBaiNop_(pid, true)), n = gid ? (ctx.mem[gid] || []).length : 0;
+  var nop = phSoNop_(phHopLe_(p, phBaiNop_(pid, true))), n = gid ? (ctx.mem[gid] || []).length : 0;
   return { id: pid, tieuDe: str_(p.tieuDe), soNop: nop.length, n: n, xp: nhan.filter(function (x) { return x.id === pid; }).reduce(function (a, x) { return a + x.xp; }, 0),
     duThuong: phDuThuong_(nop.length, n), canThem: Math.max(0, Math.max(2, Math.ceil(n / 2)) - nop.length) };
 }
@@ -8930,10 +8992,12 @@ function apiPhongHen_(req) {
   withLock_(function () {
     var c2 = nhomCtx_(true);
     if (c2.of[st.id] !== gid) throw new Error('Em không còn ở nhóm này.');
-    var dang = phRows_(true).filter(function (p) { var t = phTrangThai_(p, now); return str_(p.nhom) === gid && (t === 'CHO' || t === 'MO'); })[0];
+    var dang = phRows_(true).filter(function (p) { return str_(p.nhom) === gid && str_(p.trangThai) !== 'HUY' && phTrangThai_(p, now) === 'CHO'; })[0]; // G-14: chỉ 1 phòng đang chờ
     if (dang) throw new Error('Nhóm đang có lời hẹn ' + phNhanGio_(dang, now) + '. Làm xong (hoặc hủy) rồi hẹn tiếp nhé.');
+    var trung = phRows_(true).filter(function (p) { return str_(p.nhom) === gid && str_(p.trangThai) !== 'HUY' && dayOf_(timeOf_(p.gio)) === dayOf_(gio) && phTrangThai_(p, now) !== 'XONG'; })[0];
+    if (trung) throw new Error('Ngày đó nhóm đã có đề chung ' + phNhanGio_(trung, now) + '. Hẹn ngày khác nhé.');
     appendRows_('NhomPhong', [{ id: hdMa_('P', now), nhom: gid, taoBoi: st.id, taoLuc: fmtDateTime_(new Date(now)), gio: fmtDateTime_(new Date(gio)),
-      kieu: kieu, bai: bai, tieuDe: tieuDe, qids: JSON.stringify(bo.qids), phut: bo.phut, nhanLoi: JSON.stringify([st.id]), trangThai: 'MO', thuong: '' }]);
+      kieu: kieu, bai: bai, tieuDe: tieuDe, qids: JSON.stringify(bo.qids), phut: bo.phut, nhanLoi: JSON.stringify([st.id]), trangThai: '', thuong: '' }]); // G-15
   });
   return phView_(st, gid, nhomCtx_(false), now);
 }
@@ -9016,7 +9080,7 @@ function hdGvTom_(q, reps, ctx, now) {
     id: str_(q.id), nhom: g ? { ten: str_(g.ten), lop: str_(g.lop) } : { ten: '(nhóm đã giải tán)', lop: '' }, cau: hdNhan_(ref), dau: hdDau_(q.noiDung, 90),
     tu: hdTen_(ctx, str_(q.tu)), soGiang: giang.length, trangThai: tt, canXem: canXem, an: str_(q.an),
     chuaGiang: tt === 'MO' && !giang.length && tuoi > HD_CHUA_GIANG_GIO * 3600000, gio: Math.floor(tuoi / 3600000),
-    chuaHieu: tt === 'MO' && !!timeOf_(q.chuaHieu), luc: hdGio_(timeOf_(q.luc)), _t: timeOf_(q.luc)
+    chuaHieu: tt === 'MO' && !!hdChLuc_(q), luc: hdGio_(timeOf_(q.luc)), _t: timeOf_(q.luc)
   };
 }
 function hdGvDs_(now) {
@@ -9050,9 +9114,9 @@ function apiAdminHoiDapXem_(req) {
 }
 function apiAdminHoiDapGiang_(req) {
   requireTeacher_(req);
-  var now = Date.now(), noiDung = str_(req.noiDung).replace(/\r/g, '');
-  if (noiDung.length > HD_GIANG_MAX) throw new Error('Lời giảng tối đa ' + HD_GIANG_MAX + ' ký tự.');
-  if (!noiDung && !str_(req.anh)) throw new Error('Thầy viết lời giảng hoặc thêm ảnh.');
+  var now = Date.now(), noiDung = hdChuan_(req.noiDung);
+  if (hdDai_(noiDung) > HD_GIANG_MAX) throw new Error('Lời giảng tối đa ' + HD_GIANG_MAX + ' ký tự.');
+  if (!noiDung.trim() && !hdCoAnh_(req.anh)) throw new Error('Thầy viết lời giảng hoặc thêm ảnh.');
   hdThemGiang_(str_(req.id), 'GV', null, noiDung, req.anh, now);
   return hdView_(str_(req.id), 'GV', now, true);
 }
@@ -9066,10 +9130,16 @@ function apiAdminHoiDapAn_(req) {
     if (!r) throw new Error('Lời này không còn.');
     qid = str_(r.cha) || id;
     var sua = { an: an === 'BO' ? '' : an === 'AN' ? HD_AN.THAY_AN : HD_AN.XOA };
-    if (an === 'XOA') { anh = str_(r.anh); sua.noiDung = ''; sua.anh = ''; }
+    if (an === 'XOA') { anh = [str_(r.anh)]; sua.noiDung = ''; sua.anh = ''; }
     updateRow_('HoiDap', r._row, sua, 'id', id);
+    if (an === 'XOA' && !str_(r.cha)) { // G-4: xóa câu hỏi → xóa luôn các lời giảng và ảnh của chúng
+      hdRows_(true).filter(function (x) { return str_(x.cha) === id && str_(x.an) !== HD_AN.XOA; }).forEach(function (x) {
+        anh.push(str_(x.anh));
+        updateRow_('HoiDap', x._row, { an: HD_AN.XOA, noiDung: '', anh: '' }, 'id', str_(x.id));
+      });
+    }
   });
-  hdXoaAnh_(anh);
+  (Array.isArray(anh) ? anh : [anh]).forEach(hdXoaAnh_);
   if (an === 'XOA' && qid === id) return { xoa: true };
   return hdView_(qid, 'GV', now, true);
 }

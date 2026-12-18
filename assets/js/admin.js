@@ -1834,9 +1834,27 @@
       return `<div class="gm-hd-msg${m.tu.gv ? ' thay' : ''}"><div class="ava">${m.tu.gv ? 'GV' : esc((m.tu.ten || '?').slice(0, 1))}</div><div class="b">
         <div class="who"><b>${esc(m.tu.ten)}</b> · ${laHoi ? 'hỏi' : 'giảng'} · ${esc(m.luc)} ${an}${bc}${!laHoi && m.hieu ? ' · <span class="gm-hd-tag hieu">❤️ Đã hiểu</span>' : ''}</div>
         ${m.noiDung ? `<p>${rich(m.noiDung)}</p>` : ''}${m.coAnh ? `<div class="gm-hd-img gm-hd-wait" data-hdanh="${esc(m.id)}">Đang tải ảnh…</div>` : ''}
-        ${m.tu.gv && !laHoi ? '' : `<div class="gm-hd-acts">${btns.join('')}</div>`}</div></div>`;
+        <div class="gm-hd-acts">${m.tu.gv && !laHoi ? `<button class="btn btn-sm btn-danger" data-hdgan="XOA" data-id="${esc(m.id)}">Xóa lời của thầy</button>` : btns.join('')}</div></div></div>`; // G-18
     };
     const det = () => document.getElementById('hdgDet');
+    /** Nén ảnh: cạnh dài 1600 px (quá 600 KB thì 1200 px), JPEG 0.72, bỏ thông tin vị trí. */
+    async function hdgNen(file) {
+      if (!/^image\//.test(file.type || 'image/')) throw new Error('Thầy chọn một tấm ảnh nhé.');
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Không đọc được ảnh.')); i.src = url; });
+        const ve = (max) => new Promise((ok) => {
+          const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+          const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+          c.toBlob((b) => ok({ blob: b, w, h }), 'image/jpeg', 0.72);
+        });
+        let r = await ve(1600);
+        if (!r.blob || r.blob.size > 600 * 1024) r = await ve(1200);
+        if (!r.blob || r.blob.size > 600 * 1024) throw new Error('Ảnh vẫn quá lớn sau khi nén.');
+        const b64 = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = () => no(new Error('Không đọc được ảnh.')); fr.readAsDataURL(r.blob); });
+        return { b64, w: r.w, h: r.h, size: r.blob.size, src: URL.createObjectURL(r.blob) };
+      } finally { URL.revokeObjectURL(url); }
+    }
     async function openDet(id, btn, v) {
       if (!v) {
         try { v = await withBusy(btn, () => api('adminHoiDapXem', { id })); } catch (e) { toast(e.message, 'err'); return; }
@@ -1848,7 +1866,9 @@
         ${msgHtml(v.hoi, true)}${v.giang.map((m) => msgHtml(m, false)).join('')}
         <label class="small" for="hdgTa" style="display:block;margin-top:10px"><b>✍️ Thầy giảng câu này</b> <span class="muted">(học sinh thấy "Thầy"; không có XP; công thức đặt giữa hai dấu đô-la ($))</span></label>
         <textarea id="hdgTa" class="gm-hd-ta" maxlength="1500"></textarea>
-        <button class="btn btn-primary" id="hdgGui" style="margin-top:8px">Gửi lời giảng</button></div>`;
+        <div id="hdgPh"></div>
+        <div class="row" style="gap:8px;margin-top:8px;align-items:center"><button type="button" class="btn" id="hdgAnhBtn">📷 <span>Thêm ảnh</span></button><input type="file" id="hdgAnh" accept="image/*" hidden tabindex="-1">
+          <button class="btn btn-primary" id="hdgGui">Gửi lời giảng</button></div></div>`;
       math(det());
       det().querySelectorAll('[data-hdanh]').forEach((el) => {
         api('hoiDapAnh', { id: el.dataset.hdanh }).then((r) => { el.outerHTML = `<img class="gm-hd-img" src="data:${esc(r.mime || 'image/jpeg')};base64,${r.b64}" alt="Ảnh của học sinh">`; })
@@ -1856,10 +1876,25 @@
       });
       det().querySelector('#hdgCard').scrollIntoView({ block: 'start' });
       det().querySelector('#hdgDong').onclick = () => { det().innerHTML = ''; };
+      let anh = null; // G-18: thầy giảng kèm ảnh (nén JPEG như trang học sinh)
+      const inp = det().querySelector('#hdgAnh'), ph = det().querySelector('#hdgPh');
+      const veAnh = () => {
+        det().querySelector('#hdgAnhBtn span').textContent = anh ? 'Đổi ảnh' : 'Thêm ảnh';
+        ph.innerHTML = anh ? `<div class="gm-hd-ph"><img src="${anh.src}" alt="Ảnh thầy vừa chọn"><div class="small muted">Đã nén: ${anh.w}×${anh.h}, ${Math.round(anh.size / 1024)} KB</div><button type="button" class="btn btn-sm" id="hdgBoAnh" style="margin-left:auto">Bỏ ảnh</button></div>` : '';
+        const bo = ph.querySelector('#hdgBoAnh'); if (bo) bo.onclick = () => { anh = null; veAnh(); };
+      };
+      det().querySelector('#hdgAnhBtn').onclick = () => inp.click();
+      inp.onchange = async () => {
+        const f = inp.files && inp.files[0]; inp.value = '';
+        if (!f) return;
+        ph.innerHTML = '<div class="gm-hd-ph muted small">Đang nén ảnh…</div>';
+        try { anh = await hdgNen(f); } catch (err) { anh = null; toast(err.message, 'err'); }
+        veAnh();
+      };
       det().querySelector('#hdgGui').onclick = (e) => {
         const t = det().querySelector('#hdgTa').value.trim();
-        if (!t) { det().querySelector('#hdgTa').focus(); return; }
-        withBusy(e.currentTarget, async () => { try { const r = await api('adminHoiDapGiang', { id, noiDung: t }); toast('Đã gửi lời giảng.', 'ok'); openDet(id, null, r); load(); } catch (err) { toast(err.message, 'err'); } });
+        if (!t && !anh) { det().querySelector('#hdgTa').focus(); return; }
+        withBusy(e.currentTarget, async () => { try { const r = await api('adminHoiDapGiang', { id, noiDung: t, anh: anh ? anh.b64 : '' }); toast('Đã gửi lời giảng.', 'ok'); openDet(id, null, r); load(); } catch (err) { toast(err.message, 'err'); } });
       };
       det().querySelectorAll('[data-hdgan]').forEach((b) => {
         b.onclick = async () => {

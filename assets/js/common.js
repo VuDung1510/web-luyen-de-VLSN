@@ -415,7 +415,8 @@
           { left: '$', right: '$', display: false },
           { left: '\\(', right: '\\)', display: false }
         ],
-        throwOnError: false
+        throwOnError: false,
+        maxSize: 10, maxExpand: 200 // Pha 16 (G-16): chữ học sinh qua KaTeX, chặn \rule khổng lồ
       });
     } catch (e) { /* bỏ qua lỗi công thức */ }
   }
@@ -438,8 +439,23 @@
       ov.className = 'overlay';
       ov.innerHTML = `<div class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div>`;
       document.body.appendChild(ov);
-      const close = (v) => { ov.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
-      const onKey = (e) => { if (e.key === 'Escape' && !opts.sticky) close(null); };
+      const truoc = document.activeElement; // Pha 16 (K-6): giữ focus trong hộp, đóng thì trả focus về nút đã mở
+      const FOC = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+      const focs = () => Array.from(ov.querySelectorAll(FOC)).filter((x) => !x.hidden && x.offsetParent !== null);
+      const close = (v) => {
+        ov.remove(); document.removeEventListener('keydown', onKey); resolve(v);
+        if (truoc && truoc.focus && document.contains(truoc)) { try { truoc.focus(); } catch (e) { /* bỏ qua */ } }
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape' && !opts.sticky) { close(null); return; }
+        if (e.key === 'Tab') {
+          const f = focs();
+          if (!f.length) { e.preventDefault(); return; }
+          const i = f.indexOf(document.activeElement);
+          if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+          else if (!e.shiftKey && (i < 0 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+        }
+      };
       document.addEventListener('keydown', onKey);
       ov.addEventListener('click', (e) => {
         if (e.target === ov && !opts.sticky) close(null);
@@ -448,6 +464,10 @@
       });
       if (opts.onOpen) opts.onOpen(ov.querySelector('.modal'), close);
       math(ov);
+      if (!ov.contains(document.activeElement)) {
+        const md = ov.querySelector('.modal'), f = md.querySelector('[autofocus]') || focs()[0];
+        if (f) f.focus(); else { md.tabIndex = -1; md.focus(); }
+      }
     });
   }
 

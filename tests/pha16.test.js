@@ -242,7 +242,12 @@ t('TC-16.4 lọc chữ: từ tục, số điện thoại, link bị chặn; ch�
   const k = (s) => keyOf(e, s);
   assert.match(err(w.call('hoiDapHoi', { key: k(1), noiDung: 'Câu này đéo hiểu gì luôn' })), /không phù hợp/);
   assert.match(err(w.call('hoiDapHoi', { key: k(1), noiDung: 'Câu này đồ ngu mới sai' })), /không phù hợp/);
-  assert.match(err(w.call('hoiDapHoi', { key: k(1), noiDung: 'Gọi mình số 0912 345 678 nhé' })), /dãy số dài/);
+  assert.match(err(w.call('hoiDapHoi', { key: k(1), noiDung: 'Gọi mình số 0912 345 678 nhé' })), /điện thoại/);
+  assert.match(err(w.call('hoiDapHoi', { key: k(1), noiDung: 'Gọi mình số 0912.345.678 nhé' })), /điện thoại/); // G-3
+  assert.match(err(w.call('hoiDapHoi', { key: k(1), noiDung: 'Số mình 0912345678 nhé bạn' })), /điện thoại/);
+  assert.match(err(w.call('hoiDapHoi', { key: k(1), noiDung: 'Liên hệ +84 912 345 678 nha' })), /điện thoại/);
+  assert.match(err(w.call('hoiDapHoi', { key: k(1), noiDung: 'Vào facebook.com/abc mà xem' })), /đường link/);
+  assert.match(err(w.call('hoiDapHoi', { key: k(1), noiDung: 'Nhắn zalo mình giảng cho' })), /đường link/);
   assert.match(err(w.call('hoiDapHoi', { key: k(1), noiDung: 'Xem ở https://vi.example.com nhé' })), /đường link/);
   assert.match(err(w.call('hoiDapHoi', { key: k(1), noiDung: 'Xem ở www.example.com nhé' })), /đường link/);
   w.set({ HOI_DAP_TU_CAM: 'xyzcam' });
@@ -251,6 +256,9 @@ t('TC-16.4 lọc chữ: từ tục, số điện thoại, link bị chặn; ch�
   ok(w.call('hoiDapHoi', { key: k(1), noiDung: 'Con chó chạy 2 dm thì ngủ, sao vậy?' }));
   ok(w.call('hoiDapHoi', { key: k(2), noiDung: 'Bai VL nay lon qua, khi Cl la gi vay' }));
   ok(w.call('hoiDapHoi', { key: k(3), noiDung: 'Hằng số 6,625.10^-34 và 1 cc nước' }));
+  // G-3: số Vật lý viết đủ không bị coi là số điện thoại
+  assert.strictEqual(w.g.hdLoiChu_('Vì sao c = 300000000 m/s và N = 602214076000000000000000 vậy, còn t = 0.000000001 s?'), '');
+  assert.strictEqual(w.g.hdLoiChu_('m = 0,05 kg; U = 220 V; f = 50 Hz; T = 0.25 s; I = 0.5 A'), '');
 });
 
 t('TC-16.5 ảnh: quá 800 KB / không phải JPEG bị từ chối; file không chia sẻ; nằm trong thư mục riêng', () => {
@@ -488,6 +496,97 @@ t('TC-16.11 công tắc: tắt Hỏi đáp / Phòng / Nhóm; thông báo trang c
   assert.match(err(w.call('hoiDapXem', { id: q.id }, b)), /đang tắt/);
   w.set({ CHO_NHOM: 'CO', CHO_THANH_TICH: 'KHONG' });
   assert.match(err(w.call('hoiDapNhom', {}, b)), /tắt/);
+});
+
+t('TC-16.12 sửa sau soát code: trần XP 0, xóa câu xóa ảnh con, thầy giảng câu đóng, không báo cáo lời thầy, chưa hiểu ghi đúng bạn, hỏi trùng thành theo dõi, XP thật trong thông báo, hẹn ngày khác khi đang mở, ảnh không lưu khi không có quyền', () => {
+  const w = world();
+  const n = nhom(w, 2), b = n.ban[0], c = n.ban[1];
+  const e = w.makeExam({ loai: 'LUYEN_TAP' });
+  [w.a, b, c].forEach((h) => w.lam(e, h, [1, 2, 3, 4, 5, 6]));
+  const gl = ok(w.call('hoiDapGiang', { id: ok(w.call('hoiDapHoi', { key: keyOf(e, 1), noiDung: 'Câu 1 mình chưa hiểu ạ các bạn ơi' })).id, noiDung: 'Lời giảng đủ dài để được tính nhé bạn.' }, b));
+  // G-1: HOI_DAP_XP_NGAY = 0 hoặc nhỏ hơn HOI_DAP_XP → không cộng (trước đây thành không giới hạn)
+  w.set({ HOI_DAP_XP_NGAY: '0' });
+  ok(w.call('hoiDapHieu', { id: gl.giang[0].id }));
+  assert.strictEqual(w.log(b.id, 'GIANG').length, 0);
+  w.set({ HOI_DAP_XP_NGAY: '5' });
+  const q2 = ok(w.call('hoiDapHoi', { key: keyOf(e, 2), noiDung: 'Câu 2 mình chưa hiểu ạ các bạn ơi' }));
+  const g2 = ok(w.call('hoiDapGiang', { id: q2.id, noiDung: 'Lời giảng đủ dài để được tính nhé bạn.' }, b));
+  ok(w.call('hoiDapHieu', { id: g2.giang[0].id }));
+  assert.strictEqual(w.log(b.id, 'GIANG').length, 0);
+  w.set({ HOI_DAP_XP_NGAY: '30' });
+  // G-11: c hỏi trùng câu 2? câu 2 đã HIEU → c hỏi câu 3 trùng a
+  const q3 = ok(w.call('hoiDapHoi', { key: keyOf(e, 3), noiDung: 'Câu 3 mình chưa hiểu ạ các bạn ơi' }));
+  const tr = ok(w.call('hoiDapHoi', { key: keyOf(e, 3), noiDung: 'Câu 3 mình cũng chưa hiểu luôn' }, c));
+  assert.strictEqual(tr.trung, q3.id); assert.ok(tr.view.theoDoi || tr.view.quyen.chuaHieu !== undefined);
+  assert.ok(ok(w.call('hoiDapXem', { id: q3.id }, c)).quyen.theoDoi === false);
+  // G-10: c (theo dõi) bấm Vẫn chưa hiểu → a được báo, tên là c
+  ok(w.call('hoiDapGiang', { id: q3.id, noiDung: 'Lời giảng đủ dài để được tính nhé bạn.' }, b));
+  ok(w.call('hoiDapDaXem', {}));
+  w.g._tua(MIN);
+  ok(w.call('hoiDapChuaHieu', { id: q3.id }, c));
+  const evA = ok(w.call('xpMe')).hoiDap.ds.filter((x) => x.loai === 'CHUA_HIEU');
+  assert.strictEqual(evA.length, 1); assert.match(evA[0].text, /^2 vẫn chưa hiểu/); // tên gọi của c ("Bạn Số 2" → "2")
+  // G-8: không báo cáo lời thầy
+  const gt = ok(w.gv('adminHoiDapGiang', { id: q3.id, noiDung: 'Thầy giảng thêm nhé.' }));
+  const gtId = gt.giang.filter((x) => x.tu.gv)[0].id;
+  assert.ok(!ok(w.call('hoiDapXem', { id: q3.id }, c)).giang.filter((x) => x.tu.gv)[0].baoCaoDuoc);
+  assert.match(err(w.call('hoiDapBaoCao', { id: gtId }, c)), /lời của thầy/);
+  // G-7: câu đã đóng, thầy vẫn giảng được
+  ok(w.call('hoiDapDong', { id: q3.id }));
+  ok(w.gv('adminHoiDapGiang', { id: q3.id, noiDung: 'Thầy bổ sung sau khi đóng.' }));
+  assert.match(err(w.call('hoiDapGiang', { id: q3.id, noiDung: 'Lời giảng đủ dài để được tính nhé bạn.' }, b)), /đã đóng/);
+  // G-4: xóa câu hỏi → ảnh của lời giảng con vào thùng rác
+  const q4 = ok(w.call('hoiDapHoi', { key: keyOf(e, 4), noiDung: 'Câu 4 mình chưa hiểu ạ các bạn ơi' }, c));
+  ok(w.call('hoiDapGiang', { id: q4.id, noiDung: '', anh: jpg(2000) }, b));
+  const truoc = Object.values(w.g._drive.files).filter((x) => x.trashed).length;
+  ok(w.gv('adminHoiDapAn', { id: q4.id, an: 'XOA' }));
+  assert.strictEqual(Object.values(w.g._drive.files).filter((x) => x.trashed).length, truoc + 1);
+  assert.ok(w.table('HoiDap').filter((r) => r['Mã câu hỏi gốc'] === q4.id).every((r) => r['Ẩn'] === 'XOA'));
+  // G-5: bạn ngoài nhóm gửi ảnh → không tạo tệp
+  const x = w.hs('Ngoài Nhóm'); w.lam(e, x, [1]);
+  const soTep = Object.keys(w.g._drive.files).length;
+  err(w.call('hoiDapGiang', { id: q4.id, noiDung: '', anh: jpg(2000) }, x));
+  err(w.call('hoiDapHoi', { key: keyOf(e, 1), noiDung: 'Câu 1 mình chưa hiểu ạ', anh: jpg(2000) }, x));
+  assert.strictEqual(Object.keys(w.g._drive.files).length, soTep);
+  // G-12: hết trần ngày → thông báo ghi XP thật (0), không ghi +10
+  w.set({ HOI_DAP_XP_NGAY: '10' });
+  const q5 = ok(w.call('hoiDapHoi', { key: keyOf(e, 5), noiDung: 'Câu 5 mình chưa hiểu ạ các bạn ơi' }, b));
+  const g5 = ok(w.call('hoiDapGiang', { id: q5.id, noiDung: 'Lời giảng đủ dài để được tính nhé bạn.' }, c));
+  ok(w.call('hoiDapHieu', { id: g5.giang[0].id }, b));
+  const q6 = ok(w.call('hoiDapHoi', { key: keyOf(e, 6), noiDung: 'Câu 6 mình chưa hiểu ạ các bạn ơi' }, b));
+  const g6 = ok(w.call('hoiDapGiang', { id: q6.id, noiDung: 'Lời giảng thứ hai đủ dài để tính nhé.' }, c));
+  w.g._tua(MIN);
+  ok(w.call('hoiDapHieu', { id: g6.giang[0].id }, b));
+  assert.strictEqual(w.log(c.id, 'GIANG').length, 1);
+  const hv = ok(w.call('xpMe', {}, c)).hoiDap.ds.filter((x) => x.loai === 'HIEU');
+  assert.deepStrictEqual(hv.map((x) => x.xp).sort(), [0, 10]);
+  assert.ok(hv.filter((x) => x.xp === 0).every((x) => !/XP/.test(x.text)));
+});
+
+t('TC-16.12b phòng: đang mở hôm nay vẫn hẹn được ngày mai; phòng mới để trống trạng thái; bài nộp sau khi phòng đóng không tính thưởng', () => {
+  const w = world();
+  const n = nhom(w, 1), b = n.ban[0];
+  const e = w.makeExam({ loai: 'LUYEN_TAP' });
+  w.lam(e, w.a, [1, 2]); w.lam(e, b, [1, 2]);
+  w.closeExam(e); clearCache(w.g);
+  const m15 = 15 * MIN, moc = (ms) => Math.ceil((w.now() + ms) / m15) * m15;
+  const gio = moc(60 * MIN);
+  const v = ok(w.call('phongHen', { kieu: 'CHUNG_SAI', gio }));
+  assert.strictEqual(w.table('NhomPhong')[0]['Trạng thái'], '');
+  w.g._tua(gio - w.now() + MIN);
+  assert.ok(ok(w.call('hoiDapNhom')).phongView.henDuoc);
+  assert.match(err(w.call('phongHen', { kieu: 'CHUNG_SAI', gio: moc(30 * MIN) })), /Ngày đó nhóm đã có đề chung/);
+  const s1 = ok(w.call('phongBatDau', { id: v.cur.id }));
+  const s2 = ok(w.call('phongBatDau', { id: v.cur.id }, b));
+  const v2 = ok(w.call('phongHen', { kieu: 'CHUNG_SAI', gio: moc(DAY) }, b));
+  assert.strictEqual(v2.cur.id, v.cur.id); // thẻ vẫn hiện phòng đang mở
+  const ans = (s) => { const o = {}; s.questions.forEach((q) => { o[q.stt] = 'A'; }); return o; };
+  w.g._tua(3 * MIN);
+  ok(w.call('submitExam', { attemptToken: s1.attemptToken, answers: ans(s1) }));
+  w.next(); w.g._tua(3 * 3600e3); // b nộp quá hạn phòng nhiều giờ
+  const r2 = w.call('submitExam', { attemptToken: s2.attemptToken, answers: ans(s2) }, b);
+  if (r2.ok) assert.ok(!r2.data.phong || !r2.data.phong.xp);
+  assert.strictEqual(w.log('HS0001', 'PHONG').length + w.log(b.id, 'PHONG').length, 0);
 });
 
 t('TC-16.11b Sheet cũ: chưa có trang HoiDap / NhomPhong vẫn đọc được, lần ghi đầu tự tạo', () => {

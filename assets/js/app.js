@@ -2313,7 +2313,7 @@
       <textarea class="gm-hd-ta" id="hdTa" maxlength="${o.max}" placeholder="${esc(o.placeholder || '')}"></textarea>
       <div class="gm-hd-prev" id="hdPrev" hidden><small>Xem trước</small><div id="hdPrevIn"></div></div>
       <div id="hdPh"></div>
-      <div class="row" style="gap:8px;margin-top:6px;align-items:center"><label class="btn" id="hdAnhBtn" style="cursor:pointer">📷 <span>Thêm ảnh</span><input type="file" id="hdAnh" accept="image/*" hidden></label>
+      <div class="row" style="gap:8px;margin-top:6px;align-items:center"><button type="button" class="btn" id="hdAnhBtn">📷 <span>Thêm ảnh</span></button><input type="file" id="hdAnh" accept="image/*" hidden tabindex="-1">
         <span class="muted small" id="hdDem">Tối đa 1 ảnh · 0/${o.max} ký tự</span></div>`;
   }
   function hdSoanWire(root, o) {
@@ -2333,9 +2333,10 @@
       ph.innerHTML = anh ? `<div class="gm-hd-ph"><img src="${anh.src}" alt="Ảnh em vừa chọn"><div class="small"><b>Ảnh của em</b><div class="muted">Đã nén: ${xpInt(anh.w0)}×${xpInt(anh.h0)} → ${xpInt(anh.w)}×${xpInt(anh.h)}, ${hdKb(anh.size)} · đã bỏ thông tin vị trí</div></div>
         <button type="button" class="btn btn-sm" id="hdBoAnh" style="margin-left:auto">Bỏ ảnh</button></div>` : '';
       const bo = ph.querySelector('#hdBoAnh');
-      if (bo) bo.onclick = () => { anh = null; drawPh(); if (o.onChange) o.onChange(); inp.focus(); };
+      if (bo) bo.onclick = () => { anh = null; drawPh(); if (o.onChange) o.onChange(); root.querySelector('#hdAnhBtn').focus(); };
       if (o.onChange) o.onChange();
     };
+    root.querySelector('#hdAnhBtn').onclick = () => inp.click(); // G-2: nút thật, phím Tab tới được
     inp.onchange = async () => {
       const f = inp.files && inp.files[0];
       inp.value = '';
@@ -2361,7 +2362,7 @@
   function hdMsgHtml(m, laHoi, v) {
     const who = `${esc(m.tu.ten)}${m.toi ? ' (em)' : ''}`;
     let tag = '';
-    if (!laHoi && m.hieu) tag = ` · <span class="gm-hd-tag hieu">❤️ ${m.duocXp ? (m.toi ? `Đã hiểu · em +${xpInt(v.gioiHan && v.gioiHan.xp || 10)} XP` : 'Đã hiểu') : 'Đã hiểu'}</span>`;
+    if (!laHoi && m.hieu) tag = ` · <span class="gm-hd-tag hieu">❤️ ${m.duocXp ? (m.toi ? `Đã hiểu · em +${xpInt(m.xp || (v.gioiHan && v.gioiHan.xp) || 10)} XP` : 'Đã hiểu') : 'Đã hiểu'}</span>`;
     const head = `<div class="who"><b>${who}</b> · ${laHoi ? 'hỏi' : 'giảng'} · ${esc(m.luc)}${tag}</div>`;
     if (m.an) return `<div class="gm-hd-msg"><div class="ava">${hdAva(m.tu)}</div><div class="b">${head}<div class="gm-hd-hide">🚩 ${esc(m.anNote || 'Lời này đang ẩn.')}</div></div></div>`;
     const img = m.coAnh ? `<div class="gm-hd-img gm-hd-wait" data-hdanh="${esc(m.id)}" data-alt="Ảnh của ${esc(m.tu.ten)}">Đang tải ảnh…</div>` : '';
@@ -2408,7 +2409,7 @@
       b.onclick = () => run(b, async () => {
         const r = await api('hoiDapHieu', { id: b.dataset.hdhieu });
         const g = r.giang.find((m) => m.id === b.dataset.hdhieu);
-        toast(g && g.duocXp ? `Đã báo ${g.tu.ten}: em hiểu rồi. ${g.tu.ten} được +${xpInt(r.gioiHan && r.gioiHan.xp || 10)} XP.` : 'Đã ghi: em hiểu rồi.', 'ok');
+        toast(g && g.duocXp ? `Đã báo ${g.tu.ten}: em hiểu rồi. ${g.tu.ten} được +${xpInt(g.xp || (r.gioiHan && r.gioiHan.xp) || 10)} XP.` : 'Đã ghi: em hiểu rồi.', 'ok');
         return r;
       }, '#hdCard');
     });
@@ -2553,15 +2554,24 @@
   /* ---- giờ hẹn: mốc 15 phút, từ 15 phút sau tới 3 ngày (spec §5) ---- */
   const PH_M15 = 15 * 60000;
   const phMoc = (t) => Math.ceil(t / PH_M15) * PH_M15;
+  // G-19: mọi giờ hẹn tính theo giờ Việt Nam (UTC+7) như máy chủ, không theo múi giờ của máy em
+  const PH_VN = 7 * 3600e3;
+  const phVn = (t) => new Date(t + PH_VN); // đọc bằng getUTC*
+  const phNgayVn = (t) => Math.floor((t + PH_VN) / 864e5);
+  const p2 = (n) => String(n).padStart(2, '0');
   function phGioTxt(t) {
-    const d = new Date(t), hom = new Date(); hom.setHours(0, 0, 0, 0);
-    const k = Math.round((new Date(d).setHours(0, 0, 0, 0) - hom.getTime()) / 864e5);
-    const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    return (k === 0 ? 'Hôm nay ' : k === 1 ? 'Mai ' : `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} `) + hm;
+    const d = phVn(t), k = phNgayVn(t) - phNgayVn(Date.now());
+    const hm = `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`;
+    return (k === 0 ? 'Hôm nay ' : k === 1 ? 'Mai ' : `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)} `) + hm;
+  }
+  /** "YYYY-MM-DDTHH:mm" (ô Giờ khác) đọc là giờ Việt Nam. */
+  function phDocGio(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || '');
+    return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) - PH_VN : 0;
   }
   function phGioGoiY() {
     const min = phMoc(Date.now() + PH_M15), out = [min];
-    const at = (dd, h, m) => { const d = new Date(); d.setDate(d.getDate() + dd); d.setHours(h, m, 0, 0); return d.getTime(); };
+    const at = (dd, h, m) => (phNgayVn(Date.now()) + dd) * 864e5 + (h * 60 + m) * 60000 - PH_VN;
     [at(0, 19, 30), at(0, 20, 0), at(0, 21, 0), at(1, 20, 0)].forEach((t) => { if (t > min && out.indexOf(t) < 0) out.push(t); });
     return out.sort((a, b) => a - b).slice(0, 5);
   }
@@ -2573,14 +2583,14 @@
     if (!bai.length && !cs) { toast('Chưa có đề để hẹn: thầy chưa mở luyện tập và nhóm chưa có câu chung làm lại được.', 'err'); return; }
     let kieu = kieu0 === 'CHUNG_SAI' && cs ? 'CHUNG_SAI' : bai.length ? 'BAI' : 'CHUNG_SAI';
     const gy = phGioGoiY();
-    let gio = gy.find((t) => new Date(t).getHours() === 20) || gy[0];
+    let gio = gy.find((t) => phVn(t).getUTCHours() === 20) || gy[0];
     const draw = (mm) => {
-      mm.innerHTML = `<div class="gm-hd-sec"><h3 id="phT">⏰ Hẹn giờ làm đề chung</h3><button class="linklike" data-close="" aria-label="Đóng">×</button></div>
+      mm.innerHTML = `<div class="gm-hd-sec"><h3 id="phT">⏰ Hẹn giờ làm đề chung</h3><button type="button" class="linklike gm-hd-x" data-close="" aria-label="Đóng">×</button></div>
         <div class="muted small">Cả nhóm cùng làm một đề, cùng bộ câu. Nộp xong mỗi bạn thấy từng câu có mấy bạn đúng (không tên, không điểm).</div>
         <div class="small" style="margin-top:10px"><b>Đề</b></div>
         <div class="gm-ld-pick" role="radiogroup" aria-label="Chọn đề">
           ${bai.length ? `<label class="${kieu === 'BAI' ? 'on' : ''}"><input type="radio" name="phKieu" value="BAI" ${kieu === 'BAI' ? 'checked' : ''}><div><b>Đề nhanh 10 phút</b><small>Theo luật Đề nhanh của thầy, câu của một bài.</small>
-            <select id="phBai" style="width:100%;margin-top:6px" aria-label="Chọn bài">${bai.map((b) => `<option>${esc(b)}</option>`).join('')}</select></div></label>` : ''}
+            <select id="phBai" style="width:100%;margin-top:6px;min-height:44px" aria-label="Chọn bài">${bai.map((b) => `<option>${esc(b)}</option>`).join('')}</select></div></label>` : ''}
           ${cs ? `<label class="${kieu === 'CHUNG_SAI' ? 'on' : ''}"><input type="radio" name="phKieu" value="CHUNG_SAI" ${kieu === 'CHUNG_SAI' ? 'checked' : ''}><div><b>Câu cả nhóm hay sai (${xpInt(cs)} câu)</b><small>Các câu từ 2 bạn trở lên đang sai.</small></div></label>` : ''}</div>
         <div class="small"><b>Giờ hẹn</b></div>
         <div class="gm-hd-time" role="radiogroup" aria-label="Giờ hẹn">${gy.map((t) => `<button type="button" role="radio" aria-checked="${t === gio}" class="${t === gio ? 'on' : ''}" data-phgio="${t}">${esc(phGioTxt(t))}</button>`).join('')}
@@ -2601,13 +2611,27 @@
         paint('input[name=phKieu]:checked');
         mm.addEventListener('change', (e) => {
           if (e.target.name === 'phKieu') { kieu = e.target.value; paint(`input[value=${kieu}]`); }
-          if (e.target.id === 'phGio') { const t = new Date(e.target.value).getTime(); if (t) { gio = t; mm.querySelector('#phOk').textContent = 'Hẹn cả nhóm ' + phGioTxt(gio).replace(/^Hôm nay /, 'lúc '); } }
+          if (e.target.id === 'phGio') { const t = phDocGio(e.target.value); if (t) { gio = t; mm.querySelector('#phOk').textContent = 'Hẹn cả nhóm ' + phGioTxt(gio).replace(/^Hôm nay /, 'lúc '); } }
+        });
+        mm.addEventListener('keydown', (e) => { // K-9: phím mũi tên trong nhóm "Giờ hẹn"
+          const b = e.target.closest && e.target.closest('.gm-hd-time button');
+          if (!b || ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].indexOf(e.key) < 0) return;
+          e.preventDefault();
+          const ds = Array.from(mm.querySelectorAll('.gm-hd-time button'));
+          const n = ds[(ds.indexOf(b) + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : ds.length - 1)) % ds.length];
+          if (n.dataset.phgio) { gio = +n.dataset.phgio; paint(`[data-phgio="${gio}"]`); } else n.focus();
         });
         mm.addEventListener('click', (e) => {
           const g = e.target.closest('[data-phgio]');
           if (g) { gio = +g.dataset.phgio; paint(`[data-phgio="${gio}"]`); return; }
           if (e.target.closest('[data-phkhac]')) { mm.querySelector('#phKhac').hidden = false; mm.querySelectorAll('.gm-hd-time button').forEach((b) => b.classList.toggle('on', !!b.dataset.phkhac)); mm.querySelector('#phGio').focus(); return; }
-          if (e.target.closest('#phOk')) close({ kieu, gio, bai: mm.querySelector('#phBai') ? mm.querySelector('#phBai').value : '' });
+          if (e.target.closest('#phOk')) {
+            if (gio < Date.now() + PH_M15 - 60000) { // hộp mở lâu: mốc đã qua → gợi ý lại
+              gy.splice(0, gy.length, ...phGioGoiY()); gio = gy[0];
+              toast('Giờ đó đã qua. Em chọn lại giờ hẹn nhé.', 'err'); paint('[data-phgio]'); return;
+            }
+            close({ kieu, gio, bai: mm.querySelector('#phBai') ? mm.querySelector('#phBai').value : '' });
+          }
         });
       }
     });
@@ -2638,6 +2662,7 @@
     } else if (p.trangThai === 'MO') {
       if (!p.daNop) acts.push(`<button class="btn btn-primary" data-phlam="${esc(p.id)}">Vào làm đề (${xpInt(p.soCau)} câu, ${xpInt(p.phut)} phút)</button>`);
       else acts.push(`<a class="btn btn-primary" href="#/phong/${encodeURIComponent(p.id)}">Xem mỗi câu mấy bạn đúng →</a>`);
+      if (pv.henDuoc) acts.push('<button class="btn" id="phHenBtn">Hẹn ngày khác</button>');
       note = `Đang mở tới ${esc(p.het)} · ${xpInt(p.soNop)}/${xpInt(pv.n)} bạn đã nộp${p.daThuong ? ` · em đã nhận +${xpInt(pv.xp)} XP "Học cùng nhau"` : p.daNop && !p.duThuong ? ' · chờ thêm bạn nộp để cả nhóm được +' + xpInt(pv.xp) + ' XP' : ''}. Mỗi em làm 1 lượt.`;
     } else {
       if (p.daNop) acts.push(`<a class="btn" href="#/phong/${encodeURIComponent(p.id)}">Xem so sánh</a>`);
@@ -2657,7 +2682,7 @@
     const sub = [hdCauTxt(x.cau), x.soGiang ? `${xpInt(x.soGiang)} lời giảng${x.thayGiang ? ' (có thầy)' : ''}` : 'chưa ai giảng', x.chuaHieu ? `${x.tu.toi ? 'em' : esc(x.tu.ten)} vẫn chưa hiểu` : '', x.cuoi].filter(Boolean).join(' · ');
     const r = x.trangThai === 'HIEU' ? '<span class="gm-hd-tag hieu">Đã hiểu</span>' : x.trangThai === 'DONG' ? '<span class="gm-hd-tag">Đã đóng</span>'
       : x.chuaHieu ? '<span class="gm-hd-tag chua">Chưa hiểu</span>' : !x.soGiang && !x.tu.toi ? '<span class="btn btn-sm" aria-hidden="true">Giảng</span>' : '';
-    return `<li><a class="gm-hd-li" href="#/hoi-dap/${encodeURIComponent(x.id)}"><span class="f" aria-hidden="true">${HD_TT_ICON(x)}</span><div class="t"><b>${t}${x.moi ? '<span class="gm-hd-dot" aria-label="có lời mới"></span>' : ''}</b><span>${sub}</span></div>${r}</a></li>`;
+    return `<li><a class="gm-hd-li" href="#/hoi-dap/${encodeURIComponent(x.id)}"><span class="f" aria-hidden="true">${HD_TT_ICON(x)}</span><div class="t"><b>${t}${x.moi ? '<span class="gm-hd-dot" aria-hidden="true"></span><span class="sr-only"> (có lời mới)</span>' : ''}</b><span>${sub}</span></div>${r}</a></li>`;
   }
   /** Ba khối Pha 16 dưới thẻ Nhóm: phòng học chung, hỏi đáp, câu cả nhóm hay sai. */
   async function hdNhomZone(my, x, v0) {
