@@ -10,7 +10,7 @@ Cập nhật lần cuối: 18/12/2026 (phiên Pha 15–16)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 16 — Bạn đồng hành B: học cùng nhau | `claude/epic-davinci-zozcvu` | phiên Pha 15–16 | Thầy duyệt 18/12 (Q1–Q8 theo đề xuất). **Đã làm xong máy chủ 1.17.0 + giao diện + e2e** (`tests/pha16.test.js` 15 ca, `tests/pha16.e2e.js` 39 kiểm tra). Đang: soát code + kiểm thử độc lập, rồi khách hàng dùng thử, báo cáo pha |
+| Pha 16 — Bạn đồng hành B: học cùng nhau | `claude/epic-davinci-zozcvu` | phiên Pha 15–16 | Thầy duyệt 18/12. Xong mã + soát code + kiểm thử độc lập; **đã sửa → Code.gs 1.17.1** (`pha16.test` 17 ca, `pha16.e2e` 39, `pha16-kiem-thu` 26 + 32). Đang: khách hàng dùng thử, rồi hoàn tất `docs/bao-cao/pha-16.md` và báo thầy |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -20,7 +20,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #10, #9, #8 (15/12): TC-5.8; Pha 10–13 game hóa; menu ☰.
 
 ## Chưa gộp vào main
-- `claude/epic-davinci-zozcvu`: Pha 14 Huy hiệu (xong, Code.gs 1.15.3) + Pha 15 (xong, Code.gs 1.16.3; đã gộp `main` sau PR #12) + Pha 16 (đang soát/kiểm thử, Code.gs 1.17.0). Code.gs dán ở **đợt B** (sau Pha 17).
+- `claude/epic-davinci-zozcvu`: Pha 14 Huy hiệu (xong, Code.gs 1.15.3) + Pha 15 (xong, Code.gs 1.16.3; đã gộp `main` sau PR #12) + Pha 16 (đang khách hàng dùng thử, Code.gs 1.17.1). Code.gs dán ở **đợt B** (sau Pha 17).
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Máy chủ Apps Script
