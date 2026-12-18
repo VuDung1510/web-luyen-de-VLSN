@@ -65,7 +65,7 @@ t('APP_VERSION hiện hành và có cờ shuffleOptions, leaveCount, takenCount'
 t('setup thêm cột "Trộn phương án" (DeThi) và 2 cột rời trang (KetQua) ở cuối', () => {
   const w = world();
   const dh = w.g._sheets.DeThi._data()[0];
-  assert.strictEqual(dh[dh.length - 1], 'Trộn phương án');
+  assert.strictEqual(dh[dh.length - 3], 'Trộn phương án'); // Pha 15 thêm 'Loại đề', 'Thầy đóng lúc' sau cột này
   const kh = w.g._sheets.KetQua._data()[0];
   assert.deepStrictEqual(kh.slice(-2), ['Số lần rời trang', 'Giây rời trang']);
 });

@@ -73,9 +73,11 @@ Không làm:
   - `cau` (Khóa câu, như Sổ tay: mã kho hoặc `mãĐề#stt`), `ref` (JSON vị trí câu: `{ex,s}` / `{q}`, `k`, `h` — để hiện lại đúng câu);
   - `noiDung` (chữ, tối đa 600 ký tự với câu hỏi, 1 500 với lời giảng), `anh` (mã file Drive, tối đa 1 ảnh);
   - `trangThai`: câu hỏi `MO` / `HIEU` / `DONG`; lời giảng trống hoặc `HIEU` (lời được bấm Hiểu rồi);
-  - `baoCao` (JSON: ai báo, lúc), `an` (`CHO_THAY` khi bị báo cáo; `THAY_AN` khi thầy ẩn), `capNhat`.
+  - `theoDoi` (JSON mã HS bạn "cũng chưa hiểu"), `hieu` (JSON mã HS đã bấm Hiểu rồi lời này), `thuong` (lời giảng đã được XP: mã HS nhận), `chuaHieu` (lúc người hỏi bấm Vẫn chưa hiểu);
+  - `baoCao` (JSON: ai báo, lúc), `an` (`CHO_THAY` khi bị báo cáo; `THAY_AN` khi thầy ẩn; `XOA` khi thầy xóa — hàng giữ lại, ảnh vào thùng rác), `capNhat`.
+  - *(khi làm, 18/12)* thêm cột ở trang `ThanhTich`: `hdXem` (Xem hỏi đáp lúc — mốc để tính chấm đỏ / thông báo trang chủ; chỉ ghi khi có việc mới).
 - **Trang mới `NhomPhong`** (phòng học chung):
-  - `id`, `nhom`, `taoBoi`, `taoLuc`, `gio` (giờ hẹn, giờ VN), `kieu` (`BAI` đề nhanh một bài / `CHUNG_SAI` câu cả nhóm hay sai), `bai`, `qids` (JSON danh sách câu, cố định khi tạo), `nhanLoi` (JSON mã HS), `trangThai` (`MO` / `HUY`).
+  - `id`, `nhom`, `taoBoi`, `taoLuc`, `gio` (giờ hẹn, giờ VN), `kieu` (`BAI` đề nhanh một bài / `CHUNG_SAI` câu cả nhóm hay sai), `bai`, `tieuDe`, `qids` (JSON danh sách câu, cố định khi tạo), `phut`, `nhanLoi` (JSON mã HS), `trangThai` (trống / `HUY`; Chờ / Đang mở / Xong tính theo giờ), `thuong` (JSON mã HS đã nhận +10 XP).
   - Bài làm đề chung lưu ở `KetQuaLuyenTap` như bài luyện thường, `kieu` = `PHONG`, `examId` = mã phòng.
 - **`CaiDat` mới:**
   - `CHO_HOI_DAP` (mặc định CO; cần Thành tích và Nhóm học bật);
@@ -146,12 +148,14 @@ Không làm:
 ### 6. Máy chủ (Code.gs 1.17.0; `FEATURES` thêm `"hoiDap"`)
 Lệnh học sinh:
 - `hoiDapNhom` → câu hỏi của nhóm (mới nhất, tối đa 30, mỗi câu kèm số lời giảng, trạng thái, người theo dõi), câu cả nhóm hay sai, phòng đang chờ / hôm nay.
+- `hoiDapSoan {key | rid+stt}` → câu, bài làm của em, lý do chặn (nếu có), câu hỏi trùng đang mở, số câu còn được hỏi hôm nay (mở màn soạn từ Sổ tay hoặc trang kết quả).
+- `hoiDapDaXem` → ghi mốc đã xem (tắt chấm đỏ).
 - `hoiDapXem {id}` → câu (nội dung đầy đủ qua `nbResolve_`), lời hỏi, các lời giảng (tên gọi + nhân vật như thẻ Nhóm, không có điểm).
-- `hoiDapHoi {ref, noiDung, anh?}`, `hoiDapGiang {id, noiDung, anh?}`, `hoiDapHieu {id, traLoi}`, `hoiDapChuaHieu {id}`, `hoiDapTheoDoi {id}`, `hoiDapDong {id}`, `hoiDapBaoCao {id}`, `hoiDapAnh {id}`.
+- `hoiDapHoi {key | rid+stt, noiDung, anh?}`, `hoiDapGiang {id, noiDung, anh?}`, `hoiDapHieu {id}` (id = lời giảng), `hoiDapChuaHieu {id}`, `hoiDapTheoDoi {id}`, `hoiDapDong {id}`, `hoiDapBaoCao {id}`, `hoiDapAnh {id}`.
 - `phongHen {kieu, bai?, gio}`, `phongNhanLoi {id}`, `phongHuy {id}`, `phongBatDau {id}` (dùng luồng luyện tập có sẵn với bộ câu cố định), `phongSoSanh {id}`.
 
 Lệnh giáo viên:
-- `adminHoiDapList {loc: "can_xem"|"chua_giang"|"tat_ca", lop?}`, `adminHoiDapGiang`, `adminHoiDapAn {id, an}`, `adminHoiDapXoa {id}`.
+- `adminHoiDapList {loc: "can_xem"|"chua_giang"|"tat_ca", lop?}`, `adminHoiDapXem {id}`, `adminHoiDapGiang {id, noiDung, anh?}`, `adminHoiDapAn {id, an: "BO"|"AN"|"XOA"}` (*khi làm*: gộp lệnh xóa vào `adminHoiDapAn`, không có `adminHoiDapXoa` riêng). Thầy tải ảnh bằng chính `hoiDapAnh`.
 
 Quyền:
 - Mọi lệnh học sinh kiểm em **đang ở nhóm** của câu hỏi / phòng. Em rời nhóm thì không xem được nữa.
