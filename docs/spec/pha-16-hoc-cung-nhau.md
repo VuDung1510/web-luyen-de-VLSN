@@ -1,6 +1,6 @@
 # Pha 16 — Bạn đồng hành B: học cùng nhau
 
-**Trạng thái: chờ giáo viên duyệt** (thiết kế `docs/spec/mau/pha-16.html`, 10 màn, cùng đặc tả này; 8 câu hỏi ở cuối). Soạn 18/12/2026.
+**Trạng thái: giáo viên đã duyệt 18/12/2026, chốt Q1–Q8 theo đề xuất** (thiết kế `docs/spec/mau/pha-16.html`, 10 màn). Q8: ảnh giữ tới khi thầy xóa, máy không tự xóa ảnh cũ. Soạn 18/12/2026.
 
 Ảnh các màn: `docs/bao-cao/anh/pha-16/thiet-ke/s1.jpg` … `s10.jpg`.
 
