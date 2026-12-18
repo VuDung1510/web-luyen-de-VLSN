@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu Pha 16 — Học cùng nhau</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../../../assets/css/style.css">
+<style>
+/* Mẫu Pha 16. Đổi màn bằng #s1 … #s10. Thành phần mới có tiền tố .gm-hd-*. Tên học sinh, câu hỏi và lời giảng là ví dụ. Chỉ dùng biến màu có sẵn. */
+.gm-card{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 14px;text-decoration:none;color:inherit}
+.gm-ava{width:56px;height:56px;flex:none}
+.gm-ava img{width:100%;height:100%;display:block}
+.gm-main{flex:1;min-width:0}
+.gm-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-top b{font-size:.95rem}
+.gm-bar{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.gm-bar i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.gm-sub{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.gm-sub em{font-style:normal;color:var(--primary);font-weight:700}
+.gm-xp{border-left:6px solid var(--primary)}
+.gm-xp h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.gm-xp h3 span{font-size:1.5rem;color:var(--primary)}
+.gm-rows{margin:0;padding:0;list-style:none;font-size:.88rem}
+.gm-rows li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.gm-rows li b{color:var(--primary);white-space:nowrap}
+.gm-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.gm-tabs span{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.85rem;white-space:nowrap}
+.gm-tabs span.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.gm-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.gm-tbl td,.gm-tbl th{padding:7px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.gm-tbl td.n,.gm-tbl th.n{text-align:right;white-space:nowrap}
+.gm-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-tog{width:46px;height:26px;border-radius:999px;background:var(--primary);position:relative;flex:none}
+.gm-tog::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--surface)}
+.gm-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px;z-index:50}
+
+
+/* ===== Pha 12 (chép gọn để mẫu tự đứng) ===== */
+.gm-st-pill{display:inline-flex;align-items:center;gap:3px;font-size:.8rem;font-weight:800;white-space:nowrap;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--accent);border:1px solid var(--border)}
+.gm-st-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-left:6px solid var(--accent)}
+.gm-st-note .f{font-size:1.5rem;line-height:1.1}
+.gm-st-note p{margin:2px 0 0;font-size:.88rem}
+.gm-st-note .x{margin-left:auto;color:var(--muted);font-size:1.1rem;line-height:1}
+.gm-st-line{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem}
+.gm-st-line .f{font-size:1.6rem;line-height:1}
+.gm-st-line b{color:var(--accent)}
+.gm-st-big{width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--surface-2);border:3px solid var(--accent)}
+.gm-st-big b{display:block;font-size:2rem;line-height:1;color:var(--accent)}
+.gm-st-big span{font-size:.7rem;color:var(--muted)}
+.gm-st-hero{display:flex;gap:14px;align-items:center}
+/* ===== Pha 13: nhóm học (tiền tố .gm-nh-*) ===== */
+.gm-nh-note{border-left-color:var(--primary)}
+.gm-nh-line{display:block;font-size:.8rem;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+.gm-nh-line b{color:var(--text)}
+.gm-nh-code{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-top:10px}
+.gm-nh-code b{font-size:1.4rem;letter-spacing:.18em;font-family:ui-monospace,monospace}
+.gm-nh-mem{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;padding:0;list-style:none}
+.gm-nh-mem li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.gm-nh-mem .ava{width:40px;height:40px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden}
+.gm-nh-mem .ava img{width:100%;height:100%;display:block}
+.gm-nh-mem .who{flex:1;min-width:64px}
+.gm-nh-mem .who b{display:block}
+.gm-nh-mem .who span{font-size:.78rem;color:var(--muted)}
+.gm-nh-ok{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.gm-nh-ok.co{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-ok.chua{background:var(--surface-2);color:var(--muted)}
+.gm-nh-cv{min-height:36px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:.8rem;white-space:nowrap}
+.gm-nh-bar{height:12px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.gm-nh-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.gm-nh-gop{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gm-nh-gop span{font-size:.76rem;padding:2px 8px;border-radius:8px;background:var(--surface-2)}
+.gm-nh-feed{margin:4px 0 0;padding:0;list-style:none;font-size:.85rem}
+.gm-nh-feed li{padding:6px 0;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between;gap:8px}
+.gm-nh-feed li span{color:var(--muted);font-size:.76rem;white-space:nowrap}
+.gm-nh-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.gm-nh-names span{padding:8px;border-radius:10px;border:1px solid var(--border);text-align:center;font-size:.85rem}
+.gm-nh-names span.on{border:2px solid var(--primary);font-weight:700}
+.gm-nh-cvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.gm-nh-cvs span{padding:12px 8px;border-radius:12px;border:1px solid var(--border);text-align:center;font-size:.92rem}
+.gm-nh-grp{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0}
+.gm-nh-grp .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-nh-chip{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;padding:3px 8px;border-radius:999px;background:var(--surface-2);margin:4px 4px 0 0}
+.gm-nh-seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.gm-nh-seg span{padding:6px 14px;font-size:.85rem}
+.gm-nh-seg span.on{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-opt{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:14px}
+
+/* ===== Pha 15: loại đề, biệt danh, xếp hạng (tiền tố .gm-ld-*) ===== */
+.gm-ld-loai{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);white-space:nowrap}
+.gm-ld-loai.kt{color:var(--primary);border-color:var(--primary)}
+.gm-ld-loai.td{color:var(--accent);border-color:var(--accent)}
+.gm-ld-loai.lt{color:var(--muted)}
+.gm-ld-pick{display:grid;gap:8px;margin:8px 0}
+.gm-ld-pick label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
+.gm-ld-pick label.on{border:2px solid var(--primary);background:var(--primary-soft)}
+.gm-ld-pick input{width:auto;min-height:0;margin-top:4px}
+.gm-ld-pick small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.gm-ld-note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem;margin:10px 0}
+.gm-ld-note .f{font-size:1.4rem;line-height:1.1}
+.gm-ld-seg{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:0 0 10px}
+.gm-ld-seg span{flex:1;text-align:center;padding:9px 6px;font-size:.88rem;min-height:44px;display:flex;align-items:center;justify-content:center}
+.gm-ld-seg span.on{background:var(--primary);color:var(--primary-ink);font-weight:700}
+.gm-ld-rank{margin:0;padding:0;list-style:none}
+.gm-ld-rank li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border)}
+.gm-ld-rank li.me{background:var(--primary-soft);border-radius:10px;font-weight:700}
+.gm-ld-rank .h{width:32px;text-align:center;font-weight:800}
+.gm-ld-rank .ava{width:34px;height:34px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden}
+.gm-ld-rank .ava img{width:100%;height:100%;display:block}
+.gm-ld-rank .t{flex:1;min-width:0}
+.gm-ld-rank .t span{display:block;font-size:.76rem;color:var(--muted);font-weight:400}
+.gm-ld-rank .n{font-weight:800;white-space:nowrap}
+.gm-ld-gap{text-align:center;color:var(--muted);font-size:.8rem;padding:4px 0}
+.gm-ld-goi{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.gm-ld-goi span{padding:8px 12px;border-radius:999px;border:1px solid var(--border);font-size:.88rem}
+.gm-ld-goi span.on{border:2px solid var(--primary);font-weight:700}
+.gm-ld-opt{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:.88rem}
+/* ===== Pha 16: học cùng nhau (tiền tố .gm-hd-*) ===== */
+.gm-hd-sec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.gm-hd-sec h3{margin:0;font-size:1.02rem}
+.gm-hd-list{margin:0;padding:0;list-style:none}
+.gm-hd-list li{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--border)}
+.gm-hd-list li:last-child{border-bottom:0}
+.gm-hd-list .f{font-size:1.3rem;line-height:1.2;flex:none}
+.gm-hd-list .t{flex:1;min-width:0}
+.gm-hd-list .t b{display:block;font-size:.92rem}
+.gm-hd-list .t span{display:block;font-size:.8rem;color:var(--muted)}
+.gm-hd-list .r{font-size:.78rem;white-space:nowrap;color:var(--muted);text-align:right}
+.gm-hd-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-left:4px;vertical-align:1px}
+.gm-hd-tag{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);white-space:nowrap}
+.gm-hd-tag.hieu{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
+.gm-hd-tag.chua{color:var(--warn);border-color:var(--warn)}
+.gm-hd-n{font-weight:800;color:var(--accent);white-space:nowrap}
+.gm-hd-phong{border-left:6px solid var(--accent)}
+.gm-hd-phong .g{font-size:1.6rem;font-weight:800;color:var(--accent);line-height:1}
+.gm-hd-cau{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.9rem;margin:8px 0}
+.gm-hd-cau .pa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin-top:6px}
+.gm-hd-msg{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-hd-msg .ava{width:36px;height:36px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden;display:grid;place-items:center;font-weight:800}
+.gm-hd-msg .ava img{width:100%;height:100%;display:block}
+.gm-hd-msg .b{flex:1;min-width:0}
+.gm-hd-msg .who{font-size:.8rem;color:var(--muted)}
+.gm-hd-msg .who b{color:var(--text);font-size:.88rem}
+.gm-hd-msg p{margin:4px 0;font-size:.92rem}
+.gm-hd-msg.thay .who b{color:var(--primary)}
+.gm-hd-msg.duoc{background:var(--primary-soft);border-radius:12px;padding:10px;border:0;margin:6px 0}
+.gm-hd-img{display:block;width:100%;max-width:360px;border-radius:10px;border:1px solid var(--border);margin:6px 0}
+.gm-hd-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gm-hd-acts .btn{min-height:40px}
+.gm-hd-flag{margin-left:auto;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.gm-hd-ta{width:100%;min-height:96px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--text)}
+.gm-hd-prev{border:1px dashed var(--border);border-radius:10px;padding:8px 10px;font-size:.9rem;margin:6px 0}
+.gm-hd-prev small{display:block;color:var(--muted);font-size:.74rem;margin-bottom:2px}
+.gm-hd-ph{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:8px;margin:6px 0}
+.gm-hd-ph img,.gm-hd-ph svg{width:72px;height:54px;border-radius:6px;flex:none}
+.gm-hd-ss{width:100%;border-collapse:collapse;font-size:.86rem}
+.gm-hd-ss td,.gm-hd-ss th{padding:8px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.gm-hd-ss tr.nhieu td{background:var(--surface-2)}
+.gm-hd-ss .ok{color:var(--primary);font-weight:800}
+.gm-hd-ss .sai{color:var(--warn);font-weight:800}
+.gm-hd-bar{display:inline-block;width:64px;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;vertical-align:middle;margin-right:6px}
+.gm-hd-bar i{display:block;height:100%;background:var(--primary)}
+.gm-hd-time{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.gm-hd-time span{padding:8px 12px;border-radius:999px;border:1px solid var(--border);font-size:.86rem;min-height:40px;display:flex;align-items:center}
+.gm-hd-time span.on{border:2px solid var(--primary);font-weight:700}
+.gm-hd-lock{opacity:.6}
+.gm-hd-hide{border:1px dashed var(--warn);border-radius:10px;padding:8px 10px;color:var(--muted);font-size:.86rem;margin:6px 0}
+/* Thanh chọn màn của trang mẫu (không thuộc sản phẩm) */
+.gm-st-demo{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px;background:var(--surface);border-top:1px solid var(--border);z-index:60;font-size:.78rem}
+.gm-st-demo a{padding:4px 9px;border-radius:999px;border:1px solid var(--border);text-decoration:none;color:var(--text)}
+.gm-st-demo a.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+body{padding-bottom:48px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+ <a class="brand" href="#"><img class="brand-logo" src="../../../assets/img/logo-vlsn.png" alt=""><span>Luyện đề Vật lý</span></a>
+ <nav class="nav" id="nav"></nav>
+ <div class="spacer"></div>
+ <div class="row" id="user"></div>
+</div></header>
+<main class="container" id="app"></main>
+<footer class="footer"><div class="footer-brand">HỆ THỐNG GIÁO DỤC VẬT LÝ SIÊU NHẨM</div><div class="footer-slogan">VẬT LÝ SIÊU NHẨM - ĐỊNH HƯỚNG TRUYỀN CẢM HỨNG</div></footer>
+<div class="gm-st-demo" id="demo"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const A='pha-10/';
+const st=k=>`<img src="${A}star${k}.png" alt="">`;
+const sg=k=>`<img src="${A}sage${k}.png" alt="">`;
+const navS=(on,t)=>{document.getElementById('nav').innerHTML=(t?['Tổng quan','Đề thi','Học sinh','Kết quả','Cài đặt']:['Trang chủ','Luyện tập','Sổ tay','Lịch sử','Xếp hạng','Thành tích']).map(x=>`<a class="${x===on?'active':''}">${x}</a>${x==='Thành tích'&&!t?'<span class="gm-hd-dot"></span>':''}`).join('');document.getElementById('user').innerHTML=t?'<b>Giáo viên</b>':'<b>Minh</b><span class="muted small">· 12A1</span>'};
+const gmCard=`<a class="card gm-card"><div class="gm-ava">${st(4)}</div><div class="gm-main"><div class="gm-top"><b>Cấp 5 · Ngôi sao</b><span class="gm-st-pill">🔥 9 ngày</span></div><div class="gm-bar"><i style="width:73%"></i></div><div class="gm-sub"><span>1.980 / 2.190 XP</span><em>Hôm nay +55 XP</em></div></div></a>`;
+const stats=`<div class="stats"><div class="stat"><b>12</b><span>Bài đã làm</span></div><div class="stat"><b>6,8</b><span>Điểm trung bình</span></div><div class="stat"><b>8,25</b><span>Điểm cao nhất</span></div><div class="stat"><b>1</b><span>Đề đang mở</span></div></div>`;
+const tabs=on=>`<div class="gm-tabs">${['Nhân vật','Nhiệm vụ','Chuỗi ngày','Nhóm','Huy hiệu'].map(x=>`<span class="${x===on?'on':''}">${x}${x==='Nhóm'?' <span class="gm-hd-dot"></span>':''}</span>`).join('')}</div>`;
+// ảnh lời giải viết tay (mô phỏng): giấy kẻ ô, chữ viết tay
+const paper=(w,h,lines)=>{const t=lines.map((l,i)=>`<text x="18" y="${40+i*34}" font-family="'Segoe Print','Bradley Hand','Comic Sans MS',cursive" font-size="21" fill="#1b2a6b">${l}</text>`).join('');return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#fdfbf3"/>${Array.from({length:Math.ceil(h/17)},(_,i)=>`<line x1="0" x2="${w}" y1="${i*17}" y2="${i*17}" stroke="#cfdcef" stroke-width="1"/>`).join('')}<line x1="10" x2="10" y1="0" y2="${h}" stroke="#f1b5b5"/>${t}<path d="M300 150 q20 -25 45 0 t45 0" stroke="#1b2a6b" fill="none" stroke-width="2"/></svg>`)};
+const anhGiang=paper(440,230,['A = 5 cm, có ma sát','→ mỗi chu kì A giảm ΔA = 4μmg/k','→ sau 1 chu kì: A₁ = 5 − 0,8 = 4,2 cm','⇒ ý c) "biên độ giữ 5 cm" SAI ✗','(biên độ giảm dần, dao động tắt dần)']);
+const anhHoi=paper(440,160,['Mình làm: W = ½kA² = ½·40·0,05²','= 0,05 J … rồi bí, sao ý c) sai?']);
+const cau=`<div class="gm-hd-cau"><span class="gm-hd-tag">Phần II · Câu 7 · Con lắc lò xo</span><div style="margin-top:6px">Con lắc lò xo nằm ngang, $k = 40\\,\\text{N/m}$, vật $m = 100\\,\\text{g}$, kéo ra $5\\,\\text{cm}$ rồi thả. Hệ số ma sát $\\mu = 0{,}1$. Xét tính đúng sai:</div><div style="margin-top:4px;font-size:.86rem">a) … b) … <b>c) Biên độ dao động luôn bằng 5 cm.</b> d) …</div><div class="muted small" style="margin-top:6px">Đề: Ôn tập Dao động cơ (đã đóng, có lời giải)</div></div>`;
+const NAMES={s1:'1 Thẻ Nhóm',s2:'2 Hẹn phòng học',s3:'3 So sánh đề chung',s4:'4 Sổ tay: Hỏi nhóm',s5:'5 Soạn câu hỏi',s6:'6 Trang câu hỏi',s7:'7 Giảng có ảnh',s8:'8 Trang chủ: thông báo',s9:'9 GV: Hỏi đáp',s10:'10 GV: cài đặt'};
+const S={
+ s1(){navS('Thành tích');return `<h1>Thành tích</h1>${tabs('Nhóm')}
+  <div class="card"><div class="gm-hd-sec"><h3>👥 Nhóm "Lực hấp dẫn" · 4 bạn</h3><span class="gm-st-pill">🔥 Lửa nhóm 9 ngày</span></div><div class="muted small">Phần Pha 13 (bạn, mục tiêu tuần, cổ vũ) giữ như cũ, ở trên.</div></div>
+  <div class="card gm-hd-phong"><div class="gm-hd-sec"><h3>⏰ Phòng học chung</h3><span class="gm-hd-tag">Hôm nay</span></div>
+   <div class="row" style="gap:12px;align-items:center"><div class="g">20:00</div><div><b>Đề nhanh 10 phút — Sóng cơ</b><div class="muted small">Lan hẹn · Đã nhận lời: Lan, Hùng, Minh (em) · 3/4</div></div></div>
+   <div class="gm-hd-acts"><a class="btn btn-primary">Mở lúc 20:00</a><span class="muted small" style="align-self:center">Mở tới 23:59 hôm nay. Nộp xong xem mỗi câu mấy bạn đúng.</span></div></div>
+  <div class="card"><div class="gm-hd-sec"><h3>🙋 Hỏi đáp của nhóm</h3><a class="btn btn-sm">Tất cả (6)</a></div><ul class="gm-hd-list">
+   <li><span class="f">🤔</span><div class="t"><b>Vy: "Sao ý c) lại Sai vậy mọi người?"<span class="gm-hd-dot"></span></b><span>Phần II · Câu 7 · Con lắc lò xo · 2 lời giảng · Vy vẫn chưa hiểu</span></div><span class="gm-hd-tag chua">Chưa hiểu</span></li>
+   <li><span class="f">🙋</span><div class="t"><b>Hùng: "Chỗ đổi đơn vị MeV sang J em không ra"</b><span>Phần III · Câu 3 · Hạt nhân · chưa ai giảng · 2 giờ trước</span></div><a class="btn btn-sm">Giảng</a></li>
+   <li><span class="f">❤️</span><div class="t"><b>Minh (em): "Công suất cực đại khi nào?"</b><span>Phần I · Câu 12 · Điện xoay chiều · Lan giảng · em đã hiểu</span></div><span class="gm-hd-tag hieu">Đã hiểu</span></li></ul></div>
+  <div class="card"><div class="gm-hd-sec"><h3>📌 Câu cả nhóm hay sai</h3></div><ul class="gm-hd-list">
+   <li><span class="f">⚛️</span><div class="t"><b>Năng lượng liên kết riêng của hạt nhân…</b><span>Phần I · Hạt nhân</span></div><span class="gm-hd-n">3/4 bạn đang sai</span></li>
+   <li><span class="f">⚡</span><div class="t"><b>Công suất tiêu thụ của đoạn mạch RLC…</b><span>Phần III · Điện xoay chiều</span></div><span class="gm-hd-n">2/4 bạn đang sai</span></li>
+   <li><span class="f">〰️</span><div class="t"><b>Bước sóng của sóng dừng trên dây…</b><span>Phần I · Sóng cơ</span></div><span class="gm-hd-n">2/4 bạn đang sai</span></li></ul>
+   <a class="btn" style="width:100%;margin-top:6px">Làm đề chung (3 câu)</a>
+   <div class="muted small" style="margin-top:6px">Không ghi tên bạn nào sai (đề xuất Q4). Câu của đề đang mở không hiện ở đây.</div></div>`},
+ s2(){const h=S.s1();setTimeout(()=>{const d=document.createElement('div');d.className='gm-dim';d.innerHTML=`<div style="background:var(--surface);border-radius:18px;padding:18px;max-width:440px;width:100%;text-align:left"><div class="gm-hd-sec"><h3>⏰ Hẹn giờ làm đề chung</h3><span class="muted">×</span></div>
+   <div class="muted small">Cả nhóm cùng làm một đề, cùng bộ câu. Nộp xong mỗi bạn thấy từng câu có mấy bạn đúng (không tên, không điểm).</div>
+   <label class="small" style="display:block;margin-top:10px"><b>Đề</b></label>
+   <div class="gm-ld-pick"><label class="on"><input type="radio" checked><div><b>Đề nhanh 10 phút</b><small>7 câu Phần I, 1 câu Phần II, 2 câu Phần III của một bài.</small><select style="width:100%;margin-top:6px"><option>Sóng cơ — Bài 8: Giao thoa sóng</option></select></div></label>
+   <label><input type="radio"><div><b>Câu cả nhóm hay sai (3 câu)</b><small>Các câu từ 2 bạn trở lên đang sai.</small></div></label></div>
+   <label class="small"><b>Giờ hẹn</b></label>
+   <div class="gm-hd-time"><span>Hôm nay 19:30</span><span class="on">Hôm nay 20:00</span><span>Hôm nay 21:00</span><span>Mai 20:00</span><span>Giờ khác…</span></div>
+   <div class="muted small">Đề mở từ giờ hẹn tới hết ngày. Từ 2 bạn cùng làm xong: mỗi bạn +10 XP "Học cùng nhau" (Q5).</div>
+   <a class="btn btn-primary" style="width:100%;margin-top:12px">Hẹn cả nhóm lúc 20:00</a></div>`;document.body.appendChild(d)},0);return h},
+ s3(){navS('Luyện tập');const R=[[1,'I','Bước sóng trên dây có hai đầu cố định…',1,3],[2,'I','Khoảng cách giữa hai cực đại liên tiếp…',1,3],[3,'I','Hai nguồn cùng pha, điểm M dao động cực đại khi…',0,1],[4,'I','Tốc độ truyền sóng phụ thuộc vào…',1,3],[5,'I','Sóng ngang truyền được trong môi trường…',1,3],[6,'I','Số điểm cực đại trên đoạn S₁S₂…',0,2],[7,'I','Phương trình sóng tại M cách nguồn…',1,3],[8,'II','Giao thoa hai nguồn kết hợp (4 ý)',0,1],[9,'III','Tìm bước sóng (cm)',1,2],[10,'III','Số vân cực tiểu trên AB',1,3]];
+  return `<h1>Đề chung của nhóm</h1><div class="card"><div class="gm-hd-sec"><h3>Đề nhanh — Giao thoa sóng</h3><span class="gm-hd-tag">Phòng 20:00 · 3/4 bạn đã nộp</span></div>
+  <div class="row" style="gap:16px;margin:6px 0 10px"><div><div class="muted small">Điểm của em</div><b style="font-size:1.5rem;color:var(--primary)">7,25</b></div><div><div class="muted small">XP</div><b style="font-size:1.5rem;color:var(--accent)">+30 +10</b><div class="muted small">+10 "Học cùng nhau": 3 bạn đã làm xong</div></div></div>
+  <table class="gm-hd-ss"><thead><tr><th>Câu</th><th>Em</th><th>Nhóm (3 bạn đã nộp)</th><th></th></tr></thead><tbody>
+  ${R.map(r=>`<tr class="${r[4]<=1?'nhieu':''}"><td><b>${r[0]}</b> <span class="muted small">P.${r[1]}</span><div class="muted small">${r[2]}</div></td><td class="${r[3]?'ok':'sai'}">${r[3]?'✓':'✗'}</td><td style="white-space:nowrap"><span class="gm-hd-bar"><i style="width:${r[4]/3*100}%"></i></span>${r[4]}/3 đúng</td><td>${r[3]?'':'<a class="btn btn-sm">🙋 Hỏi</a>'}</td></tr>`).join('')}</tbody></table>
+  <div class="muted small" style="margin-top:8px">Tô nền: câu cả nhóm cùng yếu. Không có tên hay điểm của bạn. Câu em sai có nút Hỏi nhóm.</div></div>`},
+ s4(){navS('Sổ tay');return `<h1>Sổ tay</h1><div class="card"><div class="gm-hd-sec"><h3>Câu 7 · Phần II · Con lắc lò xo</h3><span class="gm-hd-tag chua">🔴 Chưa sửa</span></div>${cau}
+  <div class="muted small">Loại lỗi em chọn: Hổng kiến thức · Ghi chú: "chưa hiểu ma sát làm biên độ đổi thế nào"</div>
+  <div class="gm-hd-acts"><a class="btn">Xem lời giải</a><a class="btn">Làm lại câu này</a><a class="btn btn-primary">🙋 Hỏi nhóm</a></div></div>
+  <div class="card gm-hd-lock"><div class="gm-hd-sec"><h3>Câu 3 · Phần I · Hạt nhân</h3><span class="gm-hd-tag">📋 Kiểm tra giữa kỳ</span></div>
+  <div class="gm-hd-acts"><a class="btn" aria-disabled="true">🙋 Hỏi nhóm</a></div><div class="muted small">Đề còn mở tới 21:00 18/12 — hỏi nhóm sau giờ này (câu của đề Kiểm tra / Thi đua đang mở không hỏi được).</div></div>
+  <div class="card"><div class="gm-hd-sec"><h3>Câu 12 · Phần I · Điện xoay chiều</h3><span class="gm-hd-tag">🙋 Nhóm đang giảng</span></div>
+  <div class="muted small">Lan đã hỏi câu này ("Công suất cực đại khi nào?"). <a>Xem 2 lời giảng</a> · <a>🙋 Mình cũng chưa hiểu</a></div></div>
+  <div class="gm-ld-opt">Em chưa có nhóm thì nút ghi "Vào nhóm để hỏi bạn". Câu đã có bạn hỏi thì em theo dõi chung, không tạo câu hỏi trùng.</div>`},
+ s5(){navS('Sổ tay');return `<h1>Hỏi nhóm</h1><div class="card">${cau}
+  <a class="small">Hiện bài làm của em</a>
+  <label class="small" style="display:block;margin-top:10px"><b>Em chưa hiểu chỗ nào?</b> <span class="muted">(công thức gõ giữa $…$)</span></label>
+  <textarea class="gm-hd-ta">Sao ý c) lại Sai vậy mọi người? Mình tính được W = $\\frac{1}{2}kA^2$ = 0,05 J rồi mà</textarea>
+  <div class="gm-hd-prev"><small>Xem trước</small>Sao ý c) lại Sai vậy mọi người? Mình tính được W = $\\frac{1}{2}kA^2$ = 0,05 J rồi mà</div>
+  <div class="gm-hd-ph"><img src="${anhHoi}" alt="Ảnh bài làm"><div class="small"><b>Ảnh bài làm của em</b><div class="muted">Đã nén: 4000×3000 → 1600×1200, 286 KB</div></div><a class="btn btn-sm" style="margin-left:auto">Bỏ ảnh</a></div>
+  <div class="row" style="gap:8px;margin-top:6px"><a class="btn">📷 Đổi ảnh</a><span class="muted small" style="align-self:center">Tối đa 1 ảnh · 54/600 ký tự</span></div>
+  <a class="btn btn-primary" style="width:100%;margin-top:12px">Gửi cho nhóm</a>
+  <div class="muted small" style="margin-top:8px">Chỉ bạn trong nhóm và thầy thấy. Không ghi số điện thoại, đường link, từ tục. Hôm nay em còn hỏi được 2 câu.</div></div>`},
+ s6(){navS('Thành tích');return `<h1>Hỏi đáp</h1><div class="card">${cau}
+  <div class="gm-hd-msg"><div class="ava">${sg(3)}</div><div class="b"><div class="who"><b>Vy</b> · hỏi · hôm qua 21:14</div><p>Sao ý c) lại Sai vậy mọi người? Mình tính được W = $\\frac{1}{2}kA^2$ = 0,05 J rồi mà</p><img class="gm-hd-img" src="${anhHoi}" alt="Ảnh bài làm của Vy"><div class="muted small">🙋 Hùng cũng chưa hiểu</div></div><span class="gm-hd-flag">🚩</span></div>
+  <div class="gm-hd-msg"><div class="ava">${st(5)}</div><div class="b"><div class="who"><b>Hùng</b> · giảng · hôm qua 21:40</div><p>Có ma sát nên năng lượng mất dần, biên độ phải giảm chứ.</p><div class="gm-hd-acts"><a class="btn btn-sm">❤️ Hiểu rồi</a></div></div><span class="gm-hd-flag">🚩</span></div>
+  <div class="gm-hd-msg duoc"><div class="ava">${st(6)}</div><div class="b"><div class="who"><b>Minh (em)</b> · giảng · 07:05 · <span class="gm-hd-tag hieu">❤️ Vy đã hiểu · em +10 XP</span></div><p>Mỗi chu kì biên độ giảm $\\Delta A = \\dfrac{4\\mu mg}{k} = 1\\,\\text{cm}$ nên không giữ 5 cm được. Ảnh mình giải nè:</p><img class="gm-hd-img" src="${anhGiang}" alt="Ảnh lời giải viết tay của Minh"></div></div>
+  <div class="gm-hd-msg thay"><div class="ava">GV</div><div class="b"><div class="who"><b>Thầy</b> · 07:30</div><p>Minh giảng đúng. Lưu ý: với dao động tắt dần, ý hỏi "biên độ không đổi" luôn Sai.</p></div></div>
+  <div class="gm-hd-acts" style="margin-top:10px"><a class="btn btn-primary">✍️ Giảng thêm</a><a class="btn">🤔 Vẫn chưa hiểu</a><a class="btn">Đóng câu hỏi</a></div>
+  <div class="gm-hd-hide">🚩 Một lời giảng đang ẩn: có bạn báo cáo, chờ thầy xem (đề xuất Q6).</div></div>`},
+ s7(){navS('Thành tích');return `<h1>Giảng cho Vy</h1><div class="card">${cau}
+  <label class="small"><b>Lời giảng của em</b> <span class="muted">(có ảnh, hoặc ít nhất 20 ký tự)</span></label>
+  <textarea class="gm-hd-ta">Mỗi chu kì biên độ giảm $\\Delta A = \\dfrac{4\\mu mg}{k}$ = 1 cm nên không giữ 5 cm được. Ảnh mình giải nè:</textarea>
+  <div class="gm-hd-prev"><small>Xem trước</small>Mỗi chu kì biên độ giảm $\\Delta A = \\dfrac{4\\mu mg}{k}$ = 1 cm nên không giữ 5 cm được. Ảnh mình giải nè:</div>
+  <div class="gm-hd-ph"><img src="${anhGiang}" alt="Ảnh lời giải"><div class="small"><b>Ảnh lời giải viết tay</b><div class="muted">Đã nén: 1600×836, 214 KB · đã bỏ thông tin vị trí</div></div><a class="btn btn-sm" style="margin-left:auto">Bỏ ảnh</a></div>
+  <a class="btn btn-primary" style="width:100%;margin-top:12px">Gửi lời giảng</a>
+  <div class="muted small" style="margin-top:8px">Vy bấm "Hiểu rồi" thì em được +10 XP (tối đa 30 XP/ngày từ giảng, mỗi câu hỏi một lần). Hôm nay em đã có 10/30.</div></div>`},
+ s8(){navS('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>${gmCard}
+  <div class="card gm-st-note gm-nh-note"><span class="f">🙋</span><div><b>Vy nhờ nhóm giảng câu 7 (Con lắc lò xo)</b><p>"Sao ý c) lại Sai vậy mọi người?" · còn 1 câu khác chưa ai giảng</p><a class="btn btn-sm" style="margin-top:6px">Giảng giúp →</a></div><span class="x">×</span></div>
+  ${stats}
+  <div class="gm-ld-opt"><b>Ô thông báo có sẵn (Pha 13) đổi nội dung theo việc mới nhất</b>, không thêm ô (đề xuất Q7):
+  <div class="gm-st-note gm-nh-note card" style="margin-top:8px"><span class="f">❤️</span><div><b>Vy đã hiểu nhờ em giảng · +10 XP</b><p>Câu 7 · Con lắc lò xo</p></div></div>
+  <div class="gm-st-note gm-nh-note card"><span class="f">⏰</span><div><b>Lan hẹn cả nhóm làm Đề nhanh — Giao thoa sóng lúc 20:00</b><p>Đã nhận lời: Lan, Hùng · 2/4</p><a class="btn btn-sm" style="margin-top:6px">Nhận lời</a></div></div></div>`},
+ s9(){navS('Học sinh',1);const L=[['🚩','Cần xem','12A1 · Lực hấp dẫn','Lời giảng của Hùng bị báo cáo (đang ẩn)','Câu 7 · Con lắc lò xo'],['⏳','Chưa ai giảng 26 giờ','12A2 · Photon','"Chỗ tính độ hụt khối em không ra"','Câu 3 · Hạt nhân'],['🤔','Vẫn chưa hiểu','12A1 · Lượng tử','"Sao cảm kháng lại tăng khi f tăng?"','Câu 15 · Điện xoay chiều'],['❤️','Đã hiểu','12A1 · Lực hấp dẫn','"Công suất cực đại khi nào?" · Lan giảng','Câu 12 · Điện xoay chiều']];
+  return `<h1>Học sinh</h1><div class="gm-tabs"><span>Danh sách</span><span class="on">Nhóm học</span></div><div class="gm-nh-seg"><span>Nhóm</span><span class="on">Hỏi đáp</span></div>
+  <div class="card"><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="gm-nh-chip"><b>Cần xem (1)</b></span><span class="gm-nh-chip">Chưa ai giảng &gt; 24 giờ (1)</span><span class="gm-nh-chip">Tất cả (23)</span><select><option>Mọi lớp</option></select></div>
+  <table class="gm-tbl"><thead><tr><th></th><th>Nhóm · câu</th><th>Hỏi</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td>${r[0]}</td><td><b>${r[2]}</b><div class="muted small">${r[4]}</div></td><td>${r[3]}<div class="muted small">${r[1]}</div></td><td class="n"><a class="btn btn-sm">Mở</a></td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><b>Mở câu bị báo cáo</b><div class="gm-hd-msg"><div class="ava">${st(5)}</div><div class="b"><div class="who"><b>Hùng</b> · giảng · <span class="gm-hd-tag chua">Vy báo cáo 07:10</span></div><p>Có ma sát nên năng lượng mất dần, biên độ phải giảm chứ.</p><div class="gm-hd-acts"><a class="btn btn-sm btn-primary">Bỏ ẩn (không có gì sai)</a><a class="btn btn-sm">Giữ ẩn</a><a class="btn btn-sm">Xóa</a></div></div></div>
+  <a class="btn" style="width:100%;margin-top:8px">✍️ Thầy giảng câu này</a></div>
+  <div class="gm-ld-opt">Tổng quan của thầy có thêm một dòng: "🙋 1 câu hỏi cần thầy xem, 1 câu chưa ai giảng quá 24 giờ".</div>`},
+ s10(){navS('Cài đặt',1);return `<h1>Cài đặt</h1><div class="card"><h3>Học cùng nhau (Pha 16)</h3>
+  <div class="gm-switch"><div><b>Hỏi đáp trong nhóm</b><div class="muted small">CHO_HOI_DAP. Cần bật Thành tích và Nhóm học. Tắt thì ẩn nút Hỏi nhóm; dữ liệu giữ nguyên.</div></div><span class="gm-tog"></span></div>
+  <div class="gm-switch"><div><b>Phòng học chung</b><div class="muted small">CHO_PHONG_HOC. Hẹn giờ cùng làm đề chung.</div></div><span class="gm-tog"></span></div>
+  <div class="gm-switch"><div><b>XP mỗi lần giảng được "Hiểu rồi"</b><div class="muted small">HOI_DAP_XP</div></div><input value="10" style="width:70px"></div>
+  <div class="gm-switch"><div><b>XP giảng tối đa mỗi ngày</b><div class="muted small">HOI_DAP_XP_NGAY (vẫn trong trần 250 XP/ngày chung)</div></div><input value="30" style="width:70px"></div>
+  <div class="gm-switch"><div><b>Từ cấm trong hỏi đáp</b><div class="muted small">HOI_DAP_TU_CAM: thêm từ, cách nhau dấu phẩy. Máy có sẵn danh sách từ tục (như biệt danh).</div></div><a class="btn btn-sm">Sửa</a></div></div>
+  <div class="card"><b>Ảnh hỏi đáp</b><div class="muted small">Thư mục Drive "Luyện đề — Ảnh hỏi đáp nhóm" (máy tự tạo). Không chia sẻ công khai: chỉ bạn trong nhóm và thầy xem qua web (đề xuất Q1). Hiện có 37 ảnh, 9,8 MB.</div></div>`}
+};
+const go=()=>{const h=(location.hash||'#s1').slice(1);document.querySelectorAll('.gm-dim').forEach(e=>e.remove());document.getElementById('app').innerHTML=(S[h]||S.s1)();
+ document.getElementById('demo').innerHTML=Object.keys(NAMES).map(k=>`<a href="#${k}" class="${k===(S[h]?h:'s1')?'on':''}">${NAMES[k]}</a>`).join('');
+ const m=()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}],ignoredTags:['textarea','script']})};m();setTimeout(m,50)};
+addEventListener('hashchange',go);addEventListener('load',go);go();
+}
+</script>
+</body>
+</html>
