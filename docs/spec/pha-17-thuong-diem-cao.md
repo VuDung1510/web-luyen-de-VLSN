@@ -63,16 +63,15 @@ Không làm:
 ## Thiết kế kỹ thuật
 ### 1. Dữ liệu
 - **Trang mới `ThuongDiem`** (thêm vào `OPTIONAL_SHEETS`, `setup` tạo; chỉ ghi thêm, trừ cột `trangThai`):
-  `id, luc, examId, studentId, ketQuaId, muc (DINH | BUT_PHA | XET), lyDo, diem, hang, lop, het, trangThai ('' | BO), ghiChu`.
+  `id, luc, examId, studentId, ketQuaId, muc (DINH | BUT_PHA | XET), lyDo, diem, hang, soLop, lop, het, trangThai ('' | BO), ghiChu`.
   - `lyDo`:
     - với DINH: `DIEM`, `TOP` hoặc `DIEM+TOP`;
     - với BUT_PHA: điểm tốt nhất cũ, ví dụ `6.25`.
   - `het`: hết hạn vinh danh và khung vàng (lúc bảng mở + 7 ngày).
   - Dòng `XET` (không có `studentId`): đánh dấu đề đã xét Đỉnh, để chỉ xét một lần.
   - Không có PIN, email hay họ tên; tên lấy từ `HocSinh` lúc hiện.
-- **`ThanhTich` thêm 2 cột cuối:**
-  - `khungVang`: lúc hết khung vàng (ISO). Lấy lúc `het` muộn nhất trong các dòng DINH còn hiệu lực của em.
-  - `nenTen`: JSON `{"mo":["binhMinh","daiDuong"],"chon":"daiDuong"}`.
+- **`ThanhTich` thêm 1 cột cuối** `nenTen`: JSON `{"mo":["binhMinh","daiDuong"],"chon":"daiDuong","an":1}` (`an`: em tự ẩn tên khỏi vinh danh).
+- **Khung vàng không lưu cột riêng** (sửa lúc làm): máy tính từ các dòng DINH còn hạn, thầy chưa bỏ, của `ThuongDiem`. Thầy bỏ thưởng là khung mất ngay, không phải tính lại.
 - **Thẻ giữ lửa:** dùng cột `theGiu` có sẵn. Thẻ thưởng có thể làm `theGiu` = 3 (mức thường vẫn là `CHUOI_THE_TOI_DA` = 2).
   - Sửa chỗ phát thẻ hằng tuần, để không kéo 3 về 2: `c.the = Math.max(c.the, Math.min(CHUOI_THE_TOI_DA, c.the + …))`.
   - Sửa chỗ đọc hàng (`Math.min(CHUOI_THE_TOI_DA, …)` ở hàm đọc chuỗi): giới hạn mới là `CHUOI_THE_TOI_DA + 1`.
@@ -93,7 +92,7 @@ Không làm:
   - Chưa có đề Kiểm tra nào trước đó thì **không có Bứt phá** (chưa có mốc). Trang kết quả ghi: "Bài này là mốc của em; lần sau vượt từ 1 điểm là Bứt phá".
 - Bài nộp hợp lệ (mục 2) và `diem ≥ tốtNhấtCũ + BUT_PHA_DIEM` (1,0) → Bứt phá:
   - ghi dòng `BUT_PHA`;
-  - +1 `theGiu`, tối đa 3. Đã có 3 thẻ thì không cộng, trang kết quả ghi "túi thẻ đã đầy". Tắt Chuỗi ngày thì không có thẻ;
+  - +1 `theGiu`, tối đa 3. Đã có 3 thẻ thì không cộng, trang kết quả ghi "túi thẻ đã đầy";
   - mở nền tên kế tiếp. Đã mở đủ 8 thì không mở thêm, chỉ có thẻ.
 - Ghi trong khóa của `xpAward_` (cùng lần ghi `ThanhTich`), không thêm lần khóa.
 - **Trang kết quả** (`view.thuong`): `{ butPha: { tu: 6.25, len: 7.5, the: 1|0, nen: 'daiDuong'|'' }, dinhCho: { luc } | null, moc: true|false }`.
@@ -101,15 +100,14 @@ Không làm:
   - Top 3 thì chưa biết lúc nộp, nên không báo trước.
 
 ### 4. Đỉnh (sau giờ đóng đề)
-- **Lúc xét:** lần đầu có người gọi trang chủ, bảng xếp hạng hay kết quả đề của thầy sau lúc bảng mở. Đề đó chưa có dòng `XET` thì xét, trong `withLock_`.
+- **Lúc xét:** lần đầu có người mở trang chủ, Nhóm, bảng xếp hạng, Hỏi đáp (mọi chỗ vẽ khung vàng), Tổng quan hay kết quả đề của thầy sau lúc bảng mở. Đề đó chưa có dòng `XET` thì xét, trong `withLock_`.
   - Gọi hàm `tdXetDe_(e)` một lần mỗi đề. Chỉ quét các đề Kiểm tra có bảng mở trong 7 ngày qua.
 - **Đề không có giờ đóng mà thầy chưa đóng:** chưa xét (bảng Kiểm tra cũng chưa có mốc mở).
 - **Cách xét:** lấy các bài hợp lệ (mục 2), nhóm theo `lop` của học sinh.
   - **Đạt điểm:** `diem ≥ DINH_DIEM` (8,5).
   - **Top lớp:** lớp có từ `DINH_LOP_MIN` = 10 bài hợp lệ thì xếp hạng theo điểm, rồi thời gian (giống bảng Kiểm tra). Hạng ≤ `DINH_TOP` = 3 là đạt; bằng hạng thì cùng đạt (Q3).
-  - Ghi một dòng `DINH` cho mỗi em đạt; `het` = lúc bảng mở + 7 ngày. Cập nhật `khungVang` của em (lấy lúc muộn hơn).
-  - Ghi dòng `XET` của đề.
-- **Thầy bỏ thưởng** (`adminThuongBo {id}`): dòng `trangThai = BO`, tính lại `khungVang` của em từ các dòng DINH còn lại.
+  - Ghi một dòng `DINH` cho mỗi em đạt; `het` = lúc bảng mở + 7 ngày.   - Ghi dòng `XET` của đề.
+- **Thầy bỏ thưởng** (`adminThuongBo {id, bo}`): dòng `trangThai = BO` (`bo:false` trả lại).
   - Thầy bỏ thưởng Bứt phá thì không thu lại thẻ / nền đã dùng; chỉ ghi `BO` để thầy theo dõi (Q9).
 
 ### 5. Máy chủ (Code.gs 1.18.0; `FEATURES` thêm `"thuongDiem"`)
@@ -124,7 +122,7 @@ Không làm:
   - `moi`: dòng DINH của chính em chưa xem → hộp chúc mừng (đánh dấu đã xem ở máy em, `localStorage`);
   - `BXH_AN_TEN` bật thì tên viết tắt như bảng Kiểm tra;
   - em đã bấm "Ẩn tên em khỏi vinh danh" thì không có trong danh sách của bạn, nhưng em vẫn có khung vàng (Q4).
-- **`vinhDanhDs {examId?}`:** danh sách đầy đủ trong 7 ngày, theo đề (màn 4).
+- **Danh sách vinh danh đầy đủ (màn 4):** dùng luôn `td.de` của trang chủ (đã đủ mọi bạn còn hạn, theo đề), không cần API riêng.
 - **Khung vàng và nền tên ở mọi chỗ có ảnh nhân vật:**
   - các API đang trả `nhanVat`, `cap` (nhóm, bảng Thi đua / XP tuần, hỏi đáp) trả thêm `vang: true` và `nen: 'daiDuong'`;
   - đọc từ `ThanhTich` cùng lần với `nhanVat` (`xhNv_`, ngữ cảnh nhóm), **không thêm lần đọc**.
@@ -211,10 +209,9 @@ Không làm:
   - +1 thẻ (2 → 3), đã 3 thì giữ 3 và báo đầy;
   - mở nền kế tiếp; đủ 8 nền chỉ còn thẻ;
   - phát thẻ tuần sau không kéo 3 về 2;
-  - tắt Chuỗi thì không có thẻ.
 - TC-17.3 Đỉnh theo điểm:
   - 8,5 có, 8,25 không;
-  - trước lúc bảng mở không có trong `vinhDanh`; sau lúc mở có, đúng 7 ngày.
+  - trước lúc bảng mở không có trong `td.de`; sau lúc mở có (`td.de`), đúng 7 ngày.
 - TC-17.4 Đỉnh theo top 3:
   - lớp 9 bài không xét top, lớp 10 bài có;
   - bằng hạng cùng đạt;
@@ -226,7 +223,7 @@ Không làm:
   - em tự ẩn thì bạn không thấy, em vẫn `vang`;
   - không có PIN / email / mã học sinh trong dữ liệu trả về.
 - TC-17.6 Khung vàng và nền tên ở nhóm / XP tuần / hỏi đáp; hết 7 ngày thì hết `vang`; số lần đọc Sheet không tăng.
-- TC-17.7 Thầy bỏ Đỉnh: rời vinh danh, `khungVang` tính lại; bỏ Bứt phá giữ thẻ / nền; chỉ thầy gọi được.
+- TC-17.7 Thầy bỏ Đỉnh: rời vinh danh, mất khung vàng; bỏ Bứt phá giữ thẻ / nền; chỉ thầy gọi được.
 - TC-17.8 Tắt `CHO_THUONG_DIEM_CAO` / tắt Thành tích / máy chủ cũ / sheet cũ; đề đóng trước lúc dán không xét.
 - TC-17.9 Nộp bài không có Bứt phá: số lần đọc / ghi Sheet không đổi so với Pha 16.
 

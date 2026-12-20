@@ -102,12 +102,12 @@ const cau = (n, o) => Array.from({ length: n }, () => Object.assign({}, o || {})
 
 console.log('Pha 14 — Huy hiệu (máy chủ):');
 
-t('Cấu hình: features có "huyHieu", 1.17.3, cột cuối ThanhTich, trang HuyHieu đủ 90 dòng, 2 cài đặt', () => {
+t('Cấu hình: features có "huyHieu", 1.18.0, cột cuối ThanhTich, trang HuyHieu đủ 90 dòng, 2 cài đặt', () => {
   const w = world();
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('huyHieu'));
-  assert.strictEqual(p.version, '1.17.3');
-  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-2)[0], 'Huy hiệu (JSON)');
+  assert.strictEqual(p.version, '1.18.0');
+  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-3)[0], 'Huy hiệu (JSON)');
   assert.deepStrictEqual(w.g._sheets.HuyHieu._data()[0], ['Mã', 'Biểu tượng', 'Tên', 'Cách mở', 'Bật']);
   const hh = w.table('HuyHieu');
   assert.strictEqual(hh.length, 90);
@@ -555,7 +555,7 @@ t('TC-14.15 Sheet cũ thiếu cột huyHieu / trang HuyHieu vẫn chạy; lần 
   const e = w.makeExam();
   const r = w.exam(e);
   assert.ok(w.moi(r).includes('de1'));
-  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-2)[0], 'Huy hiệu (JSON)');
+  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-3)[0], 'Huy hiệu (JSON)');
   const k0 = w.g.kiemTraSauTrienKhai();
   assert.ok(k0.dong.some((d) => /Thiếu trang tính "HuyHieu"/.test(d)), k0.dong.join('\n'));
   w.g.setup();

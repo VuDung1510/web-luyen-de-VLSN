@@ -21,9 +21,9 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.17.3';
+var APP_VERSION = '1.18.0';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
-var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap'];
+var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem'];
 var TZ = 'Asia/Ho_Chi_Minh';
 
 var SCHEMA = {
@@ -108,7 +108,9 @@ var SCHEMA = {
     // Pha 14: huy hiệu (đã mở, bộ đếm, chọn trưng)
     ['huyHieu', 'Huy hiệu (JSON)'],
     // Pha 16: lần cuối em xem hỏi đáp của nhóm (thông báo trang chủ, chấm đỏ)
-    ['hdXem', 'Xem hỏi đáp lúc']
+    ['hdXem', 'Xem hỏi đáp lúc'],
+    // Pha 17: nền tên đã mở / đang chọn, em tự ẩn tên khỏi vinh danh
+    ['nenTen', 'Nền tên (JSON)']
   ],
   // Pha 10: nhật ký cộng XP — chỉ ghi thêm; luồng học sinh không đọc trang này
   NhatKyXP: [
@@ -148,10 +150,16 @@ var SCHEMA = {
     ['id', 'Mã phòng'], ['nhom', 'Mã nhóm'], ['taoBoi', 'Hẹn bởi'], ['taoLuc', 'Hẹn lúc'], ['gio', 'Giờ làm'],
     ['kieu', 'Kiểu'], ['bai', 'Bài'], ['tieuDe', 'Tên đề'], ['qids', 'Câu (JSON)'], ['phut', 'Số phút'],
     ['nhanLoi', 'Nhận lời (JSON)'], ['trangThai', 'Trạng thái'], ['thuong', 'Đã thưởng (JSON)']
+  ],
+  // Pha 17: thưởng điểm thi cao — chỉ ghi thêm (trừ cột trangThai). muc: DINH | BUT_PHA | XET (đề đã xét Đỉnh). Không PIN, email, họ tên
+  ThuongDiem: [
+    ['id', 'Mã'], ['luc', 'Lúc'], ['examId', 'Mã đề'], ['studentId', 'Mã HS'], ['ketQuaId', 'Mã bài'], ['muc', 'Mức'],
+    ['lyDo', 'Lý do / điểm cũ'], ['diem', 'Điểm'], ['hang', 'Hạng lớp'], ['soLop', 'Số bài của lớp'], ['lop', 'Lớp'],
+    ['het', 'Hết vinh danh'], ['trangThai', 'Trạng thái'], ['ghiChu', 'Ghi chú']
   ]
 };
 /** Trang tính có thể chưa có trên Sheet cũ: đọc thì coi như rỗng, ghi lần đầu thì tự tạo (00-quy-trinh §6.3). */
-var OPTIONAL_SHEETS = ['LuyenTap', 'KetQuaLuyenTap', 'SoTay', 'CongThuc', 'SoatCau', 'BaoLoiCau', 'ThanhTich', 'NhatKyXP', 'LoiThoai', 'LoiNhac', 'Nhom', 'CoVu', 'HuyHieu', 'HoiDap', 'NhomPhong'];
+var OPTIONAL_SHEETS = ['LuyenTap', 'KetQuaLuyenTap', 'SoTay', 'CongThuc', 'SoatCau', 'BaoLoiCau', 'ThanhTich', 'NhatKyXP', 'LoiThoai', 'LoiNhac', 'Nhom', 'CoVu', 'HuyHieu', 'HoiDap', 'NhomPhong', 'ThuongDiem'];
 /** Định dạng số của trang kết quả (setup và lần tạo tự động áp như nhau cho KetQua và KetQuaLuyenTap). */
 var RESULT_NUMBER_FORMATS = [['diem', '0.00'], ['diemGoc', '0.00'], ['diemToiDa', '0.00'], ['soCauDung', '0'], ['tongCau', '0'], ['thoiGianGiay', '0']];
 
@@ -193,7 +201,11 @@ var DEFAULT_SETTINGS = [
   ['CHO_PHONG_HOC', 'CO', 'Pha 16: CO = nhóm hẹn giờ cùng làm một đề chung (phòng học chung); KHONG = ẩn'],
   ['HOI_DAP_XP', '10', 'Pha 16: XP người giảng nhận khi bạn bấm "Hiểu rồi" (mỗi câu hỏi một lần; giáo viên giảng không tính)'],
   ['HOI_DAP_XP_NGAY', '30', 'Pha 16: XP giảng tối đa mỗi ngày của một em (vẫn trong trần XP ngày chung)'],
-  ['HOI_DAP_TU_CAM', '', 'Pha 16: từ cấm thêm trong hỏi đáp, cách nhau dấu phẩy (máy đã có sẵn danh sách từ tục cơ bản)']
+  ['HOI_DAP_TU_CAM', '', 'Pha 16: từ cấm thêm trong hỏi đáp, cách nhau dấu phẩy (máy đã có sẵn danh sách từ tục cơ bản)'],
+  ['CHO_THUONG_DIEM_CAO', 'CO', 'Pha 17: CO = thưởng Đỉnh (vinh danh lớp 7 ngày + khung vàng) và Bứt phá (+1 thẻ giữ lửa + nền tên) cho lượt đầu đề Kiểm tra từ 20 câu (cần bật Thành tích); KHONG = ẩn (dữ liệu giữ nguyên)'],
+  ['DINH_DIEM', '8.5', 'Pha 17: từ điểm này (lượt đầu đề Kiểm tra) là Đỉnh'],
+  ['DINH_TOP', '3', 'Pha 17: top mấy của lớp được Đỉnh (chỉ khi lớp có từ 10 bài nộp đề đó; 0 = không xét top)'],
+  ['BUT_PHA_DIEM', '1', 'Pha 17: Bứt phá khi lượt đầu cao hơn điểm tốt nhất cũ (lượt đầu các đề Kiểm tra từ 20 câu) ít nhất ngần này điểm']
 ];
 
 var TEXT_SHEETS = ['HocSinh', 'DeThi', 'CauHoi', 'CaiDat'];
@@ -242,6 +254,7 @@ function setup() {
   if (!readTable_('DeThi').length) seedExam_();
   seedLoiThoai_(); // Pha 10
   seedHuyHieu_(); // Pha 14
+  tdMoc_(); // Pha 17: đề Kiểm tra có bảng mở trước lúc này không xét Đỉnh
   ['Sheet1', 'Trang tính1', 'Trang tính 1'].forEach(function (n) {
     var s = ss.getSheetByName(n);
     if (s && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s);
@@ -504,6 +517,10 @@ var ROUTES = {
   hoiDapHoi: apiHoiDapHoi_,
   hoiDapGiang: apiHoiDapGiang_,
   hoiDapHieu: apiHoiDapHieu_,
+  nenTenChon: apiNenTenChon_, // Pha 17
+  vinhDanhAn: apiVinhDanhAn_,
+  adminThuongDe: apiAdminThuongDe_,
+  adminThuongBo: apiAdminThuongBo_,
   hoiDapChuaHieu: apiHoiDapChuaHieu_,
   hoiDapTheoDoi: apiHoiDapTheoDoi_,
   hoiDapDong: apiHoiDapDong_,
@@ -1325,7 +1342,8 @@ function apiAdminOverview_(req) {
     googleReady: !!getSetting_('GOOGLE_CLIENT_ID'),
     soatDem: reviewDemSaved_(), // Pha 8 vòng 2 (G-1): số câu cần soát lần lập gần nhất (null nếu chưa có)
     canNhac: canNhacDem_(), // Pha 12: số em cần nhắc (đệm 10 phút)
-    hoiDap: hdDemGv_(Date.now()) // Pha 16: số câu hỏi cần thầy xem / chưa ai giảng quá 24 giờ
+    hoiDap: hdDemGv_(Date.now()), // Pha 16: số câu hỏi cần thầy xem / chưa ai giảng quá 24 giờ
+    thuong: (function () { try { return tdTongQuan_(Date.now()); } catch (e) { return null; } })() // Pha 17: Đỉnh / Bứt phá 7 ngày qua
   };
 }
 
@@ -1611,7 +1629,8 @@ var EDITABLE_SETTINGS = ['TEN_UNG_DUNG', 'TEN_GIAO_VIEN', 'GOOGLE_CLIENT_ID', 'E
   'CHO_NHOM', 'NHOM_TU_LAP', 'NHOM_XP_TUAN', // Pha 13
   'CHO_HUY_HIEU', 'HH_NGAY_TET', // Pha 14
   'CHO_XH_XP_TUAN', 'BIET_DANH_TU_CAM', // Pha 15
-  'CHO_HOI_DAP', 'CHO_PHONG_HOC', 'HOI_DAP_XP', 'HOI_DAP_XP_NGAY', 'HOI_DAP_TU_CAM']; // Pha 16
+  'CHO_HOI_DAP', 'CHO_PHONG_HOC', 'HOI_DAP_XP', 'HOI_DAP_XP_NGAY', 'HOI_DAP_TU_CAM', // Pha 16
+  'CHO_THUONG_DIEM_CAO', 'DINH_DIEM', 'DINH_TOP', 'BUT_PHA_DIEM']; // Pha 17
 
 function apiAdminGetSettings_(req) {
   requireTeacher_(req);
@@ -1629,6 +1648,9 @@ function apiAdminSaveSettings_(req) {
       var v = str_(s[k]);
       if (k === 'CHUOI_NGAY_NGHI') { var sai = chuoiNghiParse_(v).sai; if (sai.length) throw new Error('Ngày nghỉ chung — không hiểu: ' + sai.join(', ') + '. Ghi dạng 20/11/2026 hoặc 05/02/2027-12/02/2027.'); }
       if (k === 'HH_NGAY_TET' && v && (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v) || chuoiNghiParse_(v).sai.length)) throw new Error('Ngày Tết — ghi dạng 06/02/2027.');
+      if (k === 'DINH_DIEM' && v && !(/^\d+([.,]\d+)?$/.test(v) && +v.replace(',', '.') <= 10)) throw new Error('Mốc điểm Đỉnh — ghi số từ 0 đến 10, ví dụ 8.5.');
+      if (k === 'DINH_TOP' && v && !(/^\d+$/.test(v) && +v <= 20)) throw new Error('Top của lớp — ghi số nguyên từ 0 đến 20 (0 = không xét top).');
+      if (k === 'BUT_PHA_DIEM' && v && !(/^\d+([.,]\d+)?$/.test(v) && +v.replace(',', '.') >= 0.25 && +v.replace(',', '.') <= 10)) throw new Error('Mốc Bứt phá — ghi số từ 0.25 đến 10, ví dụ 1.');
       if (k === 'MAT_KHAU_QUAN_TRI') { if (!v) return; if (v.length < 6) throw new Error('Mật khẩu cần ít nhất 6 kí tự.'); }
       var r = rows.filter(function (x) { return x.khoa === k; })[0];
       if (r) updateRow_('CaiDat', r._row, { giaTri: v }, 'khoa', k);
@@ -5119,6 +5141,7 @@ function xpSave_(sid, row, s, now) {
   }
   if (s.tn && (nhomTnCo_(s.tn) || (row && str_(row.tuanNhom)))) obj.tuanNhom = JSON.stringify(s.tn); // Pha 13
   if (s.hhDoi && s.hh) obj.huyHieu = JSON.stringify(s.hh); // Pha 14: chỉ ghi khi đổi
+  if (s.tdDoi && s.td) obj.nenTen = JSON.stringify(s.td.an ? { mo: s.td.mo, chon: s.td.chon, an: 1 } : { mo: s.td.mo, chon: s.td.chon }); // Pha 17
   if (row) updateRow_('ThanhTich', row._row, obj, 'studentId', sid);
   else appendRows_('ThanhTich', [obj]);
 }
@@ -5192,8 +5215,10 @@ function xpAward_(st, evs, now, opts) {
         hhRes = hhXet_(st, s, { now: now, row: row, bai: dup ? null : opts.hh || null, boQua: opts.hh && opts.hh.rid, chRes: chRes, nvRes: nvRes, truoc: hhTruoc,
           nb: dup ? null : opts.hhNb || null, soTay: opts.hhSoTay ? nbRows_(st) : null, quenmat: !dup && !!opts.hhQuen, tinhLai: opts.hhTinhLai });
       } catch (eHh) { hhRes = null; s.hhDoi = false; try { console.error('hhXet_: ' + (eHh && eHh.message || eHh)); } catch (x) { /* bỏ qua */ } }
-      var dirty = (hhRes && hhRes.doi) || (nhRes && nhRes.doi) || (chRes && chRes.moi) || logs.length || (nvRes && nvRes.doi) || !row || str_(row.ngay) !== s.ngay || str_(row.tuan) !== s.tuan || str_(row.demNgay) !== JSON.stringify(s.dem);
-      if (dirty && (logs.length || (evs || []).length || (nvRes && nvRes.doi) || (chRes && chRes.moi) || (nhRes && nhRes.doi) || (hhRes && hhRes.doi))) xpSave_(st.id, row, s, now);
+      var tdRes = null; // Pha 17: Bứt phá (+1 thẻ giữ lửa, mở nền tên), cùng khóa và cùng lần ghi
+      if (opts.td && !dup) { try { tdRes = tdButPhaGhi_(st, s, row, opts.td, now); } catch (eTd) { tdRes = null; s.tdDoi = false; try { console.error('tdButPhaGhi_: ' + (eTd && eTd.message || eTd)); } catch (x) { /* bỏ qua */ } } }
+      var dirty = tdRes || (hhRes && hhRes.doi) || (nhRes && nhRes.doi) || (chRes && chRes.moi) || logs.length || (nvRes && nvRes.doi) || !row || str_(row.ngay) !== s.ngay || str_(row.tuan) !== s.tuan || str_(row.demNgay) !== JSON.stringify(s.dem);
+      if (dirty && (logs.length || (evs || []).length || (nvRes && nvRes.doi) || (chRes && chRes.moi) || (nhRes && nhRes.doi) || (hhRes && hhRes.doi) || tdRes)) xpSave_(st.id, row, s, now);
       if (logs.length) appendRows_('NhatKyXP', logs);
       // soát Pha 11 N-4: đánh dấu Sổ tay cả khi chạm trần (0 XP) — câu đã đếm không được đếm lại hôm sau
       if (passed.length && opts.after) opts.after(passed);
@@ -5204,7 +5229,8 @@ function xpAward_(st, evs, now, opts) {
         nv: nvRes && nvRes.doi ? { ds: nvRes.ds, moiXong: nvRes.moiXong, du: nvRes.du, duMoi: nvRes.duMoi } : null,
         chuoi: chRes,
         nhom: nhRes ? nhRes.view : null,
-        huyHieu: hhRes && hhRes.moi.length ? hhRes.moi : null
+        huyHieu: hhRes && hhRes.moi.length ? hhRes.moi : null,
+        td: tdRes
       };
     });
   } catch (e) {
@@ -5275,8 +5301,11 @@ function xpForExam_(st, e, a, graded, result, prev, now, qs) {
       diem: num_(result.diem), goal: goal, san: san, dur: num_(a.dur), used: num_(result.thoiGianGiay), roi: result.roiTrang === '' ? '' : num_(result.roiTrang),
       lanDau: cungDe.length ? num_(cungDe[0].diem) : null, t: now };
   } catch (eB) { hhB = null; }
-  var out = xpAward_(st, evs, now, { once: 'a_' + a.aid, hoc: hoc, hh: hhB });
+  var td = null; // Pha 17: thưởng điểm cao (lỗi không ảnh hưởng XP của bài)
+  try { td = tdLucNop_(st, e, result, prev); } catch (eTd) { td = null; try { console.error('tdLucNop_: ' + (eTd && eTd.message || eTd)); } catch (x) { /* bỏ qua */ } }
+  var out = xpAward_(st, evs, now, { once: 'a_' + a.aid, hoc: hoc, hh: hhB, td: td && td.butPha ? td : null });
   if (!out) return null;
+  try { var tv = tdThuongView_(td, out.td); if (tv) out.thuong = tv; } catch (eTv) { /* bỏ qua */ }
   if (lyDo) out.lyDo = lyDo;
   else if (itDung) { out.lyDo = 'IT_DUNG'; out.canDung = xpCanDung_(graded.items); }
   if (mtThap) out.mucTieuSan = san;
@@ -5690,6 +5719,7 @@ function xpView_(res) {
     if (res.nv.duMoi) v.thoai.NV_XONG = xpPick_(xpLines_(h, 'NV_XONG'), 1)[0] || '';
   }
   if (res.chuoi && res.chuoi.moi) v.chuoi = res.chuoi; // Pha 12: chỉ bài nghiêm túc đầu tiên trong ngày
+  if (res.thuong && tdOn_()) v.thuong = res.thuong; // Pha 17: Bứt phá, mốc Đỉnh
   if (res.nhom) v.nhom = res.nhom; // Pha 13: dòng nhóm dưới kết quả (không có điểm/XP của bạn khác)
   if (res.huyHieu && hhOn_()) { // Pha 14: dòng 🏅 ở trang kết quả
     v.huyHieu = { moi: res.huyHieu.map(function (id) { return hhInfo_(id); }).filter(Boolean).map(function (x) { return { id: x.id, icon: x.icon, ten: x.ten, hang: x.hang }; }) };
@@ -5735,6 +5765,7 @@ function xpSummary_(st) {
   if (nhom) { out.nhom = nhom.nhom; if (nhom.thuong) out.nhomThuong = nhom.thuong; }
   try { out.coVu = coVuMoi_(st, now); } catch (eCv) { out.coVu = null; }
   try { if (hhOn_()) out.hhMoi = hhMoiDem_(s); } catch (eHh) { /* bỏ qua */ } // Pha 14: chấm đỏ trên Thành tích
+  try { var td = tdTrangChu_(st, now); if (td) out.td = td; } catch (eTd) { try { console.error('tdTrangChu_: ' + (eTd && eTd.message || eTd)); } catch (x) { /* bỏ qua */ } } // Pha 17
   try { var hdTb = hdThongBao_(st, now); if (hdTb) out.hoiDap = hdTb; } catch (eHd) { try { console.error('hdThongBao_: ' + (eHd && eHd.message || eHd)); } catch (x) { /* bỏ qua */ } } // Pha 16
   return out;
 }
@@ -5821,7 +5852,7 @@ function chuoiParse_(row) {
   if (!ngayHoc) so = 0;
   return {
     so: so, max: Math.max(so, Math.round(num_(row.chuoiMax) || 0)), ngayHoc: ngayHoc, lich: lich,
-    the: Math.max(0, Math.min(CHUOI_THE_TOI_DA, Math.round(num_(row.theGiu) || 0))), tuanThe: tuan, mat: mat
+    the: Math.max(0, Math.min(CHUOI_THE_TOI_DA + 1, Math.round(num_(row.theGiu) || 0))), tuanThe: tuan, mat: mat // Pha 17: thẻ thưởng Bứt phá được lên 3
   };
 }
 
@@ -5870,8 +5901,9 @@ function chuoiLo_(tu, den, nghi) { return chuoiLoDays_(tu, den, nghi).length; }
 function chuoiPhat_(c, now) {
   var wk = xpWeek_(now);
   if (c.tuanThe === wk) return;
-  if (!c.tuanThe) c.the = Math.min(CHUOI_THE_TOI_DA, CHUOI_THE_TUAN);
-  else if (c.tuanThe < wk) c.the = Math.min(CHUOI_THE_TOI_DA, c.the + CHUOI_THE_TUAN * Math.floor(nvDaysBetween_(c.tuanThe, wk) / 7));
+  // Pha 17: phát hằng tuần dừng ở mức thường nhưng không kéo thẻ thưởng (3) về 2
+  if (!c.tuanThe) c.the = Math.max(c.the, Math.min(CHUOI_THE_TOI_DA, CHUOI_THE_TUAN));
+  else if (c.tuanThe < wk) c.the = Math.max(c.the, Math.min(CHUOI_THE_TOI_DA, c.the + CHUOI_THE_TUAN * Math.floor(nvDaysBetween_(c.tuanThe, wk) / 7)));
   c.tuanThe = wk;
 }
 
@@ -6749,12 +6781,13 @@ function nhomView_(st, ctx, now) {
   try { hhBat = hhOn_(); } catch (eHh) { hhBat = false; }
   var ban = mems.map(function (m) {
     var sid = str_(m.studentId), lich = chuoiParse_(m).lich, tn = nhomTn_(m, now);
-    return {
+    var o = {
       id: sid, ten: ten(sid), toi: sid === st.id, nhanVat: str_(m.nhanVat), cap: xpLevel_(Math.max(0, num_(m.xp))),
       homNay: lich[today] === 'h', gop: nhomTnTuan_(tn, wk, mt.loai),
       daCoVu: cvHomNay.some(function (r) { return str_(r.den) === sid; }),
       trung: hhBat ? hhTrung_(hhParse_(m.huyHieu)) : undefined // Pha 14 (Q4): chỉ huy hiệu bạn đó tự chọn trưng
     };
+    return tdGan_(o, sid, m); // Pha 17: khung vàng, nền tên
   });
   var gd = [];
   mems.forEach(function (m) {
@@ -8126,7 +8159,11 @@ function xhNv_() {
   m = {};
   readTable_('ThanhTich').forEach(function (r) {
     var id = str_(r.studentId);
-    if (id) m[id] = { nhanVat: XP_HUONG.indexOf(str_(r.nhanVat)) >= 0 ? str_(r.nhanVat) : '', cap: xpLevel_(Math.max(0, num_(r.xp))) };
+    if (!id) return;
+    m[id] = { nhanVat: XP_HUONG.indexOf(str_(r.nhanVat)) >= 0 ? str_(r.nhanVat) : '', cap: xpLevel_(Math.max(0, num_(r.xp))) };
+    var nt = tdNenParse_(r.nenTen); // Pha 17: nền tên đang chọn, em tự ẩn tên khỏi vinh danh
+    if (nt.chon) m[id].nen = nt.chon;
+    if (nt.an) m[id].an = 1;
   });
   try { if (c) c.put('xhnv', JSON.stringify(m), 300); } catch (e) { /* quá lớn thì thôi đệm */ }
   return m;
@@ -8143,10 +8180,7 @@ function xhHocSinh_(req, st) {
   out.loaiDe = loai; out.examId = e.id;
   // Kiểm tra có giờ đóng: bảng mở sau giờ đóng + thời gian làm bài + 2 phút (bài làm dở lúc đóng đề nộp nốt),
   // và chỉ tính bài nộp trước lúc bảng mở — xem bảng rồi mới nộp thì không lên bảng (kiểm thử L-V3)
-  var tDong = loai === 'KIEM_TRA' ? parseDate_(e.ketThuc) : null;
-  var tThay = loai === 'KIEM_TRA' && e.trangThai === 'DONG' ? parseDate_(e.dongLuc) : null; // thầy bấm Đóng đề sớm (chốt 16/12)
-  if (tThay && (!tDong || tThay.getTime() < tDong.getTime())) tDong = tThay;
-  var moBang = tDong ? tDong.getTime() + (Math.max(0, num_(e.thoiGian)) + 2) * 60000 : 0;
+  var moBang = ktMoBang_(e); // Pha 17: tách hàm, thưởng Đỉnh dùng chung mốc
   var best = {};
   readTable_('KetQua').forEach(function (r) {
     if (r.examId !== e.id) return;
@@ -8177,7 +8211,7 @@ function xhHocSinh_(req, st) {
     var nv = xhNv_();
     rows = rows.map(function (r) {
       var o = { hang: r.hang, bietDanh: bdTen_(hs[r.sid] || { id: r.sid }), diem: r.diem, thoiGianLam: r.thoiGianLam, laToi: r.laToi };
-      if (nv && nv[r.sid]) { o.nhanVat = nv[r.sid].nhanVat; o.cap = nv[r.sid].cap; }
+      if (nv && nv[r.sid]) { o.nhanVat = nv[r.sid].nhanVat; o.cap = nv[r.sid].cap; tdGan_(o, r.sid, nv[r.sid].nen || ''); }
       return o;
     });
   }
@@ -8216,7 +8250,7 @@ function apiXepHangXpTuan_(req) {
   var nv = xhNv_() || {};
   var rows = d.tuan.map(function (p) {
     var o = { bietDanh: bdTen_(hs2[p[0]] || { id: p[0] }), xpTuan: p[1], laToi: p[0] === st.id };
-    if (nv[p[0]]) { o.nhanVat = nv[p[0]].nhanVat; o.cap = nv[p[0]].cap; }
+    if (nv[p[0]]) { o.nhanVat = nv[p[0]].nhanVat; o.cap = nv[p[0]].cap; tdGan_(o, p[0], nv[p[0]].nen || ''); }
     return o;
   });
   xhHang_(rows, function (r) { return r.xpTuan; });
@@ -8409,7 +8443,8 @@ function hdTen_(ctx, sid) {
 }
 function hdNguoi_(ctx, sid, me) {
   var r = ctx.row[sid];
-  return { ten: hdTen_(ctx, sid), gv: sid === 'GV', toi: sid === me, nhanVat: r ? str_(r.nhanVat) : '', cap: r ? xpLevel_(Math.max(0, num_(r.xp))) : 1 };
+  var o = { ten: hdTen_(ctx, sid), gv: sid === 'GV', toi: sid === me, nhanVat: r ? str_(r.nhanVat) : '', cap: r ? xpLevel_(Math.max(0, num_(r.xp))) : 1 };
+  return sid === 'GV' ? o : tdGan_(o, sid, r); // Pha 17: khung vàng, nền tên
 }
 /** Câu hỏi và lời giảng của nhóm gid (bỏ hàng đã xóa). → { qs:[hàng hỏi], rep:{ mã hỏi: [lời giảng] } } */
 function hdNhomRows_(gid, fresh) {
@@ -9155,4 +9190,351 @@ function apiAdminHoiDapAn_(req) {
   (Array.isArray(anh) ? anh : [anh]).forEach(hdXoaAnh_);
   if (an === 'XOA' && qid === id) return { xoa: true };
   return hdView_(qid, 'GV', now, true);
+}
+
+/* =====================================================================
+ *  THƯỞNG ĐIỂM THI CAO (Pha 17, docs/spec/pha-17-thuong-diem-cao.md)
+ *  Chỉ lượt đầu của đề Kiểm tra từ 20 câu, bài nghiêm túc, rời trang < 3 lần, nộp trước lúc bảng Kiểm tra mở.
+ *  Đỉnh: từ DINH_DIEM điểm hoặc top DINH_TOP của lớp (lớp từ 10 bài) → vinh danh lớp 7 ngày + khung vàng.
+ *    Xét một lần mỗi đề, sau lúc bảng mở (lần đầu có người mở trang chủ / bảng xếp hạng / kết quả của thầy).
+ *  Bứt phá: lượt đầu ≥ điểm tốt nhất cũ (lượt đầu các đề Kiểm tra từ 20 câu trước đó) + BUT_PHA_DIEM
+ *    → ngay lúc nộp: +1 thẻ giữ lửa (tối đa 3) + mở nền tên kế tiếp. Không vinh danh, không XP.
+ *  Khung vàng tính từ các dòng DINH còn hạn của ThuongDiem (không lưu ở ThanhTich) → thầy bỏ thưởng là mất ngay.
+ * ===================================================================== */
+var TD_SO_CAU = 20;          // Q1: đề Kiểm tra từ 20 câu
+var TD_LOP_MIN = 10;         // Q3: lớp từ 10 bài hợp lệ mới xét top
+var TD_ROI_TRANG = 3;        // Q9: rời trang từ 3 lần thì không thưởng
+var TD_NGAY = 7;             // Q5: vinh danh + khung vàng 7 ngày
+var TD_THE_TOI_DA = CHUOI_THE_TOI_DA + 1; // Q7: thẻ thưởng được vượt mức thường, tối đa 3
+var TD_NEN = ['binhMinh', 'daiDuong', 'rungThong', 'hoangHon', 'cucQuang', 'dungNham', 'thienHa', 'cauVong']; // Q6: mở lần lượt
+
+function tdOn_() {
+  if (!thanhTichOn_()) return false;
+  var v = str_(getSetting_('CHO_THUONG_DIEM_CAO'));
+  return v === '' || yes_(v);
+}
+function tdSo_(k, md, lo, hi) {
+  var v = str_(getSetting_(k)).replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(v)) return md;
+  var n = +v;
+  return n < lo || n > hi ? md : n;
+}
+function tdDinhDiem_() { return tdSo_('DINH_DIEM', 8.5, 0, 10); }
+function tdDinhTop_() { return Math.round(tdSo_('DINH_TOP', 3, 0, 20)); } // 0 = không xét top
+function tdButPhaDiem_() { return tdSo_('BUT_PHA_DIEM', 1, 0.25, 10); }
+/** Mốc bắt đầu xét Đỉnh (ms): đề có bảng mở trước lúc dán 1.18.0 không xét lại. Ghi lần đầu được gọi (setup gọi luôn). */
+function tdMoc_() {
+  if (MEMO_.__tdMoc) return MEMO_.__tdMoc;
+  var p = PropertiesService.getScriptProperties();
+  var v = +(p.getProperty('THUONG_TU') || 0);
+  if (!v) { v = Date.now(); p.setProperty('THUONG_TU', String(v)); }
+  MEMO_.__tdMoc = v;
+  return v;
+}
+
+/** Lúc bảng xếp hạng đề Kiểm tra mở (ms): giờ đóng (hoặc lúc thầy bấm Đóng nếu sớm hơn) + thời gian làm bài + 2 phút. 0 = chưa có mốc. */
+function ktMoBang_(e) {
+  if (!e || loaiDe_(e) !== 'KIEM_TRA') return 0;
+  var tDong = parseDate_(e.ketThuc);
+  var tThay = e.trangThai === 'DONG' ? parseDate_(e.dongLuc) : null; // thầy bấm Đóng đề sớm (chốt 16/12)
+  if (tThay && (!tDong || tThay.getTime() < tDong.getTime())) tDong = tThay;
+  return tDong ? tDong.getTime() + (Math.max(0, num_(e.thoiGian)) + 2) * 60000 : 0;
+}
+
+/** Một bài (hàng KetQua hoặc bài vừa nộp) có được xét thưởng không. '' = được; khác = lý do. */
+function tdHopLe_(r, e, moBang) {
+  if (num_(r.tongCau) < TD_SO_CAU) return 'IT_CAU_DE';
+  if (r.roiTrang !== '' && r.roiTrang != null && num_(r.roiTrang) >= TD_ROI_TRANG) return 'ROI_TRANG';
+  if (moBang) { var nl = timeOf_(r.nopLuc); if (nl && nl > moBang) return 'NOP_MUON'; }
+  var ct = parseJson_(r.chiTiet, null);
+  if (Array.isArray(ct)) {
+    var items = ct.map(function (d) {
+      var a = d.a, co = a != null && a !== '' && !(typeof a === 'object' && !Object.keys(a).length);
+      return { answered: co, correct: num_(d.c) === 1 };
+    });
+    var ly = xpSerious_(items, num_(r.thoiGianGiay), Math.max(0, num_(e.thoiGian)) * 60);
+    if (ly) return ly;
+  }
+  return '';
+}
+
+function tdRows_(fresh) { return readTable_('ThuongDiem', fresh ? { fresh: true } : null); }
+function tdId_(now) { return 'TD' + now.toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase(); }
+function tdNenParse_(v) {
+  var o = parseJson_(v, null);
+  if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+  var mo = Array.isArray(o.mo) ? TD_NEN.filter(function (k) { return o.mo.indexOf(k) >= 0; }) : [];
+  return { mo: mo, chon: mo.indexOf(str_(o.chon)) >= 0 ? str_(o.chon) : '', an: !!o.an };
+}
+/** Các em đang có khung vàng (dòng DINH còn hạn, thầy chưa bỏ). Đệm trong một lượt gọi. */
+function tdVang_(now) {
+  if (MEMO_.__tdVang) return MEMO_.__tdVang;
+  var m = {};
+  if (tdOn_()) {
+    now = now || Date.now();
+    try { tdXetCho_(now); } catch (eX) { /* bỏ qua: lần sau xét */ } // đề vừa tới lúc bảng mở thì xét trước khi vẽ khung
+    tdRows_().forEach(function (r) {
+      if (r.muc === 'DINH' && str_(r.trangThai) !== 'BO' && timeOf_(r.het) > now) m[str_(r.studentId)] = 1;
+    });
+  }
+  MEMO_.__tdVang = m;
+  return m;
+}
+/** Gắn khung vàng + nền tên cho một người có ảnh nhân vật (nhóm, bảng Thi đua / XP tuần, hỏi đáp). */
+function tdGan_(o, sid, nenTen) {
+  if (!o || !tdOn_()) return o;
+  if (tdVang_()[sid]) o.vang = true;
+  var n = typeof nenTen === 'string' ? nenTen : tdNenParse_(nenTen && nenTen.nenTen).chon;
+  if (n) o.nen = n;
+  return o;
+}
+
+/** Lúc nộp đề (ngoài khóa): xét bài này. null = không liên quan (tắt / không phải Kiểm tra từ 20 câu). */
+function tdLucNop_(st, e, result, prev) {
+  if (!tdOn_() || loaiDe_(e) !== 'KIEM_TRA' || num_(result.tongCau) < TD_SO_CAU) return null;
+  if (prev.some(function (r) { return r.examId === e.id; })) return { luot2: true };
+  var moBang = ktMoBang_(e);
+  var ly = tdHopLe_(result, e, moBang);
+  if (ly) return { khong: ly };
+  var de = {};
+  readTable_('DeThi').forEach(function (x) { de[x.id] = x; });
+  var thay = {}, best = null;
+  prev.forEach(function (r) {
+    if (thay[r.examId]) return;
+    thay[r.examId] = 1; // lượt đầu của mỗi đề (KetQua ghi theo thứ tự nộp)
+    var x = de[r.examId];
+    if (!x || loaiDe_(x) !== 'KIEM_TRA' || num_(r.tongCau) < TD_SO_CAU) return;
+    if (best == null || num_(r.diem) > best) best = num_(r.diem);
+  });
+  var diem = num_(result.diem);
+  var o = { examId: e.id, rid: result.id, lop: str_(st.lop), diem: diem, tu: best };
+  if (best == null) o.moc = true;
+  else if (diem >= best + tdButPhaDiem_() - 1e-9) o.butPha = true;
+  if (diem >= tdDinhDiem_() - 1e-9) o.dinhCho = moBang ? new Date(moBang).toISOString() : '';
+  return o;
+}
+/** Trong khóa của xpAward_: ghi Bứt phá (+1 thẻ, mở nền, dòng ThuongDiem). */
+function tdButPhaGhi_(st, s, row, td, now) {
+  var c = s.ch || (s.ch = chuoiParse_(null));
+  chuoiPhat_(c, now);
+  var them = c.the < TD_THE_TOI_DA;
+  if (them) c.the += 1;
+  var n = tdNenParse_(row && row.nenTen);
+  var moi = TD_NEN.filter(function (k) { return n.mo.indexOf(k) < 0; })[0] || '';
+  if (moi) n.mo.push(moi);
+  s.td = n; s.tdDoi = true;
+  appendRows_('ThuongDiem', [{
+    id: tdId_(now), luc: fmtDateTime_(new Date(now)), examId: td.examId, studentId: st.id, ketQuaId: td.rid, muc: 'BUT_PHA',
+    lyDo: String(td.tu), diem: td.diem, hang: '', soLop: '', lop: td.lop, het: '', trangThai: '',
+    ghiChu: (them ? '+1 thẻ giữ lửa' : 'túi thẻ đầy') + (moi ? ', nền ' + moi : '')
+  }]);
+  return { the: them ? 1 : 0, day: !them, theCon: c.the, nen: moi };
+}
+/** Phần "thưởng điểm cao" ở trang kết quả. */
+function tdThuongView_(td, res) {
+  if (!td) return null;
+  if (td.luot2) return { luot2: true };
+  if (td.khong) return { khong: td.khong };
+  var v = {};
+  if (td.moc) v.moc = td.diem;
+  if (td.butPha && res) v.butPha = { tu: td.tu, len: td.diem, the: res.the, day: res.day, theCon: res.theCon, nen: res.nen };
+  if (td.dinhCho != null) v.dinhCho = { luc: td.dinhCho, nguong: tdDinhDiem_() };
+  return Object.keys(v).length ? v : null;
+}
+
+/** Xét Đỉnh các đề Kiểm tra có bảng vừa mở (trong 7 ngày, sau mốc dán bản 1.18.0) mà chưa xét. */
+function tdXetCho_(now) {
+  if (!tdOn_()) return;
+  var tu = tdMoc_(), xet = {};
+  tdRows_().forEach(function (r) { if (r.muc === 'XET') xet[str_(r.examId)] = 1; });
+  readTable_('DeThi').forEach(function (e) {
+    if (xet[e.id] || e.trangThai === 'NHAP') return;
+    var mb = ktMoBang_(e);
+    if (!mb || mb > now || mb < tu || mb < now - TD_NGAY * 86400000) return;
+    try { tdXetDe_(e, mb, now); } catch (eX) { try { console.error('tdXetDe_: ' + (eX && eX.message || eX)); } catch (x) { /* bỏ qua */ } }
+  });
+}
+/** Lượt đầu của từng em ở một đề (theo thứ tự nộp). */
+function tdLuotDau_(examId) {
+  var first = {}, order = [];
+  readTable_('KetQua').forEach(function (r) {
+    if (r.examId !== examId || first[r.studentId]) return;
+    first[r.studentId] = r; order.push(r.studentId);
+  });
+  return order.map(function (sid) { return first[sid]; });
+}
+/** Xét Đỉnh một đề (một lần, trong khóa). */
+function tdXetDe_(e, mb, now) {
+  withLock_(function () {
+    if (tdRows_(true).some(function (r) { return r.muc === 'XET' && str_(r.examId) === e.id; })) return;
+    var hs = {};
+    readTable_('HocSinh').forEach(function (x) { hs[x.id] = x; });
+    var ok = tdLuotDau_(e.id).filter(function (r) { var h = hs[r.studentId]; return h && h.trangThai !== 'KHOA' && !tdHopLe_(r, e, mb); });
+    var dd = tdDinhDiem_(), top = tdDinhTop_(), dat = {}, thu = [];
+    ok.forEach(function (r) { if (num_(r.diem) >= dd - 1e-9) { dat[r.studentId] = { r: r, diem: true }; thu.push(r.studentId); } });
+    var lop = {};
+    ok.forEach(function (r) { (lop[str_(r.lop)] = lop[str_(r.lop)] || []).push(r); });
+    if (top > 0) Object.keys(lop).forEach(function (l) {
+      var ds = lop[l];
+      if (ds.length < TD_LOP_MIN) return;
+      var rows = ds.map(function (r) { return { r: r, diem: num_(r.diem), t: num_(r.thoiGianGiay) }; })
+        .sort(function (a, b) { return (b.diem - a.diem) || (a.t - b.t); });
+      xhHang_(rows, function (x) { return x.diem + '|' + x.t; });
+      rows.forEach(function (x) {
+        if (x.hang > top) return;
+        var sid = x.r.studentId;
+        if (!dat[sid]) { dat[sid] = { r: x.r }; thu.push(sid); }
+        dat[sid].hang = x.hang; dat[sid].soLop = ds.length;
+      });
+    });
+    var het = fmtDateTime_(new Date(mb + TD_NGAY * 86400000)), luc = fmtDateTime_(new Date(now));
+    var out = thu.map(function (sid, i) {
+      var d = dat[sid];
+      return {
+        id: tdId_(now + i), luc: luc, examId: e.id, studentId: sid, ketQuaId: d.r.id, muc: 'DINH',
+        lyDo: (d.diem ? 'DIEM' : '') + (d.hang ? (d.diem ? '+' : '') + 'TOP' : ''), diem: num_(d.r.diem),
+        hang: d.hang || '', soLop: d.soLop || '', lop: str_(d.r.lop), het: het, trangThai: '', ghiChu: ''
+      };
+    });
+    out.push({ id: tdId_(now + thu.length), luc: luc, examId: e.id, studentId: '', ketQuaId: '', muc: 'XET', lyDo: '', diem: '', hang: '', soLop: '',
+      lop: '', het: het, trangThai: '', ghiChu: ok.length + ' bài hợp lệ, ' + thu.length + ' Đỉnh' });
+    appendRows_('ThuongDiem', out);
+    delete MEMO_.__tdVang;
+  });
+}
+
+/** Trang chủ: vinh danh lớp em + thông tin riêng (khung vàng, nền tên, chúc mừng). */
+function tdTrangChu_(st, now) {
+  if (!tdOn_()) return null;
+  try { tdXetCho_(now); } catch (eX) { try { console.error('tdXetCho_: ' + (eX && eX.message || eX)); } catch (x) { /* bỏ qua */ } }
+  var all = tdRows_();
+  var con = all.filter(function (r) { return r.muc === 'DINH' && str_(r.trangThai) !== 'BO' && timeOf_(r.het) > now; });
+  var row = xpRowOf_(st.id);
+  var n = tdNenParse_(row && row.nenTen);
+  var cua = all.filter(function (r) { return r.studentId === st.id && str_(r.trangThai) !== 'BO'; });
+  var out = {
+    vang: con.some(function (r) { return r.studentId === st.id; }),
+    nen: n.chon, nenMo: n.mo, nenDs: TD_NEN.slice(), an: n.an,
+    dinhLan: cua.filter(function (r) { return r.muc === 'DINH'; }).length,
+    butPhaLan: cua.filter(function (r) { return r.muc === 'BUT_PHA'; }).length,
+    theToiDa: TD_THE_TOI_DA, de: [], moi: []
+  };
+  var lopRows = con.filter(function (r) { return str_(r.lop) === str_(st.lop) || r.studentId === st.id; });
+  if (!lopRows.length) return out;
+  var hs = {}, de = {};
+  readTable_('HocSinh').forEach(function (x) { hs[x.id] = x; });
+  readTable_('DeThi').forEach(function (x) { de[x.id] = x; });
+  var nv = xhNv_() || {}, anTen = yes_(getSetting_('BXH_AN_TEN')), by = {}, ds = [];
+  lopRows.forEach(function (r) {
+    var sid = str_(r.studentId), toi = sid === st.id, m = nv[sid] || {};
+    if (!toi && (m.an || str_(r.lop) !== str_(st.lop))) return; // Q4: em tự ẩn tên
+    var h = hs[sid];
+    if (!h || (!toi && h.trangThai === 'KHOA')) return;
+    var g = by[r.examId];
+    if (!g) { g = by[r.examId] = { examId: r.examId, tieuDe: de[r.examId] ? de[r.examId].tieuDe : 'Đề Kiểm tra', het: new Date(timeOf_(r.het)).toISOString(), ds: [] }; ds.push(g); }
+    g.ds.push({ ten: anTen && !toi ? shortName_(h.hoTen) : h.hoTen, toi: toi, nhanVat: m.nhanVat || '', cap: m.cap || 1,
+      lyDo: str_(r.lyDo), diem: num_(r.diem), hang: num_(r.hang) || null, soLop: num_(r.soLop) || null });
+    if (toi) out.moi.push({ id: r.id, examId: r.examId, tieuDe: g.tieuDe, lyDo: str_(r.lyDo), diem: num_(r.diem), hang: num_(r.hang) || null, soLop: num_(r.soLop) || null, het: g.het });
+  });
+  ds.forEach(function (g) {
+    g.ds.sort(function (a, b) { return ((a.hang || 99) - (b.hang || 99)) || (b.diem - a.diem) || String(a.ten).localeCompare(String(b.ten)); });
+  });
+  out.de = ds.sort(function (a, b) { return a.het < b.het ? 1 : a.het > b.het ? -1 : 0; });
+  return out;
+}
+
+/** Học sinh chọn nền tên (đã mở) hoặc bỏ nền (''). */
+function apiNenTenChon_(req) {
+  var st = requireStudent_(req);
+  if (!tdOn_()) throw new Error('Giáo viên đang tắt thưởng điểm cao.');
+  var nen = str_(req.nen);
+  return withLock_(function () {
+    var row = xpRowOf_(st.id, true), n = tdNenParse_(row && row.nenTen);
+    if (nen && n.mo.indexOf(nen) < 0) throw new Error('Em chưa mở nền này. Bứt phá ở đề Kiểm tra để mở thêm nền.');
+    n.chon = nen;
+    tdLuuCaNhan_(st.id, row, n);
+    return { nen: n.chon };
+  });
+}
+/** Học sinh ẩn / hiện tên mình ở thẻ Vinh danh (vẫn giữ khung vàng). */
+function apiVinhDanhAn_(req) {
+  var st = requireStudent_(req);
+  if (!tdOn_()) throw new Error('Giáo viên đang tắt thưởng điểm cao.');
+  return withLock_(function () {
+    var row = xpRowOf_(st.id, true), n = tdNenParse_(row && row.nenTen);
+    n.an = !!req.an;
+    tdLuuCaNhan_(st.id, row, n);
+    return { an: n.an };
+  });
+}
+function tdLuuCaNhan_(sid, row, n) {
+  var v = JSON.stringify(n.an ? { mo: n.mo, chon: n.chon, an: 1 } : { mo: n.mo, chon: n.chon });
+  if (row) updateRow_('ThanhTich', row._row, { nenTen: v }, 'studentId', sid);
+  else appendRows_('ThanhTich', [{ studentId: sid, nenTen: v }]);
+  try { var cx = scriptCache_(); if (cx) cx.remove('xhnv'); } catch (e) { /* bỏ qua */ } // bảng xếp hạng thấy nền mới ngay
+}
+
+/** Giáo viên: thưởng điểm cao của một đề Kiểm tra (xét Đỉnh nếu đã tới giờ). */
+function apiAdminThuongDe_(req) {
+  requireTeacher_(req);
+  var e = findExam_(str_(req.examId));
+  if (!e) throw new Error('Không tìm thấy đề.');
+  var now = Date.now(), mb = ktMoBang_(e), tu = tdMoc_();
+  var out = { bat: tdOn_(), loaiDe: loaiDe_(e), moBang: mb ? new Date(mb).toISOString() : '', truocMoc: !!(mb && mb < tu), daXet: false,
+    dinh: [], butPha: [], khongXet: [], soBai: 0, mocDiem: tdDinhDiem_(), top: tdDinhTop_(), butPhaDiem: tdButPhaDiem_() };
+  if (loaiDe_(e) !== 'KIEM_TRA') return out;
+  var soCau = examQuestions_(e.id).length;
+  out.soCau = soCau;
+  if (out.bat && mb && mb <= now && mb >= tu && !tdRows_().some(function (r) { return r.muc === 'XET' && str_(r.examId) === e.id; })) tdXetDe_(e, mb, now);
+  var hs = {};
+  readTable_('HocSinh').forEach(function (x) { hs[x.id] = x; });
+  var ten = function (sid, r) { var h = hs[sid]; return h ? h.hoTen : str_(r && r.hoTen) || 'Học sinh cũ'; };
+  var dau = tdLuotDau_(e.id);
+  out.soBai = dau.length;
+  var kq = {};
+  dau.forEach(function (r) { kq[r.id] = r; });
+  tdRows_().forEach(function (r) {
+    if (str_(r.examId) !== e.id) return;
+    if (r.muc === 'XET') { out.daXet = true; return; }
+    var o = { id: r.id, hoTen: ten(str_(r.studentId), kq[r.ketQuaId]), lop: str_(r.lop), diem: num_(r.diem), lyDo: str_(r.lyDo), bo: str_(r.trangThai) === 'BO', ghiChu: str_(r.ghiChu) };
+    if (r.muc === 'DINH') { o.hang = num_(r.hang) || null; o.soLop = num_(r.soLop) || null; out.dinh.push(o); }
+    else if (r.muc === 'BUT_PHA') { o.tu = num_(r.lyDo); out.butPha.push(o); }
+  });
+  out.dinh.sort(function (a, b) { return ((a.hang || 99) - (b.hang || 99)) || (b.diem - a.diem); });
+  if (soCau >= TD_SO_CAU) {
+    dau.forEach(function (r) {
+      var ly = tdHopLe_(r, e, mb);
+      if (ly && ly !== 'IT_CAU_DE') out.khongXet.push({ hoTen: ten(r.studentId, r), lop: str_(r.lop), diem: num_(r.diem), lyDo: ly, roiTrang: r.roiTrang === '' ? null : num_(r.roiTrang), thoiGianLam: r.thoiGianLam });
+    });
+    out.khongXet.sort(function (a, b) { return b.diem - a.diem; });
+    out.khongXet = out.khongXet.slice(0, 30);
+  }
+  return out;
+}
+/** Giáo viên bỏ / trả lại thưởng một dòng (Q9). Bỏ Đỉnh: rời vinh danh, mất khung vàng của đề đó. Bỏ Bứt phá: chỉ ghi lại. */
+function apiAdminThuongBo_(req) {
+  requireTeacher_(req);
+  var id = str_(req.id);
+  return withLock_(function () {
+    var r = tdRows_(true).filter(function (x) { return str_(x.id) === id && (x.muc === 'DINH' || x.muc === 'BUT_PHA'); })[0];
+    if (!r) throw new Error('Không tìm thấy dòng thưởng.');
+    var bo = req.bo !== false;
+    updateRow_('ThuongDiem', r._row, { trangThai: bo ? 'BO' : '' }, 'id', id);
+    delete MEMO_.__tdVang;
+    return { id: id, bo: bo };
+  });
+}
+/** Tổng quan của thầy: 7 ngày qua có bao nhiêu Đỉnh / Bứt phá. */
+function tdTongQuan_(now) {
+  if (!tdOn_()) return null;
+  try { tdXetCho_(now); } catch (eX) { /* bỏ qua */ }
+  var tu = now - 7 * 86400000, hs = {};
+  var rs = tdRows_().filter(function (r) { return (r.muc === 'DINH' || r.muc === 'BUT_PHA') && str_(r.trangThai) !== 'BO' && timeOf_(r.luc) >= tu; });
+  if (!rs.length) return { dinh: 0, butPha: 0, moi: [] };
+  readTable_('HocSinh').forEach(function (x) { hs[x.id] = x; });
+  var bp = rs.filter(function (r) { return r.muc === 'BUT_PHA'; });
+  return {
+    dinh: rs.length - bp.length, butPha: bp.length,
+    moi: bp.slice(-5).reverse().map(function (r) { var h = hs[str_(r.studentId)]; return { hoTen: h ? h.hoTen : '', lop: str_(r.lop), tu: num_(r.lyDo), diem: num_(r.diem), examId: str_(r.examId) }; })
+  };
 }
