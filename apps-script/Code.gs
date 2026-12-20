@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.17.2';
+var APP_VERSION = '1.17.3';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -8296,12 +8296,14 @@ function hdCam_(t) {
 /** G-3: link, tên miền phổ biến, mạng xã hội; số điện thoại VN (0… hoặc +84…, nhận dấu cách/chấm/gạch). Số vật lý như 300000000 không bị chặn. */
 var HD_LINK_RE = /https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|vn|net|org|me|io|ly|gg|link|info|xyz|site|online|app)\b|\bzalo\b|facebook|\bfb\.|tiktok|instagram|messenger|\bt\.me\b/i;
 var HD_SDT_RE = /(?:\+84[ .\-]?|(?:^|[^\d.,])0)(?:[1-9]\d{8}(?!\d)|\d{2,3}[ .\-]\d{3}[ .\-]\d{3,4}(?!\d))/;
+/** Thầy duyệt 20/12 (K-10): vẫn so từ có dấu, thêm vài cách viết lách hay gặp (đ.m, đ3o, đ*o, đcm, đkm, vcl). */
+var HD_LACH_RE = /(?:^|[^a-z0-9\u00C0-\u1EFF])(?:\u0111[\s.\-_*]+m|\u0111[3*]o|[d\u0111]cm|[d\u0111]km|vcl)(?=$|[^a-z0-9\u00C0-\u1EFF])/i;
 /** '' nếu gửi được; không thì lời báo cho em. */
 function hdLoiChu_(t) {
   var s = String(t || '');
   if (HD_LINK_RE.test(s)) return 'Lời của em có đường link hoặc tên mạng xã hội. Hỏi đáp chỉ dùng trong web, em bỏ đi nhé.';
   if (HD_SDT_RE.test(s)) return 'Lời của em có số giống số điện thoại. Em bỏ đi nhé.';
-  if (hdCam_(s)) return 'Lời của em có từ không phù hợp. Em sửa lại nhé.';
+  if (hdCam_(s) || HD_LACH_RE.test(s.normalize ? s.normalize('NFC') : s)) return 'Lời của em có từ không phù hợp. Em sửa lại nhé.';
   return '';
 }
 

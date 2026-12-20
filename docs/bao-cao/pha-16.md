@@ -22,7 +22,7 @@ Mục tiêu khớp:
 - **Giáo viên:** Học sinh → Nhóm học → **Hỏi đáp** (lọc Cần xem / Chưa ai giảng quá 24 giờ / Tất cả; thầy giảng kèm ảnh, ẩn, bỏ ẩn, xóa); Tổng quan có dòng "🙋 N câu hỏi cần thầy xem"; Cài đặt thêm 5 dòng.
 - Ảnh nằm trong thư mục Drive "Luyện đề — Ảnh hỏi đáp nhóm", **không chia sẻ**; chỉ bạn trong nhóm và thầy xem được, qua máy chủ.
 - Nộp bài thường không đọc thêm trang tính nào của Pha 16.
-- **Cần Code.gs 1.17.2**, dán ở **đợt B** (sau Pha 17). Trước đó web chạy như Pha 15: không có nút Hỏi nhóm, thẻ Nhóm như cũ.
+- **Cần Code.gs 1.17.3**, dán ở **đợt B** (sau Pha 17). Trước đó web chạy như Pha 15: không có nút Hỏi nhóm, thẻ Nhóm như cũ.
 - Kết quả các bước kiểm:
 
 | Bước | Kết luận | Tình trạng |
@@ -117,9 +117,17 @@ Khách hàng dùng 3 tài khoản cùng nhóm trên điện thoại 390 px. Đi�
    - Hỏi đáp chỉ bạn cùng nhóm thấy, có 🚩 báo cáo ẩn ngay, thầy xem ở "Cần xem".
    - **Đề xuất: giữ như đặc tả** (chỉ so có dấu), thêm vài cách viết lách hay gặp ("đ.m", "đ3o", "d m") vào danh sách từ cấm. Thầy đồng ý không?
 
+## Duyệt 20/12 (Code.gs 1.17.3)
+Thầy duyệt báo cáo và câu hỏi 1 theo đề xuất. Đã làm:
+- Bộ lọc từ tục hỏi đáp vẫn chỉ so từ có dấu (không chặn nhầm "lon", "deo", "đeo kính"…).
+- Thêm vài cách viết lách hay gặp: "đ.m", "Đ M", "đ3o", "đ*o", "đcm", "đkm", "vcl". Không chặn nhầm "đ = 2 m", "đo m bằng cân", "dm và cm".
+- Thầy thêm từ cấm riêng ở Cài đặt → "Từ cấm trong hỏi đáp" nếu gặp cách viết mới; bạn bấm 🚩 là lời đó ẩn ngay.
+
+Kiểm thử lại: `pha16.test` 18 ca; `pha16-kiem-thu.test` 26 ca (còn 6 ghi nhận, đều là chữ không dấu — giữ theo quyết định); các test máy chủ khác đạt.
+
 ## Việc giáo viên cần làm
 **Đợt B**, sau Pha 17:
-1. Dán Code.gs bản cuối của đợt (Pha 16 cần từ **1.17.2** trở lên).
+1. Dán Code.gs bản cuối của đợt (Pha 16 cần từ **1.17.3** trở lên).
 2. Triển khai Phiên bản mới.
 3. Chạy `setup` để thêm 2 trang `HoiDap`, `NhomPhong`, cột "Xem hỏi đáp lúc" và 5 cài đặt.
 4. Chạy `kiemTraSauTrienKhai`.

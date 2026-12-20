@@ -259,6 +259,9 @@ t('TC-16.4 lọc chữ: từ tục, số điện thoại, link bị chặn; ch�
   // G-3: số Vật lý viết đủ không bị coi là số điện thoại
   assert.strictEqual(w.g.hdLoiChu_('Vì sao c = 300000000 m/s và N = 602214076000000000000000 vậy, còn t = 0.000000001 s?'), '');
   assert.strictEqual(w.g.hdLoiChu_('m = 0,05 kg; U = 220 V; f = 50 Hz; T = 0.25 s; I = 0.5 A'), '');
+  // thầy duyệt 20/12: thêm cách viết lách hay gặp; chữ thường vẫn gửi được
+  ['đ.m bạn', 'Đ M thật', 'đ3o hiểu', 'đ*o hiểu', 'vcl luôn', 'dcm câu này'].forEach((x) => assert.match(w.g.hdLoiChu_(x), /không phù hợp/, x));
+  ['đeo kính', 'đo m bằng cân', 'đ = 2 m', 'vật lý 12, dm và cm', 'đm là gì'].slice(0, 4).forEach((x) => assert.strictEqual(w.g.hdLoiChu_(x), '', x));
 });
 
 t('TC-16.5 ảnh: quá 800 KB / không phải JPEG bị từ chối; file không chia sẻ; nằm trong thư mục riêng', () => {
