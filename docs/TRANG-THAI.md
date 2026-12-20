@@ -5,12 +5,12 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 20/12/2026 (phiên Pha 15–16)
+Cập nhật lần cuối: 20/12/2026 (phiên Pha 15–17)
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| (trống) | | | Pha 16 **xong**, thầy duyệt 20/12 (Code.gs 1.17.3). Việc kế tiếp: thiết kế Pha 17 khi thầy giao. |
+| Pha 17 Thưởng điểm thi cao — thiết kế | `claude/epic-davinci-zozcvu` | phiên Pha 15–17 | Đặc tả `docs/spec/pha-17-thuong-diem-cao.md` + trang mẫu `docs/spec/mau/pha-17.html` (9 màn) xong 20/12; **chờ thầy duyệt Q1–Q9**. Code.gs đích 1.18.0 (đợt B). |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -27,5 +27,6 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Bản đang chạy thật: **1.14.3** (thầy dán 15/12/2026, đợt A). Bản kế tiếp dán ở đợt B.
 
 ## Chờ thầy
+- Duyệt thiết kế Pha 17 (Q1–Q9 trong đặc tả).
 - Chọn: gộp nhánh `claude/epic-davinci-zozcvu` (Pha 14 + 15 + 16) vào `main` bây giờ hay đợi hết đợt B — nhánh chưa có PR.
 - PR #6 (đổi tông màu): quyết gộp hay đóng.
