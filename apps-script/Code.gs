@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.18.1';
+var APP_VERSION = '1.18.2';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -9308,22 +9308,27 @@ function tdLucNop_(st, e, result, prev, dur) {
   var moBang = ktMoBang_(e);
   var ly = tdHopLe_(result, e, moBang, dur);
   if (ly) return { khong: ly };
-  var de = {};
-  readTable_('DeThi').forEach(function (x) { de[x.id] = x; });
-  var thay = {}, best = null;
-  prev.forEach(function (r) {
-    if (thay[r.examId]) return;
-    thay[r.examId] = 1; // lượt đầu của mỗi đề (KetQua ghi theo thứ tự nộp)
-    var x = de[r.examId];
-    if (!x || loaiDe_(x) !== 'KIEM_TRA' || num_(r.tongCau) < TD_SO_CAU) return;
-    if (best == null || num_(r.diem) > best) best = num_(r.diem);
-  });
+  var best = tdTot_(prev);
   var diem = num_(result.diem);
   var o = { examId: e.id, rid: result.id, lop: str_(st.lop), diem: diem, tu: best };
   if (best == null) o.moc = true;
   else if (diem >= best + tdButPhaDiem_() - 1e-9) o.butPha = true;
   if (diem >= tdDinhDiem_() - 1e-9) o.dinhCho = moBang ? new Date(moBang).toISOString() : '';
   return o;
+}
+/** Điểm tốt nhất cũ: lượt đầu các đề Kiểm tra từ 20 câu (prev = KetQua của em, theo thứ tự nộp). null = chưa có (bài tới là mốc). */
+function tdTot_(prev) {
+  var de = {};
+  readTable_('DeThi').forEach(function (x) { de[x.id] = x; });
+  var thay = {}, best = null;
+  prev.forEach(function (r) {
+    if (thay[r.examId]) return;
+    thay[r.examId] = 1; // lượt đầu của mỗi đề
+    var x = de[r.examId];
+    if (!x || loaiDe_(x) !== 'KIEM_TRA' || num_(r.tongCau) < TD_SO_CAU) return;
+    if (best == null || num_(r.diem) > best) best = num_(r.diem);
+  });
+  return best;
 }
 /** Trong khóa của xpAward_: ghi Bứt phá (+1 thẻ, mở nền, dòng ThuongDiem). */
 function tdButPhaGhi_(st, s, row, td, now) {
@@ -9442,6 +9447,7 @@ function tdTrangChu_(st, now) {
     nen: n.chon, nenMo: n.mo, nenDs: TD_NEN.slice(), an: n.an,
     dinhLan: cua.filter(function (r) { return r.muc === 'DINH'; }).length,
     butPhaLan: cua.filter(function (r) { return r.muc === 'BUT_PHA'; }).length,
+    tot: tdTot_(readTable_('KetQua').filter(function (r) { return r.studentId === st.id; })), // khách hàng Pha 17: báo mốc trước khi làm
     theToiDa: TD_THE_TOI_DA, bay: new Date(now).toISOString(), moc: tdDinhDiem_(), top: tdDinhTop_(), buoc: tdButPhaDiem_(), de: [], moi: []
   };
   var bxh = yes_(getSetting_('HIEN_BANG_XEP_HANG')); // soát G-3: thầy tắt bảng xếp hạng → không hiện bạn khác

@@ -379,7 +379,7 @@
         <div class="stats"><div class="stat"><b>${e.thoiGian}′</b><span>Thời gian</span></div><div class="stat"><b>${e.soCau}</b><span>Số câu</span></div>
           <div class="stat"><b>${e.soLanLam ? e.daLam + '/' + e.soLanLam : e.daLam}</b><span>Lượt đã làm</span></div>
           ${e.soNguoiLam ? `<div class="stat"><b>${e.soNguoiLam}</b><span>Bạn đã làm</span></div>` : ''}</div>
-        ${ldNoteHtml(e)}
+        ${ldNoteHtml(e)}${tdIntroHtml(e)}
         <ul class="small">
           <li>Đồng hồ bắt đầu chạy ngay khi bấm <b>Bắt đầu</b>. Hết giờ bài sẽ <b>tự động nộp</b>.</li>
           <li>Bài làm được lưu trên máy — lỡ tải lại trang vẫn làm tiếp được.</li>
@@ -1597,10 +1597,16 @@
   /** Thẻ "🏆 Vinh danh lớp" ở trang chủ: chỉ khi lớp có bạn lên Đỉnh trong 7 ngày qua (Q4: không có Bứt phá ở đây). */
   function tdHomeHtml(x) {
     const t = x && x.td;
+    if (t && user) store.set('ld_td_moc_' + user.id, { moc: t.moc, top: t.top, buoc: t.buoc, tot: t.tot }); // cho màn vào đề Kiểm tra
     if (!tdOn() || !t || !t.de || !t.de.length) return '';
     const g = t.de[0];
     const ds = g.ds.filter((p) => p.toi).concat(g.ds.filter((p) => !p.toi)).slice(0, 6);
     const tong = t.de.reduce((s, e) => s + e.ds.length, 0), con = tong - ds.length;
+    const ngay = tdConNgay(g.het, t.bay);
+    if (ngay < 7) { // khách hàng Pha 17: từ ngày thứ 2 thu gọn một dòng, không đẩy "Đề đang mở" xuống
+      return `<a class="card gm-td-vd gm-td-gon" id="tdHome" href="#/vinh-danh"><span class="gm-td-mini">${ds.slice(0, 3).map((p) => tdAva(p, 30)).join('')}</span>
+        <span class="gm-td-gt"><b>🏆 ${xpInt(tong)} bạn lớp ${esc(user.lop || '')} lên Đỉnh</b><span class="muted small">còn ${xpInt(ngay)} ngày · ${esc(g.tieuDe)}</span></span><span aria-hidden="true">›</span></a>`;
+    }
     return `<div class="card gm-td-vd" id="tdHome"><div class="gm-td-h"><h3>🏆 Vinh danh lớp ${esc(user.lop || '')}</h3><span class="gm-td-tag">còn ${xpInt(tdConNgay(g.het, t.bay))} ngày</span></div>
       <div class="muted small">⛰️ Đỉnh · ${esc(g.tieuDe)}</div>
       <div class="gm-td-grid">${ds.map((p) => `<div class="p${p.toi ? ' toi' : ''}">${tdAva(p, 52)}<div><b>${esc(p.ten)}${p.toi ? ' (em)' : ''}</b><span>${tdLy(p)}</span></div></div>`).join('')}</div>
@@ -1659,6 +1665,16 @@
     };
   }
 
+  /** Màn vào đề Kiểm tra (lượt đầu, từ 20 câu): báo trước mốc Bứt phá / Đỉnh (khách hàng Pha 17: "làm bài không có đích"). */
+  function tdIntroHtml(e) {
+    if (!tdOn() || e.loaiDe !== 'KIEM_TRA' || +e.soCau < 20 || +e.daLam > 0 || !e.canStart) return '';
+    const t = user && store.get('ld_td_moc_' + user.id, null);
+    if (!t || t.moc == null) return '';
+    const bp = t.tot == null ? 'Đề Kiểm tra đầu tiên: điểm lần này là mốc để lần sau so Bứt phá.'
+      : `Từ <b>${fmtNum(Math.min(10, t.tot + (t.buoc || 1)))} điểm</b> là 🚀 Bứt phá (điểm tốt nhất của em: ${fmtNum(t.tot)}) — +1 thẻ giữ lửa, mở nền tên mới.`;
+    return `<div class="gm-ld-note" id="tdIntro"><span class="f" aria-hidden="true">🏆</span><div><b>Thưởng điểm cao (chỉ lượt đầu).</b> ${bp}
+      Từ <b>${fmtNum(t.moc)} điểm</b>${t.top ? ` hoặc top ${xpInt(t.top)} lớp` : ''} là ⛰️ Đỉnh — vinh danh lớp 7 ngày. Không cộng XP, không cộng điểm thật.</div></div>`;
+  }
   /** Dòng thưởng điểm cao trong ô XP ở trang kết quả (Bứt phá ngay lúc nộp; Đỉnh: báo giờ xét). */
   function tdResHtml(x) {
     const t = x && x.thuong;

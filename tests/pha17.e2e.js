@@ -69,6 +69,10 @@ async function adminLogin(pc) {
 async function lamUi(page, examId, sai, phut) {
   await go(page, '#/lam-bai/' + encodeURIComponent(examId), '#btnStart');
   await page.waitForTimeout(600);
+  if (lamUi.intro !== undefined) {
+    lamUi.intro = (await page.$('#tdIntro')) ? await page.textContent('#tdIntro') : '';
+    if (lamUi.intro) { await page.$eval('#tdIntro', (el) => el.scrollIntoView({ block: 'center' })); await shot(page, 's0-vao-de-moc-thuong.png'); }
+  }
   if (await page.$('#nbReadOk')) await page.check('#nbReadOk'); // "Điều cần nhớ" từ Sổ tay
   if (!(await page.inputValue('#goal').catch(() => 'x'))) await page.fill('#goal', '8');
   await page.click('#btnStart');
@@ -126,7 +130,11 @@ function finish(browser) {
 
   // ---------- em làm KT2 trên giao diện: 9,0 điểm → Bứt phá 6 → 9 + chờ Đỉnh (màn 3) ----------
   await login(A, me.id, me.pin);
+  await go(A, '#/', '#gmHome'); // trang chủ lưu sẵn mốc thưởng cho màn vào đề
+  lamUi.intro = '';
   await lamUi(A, KT2, [1, 2], 11);
+  check('Màn vào đề Kiểm tra lượt đầu: báo mốc Bứt phá (từ 7 điểm) và Đỉnh (từ 8,5 điểm)', /từ 7 điểm.*Bứt phá/i.test(lamUi.intro) && /8,5 điểm/.test(lamUi.intro), lamUi.intro);
+  delete lamUi.intro;
   const res = (await A.$('#tdRes')) ? await A.textContent('#tdRes') : '';
   check('Kết quả: 🚀 "Bứt phá! 6 → 9"', /Bứt phá! 6 → 9/.test(res), res);
   check('Kết quả: +1 thẻ giữ lửa và mở nền tên Bình minh (có nền mẫu)', /\+1 thẻ giữ lửa/.test(res) && !!(await A.$('#tdRes .gm-td-nen.nen-binhMinh')), res);
@@ -171,8 +179,13 @@ function finish(browser) {
   await A.waitForTimeout(500);
   check('Mở lại trang chủ: không hiện lại hộp chúc mừng', !(await A.$('#tdPop')));
 
+  await hook('tua?ms=' + 86400000);
+  await go(A, '#/', '#tdHome');
+  check('Ngày thứ 2: thẻ Vinh danh thu gọn "🏆 3 bạn lớp 12A1 lên Đỉnh · còn 6 ngày"', !!(await A.$('#tdHome.gm-td-gon')) && /3 bạn lớp 12A1 lên Đỉnh/.test(await A.textContent('#tdHome')) && /còn 6 ngày/.test(await A.textContent('#tdHome')));
+  check('Thẻ thu gọn 390 px không tràn ngang', await noOverflow(A));
+  await shot(A, 's1c-trang-chu-ngay-2.png');
   // ---------- Danh sách vinh danh + ẩn tên (màn 4) ----------
-  await A.click('#tdXem');
+  await A.click('#tdHome');
   await A.waitForSelector('#tdDs');
   const ds = await A.textContent('#tdDs');
   check('#/vinh-danh: đề "Kiểm tra giữa kỳ" + 3 bạn', /Kiểm tra giữa kỳ/.test(ds) && (await A.$$('#tdDs .gm-td-list li')).length === 3, ds);
@@ -185,14 +198,17 @@ function finish(browser) {
   await go(pB, '#/', '#tdHome');
   await pB.waitForTimeout(400);
   if (await pB.$('.overlay [data-close="ok"]')) await pB.click('.overlay [data-close="ok"]');
-  check('B: thẻ Vinh danh có tên em', (await pB.textContent('#tdHome')).includes(me.hoTen.split(' ').slice(-1)[0]));
+  await go(pB, '#/vinh-danh', '#tdDs');
+  check('B: danh sách Vinh danh có tên em', (await pB.textContent('#tdDs')).includes(me.hoTen.split(' ').slice(-1)[0]));
   await A.check('#tdAn');
   await A.waitForTimeout(800);
   await go(pB, '#/', '#tdHome');
+  await go(pB, '#/vinh-danh', '#tdDs');
   await pB.waitForTimeout(300);
-  check('Em bấm "Ẩn tên em khỏi vinh danh" → B không thấy em, chỉ 2 bạn', !(await pB.textContent('#tdHome')).includes(me.hoTen) && (await pB.$$('#tdHome .gm-td-grid .p')).length === 2);
+  check('Em bấm "Ẩn tên em khỏi vinh danh" → B không thấy em, chỉ 2 bạn', !(await pB.textContent('#tdDs')).includes(me.hoTen) && (await pB.$$('#tdDs .gm-td-list li')).length === 2);
   await go(A, '#/', '#tdHome');
-  check('Em ẩn tên: em vẫn thấy mình + khung vàng', /\(em\)/.test(await A.textContent('#tdHome')) && !!(await A.$('#gmHome .td-vang')));
+  await go(A, '#/vinh-danh', '#tdDs');
+  check('Em ẩn tên: em vẫn thấy mình + khung vàng', /\(em\)/.test(await A.textContent('#tdDs')) && !!(await A.$('#tdDs .td-vang')));
   await go(A, '#/vinh-danh', '#tdAn');
   await A.uncheck('#tdAn');
   await A.waitForTimeout(800);
@@ -200,7 +216,7 @@ function finish(browser) {
   // ---------- Thẻ Nhân vật: nền tên (màn 5) ----------
   await go(A, '#/thanh-tich', '#tdNv');
   const nv = await A.textContent('#tdNv');
-  check('Nhân vật: 1/8 nền, Đỉnh 1 lần · Bứt phá 1 lần, khung vàng còn 7 ngày', /1\/8/.test(nv) && /Đỉnh 1 lần/.test(nv) && /Bứt phá 1 lần/.test(nv) && /Khung vàng còn 7 ngày/.test(nv), nv);
+  check('Nhân vật: 1/8 nền, Đỉnh 1 lần · Bứt phá 1 lần, khung vàng còn 6 ngày', /1\/8/.test(nv) && /Đỉnh 1 lần/.test(nv) && /Bứt phá 1 lần/.test(nv) && /Khung vàng còn 6 ngày/.test(nv), nv);
   check('Nhân vật: ảnh lớn có khung vàng', !!(await A.$('#gmHero .art.td-vang')));
   check('Nhân vật: 7 nền còn khóa 🔒, nền Bình minh đang chọn', (await A.$$('#tdNens label.khoa')).length === 7 && !!(await A.$('#tdNens input[value="binhMinh"]:checked')));
   await A.click('#tdNens input[value=""]');

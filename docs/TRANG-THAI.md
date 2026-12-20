@@ -10,7 +10,7 @@ Cập nhật lần cuối: 20/12/2026 (phiên Pha 15–17)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 17 Thưởng điểm thi cao | `claude/epic-davinci-zozcvu` | phiên Pha 15–17 | Thầy duyệt Q1–Q9 ngày 20/12. Máy chủ + giao diện xong; soát code (12 lỗi) và kiểm thử độc lập (K-1, K-2, K-4) đã sửa — Code.gs **1.18.1**; **đang cho khách hàng dùng thử, viết báo cáo**. Dán ở đợt B. |
+| Pha 17 Thưởng điểm thi cao | `claude/epic-davinci-zozcvu` | phiên Pha 15–17 | Thầy duyệt Q1–Q9 ngày 20/12. Máy chủ + giao diện xong; soát code, kiểm thử, khách hàng xong, đã sửa — Code.gs **1.18.2**. Báo cáo `docs/bao-cao/pha-17.md`: **chờ thầy duyệt + 3 câu hỏi** (khung vàng trên bảng biệt danh, điểm ngoài top 10 trên Vinh danh, K-3). Dán ở đợt B. |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -20,12 +20,13 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #10, #9, #8 (15/12): TC-5.8; Pha 10–13 game hóa; menu ☰.
 
 ## Chưa gộp vào main
-- `claude/epic-davinci-zozcvu`: Pha 14 Huy hiệu (xong, Code.gs 1.15.3) + Pha 15 (xong, Code.gs 1.16.3; đã gộp `main` sau PR #12) + Pha 16 (xong, thầy duyệt 20/12; Code.gs 1.17.3). Code.gs dán ở **đợt B** (sau Pha 17).
+- `claude/epic-davinci-zozcvu`: Pha 14 Huy hiệu (xong, Code.gs 1.15.3) + Pha 15 (xong, Code.gs 1.16.3; đã gộp `main` sau PR #12) + Pha 16 (xong, thầy duyệt 20/12; Code.gs 1.17.3) + Pha 17 (chờ thầy duyệt báo cáo; Code.gs 1.18.2). Code.gs dán ở **đợt B** (bản cuối 1.18.2).
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Máy chủ Apps Script
 - Bản đang chạy thật: **1.14.3** (thầy dán 15/12/2026, đợt A). Bản kế tiếp dán ở đợt B.
 
 ## Chờ thầy
-- Chọn: gộp nhánh `claude/epic-davinci-zozcvu` (Pha 14 + 15 + 16) vào `main` bây giờ hay đợi hết đợt B — nhánh chưa có PR.
+- Duyệt báo cáo Pha 17 và trả lời 3 câu hỏi cuối `docs/bao-cao/pha-17.md`.
+- Chọn: gộp nhánh `claude/epic-davinci-zozcvu` (Pha 14–17) vào `main` bây giờ hay đợi hết đợt B — nhánh chưa có PR.
 - PR #6 (đổi tông màu): quyết gộp hay đóng.
