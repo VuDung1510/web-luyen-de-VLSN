@@ -195,14 +195,16 @@ const server = http.createServer((req, res) => {
   // Pha 16: /__p16?m=de → tạo đề Luyện tập (hiện lời giải ngay) 6 câu TN tự soạn, trả { id, dap };
   //   (&loai=KIEM_TRA&ket=31/12/2099 21:00 cho đề Kiểm tra còn mở); /__p16?m=now → giờ của máy chủ giả;
   //   /__p16?m=lam&sid=HS0002&de=ID&sai=1,2 → em đó làm đề (sai các câu stt trong "sai"); /__p16?m=dong&de=ID → thầy đóng đề.
+  //   Pha 17: m=de&n=20&tg=30 (số câu, phút); m=lam&...&phut=11 (tua đồng hồ trước khi nộp).
   if (!COMPAT && /^\/__p16\?/.test(req.url)) {
     const q = new URL(req.url, 'http://x').searchParams;
     const tok = g.call('loginAdminPassword', { password: adminPw }).data.token;
     const DAP = ['A', 'B', 'C', 'D', 'A', 'B'];
     let r;
     if (q.get('m') === 'de') {
-      const qs = DAP.map((d, i) => ({ loai: 'TN', phan: 1, noiDung: 'Câu thử ' + (i + 1) + ': con lắc lò xo có $k = ' + (40 + i) + '\\,\\text{N/m}$, tìm chu kì.', A: 'Đáp số A' + (i + 1), B: 'Đáp số B' + (i + 1), C: 'Đáp số C' + (i + 1), D: 'Đáp số D' + (i + 1), dapAn: d, loiGiai: 'Lời giải thử: $T = 2\\pi\\sqrt{m/k}$.' }));
-      r = g.call('adminSaveExam', { token: tok, exam: { tieuDe: q.get('ten') || 'Ôn tập Dao động cơ', trangThai: 'MO', thoiGian: 30, hienLoiGiai: 'NGAY', loaiDe: q.get('loai') || 'LUYEN_TAP', ketThuc: q.get('ket') || '', soLanLam: 5 }, questions: qs });
+      const soCau = Math.max(1, Math.min(60, +q.get('n') || 6)); // Pha 17: &n=20 cho đề Kiểm tra từ 20 câu
+      const qs = Array.from({ length: soCau }, (x, i) => DAP[i % DAP.length]).map((d, i) => ({ loai: 'TN', phan: 1, noiDung: 'Câu thử ' + (i + 1) + ': con lắc lò xo có $k = ' + (40 + i) + '\\,\\text{N/m}$, tìm chu kì.', A: 'Đáp số A' + (i + 1), B: 'Đáp số B' + (i + 1), C: 'Đáp số C' + (i + 1), D: 'Đáp số D' + (i + 1), dapAn: d, loiGiai: 'Lời giải thử: $T = 2\\pi\\sqrt{m/k}$.' }));
+      r = g.call('adminSaveExam', { token: tok, exam: { tieuDe: q.get('ten') || 'Ôn tập Dao động cơ', trangThai: 'MO', thoiGian: +q.get('tg') || 30, hienLoiGiai: 'NGAY', loaiDe: q.get('loai') || 'LUYEN_TAP', ketThuc: q.get('ket') || '', soLanLam: 5 }, questions: qs });
     } else if (q.get('m') === 'now') {
       r = { now: g.Date.now() };
     } else if (q.get('m') === 'dong') {
@@ -213,7 +215,8 @@ const server = http.createServer((req, res) => {
       const st = g.call('loginPin', { studentId: sid, pin: g.pinOf_(g.findStudent_(sid)) }).data.token;
       const s = g.call('startExam', { token: st, examId: q.get('de'), mucTieu: '' }).data;
       const ans = {};
-      s.questions.forEach((x) => { const d = DAP[x.stt - 1]; ans[x.stt] = sai.includes(x.stt) ? (d === 'A' ? 'B' : 'A') : d; });
+      if (+q.get('phut')) g._tua(+q.get('phut') * 60000); // Pha 17: ở lại đủ lâu để bài được tính nghiêm túc
+      s.questions.forEach((x) => { const d = DAP[(x.stt - 1) % DAP.length]; ans[x.stt] = sai.includes(x.stt) ? (d === 'A' ? 'B' : 'A') : d; });
       r = g.call('submitExam', { token: st, attemptToken: s.attemptToken, answers: ans });
     }
     g.__MEMO();

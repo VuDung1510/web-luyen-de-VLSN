@@ -9336,7 +9336,7 @@ function tdThuongView_(td, res) {
   if (td.luot2) return { luot2: true };
   if (td.khong) return { khong: td.khong };
   var v = {};
-  if (td.moc) v.moc = td.diem;
+  if (td.moc) { v.moc = td.diem; v.buoc = tdButPhaDiem_(); }
   if (td.butPha && res) v.butPha = { tu: td.tu, len: td.diem, the: res.the, day: res.day, theCon: res.theCon, nen: res.nen };
   if (td.dinhCho != null) v.dinhCho = { luc: td.dinhCho, nguong: tdDinhDiem_() };
   return Object.keys(v).length ? v : null;
@@ -9417,7 +9417,7 @@ function tdTrangChu_(st, now) {
     nen: n.chon, nenMo: n.mo, nenDs: TD_NEN.slice(), an: n.an,
     dinhLan: cua.filter(function (r) { return r.muc === 'DINH'; }).length,
     butPhaLan: cua.filter(function (r) { return r.muc === 'BUT_PHA'; }).length,
-    theToiDa: TD_THE_TOI_DA, de: [], moi: []
+    theToiDa: TD_THE_TOI_DA, bay: new Date(now).toISOString(), moc: tdDinhDiem_(), top: tdDinhTop_(), buoc: tdButPhaDiem_(), de: [], moi: []
   };
   var lopRows = con.filter(function (r) { return str_(r.lop) === str_(st.lop) || r.studentId === st.id; });
   if (!lopRows.length) return out;

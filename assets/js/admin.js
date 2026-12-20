@@ -175,10 +175,67 @@
         ${App.has('chuoi') && d.canNhac != null ? `<a class="stat" href="#cnCard" id="cnStat"><b>${d.canNhac}</b><span>⚠️ Cần nhắc</span></a>` : ''}
         ${App.has('hoiDap') && d.hoiDap ? `<a class="stat" href="#/hoc-sinh/hoi-dap" id="hdStat"><b>${d.hoiDap.canXem}</b><span>🙋 Câu hỏi cần thầy xem</span></a>` : ''}</div>
       ${App.has('hoiDap') && d.hoiDap && (d.hoiDap.canXem || d.hoiDap.chuaGiang) ? `<div class="notice" id="hdLine" style="margin-bottom:16px">🙋 ${d.hoiDap.canXem} câu hỏi cần thầy xem, ${d.hoiDap.chuaGiang} câu chưa ai giảng quá 24 giờ. <a href="#/hoc-sinh/hoi-dap">Mở Hỏi đáp →</a></div>` : ''}
+      ${tdOvHtml(d)}
       ${App.has('chuoi') ? `<div class="card" id="cnCard"><h2 style="margin:0">⚠️ Cần nhắc</h2><div id="cnBody">${loadingHtml()}</div></div>` : ''}
       <div class="card-title"><h2 style="margin:0">Bài nộp mới nhất</h2><a href="#/ket-qua">Xem tất cả →</a></div>
       ${resultsTable(d.recent, false)}`;
     if (App.has('chuoi')) cnLoad();
+  }
+
+  /* ---------- Pha 17: thưởng điểm thi cao (docs/spec/pha-17-thuong-diem-cao.md §7) ---------- */
+  const tdGio = (v) => {
+    const d = new Date(v);
+    if (isNaN(d)) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}`;
+  };
+  const TD_NEN_TEN = { binhMinh: 'Bình minh', daiDuong: 'Đại dương', rungThong: 'Rừng thông', hoangHon: 'Hoàng hôn', cucQuang: 'Cực quang', dungNham: 'Dung nham', thienHa: 'Thiên hà', cauVong: 'Cầu vồng' };
+  const TD_KHONG = { ROI_TRANG: (r) => `rời trang ${r.roiTrang == null ? 'nhiều' : r.roiTrang} lần`, NOP_MUON: () => 'nộp sau lúc bảng xếp hạng mở',
+    IT_CAU: () => 'làm dưới nửa số câu', IT_GIO: (r) => `làm ${r.thoiGianLam || 'quá nhanh'}, dưới 1/3 thời gian`, IT_DUNG: () => 'đúng dưới 1/3 số câu' };
+  /** Ô "🏆 Tuần này" ở Tổng quan. */
+  function tdOvHtml(d) {
+    const t = App.has('thuongDiem') && d.thuong;
+    if (!t || !(t.dinh || t.butPha)) return '';
+    return `<div class="card gm-td-vd" id="tdOv"><div class="gm-td-h"><h2 style="margin:0;font-size:1.1rem">🏆 7 ngày qua: ${t.dinh} Đỉnh, ${t.butPha} Bứt phá</h2></div>
+      ${t.moi && t.moi.length ? `<ul class="gm-td-list">${t.moi.map((r) => `<li><span aria-hidden="true">🚀</span><div class="who"><b>${esc(r.hoTen)} ${esc(r.lop)}</b><span>${fmtNum(r.tu)} → ${fmtNum(r.diem)} · <a href="#/ket-qua" data-tdde="${esc(r.examId)}">xem đề</a></span></div></li>`).join('')}</ul>` : ''}
+      <div class="muted small">Bứt phá: lượt đầu đề Kiểm tra cao hơn điểm tốt nhất cũ — đáng một lời khen trên lớp. Xem đủ ở Kết quả (chọn đề Kiểm tra).</div></div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-tdde]');
+    if (!a) return;
+    store.set('ld_res_filter', { examId: a.dataset.tdde, lop: '', studentId: '' });
+  });
+  /** Mục "🏆 Thưởng điểm cao" ở Kết quả khi lọc một đề Kiểm tra. */
+  async function tdGvLoad(examId) {
+    const box = document.getElementById('tdGv');
+    if (!box) return;
+    let d;
+    try { d = await api('adminThuongDe', { examId }); } catch (e) { box.innerHTML = `<div class="card"><div class="muted small">Thưởng điểm cao: ${esc(e.message)}</div></div>`; return; }
+    if (!document.body.contains(box)) return;
+    if (d.loaiDe !== 'KIEM_TRA') { box.innerHTML = ''; return; }
+    const head = `<div class="gm-td-h"><h2 style="margin:0;font-size:1.1rem">🏆 Thưởng điểm cao</h2><span class="muted small">${d.soBai} bài lượt đầu</span></div>`;
+    if (!d.bat) { box.innerHTML = `<div class="card" id="tdGvCard">${head}<div class="muted small" style="margin-top:6px">Đang tắt (Cài đặt → Thưởng điểm thi cao). Dữ liệu cũ giữ nguyên.</div></div>`; return; }
+    if (d.soCau != null && d.soCau < 20) { box.innerHTML = `<div class="card" id="tdGvCard">${head}<div class="muted small" style="margin-top:6px">Đề dưới 20 câu: không xét Đỉnh và Bứt phá.</div></div>`; return; }
+    const nut = (r) => `<button class="btn btn-sm" data-tdbo="${esc(r.id)}" data-bo="${r.bo ? '' : '1'}" aria-label="${r.bo ? 'Trả lại thưởng cho' : 'Bỏ thưởng của'} ${esc(r.hoTen)}">${r.bo ? 'Trả lại' : 'Bỏ'}</button>`;
+    const lyDinh = (r) => [r.lyDo.indexOf('DIEM') >= 0 ? `từ ${fmtNum(d.mocDiem)} điểm` : '', r.hang ? `Top ${r.hang}${r.soLop ? '/' + r.soLop : ''} lớp ${esc(r.lop)}` : ''].filter(Boolean).join(' + ');
+    let note = '';
+    if (d.truocMoc) note = '<div class="muted small" style="margin-top:6px">Bảng xếp hạng đề này mở trước khi dán máy chủ bản 1.18.0 nên không xét Đỉnh.</div>';
+    else if (!d.daXet) note = `<div class="muted small" style="margin-top:6px">${d.moBang ? `Xét Đỉnh sau <b>${tdGio(d.moBang)}</b> (giờ đóng đề + thời gian làm bài + 2 phút).` : 'Đề chưa có giờ đóng: Đỉnh được xét sau khi thầy đóng đề.'} Bứt phá đến nay: ${d.butPha.length} em.</div>`;
+    const dinh = d.daXet ? `<b style="display:block;margin-top:10px">⛰️ Đỉnh (${d.dinh.filter((r) => !r.bo).length})</b>${d.dinh.length ? `<div class="table-wrap"><table class="gm-tbl gm-td-tbl"><thead><tr><th>Học sinh</th><th class="n">Điểm</th><th>Lý do</th><th></th></tr></thead><tbody>
+        ${d.dinh.map((r) => `<tr class="${r.bo ? 'gm-td-bo' : ''}"><td>${esc(r.hoTen)}<div class="muted small">${esc(r.lop)}</div></td><td class="n">${fmtNum(r.diem)}</td><td>${lyDinh(r)}${r.bo ? '<div class="muted small">đã bỏ</div>' : ''}</td><td class="n">${nut(r)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">Không em nào đạt Đỉnh ở đề này.</div>'}` : '';
+    const bp = d.butPha.length ? `<b style="display:block;margin-top:14px">🚀 Bứt phá (${d.butPha.filter((r) => !r.bo).length})</b><div class="table-wrap"><table class="gm-tbl gm-td-tbl"><thead><tr><th>Học sinh</th><th>Cũ → lượt đầu</th><th>Nhận</th><th></th></tr></thead><tbody>
+        ${d.butPha.map((r) => `<tr class="${r.bo ? 'gm-td-bo' : ''}"><td>${esc(r.hoTen)}<div class="muted small">${esc(r.lop)}</div></td><td class="nowrap">${fmtNum(r.tu)} → ${fmtNum(r.diem)}</td><td class="small">${esc(String(r.ghiChu || '').replace(/nền (\w+)/, (m, k) => 'nền ' + (TD_NEN_TEN[k] || k)))}</td><td class="n">${nut(r)}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const kx = d.khongXet.length ? `<div class="notice warn small" style="margin-top:12px" id="tdKhong">⚠️ Không xét ${d.khongXet.length} bài: ${d.khongXet.map((r) => `${esc(r.hoTen)} ${esc(r.lop)} (${(TD_KHONG[r.lyDo] || (() => r.lyDo))(r)}, ${fmtNum(r.diem)} điểm)`).join('; ')}. Thầy xem bài làm nếu cần.</div>` : '';
+    box.innerHTML = `<div class="card" id="tdGvCard">${head}${note}${dinh}${bp}${kx}
+      <div class="muted small" style="margin-top:8px">Chỉ lượt đầu của đề Kiểm tra từ 20 câu. Đỉnh: từ ${fmtNum(d.mocDiem)} điểm${d.top ? ` hoặc top ${d.top} lớp (lớp từ 10 bài)` : ''}. Bứt phá: cao hơn điểm tốt nhất cũ từ ${fmtNum(d.butPhaDiem)} điểm.
+        Bỏ Đỉnh: em rời vinh danh, mất khung vàng của đề này. Bỏ Bứt phá: chỉ ghi lại, không thu thẻ / nền đã nhận.</div></div>`;
+    box.onclick = (e) => {
+      const b = e.target.closest('[data-tdbo]');
+      if (!b) return;
+      withBusy(b, async () => {
+        try { await api('adminThuongBo', { id: b.dataset.tdbo, bo: !!b.dataset.bo }); toast(b.dataset.bo ? 'Đã bỏ thưởng' : 'Đã trả lại thưởng', 'ok'); await tdGvLoad(examId); } catch (err) { toast(err.message, 'err'); }
+      });
+    };
   }
 
   /* ---------- Pha 12: danh sách Cần nhắc (docs/spec/pha-12-chuoi-ngay.md §5, mẫu màn 5–6) ---------- */
@@ -1940,7 +1997,9 @@
           ${stName ? `<span class="badge badge-primary">${esc(stName)} <a href="#" id="rClearSt" aria-label="Bỏ lọc học sinh">✕</a></span>` : ''}</div>
         <div class="stats"><div class="stat"><b>${rs.length}</b><span>Lượt nộp</span></div><div class="stat"><b>${avg == null ? '—' : fmtNum(avg)}</b><span>Điểm trung bình</span></div>
           <div class="stat"><b>${new Set(rs.map((r) => r.studentId)).size}</b><span>Học sinh</span></div></div>
+        ${f.examId && App.has('thuongDiem') ? '<div id="tdGv"></div>' : ''}
         ${resultsTable(rs, true)}`;
+      if (f.examId && App.has('thuongDiem')) tdGvLoad(f.examId); // Pha 17
       const upd = (patch) => { store.set('ld_res_filter', Object.assign(f, patch)); App.newView(); viewResults(); };
       document.getElementById('rExam').onchange = (e) => upd({ examId: e.target.value });
       document.getElementById('rLop').onchange = (e) => upd({ lop: e.target.value });
@@ -2032,6 +2091,11 @@
     CHO_PHONG_HOC: { label: 'Phòng học chung', yesno: ['Bật', 'Tắt'], feat: 'hoiDap', def: 'CO', hint: 'Cả nhóm hẹn giờ cùng làm một đề (đề nhanh một bài hoặc câu cả nhóm hay sai), nộp xong xem mỗi câu mấy bạn đúng (không tên, không điểm). Đủ bạn làm xong: mỗi em +10 XP.' },
     HOI_DAP_XP: { label: 'Hỏi đáp: XP mỗi lần giảng được "Hiểu rồi"', feat: 'hoiDap', def: '10', num: [0, 50], step: 1, hint: 'Mỗi câu hỏi chỉ một lời giảng được XP. Thầy giảng không có XP. Từ 0 đến 50.' },
     HOI_DAP_XP_NGAY: { label: 'Hỏi đáp: XP giảng tối đa mỗi ngày', feat: 'hoiDap', def: '30', num: [0, 200], step: 5, hint: 'Vẫn nằm trong trần XP ngày chung. Từ 0 đến 200.' },
+    // Pha 17: thưởng điểm thi cao
+    CHO_THUONG_DIEM_CAO: { label: 'Thưởng điểm thi cao (Đỉnh, Bứt phá)', yesno: ['Bật', 'Tắt'], feat: 'thuongDiem', def: 'CO', hint: 'Cần bật Thành tích. Chỉ đề Kiểm tra từ 20 câu, lượt đầu. Đỉnh: vinh danh lớp + khung vàng 7 ngày. Bứt phá: +1 thẻ giữ lửa (tối đa 3) + mở nền tên. Không cộng XP. Tắt thì ẩn vinh danh, khung vàng, nền tên; dữ liệu giữ nguyên. Xem ở Kết quả (chọn đề Kiểm tra).' },
+    DINH_DIEM: { label: 'Đỉnh: mốc điểm', feat: 'thuongDiem', def: '8.5', num: [0, 10], step: 0.25, dec: true, hint: 'Lượt đầu đạt từ điểm này là Đỉnh. Từ 0 đến 10.' },
+    DINH_TOP: { label: 'Đỉnh: top của mỗi lớp', feat: 'thuongDiem', def: '3', num: [0, 20], step: 1, hint: 'Top N của lớp cũng là Đỉnh (bằng điểm thì ai nhanh hơn đứng trên), chỉ khi lớp có từ 10 bài hợp lệ. 0 = không xét top.' },
+    BUT_PHA_DIEM: { label: 'Bứt phá: cao hơn điểm tốt nhất cũ (điểm)', feat: 'thuongDiem', def: '1', num: [0.25, 10], step: 0.25, dec: true, hint: 'So với lượt đầu các đề Kiểm tra từ 20 câu trước đó của em. Từ 0,25 đến 10.' },
     HOI_DAP_TU_CAM: { label: 'Từ cấm trong hỏi đáp', feat: 'hoiDap', def: '', wide: true, hint: 'Thêm từ, cách nhau dấu phẩy. Máy có sẵn danh sách từ tục (như biệt danh), chặn cả số điện thoại và đường link. Ảnh hỏi đáp lưu ở thư mục Drive "Luyện đề — Ảnh hỏi đáp nhóm", không chia sẻ công khai.' }
   };
 
@@ -2050,6 +2114,7 @@
             const u = SETTING_UI[k];
             const v = k in val ? val[k] : (u.def || '');
             const input = u.yesno ? `<select data-k="${k}"><option value="CO">${u.yesno[0]}</option><option value="KHONG" ${yes(v) ? '' : 'selected'}>${u.yesno[1]}</option></select>`
+              : u.dec ? `<input data-k="${k}" inputmode="decimal" autocomplete="off" value="${esc(v || '')}">` // Pha 17: gõ được 8,5
               : u.num ? `<input data-k="${k}" type="number" inputmode="numeric" min="${u.num[0]}" max="${u.num[1]}" step="${u.step || 10}" value="${esc(v || '')}">`
               : `<input data-k="${k}" value="${esc(v || '')}">`;
             return `<div class="field" ${k === 'GOOGLE_CLIENT_ID' || k === 'EMAIL_GIAO_VIEN' || u.wide ? 'style="grid-column:1/-1"' : ''}><label>${u.label}</label>${input}${u.hint ? `<span class="hint">${u.hint}</span>` : ''}</div>`;
@@ -2067,10 +2132,11 @@
         const bad = Object.keys(settings).find((k) => {
           const u = SETTING_UI[k];
           if (!u || !u.num || String(settings[k]).trim() === '') return false;
+          if (u.dec) settings[k] = String(settings[k]).trim().replace(',', '.'); // Pha 17: số thập phân (8.5)
           const n = Number(settings[k]);
-          return !Number.isInteger(n) || n < u.num[0] || n > u.num[1];
+          return !(u.dec ? Number.isFinite(n) : Number.isInteger(n)) || n < u.num[0] || n > u.num[1];
         });
-        if (bad) return toast(`${SETTING_UI[bad].label}: nhập số nguyên từ ${SETTING_UI[bad].num[0]} đến ${SETTING_UI[bad].num[1]}`, 'err');
+        if (bad) return toast(`${SETTING_UI[bad].label}: nhập ${SETTING_UI[bad].dec ? 'số' : 'số nguyên'} từ ${fmtNum(SETTING_UI[bad].num[0])} đến ${fmtNum(SETTING_UI[bad].num[1])}`, 'err');
         try {
           await api('adminSaveSettings', { settings }); bankMeta = null;
           try { sessionStorage.removeItem(RV_DEM_KEY); } catch (e2) { /* bỏ qua */ }

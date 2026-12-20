@@ -10,7 +10,7 @@ Cập nhật lần cuối: 20/12/2026 (phiên Pha 15–17)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 17 Thưởng điểm thi cao | `claude/epic-davinci-zozcvu` | phiên Pha 15–17 | Thầy duyệt Q1–Q9 ngày 20/12. Máy chủ xong (Code.gs 1.18.0, `tests/pha17.test.js` 11 ca đạt); **đang làm giao diện**. Dán ở đợt B. |
+| Pha 17 Thưởng điểm thi cao | `claude/epic-davinci-zozcvu` | phiên Pha 15–17 | Thầy duyệt Q1–Q9 ngày 20/12. Máy chủ + giao diện xong (Code.gs 1.18.0; `tests/pha17.test.js` 11 ca, `tests/pha17.e2e.js` 46 kiểm tra đạt); **đang soát code, kiểm thử độc lập, khách hàng**. Dán ở đợt B. |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
