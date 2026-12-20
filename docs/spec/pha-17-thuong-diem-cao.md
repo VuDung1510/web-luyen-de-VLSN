@@ -1,6 +1,6 @@
 # Pha 17 — Thưởng điểm thi cao: Đỉnh và Bứt phá
 
-**Trạng thái: thiết kế, chờ giáo viên duyệt Q1–Q9** (trang mẫu `docs/spec/mau/pha-17.html`, 9 màn). Soạn 20/12/2026.
+**Trạng thái: giáo viên đã duyệt 20/12/2026, chốt Q1–Q9 theo đề xuất** (trang mẫu `docs/spec/mau/pha-17.html`, 9 màn). Soạn 20/12/2026.
 
 Ảnh các màn: `docs/bao-cao/anh/pha-17/thiet-ke/s1.jpg` … `s9.jpg`.
 

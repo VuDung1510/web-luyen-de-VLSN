@@ -10,7 +10,7 @@ Cập nhật lần cuối: 20/12/2026 (phiên Pha 15–17)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 17 Thưởng điểm thi cao — thiết kế | `claude/epic-davinci-zozcvu` | phiên Pha 15–17 | Đặc tả `docs/spec/pha-17-thuong-diem-cao.md` + trang mẫu `docs/spec/mau/pha-17.html` (9 màn) xong 20/12; **chờ thầy duyệt Q1–Q9**. Code.gs đích 1.18.0 (đợt B). |
+| Pha 17 Thưởng điểm thi cao | `claude/epic-davinci-zozcvu` | phiên Pha 15–17 | Đặc tả `docs/spec/pha-17-thuong-diem-cao.md` + trang mẫu `docs/spec/mau/pha-17.html` (9 màn) thầy duyệt Q1–Q9 ngày 20/12. **Đang làm máy chủ** (Code.gs 1.18.0, đợt B). |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -27,6 +27,5 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Bản đang chạy thật: **1.14.3** (thầy dán 15/12/2026, đợt A). Bản kế tiếp dán ở đợt B.
 
 ## Chờ thầy
-- Duyệt thiết kế Pha 17 (Q1–Q9 trong đặc tả).
 - Chọn: gộp nhánh `claude/epic-davinci-zozcvu` (Pha 14 + 15 + 16) vào `main` bây giờ hay đợi hết đợt B — nhánh chưa có PR.
 - PR #6 (đổi tông màu): quyết gộp hay đóng.
