@@ -353,4 +353,57 @@ t('TC-17.9 nộp bài không có Bứt phá: không ghi ThuongDiem; trang tính 
   assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Nền tên (JSON)');
 });
 
+t('TC-17.10 sau soát code: bắt đầu sát giờ đóng vẫn xét (G-1); Đúng/Sai bỏ trống không tính đã làm (G-1b); nộp quá giờ không thưởng (G-2); tắt bảng xếp hạng thì ẩn bạn ở vinh danh (G-3); hai lượt cùng đề một Bứt phá (G-6); không lồng khóa (G-4)', () => {
+  const w = world();
+  // G-1a: đề đóng sau 9 phút, em làm 8 phút → nghiêm túc theo thời gian thật của lượt
+  const r1 = w.lam(w.makeExam({ ketThuc: w.now() + 9 * MIN }), w.a, 3, { tua: 8 }).xp;
+  assert.ok(r1.thuong && !r1.thuong.khong && r1.thuong.moc === 8.5, JSON.stringify(r1.thuong));
+  // G-1b: 10 câu Đúng/Sai bỏ trống ("____") + 2 câu TN trống → làm 8/20 câu
+  const ct = Array.from({ length: 20 }, (_, i) => (i < 10 ? { s: i + 1, l: 'DS', a: '____', c: 0 } : { s: i + 1, l: 'TN', a: i < 12 ? '' : 'A', c: 1 }));
+  assert.strictEqual(w.g.tdHopLe_({ tongCau: 20, roiTrang: '', nopLuc: '', thoiGianGiay: 900, chiTiet: JSON.stringify(ct) }, { thoiGian: 30, ketThuc: '' }, 0), 'IT_CAU');
+  ct.slice(0, 10).forEach((d) => { d.a = 'ĐSĐS'.replace(/Đ/g, 'D'); });
+  assert.strictEqual(w.g.tdHopLe_({ tongCau: 20, roiTrang: '', nopLuc: '', thoiGianGiay: 900, chiTiet: JSON.stringify(ct) }, { thoiGian: 30, ketThuc: '' }, 0), '');
+  // G-2: đề 30 phút, nộp sau 40 phút
+  const b = w.hs('Bạn Nộp Muộn');
+  assert.deepStrictEqual(w.lam(w.makeExam(), b, 0, { tua: 40 }).xp.thuong, { khong: 'QUA_GIO' });
+  // G-3: Đỉnh của b ở một đề khác, thầy tắt bảng xếp hạng
+  const c = w.hs('Bạn Lên Đỉnh');
+  const e = w.makeExam({ ketThuc: w.now() + 60 * MIN });
+  w.lam(e, c, 1);
+  w.g._tua(100 * MIN);
+  assert.ok(w.me().td.de.some((g) => g.ds.some((x) => x.ten === 'Bạn Lên Đỉnh')), 'bảng bật: thấy bạn');
+  w.set({ HIEN_BANG_XEP_HANG: 'KHONG' });
+  const v = w.me().td;
+  assert.strictEqual(v.de.length, 0); assert.strictEqual(v.anBang, true);
+  const vc = w.me(c).td;
+  assert.strictEqual(vc.vang, true, 'em vẫn có khung vàng'); assert.strictEqual(vc.moi.length, 1, 'em vẫn được chúc mừng');
+  w.set({ HIEN_BANG_XEP_HANG: 'CO' });
+  // G-6: hai lượt cùng đề mở song song (hai tab), nộp gần như cùng lúc → một lần Bứt phá
+  const d = w.hs('Bạn Hai Tab');
+  w.lam(w.makeExam(), d, 8); // mốc 6,0
+  const e2 = w.makeExam();
+  const s1 = ok(w.call('startExam', { examId: e2, mucTieu: '' }, d)), s2 = ok(w.call('startExam', { examId: e2, mucTieu: '' }, d));
+  const ans = {}; s1.questions.forEach((q) => { ans[q.stt] = w.qs20[q.stt - 1].dapAn; });
+  w.g._tua(12 * MIN);
+  const x1 = ok(w.call('submitExam', { attemptToken: s1.attemptToken, answers: ans }, d)).xp.thuong;
+  assert.ok(x1.butPha, 'lượt 1 Bứt phá');
+  const nBp = w.td().filter((r) => r['Mức'] === 'BUT_PHA' && r['Mã HS'] === d.id).length;
+  assert.strictEqual(nBp, 1);
+  assert.strictEqual(w.g.tdButPhaGhi_({ id: d.id }, { ch: null }, null, { examId: e2, rid: 'X', lop: '12A1', diem: 10, tu: 6 }, w.now()), null, 'đã có dòng Bứt phá của đề này → không ghi lần 2');
+  assert.ok(s2.attemptToken);
+  // G-4: đề tới giờ xét đúng lúc em tạo nhóm → không gọi withLock_ lồng nhau
+  w.set({ CHO_NHOM: 'CO', NHOM_TU_LAP: 'CO' });
+  const e3 = w.makeExam({ ketThuc: w.now() + 40 * MIN });
+  w.lam(e3, b, 0);
+  w.g._tua(80 * MIN);
+  let sau = 0, max = 0;
+  const L = w.g.LockService.getScriptLock;
+  w.g.LockService.getScriptLock = () => ({ waitLock: () => { sau++; max = Math.max(max, sau); }, releaseLock: () => { sau--; } });
+  let rn;
+  try { w.g.__MEMO(); clearCache(w.g); rn = w.call('nhomTao', { ten: (w.g.NHOM_TEN || [])[0] }, b); } finally { w.g.LockService.getScriptLock = L; }
+  assert.ok(rn.ok, rn.error);
+  assert.strictEqual(max, 1, 'độ sâu khóa ' + max);
+  assert.ok(w.me(b).td.vang, 'lượt gọi sau xét Đỉnh như thường');
+});
+
 console.log(passed + ' ca đạt' + (process.exitCode ? ', CÓ LỖI' : ''));

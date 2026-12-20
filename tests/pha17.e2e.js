@@ -273,7 +273,7 @@ function finish(browser) {
   await pc.fill('[data-k="DINH_DIEM"]', '11');
   await pc.click('#btnSaveSet');
   await pc.waitForTimeout(500);
-  check('Cài đặt: mốc 11 bị chặn', /từ 0 đến 10/.test(await pc.textContent('body')));
+  check('Cài đặt: mốc 11 bị chặn', /từ 5 đến 10/.test(await pc.textContent('body')));
   await hook('set?k=DINH_DIEM&v=8.5');
 
   // ---------- Máy tính 1280 px ----------

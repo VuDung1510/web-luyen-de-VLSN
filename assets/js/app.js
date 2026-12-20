@@ -1584,7 +1584,8 @@
   /** Lớp khung vàng cho ô ảnh nhân vật. */
   const tdVang = (o) => (o && o.vang && tdOn() ? ' td-vang' : '');
   /** Tên có nền (đã esc sẵn trong html). */
-  const tdTen = (o, html) => (o && o.nen && TD_NEN_TEN[o.nen] && tdOn() ? `<span class="gm-td-nen nen-${o.nen}">${html}</span>` : html);
+  const tdTen = (o, html) => (o && o.nen && TD_NEN_TEN[o.nen] && tdOn() ? `<span class="gm-td-nen nen-${o.nen}">${html}</span>` : html)
+    + (o && o.vang && tdOn() ? '<span class="sr-only"> (khung vàng Đỉnh)</span>' : ''); // soát G-10: trình đọc màn hình
   /** Ảnh nhân vật tròn có khung vàng (thẻ Vinh danh luôn có khung). */
   const tdAva = (m, size, vang) => `<span class="gm-td-av${vang === false ? '' : ' td-vang'}" style="width:${size}px;height:${size}px">${nhAva(m, size)}</span>`;
   const tdDm = (v) => { const d = new Date(v); return isNaN(d) ? '' : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
@@ -1642,7 +1643,7 @@
       ${g.ds.map((p) => `<li>${tdAva(p, 40)}<div class="who"><b>${esc(p.ten)}${p.toi ? ' (em)' : ''}</b><span>${p.hang ? 'Top ' + xpInt(p.hang) + ' · ' : ''}${fmtNum(p.diem)} điểm</span></div></li>`).join('')}</ul>`).join('');
     $app.innerHTML = `<a class="gm-hh-back" href="#/">‹ Trang chủ</a><h1>🏆 Vinh danh lớp ${esc(user.lop || '')}</h1>
       <div class="muted small" style="margin:-6px 0 12px">${luat}</div>
-      <div class="card" id="tdDs">${de || '<div class="empty" style="padding:12px 0">Tuần này lớp chưa có bạn lên Đỉnh. Đề Kiểm tra tới là cơ hội của em!</div>'}</div>
+      <div class="card" id="tdDs">${de || `<div class="empty" style="padding:12px 0">${t.anBang ? 'Thầy đang tắt bảng xếp hạng nên vinh danh lớp tạm ẩn. Em vẫn giữ khung vàng khi lên Đỉnh.' : 'Tuần này lớp chưa có bạn lên Đỉnh. Đề Kiểm tra tới là cơ hội của em!'}</div>`}</div>
       <div class="card"><label class="gm-td-an"><input type="checkbox" id="tdAn"${t.an ? ' checked' : ''}> <span><b>Ẩn tên em khỏi vinh danh</b>
         <span class="muted small" style="display:block">Bạn cùng lớp sẽ không thấy em ở đây. Em vẫn giữ khung vàng.</span></span></label></div>`;
     const cb = document.getElementById('tdAn');
@@ -1666,10 +1667,9 @@
     const out = [];
     if (t.luot2) out.push(L('', 'ℹ️', 'Lượt 2 không tính thưởng điểm cao', '<small>Chỉ lượt đầu của đề Kiểm tra được xét Đỉnh và Bứt phá.</small>'));
     if (t.khong) {
-      const ly = t.khong === 'ROI_TRANG' ? 'Bài này rời trang từ 3 lần nên không xét Đỉnh và Bứt phá.'
-        : t.khong === 'NOP_MUON' ? 'Bài nộp sau lúc bảng xếp hạng mở nên không xét Đỉnh và Bứt phá.'
-          : 'Bài chưa đạt mức làm nghiêm túc (làm ít nhất nửa số câu, dùng 1/3 thời gian, đúng từ 1/3 số câu) nên không xét Đỉnh và Bứt phá.';
-      out.push(L('', 'ℹ️', 'Bài này không tính thưởng điểm cao', `<small>${ly}</small>`));
+      const ly = { ROI_TRANG: 'Bài này rời trang từ 3 lần', NOP_MUON: 'Bài nộp sau lúc bảng xếp hạng mở', QUA_GIO: 'Bài nộp quá giờ làm bài',
+        IT_CAU: 'Bài làm dưới nửa số câu', IT_GIO: 'Bài nộp trước 1/3 thời gian làm bài' }[t.khong] || 'Bài chưa đạt mức làm nghiêm túc';
+      out.push(L('', 'ℹ️', 'Bài này không tính thưởng điểm cao', `<small>${ly} nên không xét Đỉnh và Bứt phá.</small>`));
     }
     if (t.butPha) {
       const b = t.butPha;

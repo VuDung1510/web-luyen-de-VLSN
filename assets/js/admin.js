@@ -191,7 +191,7 @@
   };
   const TD_NEN_TEN = { binhMinh: 'Bình minh', daiDuong: 'Đại dương', rungThong: 'Rừng thông', hoangHon: 'Hoàng hôn', cucQuang: 'Cực quang', dungNham: 'Dung nham', thienHa: 'Thiên hà', cauVong: 'Cầu vồng' };
   const TD_KHONG = { ROI_TRANG: (r) => `rời trang ${r.roiTrang == null ? 'nhiều' : r.roiTrang} lần`, NOP_MUON: () => 'nộp sau lúc bảng xếp hạng mở',
-    IT_CAU: () => 'làm dưới nửa số câu', IT_GIO: (r) => `làm ${r.thoiGianLam || 'quá nhanh'}, dưới 1/3 thời gian`, IT_DUNG: () => 'đúng dưới 1/3 số câu' };
+    QUA_GIO: (r) => `nộp quá giờ làm bài (${r.thoiGianLam || ''})`, IT_CAU: () => 'làm dưới nửa số câu', IT_GIO: (r) => `làm ${r.thoiGianLam || 'quá nhanh'}, dưới 1/3 thời gian`, IT_DUNG: () => 'đúng dưới 1/3 số câu' };
   /** Ô "🏆 Tuần này" ở Tổng quan. */
   function tdOvHtml(d) {
     const t = App.has('thuongDiem') && d.thuong;
@@ -2092,8 +2092,8 @@
     HOI_DAP_XP: { label: 'Hỏi đáp: XP mỗi lần giảng được "Hiểu rồi"', feat: 'hoiDap', def: '10', num: [0, 50], step: 1, hint: 'Mỗi câu hỏi chỉ một lời giảng được XP. Thầy giảng không có XP. Từ 0 đến 50.' },
     HOI_DAP_XP_NGAY: { label: 'Hỏi đáp: XP giảng tối đa mỗi ngày', feat: 'hoiDap', def: '30', num: [0, 200], step: 5, hint: 'Vẫn nằm trong trần XP ngày chung. Từ 0 đến 200.' },
     // Pha 17: thưởng điểm thi cao
-    CHO_THUONG_DIEM_CAO: { label: 'Thưởng điểm thi cao (Đỉnh, Bứt phá)', yesno: ['Bật', 'Tắt'], feat: 'thuongDiem', def: 'CO', hint: 'Cần bật Thành tích. Chỉ đề Kiểm tra từ 20 câu, lượt đầu. Đỉnh: vinh danh lớp + khung vàng 7 ngày. Bứt phá: +1 thẻ giữ lửa (tối đa 3) + mở nền tên. Không cộng XP. Tắt thì ẩn vinh danh, khung vàng, nền tên; dữ liệu giữ nguyên. Xem ở Kết quả (chọn đề Kiểm tra).' },
-    DINH_DIEM: { label: 'Đỉnh: mốc điểm', feat: 'thuongDiem', def: '8.5', num: [0, 10], step: 0.25, dec: true, hint: 'Lượt đầu đạt từ điểm này là Đỉnh. Từ 0 đến 10.' },
+    CHO_THUONG_DIEM_CAO: { label: 'Thưởng điểm thi cao (Đỉnh, Bứt phá)', yesno: ['Bật', 'Tắt'], feat: 'thuongDiem', def: 'CO', hint: 'Cần bật Thành tích. Chỉ đề Kiểm tra từ 20 câu, lượt đầu. Đỉnh: vinh danh lớp + khung vàng 7 ngày. Bứt phá: +1 thẻ giữ lửa (tối đa 3) + mở nền tên. Không cộng XP. Tắt thì ẩn vinh danh, khung vàng, nền tên; dữ liệu giữ nguyên. Tắt Bảng xếp hạng thì thẻ Vinh danh lớp cũng ẩn. Xem ở Kết quả (chọn đề Kiểm tra).' },
+    DINH_DIEM: { label: 'Đỉnh: mốc điểm', feat: 'thuongDiem', def: '8.5', num: [5, 10], step: 0.25, dec: true, hint: 'Lượt đầu đạt từ điểm này là Đỉnh. Từ 5 đến 10.' },
     DINH_TOP: { label: 'Đỉnh: top của mỗi lớp', feat: 'thuongDiem', def: '3', num: [0, 20], step: 1, hint: 'Top N của lớp cũng là Đỉnh (bằng điểm thì ai nhanh hơn đứng trên), chỉ khi lớp có từ 10 bài hợp lệ. 0 = không xét top.' },
     BUT_PHA_DIEM: { label: 'Bứt phá: cao hơn điểm tốt nhất cũ (điểm)', feat: 'thuongDiem', def: '1', num: [0.25, 10], step: 0.25, dec: true, hint: 'So với lượt đầu các đề Kiểm tra từ 20 câu trước đó của em. Từ 0,25 đến 10.' },
     HOI_DAP_TU_CAM: { label: 'Từ cấm trong hỏi đáp', feat: 'hoiDap', def: '', wide: true, hint: 'Thêm từ, cách nhau dấu phẩy. Máy có sẵn danh sách từ tục (như biệt danh), chặn cả số điện thoại và đường link. Ảnh hỏi đáp lưu ở thư mục Drive "Luyện đề — Ảnh hỏi đáp nhóm", không chia sẻ công khai.' }
