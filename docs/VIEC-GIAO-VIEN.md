@@ -1,5 +1,15 @@
 # Việc giáo viên cần làm
 
+## Đợt C (Pha 18–19): dán Code.gs bản cuối của đợt MỘT LẦN, sau khi xong Pha 19 và đã gộp vào `main` — CHƯA ĐẾN LÚC
+
+Pha 18 Nước rút trước kỳ thi đặt số **1.19.0**; Pha 19 sẽ tăng tiếp, thầy chỉ dán **bản cuối của đợt**. Bản đợt C đã gồm cả đợt B: nếu thầy chưa dán 1.18.3 thì dán thẳng bản đợt C. Trước khi dán, web chạy như cũ (không có thẻ Nước rút).
+
+- ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
+  - (Pha 18) có thêm 2 trang tính `KyThi` (kỳ thi thầy khai) và `ThiThu` (đề thi thử hằng tuần máy ghép, mỗi tuần mỗi khối một dòng) — tổng cộng 23 trang tính của web; trang `ThanhTich` có thêm cột cuối "Nước rút (JSON)" (máy tự ghi); trang `CaiDat` có thêm `CHO_NUOC_RUT` (CO), `NUOC_RUT_SO_NGAY` (30), `THI_THU_SO_PHUT` (50), `THI_THU_CHUONG` (trống = mọi chương của khối trong kho luyện tập); 6 huy hiệu bộ "Về đích" được thêm vào trang `HuyHieu`.
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
+- ☐ (Pha 18) Trang quản trị → **Cài đặt** → khung **Kỳ thi**: khai kỳ thi tốt nghiệp (tên, ngày thi, khối 12) và các kỳ khác nếu muốn; đọc cảnh báo kho thiếu câu (Phần nào chưa đủ cho các đề thi thử). Cần bật **Luyện tập** để học sinh làm đề thi thử.
+- ☐ (Pha 18) Mỗi tuần trong nước rút: trang quản trị → **Học sinh** → **Nước rút** để xem lớp đã làm đề thi thử chưa, điểm trung bình theo tuần, chương yếu, em cần nhắc. Muốn bỏ một câu của đề thi thử tuần: bấm **Xem đề** trước khi có em làm.
+
 ## Đợt B (game hóa Pha 14–17): dán Code.gs bản cuối của đợt MỘT LẦN, sau khi xong Pha 17 và đã gộp vào `main` — CHƯA ĐẾN LÚC
 
 Pha 14 Huy hiệu đặt số **1.15.3** (1.15.0 + sửa sau soát code, kiểm thử, khách hàng); Pha 15 Loại đề + biệt danh đặt số **1.16.0** (sửa sau soát code, kiểm thử, khách hàng, thầy chốt: **1.16.3**); Pha 16 Học cùng nhau đặt số **1.17.0** (sửa sau soát code, kiểm thử, khách hàng: **1.17.2**; thầy duyệt 20/12: **1.17.3**); Pha 17 Thưởng điểm thi cao đặt số **1.18.0** (sửa sau soát code, kiểm thử: 1.18.1; sau góp ý khách hàng: 1.18.2; thầy duyệt 22/12: **1.18.3**); thầy chỉ dán **bản cuối của đợt**. Trước khi dán, web vẫn chạy như Pha 13: thẻ Huy hiệu, chấm đỏ và dòng 🏅 tự ẩn; bảng xếp hạng giữ kiểu cũ (chưa có loại đề, biệt danh, XP tuần).

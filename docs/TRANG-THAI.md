@@ -10,7 +10,7 @@ Cập nhật lần cuối: 22/12/2026 (phiên Pha 15–17)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 18 Nước rút trước kỳ thi | `claude/epic-davinci-zozcvu` | phiên Pha 15–18 | Thầy bảo làm Pha 18 trước khi gộp đợt B (22/12). Thiết kế + đặc tả `docs/spec/pha-18-nuoc-rut.md`, trang mẫu `docs/spec/mau/pha-18.html`: thầy duyệt Q1–Q9 ngày 22/12; **đang làm máy chủ**. Code.gs dự kiến 1.19.0 (đợt C). Pha 14–17 xong, Code.gs 1.18.3 chờ dán đợt B. |
+| Pha 18 Nước rút trước kỳ thi | `claude/epic-davinci-zozcvu` | phiên Pha 15–18 | Thầy bảo làm Pha 18 trước khi gộp đợt B (22/12). Thiết kế + đặc tả `docs/spec/pha-18-nuoc-rut.md`, trang mẫu `docs/spec/mau/pha-18.html`: thầy duyệt Q1–Q9 ngày 22/12. Máy chủ xong (Code.gs 1.19.0, `tests/pha18.test.js` 10 ca); **đang làm giao diện**. Dán ở đợt C. Pha 14–17 xong, Code.gs 1.18.3 chờ dán đợt B. |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
