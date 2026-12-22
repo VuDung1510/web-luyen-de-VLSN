@@ -10700,7 +10700,7 @@ function tcView_(t, x, s, now) {
   var today = dayOf_(now), cua = tcCong_(s.tt.gop[t.id]);
   return { id: t.id, lop: t.lop, loai: t.loai, muc: t.muc, tong: x.tong, soBan: x.soBan, siSo: x.siSo, cuaEm: cua, toiThieu: t.toiThieu, toiDa: t.toiDa,
     tu: t.tu, den: t.den, con: Math.max(0, nvDaysBetween_(today, t.den)), loiHua: t.loiHua, tt: tcTT_(t, today), dat: t.tt === 'DAT' ? t.dat : '',
-    han: t.tt === 'DAT' ? tcHanNhan_(t) < t.den ? tcHanNhan_(t) : t.den : '', daNhan: s.tt.nhan.indexOf(t.id) >= 0 ? 1 : 0, xp: tcXpLop_() };
+    han: t.tt === 'DAT' ? tcHanNhan_(t) < t.den ? tcHanNhan_(t) : t.den : '', conHan: t.tt === 'DAT' && t.den >= today && tcHanNhan_(t) >= today ? 1 : 0, daNhan: s.tt.nhan.indexOf(t.id) >= 0 ? 1 : 0, xp: tcXpLop_() };
 }
 
 /** Trong xpAward_ (đã giữ khóa): mốc tháng khi có ngày học mới, góp cho thử thách lớp, nhận thưởng. */
@@ -10772,11 +10772,10 @@ function tcTrangChu_(st, now) {
     s = got.s; ds = tcDs_();
     if (got.nhan.length) out.moiNhan = got.nhan[0];
   }
-  var hien = ds.filter(function (t) {
-    if (t.lop !== lop) return out.moiNhan && out.moiNhan.id === t.id;
-    return tcSong_(t, today) || (t.tt === 'DAT' && t.dat && today <= nvAddDays_(t.den, TC_HIEN_DAT)) || (out.moiNhan && out.moiNhan.id === t.id);
-  });
-  var t0 = hien.filter(function (t) { return out.moiNhan && t.id === out.moiNhan.id; })[0] || hien.filter(function (t) { return t.tt === 'MO'; })[0] || hien[0];
+  // thử thách mới nhất của lớp (cũ đã đạt không hiện lại khi cái mới hết hạn); vừa nhận thưởng thì báo cái đó trước
+  var nhanNay = out.moiNhan ? ds.filter(function (t) { return t.id === out.moiNhan.id; })[0] : null;
+  var cuoi = ds.filter(function (t) { return t.lop === lop && t.tt !== 'HUY'; })[0];
+  var t0 = nhanNay || (cuoi && (tcSong_(cuoi, today) || (cuoi.tt === 'DAT' && cuoi.dat && today <= nvAddDays_(cuoi.den, TC_HIEN_DAT))) ? cuoi : null);
   if (t0) out.lop = tcView_(t0, tongs[t0.id] || tcTong_(t0, st.id, s), s, now);
   return out;
 }
@@ -10802,8 +10801,7 @@ function apiThuThach_(req) {
     lich.push({ ngay: d, loai: s.ch.lich[d] || (nghi[d] ? 'n' : '') });
   }
   var ds = tcDs_().filter(function (t) { return t.lop === str_(st.lop) && t.tt !== 'HUY'; });
-  var dang = ds.filter(function (t) { return tcSong_(t, today); }).sort(function (a, b) { return (a.tt === 'MO' ? 0 : 1) - (b.tt === 'MO' ? 0 : 1); })[0] || null;
-  var xong = ds.filter(function (t) { return t !== dang && !(t.tt === 'MO' && t.den >= today); })[0] || null;
+  var dang = ds[0] && tcSong_(ds[0], today) ? ds[0] : null, xong = (dang ? ds[1] : ds[0]) || null;
   var v = function (t) { return t ? tcView_(t, tcTong_(t, st.id, s), s, now) : null; };
   return { homNay: today, thang: home.thang, lich: lich, tem: s.tt.tem.slice(), lop: v(dang), truoc: v(xong), moiNhan: home.moiNhan || null };
 }

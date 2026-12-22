@@ -111,6 +111,16 @@ Khớp 6/7. M2 (điểm số) chỉ gián tiếp, qua M1 và M3.
 ### 9. Việc giáo viên cần làm (đợt C)
 Dán Code.gs bản cuối của đợt, chạy `setup`, triển khai Phiên bản mới. Muốn dùng thử thách lớp thì vào Học sinh → Thử thách để mở.
 
+### 10. Khi làm có khác đặc tả (22/12/2026)
+- `th` lưu **số mốc đã nhận** (0–3), không lưu số ngày: thầy đổi ngày nghỉ giữa tháng thì mốc đã nhận vẫn đúng.
+- `gop` lưu **theo tuần** của thử thách (`[tuần 1, tuần 2, …]`) để thầy xem cột từng tuần.
+- Nộp bài đọc trang `ThuThach` một lần (đệm 60 giây) kể cả khi lớp không có thử thách; không ghi thêm trang nào.
+- Mốc tháng chỉ thưởng ở bài làm mở **ngày học mới**. Hạ mục tiêu giữa tháng thì mốc vừa đủ được nhận ở ngày học kế tiếp.
+- XP mốc tháng và thử thách lớp nằm **ngoài trần XP ngày**, như XP mục tiêu tuần của nhóm.
+- Em chuyển lớp sau khi góp đủ thì vẫn được thưởng khi lớp cũ đạt.
+- Lớp đã đạt mà thầy mở thử thách mới thì trang chủ chỉ hiện thử thách **mới nhất**.
+- Lớp đạt xong, em góp chưa đủ thấy "góp thêm N để nhận +50 XP" tới ngày kết thúc.
+
 ## Câu hỏi cho giáo viên
 1. **21 ngày tính thế nào?** Bảng tiến độ ghi "21 ngày liền mạch". **Đề xuất: đủ 21 ngày học trong tháng, không cần liền nhau.**
    - Chuỗi ngày (Pha 12) đã thưởng việc học liền. Nếu tháng cũng đòi liền thì em lỡ vài hôm đầu tháng là mất cả tháng.

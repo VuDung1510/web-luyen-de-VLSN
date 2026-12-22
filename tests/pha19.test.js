@@ -280,6 +280,12 @@ t('TC-19.7 lớp không có thử thách: nộp bài chỉ thêm một lần đ�
   eq(x.me().tt.lop, null); eq(x.lam(x.a).xp.tt.thang.ngay, 1); x.mo({}); x.lam(x.a); eq(x.me().tt.lop.tong, 1); eq(x.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Thử thách (JSON)');
 });
 
+t('Thử thách mới hết hạn chưa đạt: thử thách cũ (đã đạt, chưa tới ngày kết thúc) không hiện lại', () => {
+  const w = world({ em: 3 }), cu = w.mo({ muc: 10, den: vn(w.ngay(20)) }); w.gop(w.em[1], cu, 9); w.lam(w.a); eq(w.me().tt.lop.tt, 'DAT');
+  const moi = w.mo({ muc: 40, den: vn(w.ngay(6)) }); eq(w.me().tt.lop.id, moi); eq(w.tc().truoc.id, cu);
+  w.g._tua(7 * DAY); w.xoa(); eq(w.me().tt.lop, null); const x = w.tc(); eq(x.lop, null); same([x.truoc.id, x.truoc.tt], [moi, 'HET']);
+});
+
 t('Dữ liệu hỏng: ô Thử thách, dòng ThuThach bị sửa tay → trang chủ, nộp bài, trang thầy không vỡ', () => {
   const w = world({ em: 2 }); w.mo({}); w.lam(w.a);
   const T = w.g._sheets.ThanhTich._data(), c = T[0].indexOf('Thử thách (JSON)');

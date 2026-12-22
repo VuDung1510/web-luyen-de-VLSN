@@ -113,9 +113,9 @@ t('Cấu hình: features có "huyHieu", 1.20.0, cột cuối ThanhTich, trang Hu
   assert.strictEqual(hh.length, 99);
   assert.strictEqual(hh.filter((r) => /^CH_/.test(r['Mã'])).length, 3);
   assert.ok(hh.find((r) => r['Mã'] === 'CH_bac')['Tên'].includes('{chuong}'));
-  assert.strictEqual(w.g.HH_DS.length, 93);
+  assert.strictEqual(w.g.HH_DS.length, 96);
   const hang = {}; w.g.HH_DS.forEach((d) => { hang[d[5]] = (hang[d[5]] || 0) + 1; });
-  assert.deepStrictEqual(hang, { thuong: 27, hiem: 29, quy: 18, an: 19 });
+  assert.deepStrictEqual(hang, { thuong: 28, hiem: 30, quy: 19, an: 19 });
   const cd = Object.fromEntries(w.table('CaiDat').map((r) => [r['Khóa'], r['Giá trị']]));
   assert.strictEqual(cd.CHO_HUY_HIEU, 'CO'); assert.strictEqual(cd.HH_NGAY_TET, '06/02/2027');
   const ks = ok(w.g.call('adminGetSettings', { token: w.tTok })).map((x) => x.khoa);

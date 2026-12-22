@@ -270,6 +270,16 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(out));
   }
+  // Pha 19: /__tc?sid=HS0002&gop=3,5 đặt phần góp (theo tuần) của em vào thử thách mới nhất của lớp em; trả trạng thái thử thách lưu trên ThanhTich.
+  if (!COMPAT && /^\/__tc\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams, sid = q.get('sid'), now = g.Date.now();
+    const lop = g.findStudent_(sid).lop, t = g.tcDs_(true).find((x) => x.lop === lop);
+    const row = g.xpRowOf_(sid, true), s = g.xpState_(row, now);
+    if (t && q.has('gop')) { s.tt.gop[t.id] = q.get('gop').split(',').map(Number); s.ttDoi = true; g.xpSave_(sid, row, s, now); }
+    g.__MEMO();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify(s.tt));
+  }
   if (!COMPAT && /^\/__(tua|xp|set|ch)\?/.test(req.url)) {
     const q = new URL(req.url, 'http://x').searchParams;
     if (req.url.startsWith('/__tua')) g._tua(+q.get('ms') || 0);

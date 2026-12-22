@@ -26,7 +26,7 @@ Học sinh / Giáo viên ──► Trang web (GitHub Pages) ──► Máy chủ
 ```
 
 - Đáp án **chỉ nằm trong Google Sheet**. Trang web không bao giờ nhận đáp án trước khi học sinh nộp bài, và việc chấm điểm chạy trên máy chủ, nên học sinh không thể xem trộm hay sửa điểm.
-- File Google Sheet có 23 trang tính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap` (câu cho học sinh luyện tập), `KetQuaLuyenTap` (bài luyện đã nộp), `SoTay` (loại lỗi và ghi chú học sinh tự nhập trong Sổ tay), `CongThuc` (thẻ công thức theo bài, giáo viên nhập), `SoatCau` (câu giáo viên đã soát / cần sửa), `BaoLoiCau` (học sinh báo lỗi câu), `ThanhTich` (XP và nhân vật đồng hành của từng học sinh), `NhatKyXP` (nhật ký cộng XP), `LoiThoai` (câu thoại nhân vật, giáo viên sửa được), `LoiNhac` (lời nhắc giáo viên gửi học sinh), `Nhom` (nhóm học), `CoVu` (lời cổ vũ giữa bạn cùng nhóm), `HuyHieu` (danh mục huy hiệu: thầy/cô sửa tên, biểu tượng, tắt từng huy hiệu), `HoiDap` (câu hỏi và lời giảng trong nhóm học), `NhomPhong` (lời hẹn phòng học chung của nhóm), `ThuongDiem` (thưởng điểm thi cao Đỉnh / Bứt phá, máy ghi), `KyThi` (kỳ thi thầy/cô khai cho chế độ nước rút), `ThiThu` (đề thi thử hằng tuần máy ghép). Thầy/cô mở trực tiếp để xem, lọc hay tải về Excel bất cứ lúc nào. Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
+- File Google Sheet có 24 trang tính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap` (câu cho học sinh luyện tập), `KetQuaLuyenTap` (bài luyện đã nộp), `SoTay` (loại lỗi và ghi chú học sinh tự nhập trong Sổ tay), `CongThuc` (thẻ công thức theo bài, giáo viên nhập), `SoatCau` (câu giáo viên đã soát / cần sửa), `BaoLoiCau` (học sinh báo lỗi câu), `ThanhTich` (XP và nhân vật đồng hành của từng học sinh), `NhatKyXP` (nhật ký cộng XP), `LoiThoai` (câu thoại nhân vật, giáo viên sửa được), `LoiNhac` (lời nhắc giáo viên gửi học sinh), `Nhom` (nhóm học), `CoVu` (lời cổ vũ giữa bạn cùng nhóm), `HuyHieu` (danh mục huy hiệu: thầy/cô sửa tên, biểu tượng, tắt từng huy hiệu), `HoiDap` (câu hỏi và lời giảng trong nhóm học), `NhomPhong` (lời hẹn phòng học chung của nhóm), `ThuongDiem` (thưởng điểm thi cao Đỉnh / Bứt phá, máy ghi), `KyThi` (kỳ thi thầy/cô khai cho chế độ nước rút), `ThiThu` (đề thi thử hằng tuần máy ghép), `ThuThach` (thử thách lớp thầy/cô mở). Thầy/cô mở trực tiếp để xem, lọc hay tải về Excel bất cứ lúc nào. Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
 - Ngân hàng câu hỏi nằm ở một file Google Sheet **riêng** ("KHO CÂU HỎI VẬT LÝ"). Máy chủ chỉ **đọc** kho khi giáo viên tạo đề; học sinh không đọc kho.
 
 ### Hiệu năng (nhớ tạm 60 giây)
@@ -47,7 +47,7 @@ Học sinh / Giáo viên ──► Trang web (GitHub Pages) ──► Máy chủ
 3. Xóa hết nội dung có sẵn trong `Code.gs`, rồi dán **toàn bộ** nội dung file [`apps-script/Code.gs`](apps-script/Code.gs) vào. Bấm 💾 **Lưu**.
 4. Trên thanh công cụ, chọn hàm **`setup`** rồi bấm ▶ **Chạy**.
    - Google sẽ hỏi cấp quyền: **Xem xét quyền → chọn tài khoản → Nâng cao → Đi tới … (không an toàn) → Cho phép**. Cảnh báo này xuất hiện vì đây là script do chính thầy/cô tạo.
-   - Chạy xong, quay lại Google Sheet sẽ thấy 23 trang tính, một học sinh mẫu và một đề mẫu.
+   - Chạy xong, quay lại Google Sheet sẽ thấy 24 trang tính, một học sinh mẫu và một đề mẫu.
    - **Mật khẩu trang quản trị** nằm ở trang tính `CaiDat`, dòng `MAT_KHAU_QUAN_TRI` (nhật ký của `setup` cũng in mật khẩu: đừng chụp gửi ai).
 5. Bấm **Triển khai → Tùy chọn triển khai mới**:
    - Bấm ⚙ cạnh "Chọn loại", chọn **Ứng dụng web**.

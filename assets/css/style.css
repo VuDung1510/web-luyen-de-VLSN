@@ -1274,3 +1274,31 @@ a.stat { color: inherit; text-decoration: none; display: block; } a.stat:hover {
 .gm-nr .nv-go,.gm-nr .btn,[data-nrbai],#nrDoi{min-height:44px}
 .gm-nr .btn{display:inline-flex;align-items:center;justify-content:center}
 #nrHome{margin-bottom:14px}
+/* ===== Pha 19: thử thách (tiền tố .gm-tc-*) ===== */
+.gm-tc-line{flex-basis:100%;display:flex;gap:6px;align-items:center;border-top:1px dashed var(--border);padding-top:6px;margin-top:2px;min-height:32px;font-size:.84rem;text-decoration:none;color:inherit}
+.gm-tc-line>span:nth-child(2){flex:1;min-width:0}
+.gm-tc-line b{color:var(--primary)}
+.gm-tc-lich{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px auto;max-width:380px}
+.gm-tc-lich span{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-size:.8rem;background:var(--surface-2);color:var(--muted)}
+.gm-tc-lich span.h{background:var(--primary);color:var(--primary-ink);font-weight:700}
+.gm-tc-lich span.n{background:none;border:1px dashed var(--border)}
+.gm-tc-lich span.t{border:1px solid var(--accent)}
+.gm-tc-lich span.nay{outline:2px solid var(--accent);outline-offset:1px}
+.gm-tc-lich b{font-size:.74rem;text-align:center;color:var(--muted)}
+.gm-tc-moc{height:12px;background:var(--surface-2);border-radius:999px;margin:14px 0 6px;overflow:hidden}
+.gm-tc-moc i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.gm-tc-xl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:.8rem;color:var(--muted);text-align:right}
+.gm-tc-xl b{display:block;color:var(--text);font-size:.88rem}
+.gm-tc-xl .co b{color:var(--primary)}
+.gm-tc-so{font-size:2rem;font-weight:800;color:var(--accent);line-height:1.1}
+.gm-tc-hua{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.9rem;margin-top:10px;text-align:left;overflow-wrap:anywhere}
+.gm-tc-tem{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.gm-tc-tem span{width:76px;height:76px;border-radius:50%;border:3px dashed var(--primary);color:var(--primary);display:grid;place-items:center;align-content:center;text-align:center;font-weight:800;font-size:.82rem;line-height:1.25}
+.gm-tc-tem span.chua{border-color:var(--border);color:var(--muted);font-weight:400}
+.gm-tc-pop{text-align:center}
+.gm-tc-pop .e{font-size:3rem;line-height:1}
+.gm-tc-pop h2{margin:10px 0 6px}
+.gm-tc-pop p{margin:6px 0}
+.gm-tc-form>label,.gm-tc-form>.l{display:block;font-weight:700;font-size:.9rem;margin:12px 0 4px}
+.gm-tc-form>input,.gm-tc-form>select{width:100%}
+#tcLop .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}

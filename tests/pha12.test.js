@@ -373,7 +373,7 @@ t('TC-12.15 hàng ThanhTich cũ (Pha 10, chưa có 7 cột) đọc được; l�
   w.exam(eid);
   const h = g._sheets.ThanhTich._data()[0];
   assert.deepStrictEqual(h.slice(0, 10), ['Mã HS', 'Nhân vật', 'Tổng XP', 'Ngày', 'XP trong ngày', 'Bộ đếm ngày (JSON)', 'Tuần (thứ Hai)', 'XP tuần này', 'XP tuần trước', 'Cập nhật']);
-  assert.deepStrictEqual(h.slice(-14, -7), ['Chuỗi hiện tại', 'Kỷ lục chuỗi', 'Ngày học cuối', 'Lịch học (JSON)', 'Thẻ giữ lửa còn', 'Tuần đã phát thẻ', 'Chuỗi vừa tắt lửa (JSON)']);
+  assert.deepStrictEqual(h.slice(-15, -8), ['Chuỗi hiện tại', 'Kỷ lục chuỗi', 'Ngày học cuối', 'Lịch học (JSON)', 'Thẻ giữ lửa còn', 'Tuần đã phát thẻ', 'Chuỗi vừa tắt lửa (JSON)']);
   const tt = w.tt();
   assert.strictEqual(tt['Nhân vật'], 'meo');
   assert.ok(+tt['Tổng XP'] > 120);

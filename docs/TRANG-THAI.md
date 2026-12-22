@@ -5,13 +5,12 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 22/12/2026 (phiên Pha 15–18)
+Cập nhật lần cuối: 22/12/2026 (phiên Pha 15–19)
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 18 Nước rút trước kỳ thi | `claude/epic-davinci-zozcvu` | phiên Pha 15–18 | **Xong, chờ thầy duyệt báo cáo** `docs/bao-cao/pha-18.md` (2 câu hỏi). Code.gs **1.19.4**; soát code, kiểm thử độc lập, khách hàng đã xong và đã sửa. Dán ở đợt C. Pha 14–17 xong, Code.gs 1.18.3 chờ dán đợt B. |
-| Pha 19 Thử thách tháng, thử thách lớp | `claude/epic-davinci-zozcvu` | phiên Pha 15–18 | **Bản nháp thiết kế**, chờ thầy duyệt Q1–Q8: `docs/spec/pha-19-thu-thach.md`, trang mẫu `docs/spec/mau/pha-19.html` (8 màn). Chưa viết code. |
+| Pha 19 Thử thách tháng, thử thách lớp | `claude/epic-davinci-zozcvu` | phiên Pha 15–19 | Máy chủ + giao diện xong (Code.gs **1.20.0**, `tests/pha19.test.js`, `tests/pha19.e2e.js`). **Đang soát code** → kiểm thử độc lập → khách hàng → báo cáo, rồi đóng đợt C. |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -21,14 +20,12 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #10, #9, #8 (15/12): TC-5.8; Pha 10–13 game hóa; menu ☰.
 
 ## Chưa gộp vào main
-- `claude/epic-davinci-zozcvu`: Pha 14 Huy hiệu (xong, Code.gs 1.15.3) + Pha 15 (xong, Code.gs 1.16.3; đã gộp `main` sau PR #12) + Pha 16 (xong, thầy duyệt 20/12; Code.gs 1.17.3) + Pha 17 (xong, thầy duyệt 22/12; Code.gs 1.18.3). Code.gs dán ở **đợt B** (bản cuối 1.18.3).
+- `claude/epic-davinci-zozcvu`: Pha 14 Huy hiệu (xong, Code.gs 1.15.3) + Pha 15 (xong, Code.gs 1.16.3; đã gộp `main` sau PR #12) + Pha 16 (xong, thầy duyệt 20/12; Code.gs 1.17.3) + Pha 17 (xong, thầy duyệt 22/12; Code.gs 1.18.3) + Pha 18 Nước rút (xong, thầy duyệt 22/12; Code.gs 1.19.5) + Pha 19 (đang làm, 1.20.0). Đợt B: bản cuối 1.18.3; đợt C: bản cuối của Pha 19.
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Máy chủ Apps Script
 - Bản đang chạy thật: **1.14.3** (thầy dán 15/12/2026, đợt A). Bản kế tiếp dán ở đợt B.
 
 ## Chờ thầy
-- Duyệt báo cáo Pha 18 và 2 câu hỏi cuối `docs/bao-cao/pha-18.md` (+25 XP theo việc ngắn; màu xám cho chương chưa đủ dữ liệu).
-- Duyệt thiết kế Pha 19 (Q1–Q8 cuối `docs/spec/pha-19-thu-thach.md`).
 - Chọn: gộp nhánh `claude/epic-davinci-zozcvu` (Pha 14–17) vào `main` (em mở PR khi thầy bảo), rồi dán Code.gs 1.18.3 (đợt B).
 - PR #6 (đổi tông màu): quyết gộp hay đóng.

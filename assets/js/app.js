@@ -335,6 +335,7 @@
     $app.innerHTML = h;
     nbHomeBanner();
     tdPopup(d.xp); // Pha 17: chúc mừng Đỉnh (một lần)
+    tcPopup(d.xp); // Pha 19: lớp đạt mốc (một lần)
   }
 
   const resumeHref = (p) => (p.practice ? '#/luyen-tap/lam' : '#/lam-bai/' + encodeURIComponent(p.exam.id));
@@ -596,7 +597,7 @@
     };
     if ((!att.practice || att.kieu === 'THI_THU') && App.has('leaveCount')) { // Pha 18: đề thi thử đếm như đề thi
       att.roi = att.roi || { n: 0, s: 0 };
-      if (att.roi.hiddenAt) setTimeout(backFromLeave, 400); // sau khi tải lại: chờ trang dựng xong rồi mới nhắc
+      if (att.roi.hiddenAt) setTimeout(() => { if (!submitting && att.roi.hiddenAt) backFromLeave(); }, 400); // sau khi tải lại: chờ trang dựng xong rồi mới nhắc
       examVis = (ev) => {
         if (submitting) return;
         // pagehide: tải lại / đóng trang (có trình duyệt không báo visibilitychange lúc này)
@@ -1574,7 +1575,7 @@
 
   /* ---------- Thành tích: XP và nhân vật đồng hành (Pha 10) — docs/spec/pha-10-xp-nhan-vat.md, mẫu docs/spec/mau/pha-10.html ---------- */
   const NV = window.NhanVat;
-  const XP_TEN = { NOP: 'Nộp đề (đúng từ 1/3 số câu)', MUC_TIEU: 'Đạt mục tiêu điểm', LUYEN: 'Làm xong đề luyện tập', NHOM_TUAN: '👥 Nhóm đạt mục tiêu tuần', GIANG: '🙋 Giảng được bạn hiểu', PHONG: '👥 Học cùng nhau (đề chung)' };
+  const XP_TEN = { NOP: 'Nộp đề (đúng từ 1/3 số câu)', MUC_TIEU: 'Đạt mục tiêu điểm', LUYEN: 'Làm xong đề luyện tập', NHOM_TUAN: '👥 Nhóm đạt mục tiêu tuần', GIANG: '🙋 Giảng được bạn hiểu', PHONG: '👥 Học cùng nhau (đề chung)', THU_THACH: '🎯 Lớp đạt mốc thử thách' };
   const XP_LUAT_TEXT = [
     ['NOP', 'Nộp đề thi: làm ít nhất nửa số câu, dùng đủ 1/3 thời gian và đúng từ 1/3 số câu', '2 lượt đầu mỗi đề'],
     ['DUNG', 'Mỗi câu đúng trong đề thi', ''],
@@ -1793,14 +1794,14 @@
     const nums = td.den == null ? `${xpInt(xp)} XP · cấp cao nhất` : `${xpInt(xp)} / ${xpInt(td.den)} XP`;
     if (!x.nhanVat) {
       return `<div class="card gm-card gm-mini" id="gmHome"><a class="gm-link" href="#/thanh-tich/chon"><div class="gm-ava"><span class="gm-gift" aria-hidden="true">?</span></div>
-        <div class="gm-main"><div class="gm-top"><b>Chọn bạn đồng hành →</b><span title="Hôm nay +${xpInt(x.homNay)} XP"><i class="gm-hn">Hôm nay </i>+${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a>${stPillHtml(x)}${nvHomeHtml(x)}</div>`;
+        <div class="gm-main"><div class="gm-top"><b>Chọn bạn đồng hành →</b><span title="Hôm nay +${xpInt(x.homNay)} XP"><i class="gm-hn">Hôm nay </i>+${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a>${stPillHtml(x)}${nvHomeHtml(x)}${tcHomeHtml(x)}</div>`;
     }
     let say = '';
     for (const c of (x.thoai && x.thoai.CHAO) || []) { say = xpFill(c, h, xp); if (say) break; }
     // thu gọn một dòng (giáo viên duyệt 10/12): nút "Bắt đầu làm bài" nằm trong màn hình đầu; câu chào bấm 💬 mới hiện
     return `<div class="card gm-card gm-mini" id="gmHome"><a class="gm-link" href="#/thanh-tich" title="${esc(nums)} · Thành tích"><div class="gm-ava${tdVang(x.td)}">${NV.img(h, td.cap, 40, '')}</div>
       <div class="gm-main"><div class="gm-top"><b>Cấp ${td.cap} · ${esc(NV.tenCap(h, td.cap))}</b><span title="Hôm nay +${xpInt(x.homNay)} XP"><i class="gm-hn">Hôm nay </i>+${xpInt(x.homNay)} XP</span></div>${xpBarHtml(xp)}</div></a>${stPillHtml(x)}
-      ${say ? `<button class="gm-talk${store.get('ld_chao_off', '') === xpToday() ? '' : ' moi'}" id="gmTalk" aria-expanded="false" aria-controls="gmChao" aria-label="Xem lời chào hôm nay" title="Lời chào hôm nay">💬</button>` : ''}${nvHomeHtml(x)}</div>
+      ${say ? `<button class="gm-talk${store.get('ld_chao_off', '') === xpToday() ? '' : ' moi'}" id="gmTalk" aria-expanded="false" aria-controls="gmChao" aria-label="Xem lời chào hôm nay" title="Lời chào hôm nay">💬</button>` : ''}${nvHomeHtml(x)}${tcHomeHtml(x)}</div>
       ${say ? `<div class="gm-chao hidden" id="gmChao"><div class="gm-say">${esc(say)}</div></div>` : ''}`;
   }
   document.addEventListener('click', (e) => {
@@ -1841,10 +1842,12 @@
     if (App.currentView() !== my) return;
     if (!x.bat) { location.hash = '#/'; return; }
     if (arg === 'chon') return renderPick(x);
+    tcLop = tcOn() && x.tt ? x.tt.lop : null; // Pha 19
     if (arg === 'nhiem-vu') { if (nvOn() && x.nv) return renderNvTab(x); history.replaceState(null, '', '#/thanh-tich'); }
     if (arg === 'chuoi') { if (stOn(x)) return renderStTab(x); history.replaceState(null, '', '#/thanh-tich'); }
     if (arg === 'nhom') { if (nhOn()) return renderNhTab(x, my); history.replaceState(null, '', '#/thanh-tich'); }
     if (arg === 'huy-hieu') { if (hhOn()) return renderHhTab(x, my, location.hash.split('/')[3] || ''); history.replaceState(null, '', '#/thanh-tich'); }
+    if (arg === 'thu-thach') { if (tcOn() && x.tt) return renderTcTab(x, my); history.replaceState(null, '', '#/thanh-tich'); } // Pha 19
     renderAchieve(x);
     tdNvBind(x); // Pha 17
     ldBdRow(my);
@@ -1968,7 +1971,7 @@
     const h = NV.huong(x.nhanVat), cong = x.cong || [];
     const tong = cong.reduce((s, c) => s + (+c.xp || 0), 0);
     const label = (c) => c.ma === 'DUNG' ? `${c.so} câu đúng` : c.ma === 'KHAC_PHUC' ? `Khắc phục ${c.so} câu trong Sổ tay`
-      : c.ma === 'GHI_CHU' ? `Ghi chú ${c.so} câu sai` : c.ma === 'NV_DU' ? '★ Xong hết nhiệm vụ hôm nay' : (XP_TEN[c.ma] || c.ma);
+      : c.ma === 'GHI_CHU' ? `Ghi chú ${c.so} câu sai` : c.ma === 'NV_DU' ? '★ Xong hết nhiệm vụ hôm nay' : c.ma === 'THANG_MOC' ? `🗓️ Mốc ${((x.tt && x.tt.thang && x.tt.thang.moi) || []).map(xpInt).join(', ')} ngày học trong tháng` : (XP_TEN[c.ma] || c.ma);
     const why = [];
     if (x.lyDo === 'IT_CAU' || x.lyDo === 'IT_GIO') why.push('Làm ít nhất nửa số câu và dùng 1/3 thời gian để nhận XP.');
     if (x.lyDo === 'IT_DUNG') why.push(`Đúng từ ${xpInt(x.canDung)} câu trở lên mới nhận ${v.luyenTap ? '+10 XP luyện tập' : '+20 XP nộp đề'}.`);
@@ -1987,13 +1990,13 @@
     card.innerHTML = `<h3>${tong ? 'Em nhận được <span id="gmXpTong">+' + xpInt(tong) + ' XP</span>' : 'XP bài này <span id="gmXpTong">+0</span>'}</h3>
       ${cong.length ? `<ul class="gm-rows">${xpRowsHtml(cong, x, label)}</ul>` : ''}
       ${why.map((t) => `<p class="gm-why">${esc(t)}</p>`).join('')}
-      ${tdResHtml(x)}${nvResHtml(x)}${stResHtml(x)}${nhResHtml(x)}${hhResHtml(x)}
+      ${tdResHtml(x)}${nvResHtml(x)}${stResHtml(x)}${nhResHtml(x)}${tcResHtml(x)}${hhResHtml(x)}
       ${cau ? `<div class="gm-hero" style="margin-top:10px"><div class="art" style="width:64px;height:64px">${x.nhanVat ? NV.img(h, x.capSau, 64, '') : '<span class="gm-gift" style="width:64px;height:64px">?</span>'}</div>
         <div class="gm-say" id="gmXpSay">${esc(cau)}${x.nhanVat ? ` <span class="muted small">— ${esc(NV.tenCap(h, x.capSau))}</span>` : ''}</div></div>` : ''}
       <div class="gm-sub" style="margin-top:8px"><span>Tổng ${xpInt(x.sau)} XP · cấp ${x.capSau}</span><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>
       ${!x.nhanVat ? '<div style="margin-top:8px"><a href="#/thanh-tich/chon">Chọn bạn đồng hành →</a></div>' : ''}
       ${nvNextHtml(x) || (wrong && notebookAllowed() && !v.luyenTap ? '<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> <a href="#/so-tay">Mở Sổ tay</a> — sửa mỗi câu sai được +5 XP.</div>' : '')}`;
-    if (x.nv || x.nhom) { App.cacheDel('home'); homeInflight = null; }
+    if (x.nv || x.nhom || x.tt) { App.cacheDel('home'); homeInflight = null; }
     const goal = $app.querySelector('.goal-card');
     const after = goal || $app.querySelector('.card');
     if (after && after.parentNode) after.parentNode.insertBefore(card, after.nextSibling); else $app.prepend(card);
@@ -2049,7 +2052,7 @@
     const goi = t.goi || {};
     const data = `data-nvgo="${esc(t.ma)}"${goi.examId ? ` data-exam="${esc(goi.examId)}"` : ''}${goi.bai ? ` data-bai="${esc(goi.bai)}"` : ''}${goi.loi ? ` data-loi="${esc(goi.loi)}"` : ''}`;
     return `<li class="nv-it${t.xong ? ' xong' : ''}" data-nvma="${esc(t.ma)}"><span class="nv-ck" aria-hidden="true">${t.xong ? '✓' : ''}</span>
-      <span class="nv-tx">${esc(t.chu)}${opt.lbl ? `<span class="nv-lbl ${esc(String(t.nh).toLowerCase())}">${NV_NHOM_TEN[t.nh] || ''}</span>` : ''}<small>${esc(g[0])}</small>${opt.why && t.vs ? `<span class="nv-why">Vì sao: ${esc(t.vs)}</span>` : ''}</span>
+      <span class="nv-tx">${esc(t.chu)}${opt.lbl ? `<span class="nv-lbl ${esc(String(t.nh).toLowerCase())}">${NV_NHOM_TEN[t.nh] || ''}</span>` : ''}<small>${esc([g[0], tcGopLuon(t.ma)].filter(Boolean).join(' · '))}</small>${opt.why && t.vs ? `<span class="nv-why">Vì sao: ${esc(t.vs)}</span>` : ''}</span>
       ${t.xong ? `<span class="nv-xp">+${xpInt((opt.luat || {}).NV || 10)}</span>`
         : `<span class="nv-so">${t.da}/${t.can}</span>${opt.nogo ? '' : `<button type="button" class="nv-go" ${data}>${esc(g[1])} →</button>`}`}</li>`;
   }
@@ -2194,7 +2197,7 @@
     const list = nv ? `<ul class="gm-nr-nv" id="nrNv">${nv.ds.map((t) => {
       const g = NV_GOI[t.ma] || ['', 'Làm ngay'], goi = t.goi || {};
       const data = `data-nvgo="${esc(t.ma)}"${goi.examId ? ` data-exam="${esc(goi.examId)}"` : ''}${goi.bai ? ` data-bai="${esc(goi.bai)}"` : ''}${goi.loi ? ` data-loi="${esc(goi.loi)}"` : ''}`;
-      return `<li class="${t.xong ? 'xong' : ''}" data-nvma="${esc(t.ma)}"><span class="ck" aria-hidden="true">${t.xong ? '✓' : ''}</span><div class="t"><span>${esc(t.chu)}</span>${t.vs ? `<small>${esc(t.vs)}</small>` : ''}</div>
+      return `<li class="${t.xong ? 'xong' : ''}" data-nvma="${esc(t.ma)}"><span class="ck" aria-hidden="true">${t.xong ? '✓' : ''}</span><div class="t"><span>${esc(t.chu)}</span>${t.vs || tcGopLuon(t.ma) ? `<small>${esc([t.vs, tcGopLuon(t.ma)].filter(Boolean).join(' · '))}</small>` : ''}</div>
         ${t.xong ? `<span class="x">+${xpInt(l.NV)}</span>` : `<button type="button" class="nv-go" ${data} aria-label="${esc(g[1] + ': ' + t.chu)}">${esc(g[1])} →</button>`}</li>`;
     }).join('')}</ul>` : '';
     let foot;
@@ -2207,6 +2210,105 @@
     return `<div class="card gm-nr" id="nrHome">${top}${bai}${list}${tt}${nrHhLine(n.huyHieuMoi)}
       ${foot ? `<div class="muted small" style="margin-top:6px">${foot}</div>` : ''}<a class="btn btn-sm" id="nrGo" style="width:100%;margin-top:8px" href="#/nuoc-rut">Xem lộ trình →</a></div>`;
   }
+  /* ---------- Pha 19: thử thách tháng và thử thách lớp — docs/spec/pha-19-thu-thach.md, mẫu docs/spec/mau/pha-19.html ---------- */
+  function tcOn(p) { p = p || pub; return xpOn(p) && App.has('thuThach') && !!(p && p.thuThach !== false); }
+  const TC_DV = { SUA: 'câu sửa', BAI: 'bài nghiêm túc', NGAY: 'ngày học' };
+  const TC_DVN = { SUA: 'câu', BAI: 'bài', NGAY: 'ngày học' };
+  const TC_VIEC = { SUA: (n) => `Cùng sửa <b>${n} câu</b> trong Sổ tay`, BAI: (n) => `Cùng làm <b>${n} bài</b> nghiêm túc`, NGAY: (n) => `Cùng có <b>${n} ngày học</b>` };
+  const tcThang = (th) => `${+String(th).slice(5)}/${String(th).slice(0, 4)}`;
+  let tcLop = null; // thử thách lớp đang mở (để ghi "góp luôn cho lớp" ở việc sửa câu)
+  const tcNhan = (t) => (t.toiThieu > t.cuaEm ? t.toiThieu - t.cuaEm : 0);
+  const tcConHan = (t) => !!t.conHan; // máy chủ tính, không theo đồng hồ máy của em
+  function tcGopLuon(ma) { return tcLop && tcLop.tt === 'MO' && tcLop.loai === 'SUA' && (ma === 'SUA_CAU' || ma === 'ON_LOI') ? 'Góp luôn cho thử thách của lớp' : ''; }
+  /** Trang chủ: một dòng trong ô nhân vật (M5: không thêm thẻ). Lớp không có thử thách thì không có dòng này. */
+  function tcHomeHtml(x) {
+    const t = tcOn() && x && x.bat && x.tt && x.tt.lop;
+    tcLop = t || null;
+    if (!t) return '';
+    const c = t.tt === 'DAT'
+      ? `Lớp ${esc(t.lop)} <b>đã đạt</b> ${xpInt(t.muc)} ${TC_DV[t.loai]}!${!t.daNhan && tcNhan(t) && tcConHan(t) ? ` Góp thêm ${xpInt(tcNhan(t))} ${TC_DVN[t.loai]} để nhận +${xpInt(t.xp)} XP` : ''}`
+      : `Lớp ${esc(t.lop)}: <b>${xpInt(t.tong)}/${xpInt(t.muc)}</b> ${TC_DV[t.loai]} · em góp ${xpInt(t.cuaEm)}`;
+    return `<a class="gm-tc-line" id="tcHome" href="#/thanh-tich/thu-thach"><span aria-hidden="true">🎯</span><span>${c}</span><span aria-hidden="true">›</span></a>`;
+  }
+  const tcHua = (t) => (t.loiHua ? `<div class="gm-tc-hua"><span aria-hidden="true">🤝</span><div><b>Lời hứa của thầy:</b> ${esc(t.loiHua)}</div></div>` : '');
+  /** Khung chúc mừng lớp đạt mốc: mỗi thử thách hiện một lần trên máy này (góp đủ sau thì hiện thêm một lần khi nhận XP). */
+  function tcPopup(x) {
+    const t = tcOn() && x && x.tt && x.tt.lop;
+    if (!t || t.tt !== 'DAT' || document.querySelector('.overlay') || document.querySelector('.gm-dim')) return;
+    const key = 'ld_tc_xem_' + user.id, xem = store.get(key, []), k = t.id + (t.daNhan ? ':n' : '');
+    if (xem.indexOf(k) >= 0) return;
+    store.set(key, xem.concat([k]).slice(-20));
+    const som = Math.round((Date.parse(t.den) - Date.parse(t.dat)) / 864e5);
+    const em = t.daNhan ? `Em góp <b>${xpInt(t.cuaEm)} ${TC_DVN[t.loai]}</b>${t.xp ? ` · <b style="color:var(--primary)">+${xpInt(t.xp)} XP</b>` : ''}`
+      : tcNhan(t) && tcConHan(t) ? `Em góp thêm <b>${xpInt(tcNhan(t))} ${TC_DVN[t.loai]}</b> trước hết ngày ${tdDm(t.han)} thì cũng được +${xpInt(t.xp)} XP nhé.` : '';
+    let off = null;
+    const offHash = () => { if (off) off(null); };
+    window.addEventListener('hashchange', offHash, { once: true });
+    modal(`<div class="gm-tc-pop" id="tcPop"><div class="e" aria-hidden="true">🎉</div><h2>Lớp ${esc(t.lop)} đạt mốc!</h2>
+      <p>${xpInt(t.soBan)} bạn cùng nhau đạt <b>${xpInt(t.muc)} ${TC_DV[t.loai]}</b>${som > 0 ? `, sớm ${xpInt(som)} ngày` : ''}.</p>${em ? `<p>${em}</p>` : ''}${tcHua(t)}</div>
+      <div class="modal-actions"><button class="btn btn-primary" data-close="ok" style="width:100%">Tuyệt vời</button></div>`, { onOpen(md, close) { off = close; } })
+      .then(() => window.removeEventListener('hashchange', offHash));
+  }
+  /** Trang kết quả: qua mốc tháng, góp cho lớp. */
+  function tcResHtml(x) {
+    const v = x && x.tt;
+    if (!v || !tcOn()) return '';
+    const out = [], h = v.thang, t = v.lop;
+    if (h && h.muc && ((h.moi || []).length || (h.ke && h.ke - h.ngay === 1))) {
+      const small = !h.ke ? `🎫 Em có tem tháng ${tcThang(h.th)}!` : h.ke === h.muc ? `Còn ${xpInt(h.ke - h.ngay)} ngày học nữa là có tem tháng.` : `Còn ${xpInt(h.ke - h.ngay)} ngày học nữa là tới mốc ${xpInt(h.ke)}.`;
+      out.push(`<div class="gm-td-line bp" id="tcResThang"><span class="f" aria-hidden="true">🗓️</span><div class="t"><b>${xpInt(h.ngay)}/${xpInt(h.muc)} ngày học trong tháng ${+h.th.slice(5)}</b><small>${small}</small></div></div>`);
+    }
+    if (t) {
+      if (t.nhan) { const k = 'ld_tc_xem_' + user.id, m = store.get(k, []); if (!t.datMoi) store.set(k, m.concat([t.id + ':n']).slice(-20)); }
+      const dv = TC_DVN[t.loai];
+      const small = t.tt === 'DAT' ? (t.nhan ? `Em góp đủ phần nên được +${xpInt(t.nhan)} XP.` : t.daNhan ? 'Lớp đã đạt mốc, em đã nhận thưởng.' : tcNhan(t) && tcConHan(t) ? `Góp thêm ${xpInt(tcNhan(t))} ${dv} trước hết ngày ${tdDm(t.han)} thì em được +${xpInt(t.xp)} XP.` : '')
+        : t.cuaEm > t.toiDa ? 'Phần tính cho lớp của em đã tối đa. Rủ bạn cùng góp nhé.' : `Cả lớp còn ${xpInt(t.muc - t.tong)} ${dv}, tới ${tdDm(t.den)}.`;
+      out.push(`<div class="gm-td-line" id="tcResLop"><span class="f" aria-hidden="true">🎯</span><div class="t"><b>${t.datMoi ? `Lớp ${esc(t.lop)} vừa đạt mốc ${xpInt(t.muc)} ${TC_DV[t.loai]}!` : `Em góp ${xpInt(t.them)} ${dv} cho lớp: ${xpInt(t.tong)}/${xpInt(t.muc)}`}</b>${small ? `<small>${small}</small>` : ''}</div></div>`);
+    }
+    return out.join('');
+  }
+  function tcLopCard(t) {
+    const het = t.tt === 'HET', dat = t.tt === 'DAT', pct = Math.min(100, Math.floor(100 * t.tong / t.muc));
+    const tag = het ? 'đã kết thúc' : dat ? '✓ đã đạt' : t.con ? `còn ${xpInt(t.con)} ngày` : 'ngày cuối';
+    const nut = het || (dat && (t.daNhan || !tcConHan(t))) ? '' : t.loai === 'SUA' ? (notebookAllowed() ? ['#/so-tay', 'Sửa câu trong Sổ tay'] : '') : practiceAllowed() ? ['#/luyen-tap', 'Vào luyện tập'] : ['#/', 'Xem đề đang mở'];
+    const phan = het ? '' : t.daNhan ? `<p class="small" style="margin:8px 0 0">✓ Em đã nhận <b>+${xpInt(t.xp)} XP</b>.</p>`
+      : dat && !tcConHan(t) ? '' : `<p class="muted small" style="margin:8px 0 0">${dat ? '' : `Góp từ ${xpInt(t.toiThieu)} ${TC_DVN[t.loai]} thì được +${xpInt(t.xp)} XP khi lớp đạt mốc. `}${tcNhan(t) ? `Em cần thêm <b>${xpInt(tcNhan(t))}</b>${dat ? ` ${TC_DVN[t.loai]} trước hết ngày ${tdDm(t.han)} để nhận +${xpInt(t.xp)} XP` : ''}.` : 'Em đã đủ.'}${t.cuaEm > t.toiDa ? ` Lớp tính tối đa ${xpInt(t.toiDa)} cho mỗi bạn.` : ''}</p>`;
+    return `<div class="card" id="tcLop"><div class="gm-hd-sec"><h3>🎯 Thử thách lớp ${esc(t.lop)}</h3><span class="gm-hd-tag${dat ? ' hieu' : ''}">${tag}</span></div>
+      <div class="small">${TC_VIEC[t.loai](xpInt(t.muc))}, ${tdDm(t.tu)} → ${tdDm(t.den)}</div>
+      <div style="margin-top:8px"><span class="gm-tc-so">${xpInt(t.tong)}</span> <span class="muted">/ ${xpInt(t.muc)} ${TC_DVN[t.loai]}</span></div>
+      <div class="gm-nh-bar" role="img" aria-label="${pct}%"><i style="width:${pct}%"></i></div>
+      <div class="gm-sub"><span>${xpInt(t.soBan)}/${xpInt(t.siSo)} bạn đã góp</span><em>Em góp ${xpInt(t.cuaEm)} ${TC_DVN[t.loai]}</em></div>
+      ${het ? `<div class="gm-tc-hua"><span aria-hidden="true">💪</span><div><b>Lớp đã đi được ${pct}% đường.</b> Lần sau mình đi nốt nhé.</div></div>` : tcHua(t)}${phan}
+      ${nut ? `<a class="btn btn-primary btn-block" style="margin-top:10px" href="${nut[0]}" id="tcGo">${nut[1]}</a>` : ''}</div>`;
+  }
+  /** #/thanh-tich/thu-thach: lịch tháng + 3 mốc, thử thách lớp, tem tháng. */
+  async function renderTcTab(x, my) {
+    $app.innerHTML = `<h1>Thành tích</h1>${nvTabsHtml(x, 'tc')}${loadingHtml()}`;
+    let d;
+    try { d = await api('thuThach'); } catch (e) { if (App.currentView() === my) $app.innerHTML = `<h1>Thành tích</h1>${nvTabsHtml(x, 'tc')}${errorBox(e)}`; return; }
+    if (App.currentView() !== my) return;
+    const h = d.thang, dau = (new Date(d.homNay.slice(0, 7) + '-01T00:00:00Z').getUTCDay() + 6) % 7;
+    const TEN = { h: 'đã học', t: 'dùng thẻ giữ lửa', n: 'ngày nghỉ' };
+    const lich = `<div class="gm-tc-lich" id="tcLich">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((t) => `<b>${t}</b>`).join('')}${'<i></i>'.repeat(dau)}${d.lich.map((o) =>
+      `<span class="${o.loai || ''}${o.ngay === d.homNay ? ' nay' : ''}" aria-label="${+o.ngay.slice(8)}${TEN[o.loai] ? ', ' + TEN[o.loai] : ''}"${TEN[o.loai] ? ` title="${TEN[o.loai]}"` : ''}>${+o.ngay.slice(8)}</span>`).join('')}</div>`;
+    const thTen = tcThang(d.homNay.slice(0, 7));
+    let thang;
+    if (!h) thang = `<div class="card" id="tcThang"><div class="gm-hd-sec"><h3>🗓️ Tháng ${thTen}</h3></div>${lich}<p class="small" style="margin:10px 0 0">Tháng này gần như nghỉ cả tháng nên không có thử thách. Hẹn em tháng sau!</p></div>`;
+    else {
+      const loi = !h.ke ? `🎉 Em đã đạt thử thách tháng này!` : h.con >= h.ke - h.ngay ? `Còn <b>${xpInt(h.ke - h.ngay)} ngày học</b> nữa là tới mốc ${xpInt(h.ke)}. Không cần học liền nhau.`
+        : `Tháng này em có <b>${xpInt(h.ngay)} ngày học</b>. Sang tháng mới mình đếm lại từ đầu.`;
+      thang = `<div class="card" id="tcThang"><div class="gm-hd-sec"><h3>🗓️ Tháng ${thTen}</h3><span class="gm-hd-tag${h.ke ? '' : ' hieu'}">${xpInt(h.ngay)}/${xpInt(h.muc)} ngày học</span></div>${lich}
+        <div class="gm-tc-moc" role="img" aria-label="${xpInt(h.ngay)} trên ${xpInt(h.muc)} ngày học"><i style="width:${Math.min(100, 100 * h.ngay / h.muc)}%"></i></div>
+        <div class="gm-tc-xl">${h.moc.map((m, i) => { const co = h.ngay >= m || h.nhan > i; return `<span class="${co ? 'co' : ''}"><b>${co ? '✓ ' : ''}${xpInt(m)} ngày</b>+${xpInt(h.xp[i])} XP${i === 2 ? ', tem' : ''}</span>`; }).join('')}</div>
+        <p class="small" style="margin:10px 0 0">${loi}${h.nghi && h.muc < 21 ? ` Tháng này có ${xpInt(h.nghi)} ngày nghỉ nên mục tiêu là <b>${xpInt(h.muc)} ngày</b>.` : ''}</p>
+        <p class="muted small" style="margin:4px 0 0">Ngày học là ngày có ít nhất một bài làm nghiêm túc.</p></div>`;
+    }
+    const nay = d.homNay.slice(0, 7), tem = d.tem.filter((t) => t !== nay).sort();
+    const temHtml = `<div class="card" id="tcTem"><h3>🎫 Tem tháng</h3><div class="gm-tc-tem">${tem.map((t) => `<span>Tem<br>${tcThang(t)}</span>`).join('')}${d.tem.includes(nay) ? `<span>Tem<br>${tcThang(nay)}</span>` : h ? `<span class="chua">${tcThang(nay)}<br>${xpInt(h.ngay)}/${xpInt(h.muc)}</span>` : ''}</div></div>`;
+    $app.innerHTML = `<h1>Thành tích</h1>${nvTabsHtml(x, 'tc')}${thang}${d.lop ? tcLopCard(d.lop) : d.truoc ? tcLopCard(d.truoc) : ''}${temHtml}`;
+    if (d.lop) tcPopup({ tt: { lop: d.lop } });
+  }
+
   const NR_VE = 'ld_nr_ve';
   function nrDoiBai(btn, xong) {
     return withBusy(btn, async () => {
@@ -3395,6 +3497,7 @@
     const tabs = [['nhanVat', '#/thanh-tich', 'Nhân vật']];
     if (nvOn() && x.nv) tabs.push(['nv', '#/thanh-tich/nhiem-vu', 'Nhiệm vụ']);
     if (stOn(x)) tabs.push(['chuoi', '#/thanh-tich/chuoi', 'Chuỗi ngày']); // Pha 12
+    if (tcOn() && x.tt) tabs.push(['tc', '#/thanh-tich/thu-thach', 'Thử thách']); // Pha 19
     if (nhOn()) tabs.push(['nhom', '#/thanh-tich/nhom', 'Nhóm' + (hdMoiN && on !== 'nhom' ? ' <i class="gm-hh-dot" aria-hidden="true"></i>' : '')]); // Pha 13 (Pha 16: chấm đỏ khi nhóm có việc mới)
     if (hhOn()) tabs.push(['huyHieu', '#/thanh-tich/huy-hieu', 'Huy hiệu' + (hhMoiN && on !== 'huyHieu' ? ' <i class="gm-hh-dot" aria-hidden="true"></i>' : '')]); // Pha 14
     if (tabs.length < 2) return '';
