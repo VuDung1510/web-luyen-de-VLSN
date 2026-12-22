@@ -585,7 +585,7 @@
       att.roi.s += leaveSec(); delete att.roi.hiddenAt; save();
       toast(`Em vừa rời trang làm bài (lần ${att.roi.n}). Thầy cô sẽ thấy số lần này.`, 'err');
     };
-    if (!att.practice && App.has('leaveCount')) {
+    if ((!att.practice || att.kieu === 'THI_THU') && App.has('leaveCount')) { // Pha 18: đề thi thử đếm như đề thi
       att.roi = att.roi || { n: 0, s: 0 };
       if (att.roi.hiddenAt) setTimeout(backFromLeave, 400); // sau khi tải lại: chờ trang dựng xong rồi mới nhắc
       examVis = (ev) => {
@@ -2022,8 +2022,8 @@
     CAU_SAI: ['làm lại các câu sai gần đây', 'Làm ngay'],
     GHI_CHU: ['chọn loại lỗi + viết vì sao sai (từ 3 từ)', 'Ghi chú'],
     ON_LOI: ['5 câu · 7 phút', 'Làm ngay'],
-    THI_THU: ['lượt đầu là lượt tính, làm lúc nào trong tuần cũng được', 'Làm đề'], // Pha 18
-    ON_BAI: ['đề nhanh 10 phút đúng bài hôm nay', 'Làm ngay']
+    THI_THU: ['lượt đầu là lượt tính, đúng từ 1/3 số câu', 'Làm đề'], // Pha 18
+    ON_BAI: ['đề nhanh đúng bài hôm nay, đúng từ 1/3 số câu', 'Làm ngay']
   };
   const nvTask = (nv, ma) => ((nv && nv.ds) || []).find((t) => t.ma === ma);
   const nvDone = (nv) => nv.ds.filter((t) => t.xong).length;
@@ -2044,7 +2044,7 @@
    *  Chỉ hiện việc tiếp theo; danh sách đủ, Vì sao, đổi nhiệm vụ ở Thành tích → Nhiệm vụ. Xong hết thì dòng báo xong. */
   function nvHomeHtml(x) {
     const nv = x && x.bat && x.nv;
-    if (!nvOn() || !nv || !nv.ds || !nv.ds.length || nrOn(x)) return ''; // Pha 18: nhiệm vụ nằm trong thẻ Nước rút
+    if (!nvOn() || !nv || !nv.ds || !nv.ds.length || (nrOn(x) && !x.nr.sauThi)) return ''; // Pha 18: nhiệm vụ nằm trong thẻ Nước rút
     const k = nvDone(nv), n = nv.ds.length;
     if (nv.du || k === n) {
       return `<a class="nv-strip nv-done" id="nvHome" href="#/thanh-tich/nhiem-vu">${nvMini(n, n)}<b>Xong hết nhiệm vụ hôm nay!</b><span class="nv-so">+${xpInt(nvBonus(nv))} XP</span></a>`;
@@ -2152,8 +2152,9 @@
     const top = `<div class="gm-nr-top"><div class="gm-nr-dem"><b>${xpInt(Math.max(0, n.conNgay))}</b><span>ngày</span></div>
       <div><h3>⏳ Nước rút · ${esc(ky.ten)}</h3><div class="muted">Thi ngày ${esc(ky.ngay)}${n.conNgay > 0 ? ` · còn ${xpInt(n.conNgay)} ngày` : ''}</div></div></div>`;
     if (n.sauThi) {
-      const t = n.tongKet || {};
-      const bits = [`${xpInt(t.soNgay || n.soNgay)} ngày nước rút`, `${xpInt(t.soDe || 0)} đề thi thử`];
+      const t = n.tongKet;
+      if (!t) return ''; // em chưa tham gia ngày nào: không có gì để tổng kết
+      const bits = (t.soNgay ? [`${xpInt(t.soNgay)} ngày nước rút`] : []).concat(`${xpInt(t.soDe || 0)} đề thi thử`);
       if (t.dau != null && t.cuoi != null && t.soDe > 1) bits.push(`${fmtNum(t.dau)} → ${fmtNum(t.cuoi)}`);
       if (t.lenXanh) bits.push(`${xpInt(t.lenXanh)} chương lên xanh`);
       if (t.ngayHoc) bits.push(`${xpInt(t.ngayHoc)} ngày học`);
@@ -2165,9 +2166,9 @@
         <p class="small">Hôm nay là ngày thi ${esc(ky.ten)}. Bình tĩnh, đọc kỹ đề, làm câu chắc trước.</p>${nrHhLine(n.huyHieuMoi)}</div>`;
     }
     if (n.conNgay === 1 || n.nghi) {
-      return `<div class="card gm-nr gm-nr-big" id="nrHome"><div class="e" aria-hidden="true">🌙</div><h2>${n.conNgay === 1 ? 'Mai em thi rồi!' : 'Hôm nay là ngày nghỉ'}</h2>
+      return `<div class="card gm-nr" id="nrHome">${top}<div class="gm-nr-big"><div class="e" aria-hidden="true">🌙</div><h2>${n.conNgay === 1 ? 'Mai em thi rồi!' : 'Hôm nay là ngày nghỉ'}</h2>
         <p class="small">Hôm nay không có nhiệm vụ. Xem lại vài câu đỏ trong Sổ tay nếu muốn, rồi nghỉ ngơi cho khỏe.</p>
-        ${notebookAllowed() ? '<a class="btn btn-sm" href="#/so-tay">Mở Sổ tay</a>' : ''}</div>`;
+        ${notebookAllowed() ? '<a class="btn btn-sm" href="#/so-tay">Mở Sổ tay</a> ' : ''}<a class="btn btn-sm" id="nrGo" href="#/nuoc-rut">Xem lộ trình →</a></div></div>`;
     }
     const b = n.baiHomNay;
     const nv = x.nv && nvOn() && x.nv.ds && x.nv.ds.length ? x.nv : null;
@@ -2230,7 +2231,7 @@
       ${b ? `<div class="card" id="nrToday"><div class="gm-hd-sec"><h3>🎯 Bài hôm nay</h3>${d.doiDuoc ? '<button type="button" class="btn btn-sm" id="nrDoi">⇄ Đổi bài</button>' : '<span class="gm-hd-tag">đã đổi 1 lần</span>'}</div>
         <div class="gm-nr-ch" style="margin-top:4px">${nrDot(b.mau)}<b>${esc(b.bai)}<div class="muted small" style="font-weight:400">${esc(b.goc || b.chuong)} · ${esc(nrPct(b))}</div></b>
         ${practiceAllowed() ? `<button type="button" class="btn btn-sm btn-primary" data-nrbai="${esc(b.bai)}">Ôn ngay</button>` : ''}</div>
-        <div class="muted small">Đề nhanh 10 phút của bài này. Mỗi ngày đổi được 1 lần sang bài khác.</div></div>` : ''}
+        <div class="muted small">Đề nhanh của bài này. Mỗi ngày đổi được 1 lần sang bài khác.</div></div>` : ''}
       <div class="card"><div class="gm-hd-sec"><h3>🗺️ Bản đồ chương</h3></div>
         <div class="muted small">Tỉ lệ đúng 60 câu gần nhất của mỗi chương.</div>
         <div class="gm-nr-leg"><span>${nrDot('do')} Cần ôn (dưới 50% hoặc chưa đủ 10 câu)</span><span>${nrDot('vang')} Đang lên (50–69%)</span><span>${nrDot('xanh')} Vững (từ 70%)</span></div>${map}</div>
@@ -2263,7 +2264,7 @@
       <div class="stats gm-nr-st3" style="margin-top:12px"><div class="stat"><b>${xpInt(d.phut || 50)}′</b><span>Thời gian</span></div><div class="stat"><b>${xpInt(tt.soCau)}</b><span>Số câu</span></div><div class="stat"><b>${tt.daLam ? nrDiem(tt.diem) : '—'}</b><span>${tt.daLam ? 'Điểm lượt đầu' : 'Chưa làm'}</span></div></div>
       <table class="gm-tbl" style="margin:10px 0"><tbody>${dong}</tbody></table>
       <div class="gm-ld-note"><span class="f" aria-hidden="true">⏳</span><div>${tt.daLam ? '<b>Em đã làm lượt đầu.</b> Lượt này là luyện lại, không tính vào đường tiến bộ.' : '<b>Lượt đầu là lượt tính</b> vào đường tiến bộ của em.'} Làm lại được để luyện. Không xếp hạng, không vào điểm thật. Lời giải hiện ngay khi nộp.</div></div>
-      <ul class="small"><li>Đồng hồ chạy ngay khi bấm Bắt đầu; hết giờ tự nộp.</li><li>Chuẩn bị giấy nháp và máy tính bỏ túi như phòng thi.</li></ul>
+      <ul class="small"><li>Đồng hồ chạy ngay khi bấm Bắt đầu; hết giờ tự nộp.</li>${App.has('leaveCount') ? '<li>Rời trang làm bài được đếm số lần như đề thi, thầy cô thấy số này.</li>' : ''}<li>Chuẩn bị giấy nháp và máy tính bỏ túi như phòng thi.</li></ul>
       <button class="btn btn-primary btn-block" id="nrTTStart">${tt.daLam ? 'Làm lại để luyện' : 'Bắt đầu làm bài'}</button>
       <div style="margin-top:8px"><a href="#/nuoc-rut">← Nước rút</a></div></div>`;
     const s = document.getElementById('nrTTStart');

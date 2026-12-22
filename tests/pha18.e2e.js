@@ -70,10 +70,14 @@ async function ngaySau(n) {
   return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear();
 }
 /** Làm đề thi thử trên giao diện: sai "sai" câu đầu, ở lại "phut" phút rồi nộp. */
-async function thiThuUi(page, sai, phut) {
+async function thiThuUi(page, sai, phut, o) {
   await go(page, '#/nuoc-rut/thi-thu', '#nrTTStart');
   await page.click('#nrTTStart');
   await page.waitForSelector('.timer', { timeout: 15000 });
+  if (o && o.roi) { // rời trang rồi quay lại (soát G-8: đề thi thử đếm như đề thi)
+    await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => window.__vis }); window.__vis = 'hidden'; document.dispatchEvent(new Event('visibilitychange')); window.__vis = 'visible'; document.dispatchEvent(new Event('visibilitychange')); });
+    check('Thi thử: rời trang có nhắc và đếm lần 1', /rời trang làm bài \(lần 1\)/.test(await page.textContent('.toast-wrap')));
+  }
   const qids = await page.evaluate(() => {
     const a = JSON.parse(localStorage.getItem('ld_attempt') || 'null') || Object.values(localStorage).map((v) => { try { return JSON.parse(v); } catch (e) { return null; } }).find((v) => v && v.attemptToken);
     const t = a.attemptToken.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
@@ -188,7 +192,7 @@ function finish(browser) {
   const intro = await A.textContent('#nrTTIntro');
   check('Vào đề thi thử: 50 phút, 28 câu, 18/4/6, "lượt đầu là lượt tính"', /50′/.test(intro) && /28/.test(intro) && /18 câu/.test(intro) && /4 câu/.test(intro) && /6 câu/.test(intro) && /Lượt đầu là lượt tính/i.test(intro), intro);
   await shot(A, 's3-vao-thi-thu.png');
-  const n1 = await thiThuUi(A, 12, 45);
+  const n1 = await thiThuUi(A, 12, 45, { roi: true });
   const res = await A.textContent('#nrRes');
   check('Đề thi thử phát đủ 28 câu', n1 === 28, String(n1));
   check('Kết quả: Lượt đầu, 3 phần, bài mất điểm nhiều nhất', /Lượt đầu/.test(res) && /Phần I/.test(res) && /Phần II/.test(res) && /Phần III/.test(res) && /Bài mất điểm nhiều nhất/.test(res), res);
@@ -225,6 +229,13 @@ function finish(browser) {
   check('7 ngày cuối: không có bài mới, ghi "7 ngày cuối"', /7 ngày cuối/.test(h7) && !(await A.$('#nrBai')), h7);
   check('7 ngày cuối: không còn nhiệm vụ Ôn bài', !/Ôn bài hôm nay/.test(h7), h7);
   await shot(A, 's6a-tuan-cuoi.png');
+  // ngày nghỉ chung: vẫn đếm ngược, vẫn vào được lộ trình (soát G-16)
+  const homNay = new Date(Date.now() + (21 * DAY) + 45 * 4 * 6e4 + 7 * 36e5);
+  await hook('set?k=CHUOI_NGAY_NGHI&v=' + encodeURIComponent([0, -1].map((n) => { const d = new Date(+homNay + n * DAY); return [d.getUTCDate(), d.getUTCMonth() + 1].map((x) => String(x).padStart(2, '0')).join('/') + '/' + d.getUTCFullYear(); }).join(', ')));
+  await go(A, '#/', '#nrHome');
+  const ng = await A.textContent('#nrHome');
+  check('Ngày nghỉ: vẫn đếm ngược, không giao việc, có "Xem lộ trình"', /ngày nghỉ/.test(ng) && /còn 7 ngày/.test(ng) && !!(await A.$('#nrGo')) && !(await A.$('#nrNv')), ng);
+  await hook('set?k=CHUOI_NGAY_NGHI&v=');
   await hook('tua?ms=' + 6 * DAY);
   await login(A, me);
   await go(A, '#/', '#nrHome');

@@ -1744,7 +1744,8 @@
         const yeu = d.chuongYeu.length ? `<ul class="gm-nr-map">${d.chuongYeu.map((c) => `<li><span class="gm-nr-dot ${MAU(c.tb)}" aria-hidden="true"></span><div class="t"><b>${esc(c.goc || c.ten)}</b><span>TB lớp ${c.tb}% (${c.coDuLieu} em đã làm câu của chương) · ${c.doEm}/${c.soEm} em đỏ</span></div></li>`).join('')}</ul>` : '<p class="muted small">Chưa có em nào làm câu của khối này.</p>';
         const rows = d.hocSinh.map((h) => {
           const nhan = h.tut2 ? 'tụt 2 tuần liền' : h.chuaLam ? 'chưa làm tuần này' : '';
-          return `<tr data-hs="${esc(h.id)}"><td><b>${esc(h.hoTen)}</b>${nhan ? `<div class="small" style="color:var(--warn)">${nhan}</div>` : ''}</td><td>${h.lamNay ? '✓' : '—'}</td>
+          const gc = nay && h.ghiChu ? h.ghiChu[nay.so - 1] : '';
+          return `<tr data-hs="${esc(h.id)}"><td><b>${esc(h.hoTen)}</b>${gc ? `<div class="small muted" data-nrgc>${esc(gc)}</div>` : ''}${nhan ? `<div class="small" style="color:var(--warn)">${nhan}</div>` : ''}</td><td>${h.lamNay ? '✓' : '—'}</td>
             <td class="nowrap">${h.diem.slice(-3).map((x) => (x == null ? '—' : fmtNum(x))).join(' · ') || '—'}</td><td class="n">${h.chuongDo}</td><td class="n">${nhan ? `<button class="btn btn-sm" data-nrnhac="${esc(h.id)}">Nhắc</button>` : ''}</td></tr>`;
         }).join('');
         body = `<div class="card"><div class="muted small">${esc(d.ky.ten)} · ${esc(d.ky.ngay)} · ${d.ky.conNgay > 0 ? 'còn ' + d.ky.conNgay + ' ngày' : d.ky.conNgay === 0 ? 'hôm nay thi' : 'đã thi'} · nước rút ${d.ky.soNgay} ngày</div>
@@ -1765,7 +1766,9 @@
         const b = e.target.closest('[data-nrnhac]');
         if (!b) return;
         const h = d.hocSinh.find((x) => x.id === b.dataset.nrnhac);
-        cnNhac([{ id: h.id, hoTen: h.hoTen, lyDo: [] }], true, () => load(d.lop), 'Tuần này có đề thi thử nước rút, {ten} làm lượt đầu nhé — 50 phút, cả khối cùng đề.');
+        cnNhac([{ id: h.id, hoTen: h.hoTen, lyDo: [] }], true, () => load(d.lop), h.chuaLam
+          ? `Tuần này có đề thi thử nước rút, {ten} làm lượt đầu nhé — ${d.phut || 50} phút, cả khối cùng đề.`
+          : '{ten} ơi, hai đề thi thử gần đây hơi khó với em. Em mở trang kết quả, ôn 3 bài mất điểm nhiều nhất, chỗ nào vướng thì hỏi thầy nhé.');
       };
     };
     load(store.get('ld_nr_lop', ''));
@@ -1773,7 +1776,7 @@
   /** Xem đề thi thử tuần: danh sách câu theo phần, bỏ câu (trước khi có em làm). */
   async function nrDeModal(id, after) {
     let d;
-    try { d = await api('adminThiThuXem', { id }); } catch (e) { toast(e.message, 'err'); return; }
+    try { d = await api('adminThiThuXem', { id, lop: store.get('ld_nr_lop', '') }); } catch (e) { toast(e.message, 'err'); return; }
     if (!d.de) { toast('Chưa có đề thi thử nào.', 'err'); return; }
     const de = d.de, P = ['', 'I', 'II', 'III'];
     const dem = {};
