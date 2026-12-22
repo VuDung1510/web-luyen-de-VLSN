@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu Pha 18 — Nước rút trước kỳ thi</title>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+<style>
+/* Mẫu Pha 18. Đổi màn bằng #s1 … #s9. Thành phần mới có tiền tố .gm-nr-*. Tên học sinh, chương, điểm là ví dụ. Màu mới: đỏ (--nr-do) và vàng (--nr-vang) của bản đồ chương; xanh dùng --primary. */
+.gm-card{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 14px;text-decoration:none;color:inherit}
+.gm-ava{width:56px;height:56px;flex:none}
+.gm-ava img{width:100%;height:100%;display:block}
+.gm-main{flex:1;min-width:0}
+.gm-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-top b{font-size:.95rem}
+.gm-bar{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.gm-bar i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.gm-sub{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.gm-sub em{font-style:normal;color:var(--primary);font-weight:700}
+.gm-xp{border-left:6px solid var(--primary)}
+.gm-xp h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.gm-xp h3 span{font-size:1.5rem;color:var(--primary)}
+.gm-rows{margin:0;padding:0;list-style:none;font-size:.88rem}
+.gm-rows li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.gm-rows li b{color:var(--primary);white-space:nowrap}
+.gm-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.gm-tabs span{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.85rem;white-space:nowrap}
+.gm-tabs span.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.gm-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.gm-tbl td,.gm-tbl th{padding:7px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.gm-tbl td.n,.gm-tbl th.n{text-align:right;white-space:nowrap}
+.gm-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-tog{width:46px;height:26px;border-radius:999px;background:var(--primary);position:relative;flex:none}
+.gm-tog::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--surface)}
+.gm-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px;z-index:50}
+
+
+/* ===== Pha 12 (chép gọn để mẫu tự đứng) ===== */
+.gm-st-pill{display:inline-flex;align-items:center;gap:3px;font-size:.8rem;font-weight:800;white-space:nowrap;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--accent);border:1px solid var(--border)}
+.gm-st-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-left:6px solid var(--accent)}
+.gm-st-note .f{font-size:1.5rem;line-height:1.1}
+.gm-st-note p{margin:2px 0 0;font-size:.88rem}
+.gm-st-note .x{margin-left:auto;color:var(--muted);font-size:1.1rem;line-height:1}
+.gm-st-line{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem}
+.gm-st-line .f{font-size:1.6rem;line-height:1}
+.gm-st-line b{color:var(--accent)}
+.gm-st-big{width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--surface-2);border:3px solid var(--accent)}
+.gm-st-big b{display:block;font-size:2rem;line-height:1;color:var(--accent)}
+.gm-st-big span{font-size:.7rem;color:var(--muted)}
+.gm-st-hero{display:flex;gap:14px;align-items:center}
+/* ===== Pha 13: nhóm học (tiền tố .gm-nh-*) ===== */
+.gm-nh-note{border-left-color:var(--primary)}
+.gm-nh-line{display:block;font-size:.8rem;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+.gm-nh-line b{color:var(--text)}
+.gm-nh-code{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-top:10px}
+.gm-nh-code b{font-size:1.4rem;letter-spacing:.18em;font-family:ui-monospace,monospace}
+.gm-nh-mem{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;padding:0;list-style:none}
+.gm-nh-mem li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.gm-nh-mem .ava{width:40px;height:40px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden}
+.gm-nh-mem .ava img{width:100%;height:100%;display:block}
+.gm-nh-mem .who{flex:1;min-width:64px}
+.gm-nh-mem .who b{display:block}
+.gm-nh-mem .who span{font-size:.78rem;color:var(--muted)}
+.gm-nh-ok{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.gm-nh-ok.co{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-ok.chua{background:var(--surface-2);color:var(--muted)}
+.gm-nh-cv{min-height:36px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:.8rem;white-space:nowrap}
+.gm-nh-bar{height:12px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.gm-nh-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.gm-nh-gop{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gm-nh-gop span{font-size:.76rem;padding:2px 8px;border-radius:8px;background:var(--surface-2)}
+.gm-nh-feed{margin:4px 0 0;padding:0;list-style:none;font-size:.85rem}
+.gm-nh-feed li{padding:6px 0;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between;gap:8px}
+.gm-nh-feed li span{color:var(--muted);font-size:.76rem;white-space:nowrap}
+.gm-nh-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.gm-nh-names span{padding:8px;border-radius:10px;border:1px solid var(--border);text-align:center;font-size:.85rem}
+.gm-nh-names span.on{border:2px solid var(--primary);font-weight:700}
+.gm-nh-cvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.gm-nh-cvs span{padding:12px 8px;border-radius:12px;border:1px solid var(--border);text-align:center;font-size:.92rem}
+.gm-nh-grp{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0}
+.gm-nh-grp .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-nh-chip{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;padding:3px 8px;border-radius:999px;background:var(--surface-2);margin:4px 4px 0 0}
+.gm-nh-seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.gm-nh-seg span{padding:6px 14px;font-size:.85rem}
+.gm-nh-seg span.on{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-opt{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:14px}
+
+/* ===== Pha 15: loại đề, biệt danh, xếp hạng (tiền tố .gm-ld-*) ===== */
+.gm-ld-loai{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);white-space:nowrap}
+.gm-ld-loai.kt{color:var(--primary);border-color:var(--primary)}
+.gm-ld-loai.td{color:var(--accent);border-color:var(--accent)}
+.gm-ld-loai.lt{color:var(--muted)}
+.gm-ld-pick{display:grid;gap:8px;margin:8px 0}
+.gm-ld-pick label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
+.gm-ld-pick label.on{border:2px solid var(--primary);background:var(--primary-soft)}
+.gm-ld-pick input{width:auto;min-height:0;margin-top:4px}
+.gm-ld-pick small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.gm-ld-note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem;margin:10px 0}
+.gm-ld-note .f{font-size:1.4rem;line-height:1.1}
+.gm-ld-seg{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:0 0 10px}
+.gm-ld-seg span{flex:1;text-align:center;padding:9px 6px;font-size:.88rem;min-height:44px;display:flex;align-items:center;justify-content:center}
+.gm-ld-seg span.on{background:var(--primary);color:var(--primary-ink);font-weight:700}
+.gm-ld-rank{margin:0;padding:0;list-style:none}
+.gm-ld-rank li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border)}
+.gm-ld-rank li.me{background:var(--primary-soft);border-radius:10px;font-weight:700}
+.gm-ld-rank .h{width:32px;text-align:center;font-weight:800}
+.gm-ld-rank .ava{width:34px;height:34px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden}
+.gm-ld-rank .ava img{width:100%;height:100%;display:block}
+.gm-ld-rank .t{flex:1;min-width:0}
+.gm-ld-rank .t span{display:block;font-size:.76rem;color:var(--muted);font-weight:400}
+.gm-ld-rank .n{font-weight:800;white-space:nowrap}
+.gm-ld-gap{text-align:center;color:var(--muted);font-size:.8rem;padding:4px 0}
+.gm-ld-goi{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.gm-ld-goi span{padding:8px 12px;border-radius:999px;border:1px solid var(--border);font-size:.88rem}
+.gm-ld-goi span.on{border:2px solid var(--primary);font-weight:700}
+.gm-ld-opt{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:.88rem}
+/* ===== Pha 16: học cùng nhau (tiền tố .gm-hd-*) ===== */
+.gm-hd-sec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.gm-hd-sec h3{margin:0;font-size:1.02rem}
+.gm-hd-list{margin:0;padding:0;list-style:none}
+.gm-hd-list li{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--border)}
+.gm-hd-list li:last-child{border-bottom:0}
+.gm-hd-list .f{font-size:1.3rem;line-height:1.2;flex:none}
+.gm-hd-list .t{flex:1;min-width:0}
+.gm-hd-list .t b{display:block;font-size:.92rem}
+.gm-hd-list .t span{display:block;font-size:.8rem;color:var(--muted)}
+.gm-hd-list .r{font-size:.78rem;white-space:nowrap;color:var(--muted);text-align:right}
+.gm-hd-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-left:4px;vertical-align:1px}
+.gm-hd-tag{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);white-space:nowrap}
+.gm-hd-tag.hieu{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
+.gm-hd-tag.chua{color:var(--warn);border-color:var(--warn)}
+.gm-hd-n{font-weight:800;color:var(--accent);white-space:nowrap}
+.gm-hd-phong{border-left:6px solid var(--accent)}
+.gm-hd-phong .g{font-size:1.6rem;font-weight:800;color:var(--accent);line-height:1}
+.gm-hd-cau{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.9rem;margin:8px 0}
+.gm-hd-cau .pa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin-top:6px}
+.gm-hd-msg{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-hd-msg .ava{width:36px;height:36px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden;display:grid;place-items:center;font-weight:800}
+.gm-hd-msg .ava img{width:100%;height:100%;display:block}
+.gm-hd-msg .b{flex:1;min-width:0}
+.gm-hd-msg .who{font-size:.8rem;color:var(--muted)}
+.gm-hd-msg .who b{color:var(--text);font-size:.88rem}
+.gm-hd-msg p{margin:4px 0;font-size:.92rem}
+.gm-hd-msg.thay .who b{color:var(--primary)}
+.gm-hd-msg.duoc{background:var(--primary-soft);border-radius:12px;padding:10px;border:0;margin:6px 0}
+.gm-hd-img{display:block;width:100%;max-width:360px;border-radius:10px;border:1px solid var(--border);margin:6px 0}
+.gm-hd-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gm-hd-acts .btn{min-height:40px}
+.gm-hd-flag{margin-left:auto;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.gm-hd-ta{width:100%;min-height:96px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--text)}
+.gm-hd-prev{border:1px dashed var(--border);border-radius:10px;padding:8px 10px;font-size:.9rem;margin:6px 0}
+.gm-hd-prev small{display:block;color:var(--muted);font-size:.74rem;margin-bottom:2px}
+.gm-hd-ph{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:8px;margin:6px 0}
+.gm-hd-ph img,.gm-hd-ph svg{width:72px;height:54px;border-radius:6px;flex:none}
+.gm-hd-ss{width:100%;border-collapse:collapse;font-size:.86rem}
+.gm-hd-ss td,.gm-hd-ss th{padding:8px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.gm-hd-ss tr.nhieu td{background:var(--surface-2)}
+.gm-hd-ss .ok{color:var(--primary);font-weight:800}
+.gm-hd-ss .sai{color:var(--warn);font-weight:800}
+.gm-hd-bar{display:inline-block;width:64px;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;vertical-align:middle;margin-right:6px}
+.gm-hd-bar i{display:block;height:100%;background:var(--primary)}
+.gm-hd-time{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.gm-hd-time span{padding:8px 12px;border-radius:999px;border:1px solid var(--border);font-size:.86rem;min-height:40px;display:flex;align-items:center}
+.gm-hd-time span.on{border:2px solid var(--primary);font-weight:700}
+.gm-hd-lock{opacity:.6}
+.gm-hd-hide{border:1px dashed var(--warn);border-radius:10px;padding:8px 10px;color:var(--muted);font-size:.86rem;margin:6px 0}
+/* ===== Pha 17: thưởng điểm thi cao (tiền tố .gm-td-*) ===== */
+:root{--td-vang:#d4a017;--td-vang-2:#f7d774;--td-ink:#1b1f2a}
+.gm-td-ava{position:relative;display:inline-block;flex:none;border-radius:50%;background:var(--surface-2)}
+.gm-td-ava img{width:100%;height:100%;display:block;border-radius:50%}
+.gm-td-ava.vang{box-shadow:0 0 0 3px var(--td-vang),0 0 0 5px var(--td-vang-2),0 0 12px 3px rgba(212,160,23,.55)}
+.gm-td-ava.vang::after{content:"⛰️";position:absolute;right:-6px;bottom:-4px;font-size:.8em;line-height:1;background:var(--td-vang);border-radius:999px;padding:2px 3px;border:2px solid var(--surface)}
+.gm-td-nen{display:inline-block;padding:1px 9px;border-radius:999px;color:var(--td-ink)!important;font-weight:700}
+.nen-binhMinh{background:linear-gradient(90deg,#ffd6a5,#ffadad)}
+.nen-daiDuong{background:linear-gradient(90deg,#a0e7ff,#9bb8ff)}
+.nen-rungThong{background:linear-gradient(90deg,#b9f6ca,#a7e3a1)}
+.nen-hoangHon{background:linear-gradient(90deg,#ffc3a0,#ffafcc)}
+.nen-cucQuang{background:linear-gradient(90deg,#b5ffd9,#c3b5ff)}
+.nen-dungNham{background:linear-gradient(90deg,#ffb38a,#ffd36e)}
+.nen-thienHa{background:linear-gradient(90deg,#d7c4ff,#a5c8ff)}
+.nen-cauVong{background:linear-gradient(90deg,#ffadad,#fdffb6,#caffbf,#9bf6ff,#bdb2ff)}
+.gm-td-vd{border-left:6px solid var(--td-vang)}
+.gm-td-vd .gm-hd-sec h3{display:flex;gap:6px;align-items:center}
+.gm-td-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin:8px 0 4px}
+.gm-td-grid .p{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;font-size:.82rem;min-width:0}
+.gm-td-grid .p b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-td-grid .p span{color:var(--muted);font-size:.74rem}
+.gm-td-grid .p.toi b{color:var(--primary)}
+.gm-td-ly{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--td-vang);color:var(--text)}
+.gm-td-pop{background:var(--surface);border-radius:20px;padding:22px 18px;max-width:380px;width:100%;text-align:center;border:2px solid var(--td-vang)}
+.gm-td-pop h2{margin:14px 0 6px}
+.gm-td-pop p{margin:4px 0;font-size:.92rem}
+.gm-td-line{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-top:8px;font-size:.9rem}
+.gm-td-line .f{font-size:1.4rem;line-height:1.1}
+.gm-td-line .t{flex:1;min-width:0}
+.gm-td-line .t small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.gm-td-line.bp{border:1px solid var(--primary)}
+.gm-td-line.dinh{border:1px solid var(--td-vang)}
+.gm-td-nens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.gm-td-nens label{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;font-size:.85rem;min-height:44px}
+.gm-td-nens label.on{border:2px solid var(--primary)}
+.gm-td-nens label.khoa{opacity:.55}
+.gm-td-nens input{width:auto;min-height:0;margin:0}
+.gm-td-sw{width:28px;height:18px;border-radius:6px;flex:none}
+.gm-td-list{margin:0;padding:0;list-style:none}
+.gm-td-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.gm-td-list .who{flex:1;min-width:0}
+.gm-td-list .who b{display:block}
+.gm-td-list .who span{font-size:.78rem;color:var(--muted)}
+.gm-td-de{font-size:.8rem;color:var(--muted);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.03em}
+/* ===== Pha 18: nước rút (tiền tố .gm-nr-*) ===== */
+:root{--nr-do:#d93636;--nr-vang:#e8a317}
+.gm-nr{border-left:6px solid var(--accent)}
+.gm-nr-top{display:flex;align-items:center;gap:12px}
+.gm-nr-dem{width:74px;height:74px;flex:none;border-radius:16px;background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.gm-nr-dem b{font-size:1.9rem}
+.gm-nr-dem span{font-size:.7rem;margin-top:3px}
+.gm-nr-top h3{margin:0;font-size:1.02rem}
+.gm-nr-top .muted{font-size:.8rem}
+.gm-nr-ch{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:10px 0 6px;font-size:.9rem}
+.gm-nr-ch b{flex:1;min-width:0}
+.gm-nr-dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.gm-nr-dot.do{background:var(--nr-do)}.gm-nr-dot.vang{background:var(--nr-vang)}.gm-nr-dot.xanh{background:var(--primary)}
+.gm-nr-nv{margin:0;padding:0;list-style:none}
+.gm-nr-nv li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border);font-size:.9rem;min-height:44px}
+.gm-nr-nv li:last-child{border-bottom:0}
+.gm-nr-nv .ck{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);flex:none;display:grid;place-items:center;font-size:.8rem}
+.gm-nr-nv li.xong .ck{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.gm-nr-nv li.xong span{color:var(--muted);text-decoration:line-through}
+.gm-nr-nv .t{flex:1;min-width:0}
+.gm-nr-nv .t small{display:block;color:var(--muted);font-size:.76rem}
+.gm-nr-nv .x{font-weight:700;color:var(--primary);white-space:nowrap;font-size:.82rem}
+.gm-nr-map{margin:0;padding:0;list-style:none}
+.gm-nr-map li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.gm-nr-map .t{flex:1;min-width:0}
+.gm-nr-map .t b{display:block;font-size:.92rem}
+.gm-nr-map .t span{font-size:.76rem;color:var(--muted)}
+.gm-nr-bar{width:90px;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;flex:none}
+.gm-nr-bar i{display:block;height:100%}
+.gm-nr-pc{width:52px;text-align:right;font-weight:800;white-space:nowrap}
+.gm-nr-up{color:var(--primary);font-size:.78rem}.gm-nr-dn{color:var(--bad);font-size:.78rem}
+.gm-nr-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin:6px 0}
+.gm-nr-week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.gm-nr-week div{border:1px solid var(--border);border-radius:10px;padding:6px 4px;text-align:center;font-size:.74rem;min-height:66px}
+.gm-nr-week div b{display:block;font-size:.78rem;margin-bottom:4px}
+.gm-nr-week div.nay{border:2px solid var(--accent);background:var(--surface-2)}
+.gm-nr-week div.tt{border-color:var(--primary)}
+.gm-nr-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.gm-nr-parts div{border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center}
+.gm-nr-parts b{display:block;font-size:1.3rem;color:var(--primary)}
+.gm-nr-parts span{font-size:.74rem;color:var(--muted)}
+.gm-nr-cols{display:flex;align-items:flex-end;gap:10px;height:170px;padding:10px 4px 0;border-bottom:1px solid var(--border);position:relative}
+.gm-nr-cols .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:.76rem}
+.gm-nr-cols .c i{display:block;width:70%;max-width:44px;border-radius:8px 8px 0 0;background:var(--primary)}
+.gm-nr-cols .c.moi i{background:var(--accent)}
+.gm-nr-cols .c b{font-size:.82rem}
+.gm-nr-cols .tb{position:absolute;left:0;right:0;border-top:2px dashed var(--accent)}
+.gm-nr-cols .tb span{position:absolute;right:0;top:-18px;font-size:.72rem;color:var(--accent);font-weight:700;background:var(--surface);padding:0 4px}
+.gm-nr-xl{font-size:.76rem;color:var(--muted);display:flex;gap:10px;justify-content:space-around;margin-top:4px}
+.gm-nr-big{text-align:center;padding:22px 14px}
+.gm-nr-big .e{font-size:3rem;line-height:1}
+.gm-nr-big h2{margin:10px 0 4px}
+/* Thanh chọn màn của trang mẫu (không thuộc sản phẩm) */
+.gm-st-demo{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px;background:var(--surface);border-top:1px solid var(--border);z-index:60;font-size:.78rem}
+.gm-st-demo a{padding:4px 9px;border-radius:999px;border:1px solid var(--border);text-decoration:none;color:var(--text)}
+.gm-st-demo a.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+body{padding-bottom:48px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+ <a class="brand" href="#"><img class="brand-logo" src="../../../assets/img/logo-vlsn.png" alt=""><span>Luyện đề Vật lý</span></a>
+ <nav class="nav" id="nav"></nav>
+ <div class="spacer"></div>
+ <div class="row" id="user"></div>
+</div></header>
+<main class="container" id="app"></main>
+<footer class="footer"><div class="footer-brand">HỆ THỐNG GIÁO DỤC VẬT LÝ SIÊU NHẨM</div><div class="footer-slogan">VẬT LÝ SIÊU NHẨM - ĐỊNH HƯỚNG TRUYỀN CẢM HỨNG</div></footer>
+<div class="gm-st-demo" id="demo"></div>
+<script>
+{
+const A='pha-10/';
+const img=(k,n)=>`<img src="${A}${k}${n}.png" alt="">`;
+const navS=(on,t)=>{document.getElementById('nav').innerHTML=(t?['Tổng quan','Đề thi','Học sinh','Kết quả','Cài đặt']:['Trang chủ','Luyện tập','Sổ tay','Lịch sử','Xếp hạng','Thành tích']).map(x=>`<a class="${x===on?'active':''}">${x}</a>`).join('');document.getElementById('user').innerHTML=t?'<b>Giáo viên</b>':'<b>Minh</b><span class="muted small">· 12A1</span>'};
+const gmCard=`<a class="card gm-card"><div class="gm-ava">${img('star',5)}</div><div class="gm-main"><div class="gm-top"><b>Cấp 5 · Ngôi sao</b><span class="gm-st-pill">🔥 12 ngày</span></div><div class="gm-bar"><i style="width:73%"></i></div><div class="gm-sub"><span>1.980 / 2.190 XP</span><em>Hôm nay +45 XP</em></div></div></a>`;
+const stats=`<div class="stats"><div class="stat"><b>31</b><span>Bài đã làm</span></div><div class="stat"><b>6,9</b><span>Điểm trung bình</span></div><div class="stat"><b>8,75</b><span>Điểm cao nhất</span></div><div class="stat"><b>2</b><span>Đề đang mở</span></div></div>`;
+const dot=m=>`<span class="gm-nr-dot ${m}" aria-hidden="true"></span>`;
+const MAU={do:'var(--nr-do)',vang:'var(--nr-vang)',xanh:'var(--primary)'};
+const CH=[['Chương II. Khí lí tưởng','do',42,'▲ 6%','52 câu đã làm'],['Chương IV. Vật lí hạt nhân','do',null,'','7 câu đã làm — chưa đủ dữ liệu'],['Chương III. Từ trường','vang',61,'▲ 9%','60 câu gần nhất'],['Chương I. Vật lí nhiệt','xanh',78,'▼ 2%','60 câu gần nhất']];
+const map=()=>`<ul class="gm-nr-map">${CH.map(c=>`<li>${dot(c[1])}<div class="t"><b>${c[0]}</b><span>${c[4]}${c[3]?` · <span class="${c[3][0]==='▲'?'gm-nr-up':'gm-nr-dn'}">${c[3]} so với 7 ngày trước</span>`:''}</span></div><div class="gm-nr-bar"><i style="width:${c[2]||8}%;background:${MAU[c[1]]}"></i></div><span class="gm-nr-pc">${c[2]==null?'—':c[2]+'%'}</span></li>`).join('')}</ul>`;
+const nrCard=(o)=>`<div class="card gm-nr" id="nrHome"><div class="gm-nr-top"><div class="gm-nr-dem"><b>${o.con}</b><span>ngày</span></div><div><h3>⏳ Nước rút · Thi tốt nghiệp THPT</h3><div class="muted">Thi ngày 25/06/2027 · còn ${o.con} ngày</div></div></div>
+ ${o.bai?`<div class="gm-nr-ch">${dot('do')}<b>Ôn hôm nay: Bài 3. Phương trình trạng thái<div class="muted small" style="font-weight:400">Chương II. Khí lí tưởng · 42% đúng</div></b><a class="btn btn-sm">Đổi bài</a></div>`:''}
+ <ul class="gm-nr-nv">${o.nv.map(t=>`<li class="${t[3]?'xong':''}"><span class="ck">${t[3]?'✓':''}</span><div class="t"><span>${t[0]}</span><small>${t[1]}</small></div><span class="x">${t[2]}</span></li>`).join('')}</ul>
+ <div class="muted small" style="margin-top:6px">${o.foot}</div><a class="btn btn-sm" style="width:100%;margin-top:8px">Xem lộ trình →</a></div>`;
+const NAMES={s1:'1 Trang chủ: thẻ Nước rút',s2:'2 Lộ trình, bản đồ chương',s3:'3 Vào đề thi thử tuần',s4:'4 Kết quả thi thử',s5:'5 Đường tiến bộ',s6:'6 Tuần cuối, ngày thi',s7:'7 GV: Kỳ thi, cài đặt',s8:'8 GV: Nước rút theo lớp',s9:'9 GV: Xem đề thi thử'};
+const S={
+ s1(){navS('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>${gmCard}
+  ${nrCard({con:11,bai:1,nv:[['📝 Đề thi thử tuần 4 (50 phút)','Cả khối 12 cùng đề · làm lúc nào trong tuần cũng được','+10',0],['🎯 Ôn bài hôm nay: đề nhanh 10 phút','Bài 3. Phương trình trạng thái','+10',1],['📓 Ghi chú lỗi cho 3 câu sai','Còn 5 câu chưa phân loại lỗi','+10',0]],foot:'Xong cả 3 việc: <b>+25 XP</b> (nước rút).'})}
+  ${stats}
+  <div class="gm-ld-opt">Trong 30 ngày trước kỳ thi, thẻ <b>Nhiệm vụ</b> (Pha 11) đổi thành thẻ <b>Nước rút</b>: không thêm thẻ mới ở trang chủ (M5). Ngoài 30 ngày thì giữ như cũ (đề xuất Q1).</div>`},
+ s2(){navS('Thành tích');const W=[['T2','14/6','Khí lí tưởng · B3','nay'],['T3','15/6','Hạt nhân · B1',''],['T4','16/6','Từ trường · B2',''],['T5','17/6','Khí lí tưởng · B1',''],['T6','18/6','📓 Sổ tay đỏ','tt'],['T7','19/6','📓 Sổ tay đỏ','tt'],['CN','20/6','📓 Sổ tay đỏ','tt']];
+  return `<h1>⏳ Nước rút</h1><div class="muted small">Thi tốt nghiệp THPT · 25/06/2027 · còn <b>11 ngày</b></div>
+  <div class="card"><div class="gm-hd-sec"><h3>🗺️ Bản đồ chương</h3><span class="gm-hd-tag">60 câu gần nhất mỗi chương</span></div>
+   <div class="gm-nr-leg"><span>${dot('do')} Cần ôn (dưới 50%)</span><span>${dot('vang')} Đang lên (50–69%)</span><span>${dot('xanh')} Vững (từ 70%)</span></div>${map()}</div>
+  <div class="card"><div class="gm-hd-sec"><h3>📅 7 ngày tới</h3><a class="btn btn-sm">Đổi bài hôm nay</a></div>
+   <div class="gm-nr-week">${W.map(w=>`<div class="${w[3]}"><b>${w[0]}</b>${w[1]}<br>${w[2]}</div>`).join('')}</div>
+   <div class="muted small">Chương đỏ quay lại 2 lần/tuần, vàng 1 lần, xanh 2 tuần một lần. Mỗi ngày một bài của chương (đề xuất Q3). Từ 18/6 (7 ngày cuối) không học bài mới. Đề thi thử tuần 4 làm lúc nào trong tuần cũng được.</div></div>
+  <div class="card"><div class="gm-hd-sec"><h3>📈 Đề thi thử</h3><a class="btn btn-sm">Xem đường tiến bộ</a></div><div class="small">3 đề · điểm hiện tại <b>6,08</b> (trung bình 3 đề gần nhất) · tuần 4 chưa làm</div></div>`},
+ s3(){navS('Luyện tập');return `<div class="card"><span class="gm-ld-loai lt">📝 Đề thi thử</span><h1 style="margin:8px 0 4px">Đề thi thử tuần 4 — khối 12</h1><div class="muted small">Máy ghép từ kho luyện tập theo cấu trúc đề tốt nghiệp · cả khối 12 cùng đề</div>
+  <div class="stats" style="margin-top:12px"><div class="stat"><b>50′</b><span>Thời gian</span></div><div class="stat"><b>28</b><span>Số câu</span></div><div class="stat"><b>0</b><span>Lượt đã làm</span></div></div>
+  <table class="gm-tbl" style="margin:10px 0"><tbody><tr><td>Phần I · Trắc nghiệm</td><td class="n">18 câu</td></tr><tr><td>Phần II · Đúng/Sai</td><td class="n">4 câu</td></tr><tr><td>Phần III · Trả lời ngắn</td><td class="n">6 câu</td></tr></tbody></table>
+  <div class="gm-ld-note"><span class="f">⏳</span><div><b>Lượt đầu là lượt tính</b> vào đường tiến bộ của em. Làm lại được để luyện. Không xếp hạng, không vào điểm thật. Lời giải hiện ngay khi nộp.</div></div>
+  <ul class="small"><li>Đồng hồ chạy ngay khi bấm Bắt đầu; hết giờ tự nộp.</li><li>Có giấy nháp và máy tính bỏ túi như phòng thi.</li></ul>
+  <a class="btn btn-primary btn-block">Bắt đầu làm bài</a></div>
+  <div class="gm-ld-opt">Kho thiếu câu thì đề vẫn phát, ghi rõ: "Phần III: 4/6 câu (kho chưa đủ)". Thầy thấy cảnh báo ở Cài đặt (đề xuất Q4, Q5).</div>`},
+ s4(){navS('Lịch sử');return `<h1>Kết quả</h1><div class="card"><div class="gm-hd-sec"><h3>📝 Đề thi thử tuần 4</h3><span class="gm-hd-tag">Lượt đầu</span></div>
+  <div class="row" style="gap:18px"><div><div class="muted small">Điểm</div><b style="font-size:1.8rem;color:var(--primary)">7,25</b></div><div><div class="muted small">So tuần 3</div><b style="font-size:1.8rem" class="gm-nr-up">▲ 0,75</b></div><div><div class="muted small">Thời gian</div><b style="font-size:1.8rem">47'</b></div></div>
+  <div class="gm-nr-parts"><div><b>3,75</b><span>Phần I · /4,5</span></div><div><b>2,0</b><span>Phần II · /4</span></div><div><b>1,5</b><span>Phần III · /1,5</span></div></div></div>
+  <div class="card"><div class="gm-hd-sec"><h3>🎯 Bài mất điểm nhiều nhất</h3></div><ul class="gm-nr-map">
+   <li>${dot('do')}<div class="t"><b>Bài 3. Phương trình trạng thái</b><span>Khí lí tưởng · sai 3/4 câu</span></div><a class="btn btn-sm">Ôn bài này</a></li>
+   <li>${dot('vang')}<div class="t"><b>Bài 2. Lực từ tác dụng lên dây dẫn</b><span>Từ trường · sai 2/5 ý Đúng/Sai</span></div><a class="btn btn-sm">Ôn bài này</a></li>
+   <li>${dot('do')}<div class="t"><b>Bài 1. Cấu trúc hạt nhân</b><span>Hạt nhân · sai 2/3 câu</span></div><a class="btn btn-sm">Ôn bài này</a></li></ul>
+   <div class="muted small" style="margin-top:6px">Lộ trình đã cập nhật: Khí lí tưởng vẫn đỏ (45%), Từ trường lên 64%.</div></div>
+  <div class="card gm-xp"><h3>Phần thưởng <span>+44 XP</span></h3><ul class="gm-rows"><li>Xong đề luyện tập<b>+10</b></li><li>Nhiệm vụ: đề thi thử tuần<b>+10</b></li><li>Xong cả 3 nhiệm vụ (nước rút)<b>+25</b></li></ul>
+   <div class="gm-td-line"><span class="f">🏅</span><div class="t"><b>Huy hiệu mới: Bốn tuần bền bỉ</b><small>Lượt đầu 4 đề thi thử · bộ 🏁 Về đích</small></div></div></div>`},
+ s5(){navS('Thành tích');const D=[['T1','5,5',55],['T2','6,25',62.5],['T3','6,5',65],['T4','7,25',72.5]];
+  return `<h1>📈 Đường tiến bộ</h1><div class="muted small">Điểm lượt đầu các đề thi thử. Ước tính từ đề thi thử, không phải dự đoán điểm thi thật (đề xuất Q6).</div>
+  <div class="card"><div class="gm-hd-sec"><h3>Điểm hiện tại: <span style="color:var(--accent)">6,67</span></h3><span class="gm-hd-tag">TB 3 đề gần nhất</span></div>
+  <div class="gm-nr-cols">${D.map((d,i)=>`<div class="c${i===D.length-1?' moi':''}"><b>${d[1]}</b><i style="height:${d[2]*1.4}px"></i></div>`).join('')}</div>
+  <div class="gm-nr-xl">${D.map(d=>`<span>${d[0]}</span>`).join('')}</div>
+  <table class="gm-tbl" style="margin-top:12px"><thead><tr><th>Tuần</th><th class="n">I</th><th class="n">II</th><th class="n">III</th><th class="n">Tổng</th></tr></thead><tbody>
+   <tr><td>T1 · 27/5</td><td class="n">3,0</td><td class="n">1,5</td><td class="n">1,0</td><td class="n">5,5</td></tr><tr><td>T2 · 02/6</td><td class="n">3,25</td><td class="n">1,75</td><td class="n">1,25</td><td class="n">6,25</td></tr><tr><td>T3 · 09/6</td><td class="n">3,5</td><td class="n">1,75</td><td class="n">1,25</td><td class="n">6,5</td></tr><tr><td>T4 · 14/6</td><td class="n">3,75</td><td class="n">2,0</td><td class="n">1,5</td><td class="n">7,25</td></tr></tbody></table></div>
+  <div class="card"><h3>🏁 Về đích · 3/6</h3><div class="muted small">🌱 Khởi động · 💪 Bốn tuần bền bỉ · 📶 Lên một bậc · 🔒 Lấp hổng · 🔒 Mười bốn ngày nước rút · 🔒 Về đích</div></div>`},
+ s6(){navS('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>
+  ${nrCard({con:4,bai:0,nv:[['📝 Đề thi thử tuần 5','Đề cuối cùng trước kỳ thi','+10',1],['📓 Sửa 3 câu đỏ trong Sổ tay','Sổ tay còn 4 câu đỏ','+10',0]],foot:'7 ngày cuối: không học bài mới, chỉ ôn câu đỏ và thi thử.'})}
+  <div class="gm-ld-opt" style="margin-top:14px"><b>Ngày trước kỳ thi (24/06):</b>
+   <div class="card gm-nr gm-nr-big" style="margin-top:8px"><div class="e">🌙</div><h2>Mai em thi rồi!</h2><p class="small">Hôm nay không có nhiệm vụ. Xem lại 5 câu đỏ cuối cùng nếu muốn, rồi ngủ sớm.</p><a class="btn btn-sm">Xem 5 câu đỏ</a></div>
+   <b>Sau kỳ thi (26/06, hiện 3 ngày):</b>
+   <div class="card gm-nr gm-nr-big" style="margin-top:8px"><div class="e">🏁</div><h2>Em đã về đích!</h2><p class="small">30 ngày nước rút · 5 đề thi thử · 5,5 → 7,5 · 2 chương lên xanh · 26 ngày học</p><span class="gm-td-ly">🏅 Về đích</span></div></div>`},
+ s7(){navS('Cài đặt',1);return `<h1>Cài đặt</h1><div class="card"><div class="gm-hd-sec"><h3>⏳ Kỳ thi (Pha 18)</h3><a class="btn btn-sm btn-primary">+ Thêm kỳ thi</a></div>
+  <table class="gm-tbl"><thead><tr><th>Kỳ thi</th><th>Ngày</th><th>Lớp</th><th class="n">Nước rút</th></tr></thead><tbody>
+   <tr><td><b>Thi tốt nghiệp THPT 2027</b></td><td>25/06/2027</td><td>khối 12</td><td class="n">30 ngày</td></tr>
+   <tr><td>Thi cuối học kỳ II</td><td>08/05/2027</td><td>khối 10, 11</td><td class="n">14 ngày</td></tr></tbody></table>
+  <div class="gm-hd-hide" style="margin-top:10px">⚠️ Kho luyện tập khối 12: Phần III có <b>31 câu</b>, đủ cho 5 đề thi thử không lặp (nước rút cần 5). Phần II có 18 câu: <b>thiếu cho tuần 5</b>, đề tuần 5 có 2/4 câu Đúng/Sai. Thầy thêm câu vào kho trước 21/06.</div>
+  <div class="gm-switch"><div><b>Chế độ nước rút</b><div class="muted small">CHO_NUOC_RUT. Cần bật Thành tích.</div></div><span class="gm-tog"></span></div>
+  <div class="gm-switch"><div><b>Bắt đầu trước kỳ thi</b><div class="muted small">NUOC_RUT_SO_NGAY (ngày) — mặc định cho kỳ không ghi số ngày</div></div><input value="30" style="width:70px"></div>
+  <div class="gm-switch"><div><b>Thời gian đề thi thử</b><div class="muted small">THI_THU_SO_PHUT (phút)</div></div><input value="50" style="width:70px"></div>
+  <div class="gm-switch"><div><b>Chương ra đề thi thử</b><div class="muted small">THI_THU_CHUONG — trống = mọi chương của khối trong kho</div></div><input placeholder="(mọi chương)" style="width:140px"></div></div>
+  <div class="gm-ld-opt">Mỗi kỳ có ô "số ngày nước rút" riêng (đề xuất Q2). Chưa khai kỳ thi nào thì web chạy như cũ.</div>`},
+ s8(){navS('Học sinh',1);const R=[['Nguyễn Minh','✓','5,5 · 6,25 · 6,5 · 7,25',''],['Trần Thu Hà','✓','8,0 · 8,25 · 8,75',''],['Lê Quang Huy','—','6,0 · 5,25 · 4,75','tụt 2 tuần'],['Phạm Ngọc Lan','—','7,0 · 7,25 · —','chưa làm tuần này'],['Đỗ Gia Bảo','✓','4,5 · 5,0 · 5,75','']];
+  const T=[['T1',5.9],['T2',6.2],['T3',6.4],['T4',6.7]];
+  return `<h1>Học sinh</h1><div class="gm-tabs"><span>Danh sách</span><span>Nhóm học</span><span>Cần nhắc</span><span class="on">Nước rút</span></div>
+  <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><select><option>12A1 · Thi tốt nghiệp THPT · còn 6 ngày</option></select></div>
+  <div class="stats" style="margin-top:10px"><div class="stat"><b>24/31</b><span>Đã làm thi thử tuần 4</span></div><div class="stat"><b>6,7</b><span>Điểm TB tuần 4</span></div><div class="stat"><b>▲ 0,3</b><span>So tuần 3</span></div></div>
+  <div class="gm-nr-cols" style="height:120px">${T.map(t=>`<div class="c"><b>${String(t[1]).replace('.',',')}</b><i style="height:${t[1]*11}px"></i></div>`).join('')}</div><div class="gm-nr-xl">${T.map(t=>`<span>${t[0]}</span>`).join('')}</div></div>
+  <div class="card"><h3>🔴 Chương lớp yếu nhất</h3><ul class="gm-nr-map"><li>${dot('do')}<div class="t"><b>Chương IV. Vật lí hạt nhân</b><span>TB lớp 41% · 19 em đỏ</span></div></li><li>${dot('do')}<div class="t"><b>Chương II. Khí lí tưởng</b><span>TB lớp 48% · 15 em đỏ</span></div></li><li>${dot('vang')}<div class="t"><b>Chương III. Từ trường</b><span>TB lớp 63% · 6 em đỏ</span></div></li></ul></div>
+  <div class="card"><table class="gm-tbl"><thead><tr><th>Học sinh</th><th>Tuần 4</th><th>3 tuần gần nhất</th><th></th></tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}${r[3]?`<div class="small" style="color:var(--warn)">${r[3]}</div>`:''}</td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]?'<a class="btn btn-sm">Nhắc</a>':''}</td></tr>`).join('')}</tbody></table></div>`},
+ s9(){navS('Học sinh',1);const Q=[['I.1','Vật lí nhiệt · B2','TH'],['I.2','Khí lí tưởng · B3','NB'],['I.3','Từ trường · B1','TH'],['…','',''],['II.1','Khí lí tưởng · B3','VD'],['III.6','Hạt nhân · B4','VD']];
+  return `<h1>Đề thi thử tuần 4 — khối 12</h1><div class="muted small">Ghép 14/06 06:10 · 28 câu · <b>0 em đã làm</b> — thầy còn bỏ câu được</div>
+  <div class="card"><table class="gm-tbl"><thead><tr><th>Câu</th><th>Chương · bài</th><th>Mức</th><th></th></tr></thead><tbody>${Q.map(q=>`<tr><td>${q[0]}</td><td>${q[1]}</td><td>${q[2]}</td><td class="n">${q[1]?'<a class="btn btn-sm">Xem</a> <a class="btn btn-sm">Bỏ câu</a>':''}</td></tr>`).join('')}</tbody></table>
+  <div class="muted small" style="margin-top:8px">Bỏ câu: máy thay câu khác cùng phần, cùng chương nếu có. Khi đã có em làm thì không bỏ được.</div></div>
+  <div class="card"><b>Rải chương:</b> Vật lí nhiệt 7 · Khí lí tưởng 7 · Từ trường 8 · Hạt nhân 6 (theo số câu của chương trong kho).</div>`}
+};
+const go=()=>{const h=(location.hash||'#s1').slice(1);document.documentElement.removeAttribute('data-theme');document.getElementById('app').innerHTML=(S[h]||S.s1)();
+ document.getElementById('demo').innerHTML=Object.keys(NAMES).map(k=>`<a href="#${k}" class="${k===(S[h]?h:'s1')?'on':''}">${NAMES[k]}</a>`).join('')};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>
