@@ -231,6 +231,45 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(r));
   }
+  // Pha 18: ghi thẳng bộ đếm chương (bản đồ chương nước rút) của một em: /__nr?sid=HS0001&ch=Vật lí nhiệt:40:20,Khí lí tưởng:75:30
+  if (!COMPAT && /^\/__nr\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    const sid = q.get('sid'), now = g.Date.now();
+    const row = g.xpRowOf_(sid, true), hh = g.hhParse_(row && row.huyHieu);
+    hh.tl = g.dayOf_(now);
+    String(q.get('ch') || '').split(',').filter(Boolean).forEach((x) => { const [k, pct, n] = x.split(':'); hh.ch[k] = { d: 0, n: +n, vd: 0, g: Array(+n).fill(+pct), l: '12' }; });
+    g.withLock_(() => g.hhGhi_(sid, g.xpRowOf_(sid, true), hh));
+    g.__MEMO();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end('{"ok":true}');
+  }
+  // Pha 18: /__nrdap?ma=a,b → đáp án đúng của câu luyện tập (e2e làm đề thi thử trên giao diện);
+  // /__nrtt?sid=HS0002&sai=5&phut=40 → em làm đề thi thử tuần này qua máy chủ, sai 5 câu đầu.
+  if (!COMPAT && /^\/__nr(dap|tt)\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    const dung = (x) => (x.loai === 'DS' ? String(x.dapAn).split('') : String(x.dapAn));
+    const sai = (x) => (x.loai === 'DS' ? String(x.dapAn).split('').map((c) => (c === 'D' ? 'S' : 'D')) : x.loai === 'TN' ? (x.dapAn === 'A' ? 'B' : 'A') : '99999');
+    let out;
+    if (req.url.startsWith('/__nrdap')) {
+      const m = g.practiceQuestions_(String(q.get('ma') || '').split(',').filter(Boolean));
+      out = {}; Object.keys(m).forEach((k) => { out[k] = { loai: m[k].loai, dap: dung(m[k]) }; });
+    } else {
+      const h = hsMau.find((x) => x.id === q.get('sid'));
+      const tok = g.call('loginPin', { studentId: h.id, pin: h.pin }).data.token;
+      const st = g.call('thiThuStart', { token: tok });
+      if (!st.ok) out = st;
+      else {
+        const qids = JSON.parse(Buffer.from(st.data.attemptToken.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')).qids;
+        const m = g.practiceQuestions_(qids), ans = {}, n = +q.get('sai') || 0;
+        qids.forEach((k, i) => { ans[i + 1] = i < n ? sai(m[k]) : dung(m[k]); });
+        g._tua((+q.get('phut') || 40) * 60e3);
+        out = g.call('submitExam', { token: tok, attemptToken: st.data.attemptToken, answers: ans });
+      }
+      g.__MEMO();
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify(out));
+  }
   if (!COMPAT && /^\/__(tua|xp|set|ch)\?/.test(req.url)) {
     const q = new URL(req.url, 'http://x').searchParams;
     if (req.url.startsWith('/__tua')) g._tua(+q.get('ms') || 0);

@@ -349,6 +349,7 @@ t('TC-18.6 nhiệm vụ: A thi thử, B ôn bài hôm nay, C như cũ; +25 khi x
   assert.deepStrictEqual(x2.xp.nv.moiXong, ['ON_BAI']);
   const r = w.thiThu(w.a).res;
   assert.ok(r.xp.nv.moiXong.includes('THI_THU'));
+  assert.deepStrictEqual(x2.xp.nv.luat, { NV: 10, NV_DU: 25 }, 'trang kết quả ghi đúng thưởng nước rút');
   const ds = w.me().nv.ds;
   assert.strictEqual(ds.length, 2, 'em chưa có câu sai nên không có việc C');
   assert.ok(r.xp.cong.some((c) => c.ma === 'NV_DU' && c.xp === 25), 'xong hết +25: ' + JSON.stringify(r.xp.cong));
@@ -455,6 +456,7 @@ t('TC-18.8 thầy: danh sách kỳ + cảnh báo kho; Nước rút theo lớp (�
   assert.deepStrictEqual(hc.diem, [null, 10, null]);
   assert.strictEqual(lop.hocSinh.find((x) => x.id === w.a.id).diem.length, 3);
   assert.ok(lop.chuongYeu.length >= 1 && lop.chuongYeu[0].tb <= lop.chuongYeu[lop.chuongYeu.length - 1].tb);
+  assert.ok(lop.chuongYeu.every((c) => c.soEm === lop.siSo && c.doEm <= c.soEm && c.coDuLieu <= c.soEm), JSON.stringify(lop.chuongYeu));
   assert.ok(lop.lopDs.some((x) => x.lop === '12A1' && x.ky));
   assert.match(err(w.call('adminNuocRut', { lop: '12A1' })), /./, 'học sinh không xem được điểm bạn');
   // lớp chưa tới nước rút: báo kỳ sắp tới

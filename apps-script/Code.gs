@@ -5255,7 +5255,7 @@ function xpAward_(st, evs, now, opts) {
       return {
         cong: order.map(function (k) { return cong[k]; }), tong: s.xp, truoc: truoc, sau: s.xp, homNay: s.xpNgay,
         tran: tran, chamTran: chamTran, hetLuot: Object.keys(hetLuot), nhanVat: s.nhanVat,
-        nv: nvRes && nvRes.doi ? { ds: nvRes.ds, moiXong: nvRes.moiXong, du: nvRes.du, duMoi: nvRes.duMoi } : null,
+        nv: nvRes && nvRes.doi ? { ds: nvRes.ds, moiXong: nvRes.moiXong, du: nvRes.du, duMoi: nvRes.duMoi, luat: nvRes.luat } : null,
         chuoi: chRes,
         nhom: nhRes ? nhRes.view : null,
         huyHieu: hhRes && hhRes.moi.length ? hhRes.moi : null,
@@ -5673,7 +5673,7 @@ function nvTick_(s, passed, now) {
   var duMoi = false;
   if (!nv.du && nvXong_(nv) === nv.ds.length) { nv.du = 1; duMoi = true; doi = true; thuong.push({ ma: 'NV_DU', nguon: 'NV_DU:' + nv.ngay, xp: nv.nr ? XP_NV_DU_NR : XP_LUAT.NV_DU }); } // Pha 18: nước rút +25
   if (!doi) return null;
-  return { doi: true, ds: nv.ds, moiXong: moiXong, du: nv.du, duMoi: duMoi, thuong: thuong };
+  return { doi: true, ds: nv.ds, moiXong: moiXong, du: nv.du, duMoi: duMoi, thuong: thuong, luat: { NV: XP_LUAT.NV, NV_DU: nv.nr ? XP_NV_DU_NR : XP_LUAT.NV_DU } }; // Pha 18: trang kết quả ghi đúng +25
 }
 
 /** Số ngày đủ nhiệm vụ trong tuần này (kể cả hôm nay). */
@@ -5751,7 +5751,7 @@ function xpView_(res) {
   if (th) { v.tinhHuong = th; v.thoai[th] = xpPick_(xpLines_(h, th), 1)[0] || ''; }
   if (v.capSau > v.capTruoc) v.thoai.LEN_CAP = xpPick_(xpLines_(h, 'LEN_CAP'), 1)[0] || '';
   if (res.nv && nvOn_()) { // Pha 11
-    v.nv = { ds: nvShort_(res.nv.ds), moiXong: res.nv.moiXong, du: res.nv.du, duMoi: res.nv.duMoi };
+    v.nv = { ds: nvShort_(res.nv.ds), moiXong: res.nv.moiXong, du: res.nv.du, duMoi: res.nv.duMoi, luat: res.nv.luat };
     if (res.nv.duMoi) v.thoai.NV_XONG = xpPick_(xpLines_(h, 'NV_XONG'), 1)[0] || '';
   }
   if (res.chuoi && res.chuoi.moi) v.chuoi = res.chuoi; // Pha 12: chỉ bài nghiêm túc đầu tiên trong ngày
@@ -10295,7 +10295,7 @@ function apiAdminNuocRut_(req) {
   out.deTuan = tts.map(function (r, i) { return { id: r.id, so: i + 1, tuan: nrNgayVn_(r.tuan), tb: cot[i].length ? round2_(avg_(cot[i])) : null, soLam: cot[i].length, soCau: nrQidsTT_(r).length }; });
   out.siSo = hs.length;
   out.deNay = ttNay ? { id: ttNay.id, so: tts.indexOf(ttNay) + 1, soLam: cot[tts.indexOf(ttNay)].length } : null;
-  out.chuongYeu = chTong.filter(function (c) { return c.so; }).map(function (c) { return { ten: c.ten, goc: c.goc, tb: Math.floor(c.tong / c.so), doEm: c.doEm, soEm: c.so }; })
+  out.chuongYeu = chTong.filter(function (c) { return c.so; }).map(function (c) { return { ten: c.ten, goc: c.goc, tb: Math.floor(c.tong / c.so), doEm: c.doEm, coDuLieu: c.so, soEm: hs.length }; })
     .sort(function (a, b) { return (a.tb - b.tb) || (b.doEm - a.doEm) || sortVi_(a.goc, b.goc); }).slice(0, 3);
   out.hocSinh = ds;
   return out;

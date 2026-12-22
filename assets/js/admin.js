@@ -93,7 +93,7 @@
         return viewExams();
       case 'ngan-hang': nav('bank'); return parts[1] === 'pool' ? viewPool() : viewBank();
       case 'soat-cau': nav('review'); return viewReview();
-      case 'hoc-sinh': nav('students'); return parts[1] === 'nhom' && App.has('nhom') ? viewNhom() : parts[1] === 'hoi-dap' && App.has('hoiDap') ? viewHoiDapGv() : viewStudents();
+      case 'hoc-sinh': nav('students'); return parts[1] === 'nhom' && App.has('nhom') ? viewNhom() : parts[1] === 'hoi-dap' && App.has('hoiDap') ? viewHoiDapGv() : parts[1] === 'nuoc-rut' && App.has('nuocRut') ? viewNuocRutGv() : viewStudents();
       case 'ket-qua': nav('results'); return parts[1] === 'xem' ? viewResult(parts[2]) : viewResults();
       case 'bang-diem': nav('gradebook'); return viewGradebook();
       case 'cai-dat': nav('settings'); return viewSettings();
@@ -310,20 +310,21 @@
     }
   }
   /** Hộp gửi lời nhắc (màn 6): 3 mẫu + tự viết; "Chép để gửi Zalo" hoặc "Gửi trên web". */
-  function cnNhac(list, bat) {
+  function cnNhac(list, bat, after, mauRieng) {
     if (!list.length) return;
-    const mauDau = list.some((r) => r.lyDo.some((l) => l.ma === 'KHEP')) && !list.some((r) => r.lyDo.some((l) => l.ma === 'VANG')) ? 2 : 0;
+    const MAU = mauRieng ? [mauRieng].concat(CN_MAU) : CN_MAU; // Pha 18: mẫu nhắc làm đề thi thử đứng đầu
+    const mauDau = mauRieng ? 0 : list.some((r) => r.lyDo.some((l) => l.ma === 'KHEP')) && !list.some((r) => r.lyDo.some((l) => l.ma === 'VANG')) ? 2 : 0;
     return modal(`<h2 style="margin:0 0 4px">📣 Nhắc ${list.length} em</h2><div class="muted small">${list.map((r) => esc(r.hoTen)).join(', ')}</div>
-      <div class="gm-st-tpl" role="radiogroup" aria-label="Mẫu lời nhắc">${CN_MAU.map((m, i) => `<label><input type="radio" name="cnMau" value="${i}" ${i === mauDau ? 'checked' : ''}><span>${esc(m)}</span></label>`).join('')}
+      <div class="gm-st-tpl" role="radiogroup" aria-label="Mẫu lời nhắc">${MAU.map((m, i) => `<label><input type="radio" name="cnMau" value="${i}" ${i === mauDau ? 'checked' : ''}><span>${esc(m)}</span></label>`).join('')}
         <label><input type="radio" name="cnMau" value="tu"><span>Tự viết…</span></label></div>
-      <textarea id="cnText" maxlength="300" aria-label="Lời nhắc" rows="4">${esc(CN_MAU[mauDau])}</textarea>
+      <textarea id="cnText" maxlength="300" aria-label="Lời nhắc" rows="4">${esc(MAU[mauDau])}</textarea>
       <div class="muted small" style="margin:6px 0 0">{ten} tự đổi thành tên gọi của từng em. Tối đa 300 ký tự. Em thấy lời nhắc ở trang chủ lần vào web tới; mỗi em nhận tối đa 1 lời nhắc trên web mỗi ngày.</div>
       ${bat ? '' : '<div class="notice" style="margin-top:8px">Bật Thành tích (tab Cài đặt) để gửi trên web. Thầy vẫn chép lời nhắc để gửi riêng qua Zalo được.</div>'}
       <div class="modal-actions"><button class="btn" data-close="">Hủy</button><button class="btn" id="cnChep">Chép để gửi Zalo</button>
         <button class="btn btn-primary" id="cnWeb" ${bat ? '' : 'disabled title="Bật Thành tích để gửi trên web"'}>Gửi trên web</button></div>`, {
       onOpen: (m, close) => {
         const ta = m.querySelector('#cnText');
-        m.querySelectorAll('[name=cnMau]').forEach((r) => { r.onchange = () => { ta.value = r.value === 'tu' ? '' : CN_MAU[+r.value]; ta.focus(); }; });
+        m.querySelectorAll('[name=cnMau]').forEach((r) => { r.onchange = () => { ta.value = r.value === 'tu' ? '' : MAU[+r.value]; ta.focus(); }; });
         const send = (kenh) => async (e) => {
           const noiDung = ta.value.trim();
           if (!noiDung) return toast('Lời nhắc đang trống', 'err');
@@ -338,7 +339,7 @@
                 toast(`Đã gửi trên web cho ${r.gui} em` + (r.boQua.length ? ` · bỏ qua ${r.boQua.length} em: ` + [...new Set(r.boQua.map((x) => x.lyDo))].join('; ').toLowerCase() : ''), 'ok');
               }
               close('ok');
-              cnLoad();
+              if (after) after(); else cnLoad();
             } catch (err) { toast(err.message, 'err'); }
           });
         };
@@ -1663,9 +1664,149 @@
       };
     } catch (e) { $app.innerHTML = errorBox(e); }
   }
+  /* ================= NƯỚC RÚT (Pha 18) — docs/spec/pha-18-nuoc-rut.md §9, mẫu docs/spec/mau/pha-18.html màn 7–9 ================= */
+  const NR_TT = { NUOC_RUT: ['đang nước rút', 'hieu'], CHUA: ['chưa tới', ''], DA_THI: ['đã thi', ''], TAT: ['đã tắt', 'chua'] };
+  /** Khung "Kỳ thi" ở Cài đặt: danh sách, thêm / sửa / xóa, cảnh báo kho thiếu câu cho đề thi thử. */
+  async function nrKyLoad() {
+    const box = document.getElementById('nrKyBody');
+    if (!box) return;
+    let d;
+    try { d = await api('adminKyThi', {}); } catch (e) { box.innerHTML = `<div class="notice err">${esc(e.message)}</div>`; return; }
+    if (!box.isConnected) return;
+    const canh = (k) => (k.canhBao || []).map((c) => {
+      const kho = `Kho luyện tập khối ${c.khoi}: Phần I ${c.con.TN}, Phần II ${c.con.DS}, Phần III ${c.con.TL} câu chưa dùng cho đề thi thử`;
+      if (!c.soChuong) return `<div class="notice warn small" style="margin-top:6px">⚠️ Khối ${c.khoi}: kho luyện tập chưa có câu nào của khối này — chưa ghép được đề thi thử. Thầy đưa câu vào luyện tập ở tab Ngân hàng.</div>`;
+      if (!c.thieu.length) return `<div class="muted small" style="margin-top:4px">✓ ${kho}: đủ ${c.deCan} đề còn lại (mỗi đề 18/4/6 câu).</div>`;
+      return `<div class="notice warn small" style="margin-top:6px">⚠️ ${kho}. Còn cần <b>${c.deCan} đề</b> thi thử: ${c.thieu.map((t) => `${esc(t.phan)} chỉ đủ <b>${t.deDu} đề</b> (cần ${t.can} câu)`).join('; ')}. Đề tuần thiếu vẫn phát, ghi rõ phần thiếu. Thầy thêm câu vào luyện tập ở tab Ngân hàng.</div>`;
+    }).join('');
+    box.innerHTML = `${!d.bat ? '<div class="notice small">Chế độ nước rút đang tắt (CHO_NUOC_RUT ở khung Chung). Thầy vẫn khai kỳ thi trước được.</div>' : ''}
+      ${d.bat && !d.thanhTich ? '<div class="notice small">Cần bật <b>Thành tích</b> thì học sinh mới thấy thẻ Nước rút.</div>' : ''}
+      ${d.bat && !d.luyenTap ? '<div class="notice small">Luyện tập đang tắt: học sinh thấy lộ trình nhưng chưa làm được đề thi thử, đề nhanh.</div>' : ''}
+      ${d.ds.length ? `<div class="table-wrap"><table class="gm-tbl" id="nrKyTbl"><thead><tr><th>Kỳ thi</th><th>Ngày</th><th>Lớp / khối</th><th class="n">Nước rút</th><th></th></tr></thead><tbody>
+        ${d.ds.map((k) => `<tr data-ky="${esc(k.id)}"><td><b>${esc(k.ten)}</b> <span class="gm-hd-tag ${NR_TT[k.trangThai][1]}">${NR_TT[k.trangThai][0]}${k.trangThai === 'NUOC_RUT' || k.trangThai === 'CHUA' ? ' · còn ' + k.conNgay + ' ngày' : ''}</span>${canh(k)}</td>
+          <td class="nowrap">${esc(k.ngay)}</td><td>${/^\d+$/.test(k.lop) ? 'khối ' + esc(k.lop) : esc(k.lop)}</td><td class="n">${k.soNgayDung} ngày${k.soNgay ? '' : ' <span class="muted small">(mặc định)</span>'}</td>
+          <td class="nowrap"><button class="btn btn-sm" data-kysua="${esc(k.id)}">Sửa</button> <button class="btn btn-sm" data-kyxoa="${esc(k.id)}">Xóa</button></td></tr>`).join('')}</tbody></table></div>`
+        : '<p class="muted">Chưa khai kỳ thi nào. Chưa có kỳ thi thì web chạy như cũ.</p>'}
+      <div class="muted small" style="margin-top:6px">Lớp áp dụng: ghi khối (12) hoặc lớp (12A1, 12A2). Một lớp có nhiều kỳ thì theo kỳ gần nhất. Mỗi tuần máy ghép một đề thi thử 18/4/6 câu cho cả khối, từ kho luyện tập (không lặp câu các tuần). Xem điểm ở <a href="#/hoc-sinh/nuoc-rut">Học sinh → Nước rút</a>.</div>`;
+    box.onclick = async (e) => {
+      const s = e.target.closest('[data-kysua]'), x = e.target.closest('[data-kyxoa]');
+      if (s) nrKyDialog(d.ds.find((k) => k.id === s.dataset.kysua));
+      if (x) {
+        const k = d.ds.find((y) => y.id === x.dataset.kyxoa);
+        if (!(await confirmBox('Xóa kỳ thi?', `Xóa "${esc(k.ten)}". Đề thi thử và bài các em đã làm vẫn giữ trong Sheet.`, 'Xóa', true))) return;
+        try { await api('adminKyThi', { op: 'xoa', id: k.id }); toast('Đã xóa kỳ thi', 'ok'); nrKyLoad(); } catch (err) { toast(err.message, 'err'); }
+      }
+    };
+    document.getElementById('nrKyThem').onclick = () => nrKyDialog(null);
+  }
+  function nrKyDialog(k) {
+    return modal(`<h2>${k ? 'Sửa kỳ thi' : 'Thêm kỳ thi'}</h2>
+      <div class="field"><label for="kyTen">Tên kỳ thi</label><input id="kyTen" maxlength="80" value="${esc(k ? k.ten : '')}" placeholder="VD: Thi tốt nghiệp THPT 2027"></div>
+      <div class="form-grid"><div class="field"><label for="kyNgay">Ngày thi</label><input id="kyNgay" value="${esc(k ? k.ngay : '')}" placeholder="25/06/2027" inputmode="numeric"></div>
+        <div class="field"><label for="kyLop">Lớp / khối áp dụng</label><input id="kyLop" value="${esc(k ? k.lop : '12')}" placeholder="12 hoặc 12A1, 12A2"></div>
+        <div class="field"><label for="kySo">Số ngày nước rút</label><input id="kySo" type="number" min="3" max="120" value="${esc(k ? k.soNgay : '')}" placeholder="trống = mặc định"><span class="hint">Trống thì lấy NUOC_RUT_SO_NGAY ở khung Chung.</span></div>
+        ${k ? `<div class="field"><label for="kyBat">Trạng thái</label><select id="kyBat"><option value="CO">Bật</option><option value="KHONG" ${k.bat ? '' : 'selected'}>Tắt</option></select></div>` : ''}</div>
+      <div class="modal-actions"><button class="btn" data-close="">Hủy</button><button class="btn btn-primary" id="kyLuu">Lưu</button></div>`, {
+      onOpen(m, close) {
+        m.querySelector('#kyLuu').onclick = (e) => withBusy(e.currentTarget, async () => {
+          const ky = { id: k ? k.id : '', ten: m.querySelector('#kyTen').value, ngay: m.querySelector('#kyNgay').value, lop: m.querySelector('#kyLop').value, soNgay: m.querySelector('#kySo').value.trim() };
+          if (k) ky.bat = m.querySelector('#kyBat').value !== 'KHONG';
+          try { await api('adminKyThi', { op: 'luu', ky }); toast('Đã lưu kỳ thi', 'ok'); close('ok'); nrKyLoad(); } catch (err) { toast(err.message, 'err'); }
+        });
+      }
+    });
+  }
+
+  /** Học sinh → Nước rút: theo lớp. */
+  async function viewNuocRutGv() {
+    $app.onclick = null;
+    $app.innerHTML = `<h1>Học sinh</h1>${nhaSeg('nr')}${loadingHtml()}`;
+    const my = App.currentView ? App.currentView() : null;
+    const load = async (lop) => {
+      let d;
+      try { d = await api('adminNuocRut', { lop }); } catch (e) { $app.innerHTML = `<h1>Học sinh</h1>${nhaSeg('nr')}${errorBox(e)}`; return; }
+      if (my && App.currentView() !== my) return;
+      store.set('ld_nr_lop', d.lop);
+      draw(d);
+    };
+    const draw = (d) => {
+      const lopSel = `<select id="nrLop" aria-label="Lớp">${d.lopDs.map((x) => `<option value="${esc(x.lop)}" ${x.lop === d.lop ? 'selected' : ''}>${esc(x.lop)}${x.ky ? ` · ${esc(x.ky)} · ${x.con > 0 ? 'còn ' + x.con + ' ngày' : x.con === 0 ? 'hôm nay thi' : 'đã thi'}` : ''}</option>`).join('')}</select>`;
+      let body;
+      if (!d.ky) {
+        body = `<div class="card empty" id="nrGvNone">${d.sapToi ? `Lớp ${esc(d.lop)} chưa vào nước rút. Kỳ gần nhất: <b>${esc(d.sapToi.ten)}</b> (${esc(d.sapToi.ngay)}, còn ${d.sapToi.conNgay} ngày) — nước rút bắt đầu khi còn ${d.sapToi.soNgay} ngày.`
+          : `Lớp ${esc(d.lop)} chưa có kỳ thi nào. Thầy khai kỳ thi ở <a href="#/cai-dat">Cài đặt → Kỳ thi</a>.`}</div>`;
+      } else {
+        const de = d.deTuan, nay = d.deNay, cu = nay && nay.so > 1 ? de[nay.so - 2] : null, mi = nay ? de[nay.so - 1] : null;
+        const so = mi && cu && mi.tb != null && cu.tb != null ? +(mi.tb - cu.tb).toFixed(2) : null;
+        const cols = de.length ? `<div class="gm-nr-cols" style="height:130px" role="img" aria-label="Điểm trung bình theo tuần: ${esc(de.map((x) => 'T' + x.so + ' ' + (x.tb == null ? 'chưa có' : fmtNum(x.tb))).join(', '))}">${de.map((x) => `<div class="c"><b>${x.tb == null ? '—' : fmtNum(x.tb)}</b><i style="height:${x.tb == null ? 2 : Math.max(3, x.tb * 10)}px"></i></div>`).join('')}</div>
+          <div class="gm-nr-xl">${de.map((x) => `<span>T${x.so} · ${x.soLam} em</span>`).join('')}</div>` : '<p class="muted small">Chưa có đề thi thử nào (mỗi tuần đề được ghép khi em đầu tiên của khối mở web).</p>';
+        const MAU = (tb) => (tb < 50 ? 'do' : tb < 70 ? 'vang' : 'xanh');
+        const yeu = d.chuongYeu.length ? `<ul class="gm-nr-map">${d.chuongYeu.map((c) => `<li><span class="gm-nr-dot ${MAU(c.tb)}" aria-hidden="true"></span><div class="t"><b>${esc(c.goc || c.ten)}</b><span>TB lớp ${c.tb}% (${c.coDuLieu} em đã làm câu của chương) · ${c.doEm}/${c.soEm} em đỏ</span></div></li>`).join('')}</ul>` : '<p class="muted small">Chưa có em nào làm câu của khối này.</p>';
+        const rows = d.hocSinh.map((h) => {
+          const nhan = h.tut2 ? 'tụt 2 tuần liền' : h.chuaLam ? 'chưa làm tuần này' : '';
+          return `<tr data-hs="${esc(h.id)}"><td><b>${esc(h.hoTen)}</b>${nhan ? `<div class="small" style="color:var(--warn)">${nhan}</div>` : ''}</td><td>${h.lamNay ? '✓' : '—'}</td>
+            <td class="nowrap">${h.diem.slice(-3).map((x) => (x == null ? '—' : fmtNum(x))).join(' · ') || '—'}</td><td class="n">${h.chuongDo}</td><td class="n">${nhan ? `<button class="btn btn-sm" data-nrnhac="${esc(h.id)}">Nhắc</button>` : ''}</td></tr>`;
+        }).join('');
+        body = `<div class="card"><div class="muted small">${esc(d.ky.ten)} · ${esc(d.ky.ngay)} · ${d.ky.conNgay > 0 ? 'còn ' + d.ky.conNgay + ' ngày' : d.ky.conNgay === 0 ? 'hôm nay thi' : 'đã thi'} · nước rút ${d.ky.soNgay} ngày</div>
+          <div class="stats gm-nr-st3" style="margin-top:10px"><div class="stat"><b>${nay ? nay.soLam : 0}/${d.siSo}</b><span>Đã làm thi thử${nay ? ' tuần ' + nay.so : ''}</span></div>
+            <div class="stat"><b>${mi && mi.tb != null ? fmtNum(mi.tb) : '—'}</b><span>Điểm TB${nay ? ' tuần ' + nay.so : ''}</span></div>
+            <div class="stat"><b class="${so == null ? '' : so >= 0 ? 'gm-nr-up' : 'gm-nr-dn'}">${so == null ? '—' : (so >= 0 ? '▲ ' : '▼ ') + fmtNum(Math.abs(so))}</b><span>So tuần trước</span></div></div>
+          <div class="gm-hd-sec" style="margin-top:12px"><h3>📈 Điểm trung bình theo tuần</h3>${nay ? `<button class="btn btn-sm" id="nrXemDe" data-id="${esc(nay.id)}">Xem đề tuần ${nay.so}</button>` : ''}</div>${cols}
+          <div class="muted small" style="margin-top:6px">Chỉ tính lượt đầu của mỗi em. Học sinh không thấy điểm thi thử của bạn; đề thi thử không vào bảng điểm Kết quả.</div></div>
+          <div class="card"><h3>🔴 Chương lớp yếu nhất</h3>${yeu}</div>
+          <div class="card"><div class="table-wrap"><table class="gm-tbl" id="nrHsTbl"><thead><tr><th>Học sinh</th><th>Tuần này</th><th>3 tuần gần nhất</th><th class="n" title="Số chương đỏ trên bản đồ chương của em">Chương đỏ</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="muted">Lớp chưa có học sinh.</td></tr>'}</tbody></table></div>
+          <div class="muted small" style="margin-top:6px">Em chưa làm đề tuần này hoặc tụt điểm 2 tuần liền xếp lên đầu. Nhắc riêng từng em, không đăng danh sách vào nhóm lớp.</div></div>`;
+      }
+      $app.innerHTML = `<h1>Học sinh</h1>${nhaSeg('nr')}${!d.bat ? '<div class="notice small">Chế độ nước rút đang tắt (Cài đặt → CHO_NUOC_RUT).</div>' : ''}<div class="card"><div class="gm-st-bar">${lopSel}</div></div>${body}`;
+      document.getElementById('nrLop').onchange = (e) => load(e.target.value);
+      const xd = document.getElementById('nrXemDe');
+      if (xd) xd.onclick = () => nrDeModal(xd.dataset.id, () => load(d.lop));
+      $app.onclick = (e) => {
+        const b = e.target.closest('[data-nrnhac]');
+        if (!b) return;
+        const h = d.hocSinh.find((x) => x.id === b.dataset.nrnhac);
+        cnNhac([{ id: h.id, hoTen: h.hoTen, lyDo: [] }], true, () => load(d.lop), 'Tuần này có đề thi thử nước rút, {ten} làm lượt đầu nhé — 50 phút, cả khối cùng đề.');
+      };
+    };
+    load(store.get('ld_nr_lop', ''));
+  }
+  /** Xem đề thi thử tuần: danh sách câu theo phần, bỏ câu (trước khi có em làm). */
+  async function nrDeModal(id, after) {
+    let d;
+    try { d = await api('adminThiThuXem', { id }); } catch (e) { toast(e.message, 'err'); return; }
+    if (!d.de) { toast('Chưa có đề thi thử nào.', 'err'); return; }
+    const de = d.de, P = ['', 'I', 'II', 'III'];
+    const dem = {};
+    de.cau.forEach((c) => { dem[c.chuong] = (dem[c.chuong] || 0) + 1; });
+    const thieu = Object.keys(de.thieu || {}).filter((k) => de.thieu[k] > 0).map((k) => ({ TN: 'Phần I', DS: 'Phần II', TL: 'Phần III' }[k] + ' thiếu ' + de.thieu[k]));
+    let doi = false;
+    await modal(`<h2 style="margin-bottom:2px">Đề thi thử tuần ${de.so} — khối ${de.khoi}</h2>
+      <div class="muted small">Tuần từ ${esc(de.tuan)} · ghép ${esc(de.taoLuc || '')} · ${de.cau.length} câu${thieu.length ? ' · ' + thieu.join(', ') + ' (kho chưa đủ)' : ''} · <b>${de.soBai} bài đã nộp</b>${de.boDuoc ? ' — thầy còn bỏ câu được' : ''}</div>
+      <div style="max-height:58vh;overflow:auto;margin-top:8px"><table class="gm-tbl" id="nrDeTbl"><thead><tr><th>Câu</th><th>Chương · bài · nội dung</th><th>Mức</th>${de.boDuoc ? '<th></th>' : ''}</tr></thead><tbody>
+        ${de.cau.map((c) => `<tr><td class="nowrap">${P[c.phan]}.${c.stt}</td><td><b class="small">${esc(c.chuong)}${c.bai ? ' · ' + esc(c.bai) : ''}</b><div class="small muted">${esc(c.noiDung)}${c.con ? '' : ' <i>(câu đã rời luyện tập)</i>'}</div></td><td>${esc(c.mucDo)}</td>
+          ${de.boDuoc ? `<td><button class="btn btn-sm" data-nrbo="${esc(c.ma)}">Bỏ câu</button></td>` : ''}</tr>`).join('')}</tbody></table></div>
+      <div class="muted small" style="margin-top:6px"><b>Rải chương:</b> ${Object.keys(dem).map((k) => esc(k) + ' ' + dem[k]).join(' · ')}. Bỏ câu: máy thay câu khác cùng phần, cùng chương nếu còn. Khi đã có em làm thì không bỏ được.${de.boCau ? ` Đã bỏ ${de.boCau} câu.` : ''}</div>
+      <div class="modal-actions"><button class="btn" data-close="">Đóng</button></div>`, {
+      wide: true,
+      onOpen(m, close) {
+        m.onclick = async (e) => {
+          const b = e.target.closest('[data-nrbo]');
+          if (!b) return;
+          await withBusy(b, async () => {
+            try {
+              const r = await api('adminThiThuBoCau', { id: de.id, ma: b.dataset.nrbo });
+              toast(r.thay ? 'Đã bỏ câu và thay câu khác cùng phần' : 'Đã bỏ câu (kho hết câu để thay)', 'ok');
+              doi = true; close('ok'); nrDeModal(de.id, after);
+            } catch (err) { toast(err.message, 'err'); }
+          });
+        };
+      }
+    });
+    if (!doi && after) after();
+  }
   /* ================= NHÓM HỌC (Pha 13) — docs/spec/pha-13-nhom-hoc.md §9 ================= */
   const NHA_LOAI = { NGAY: 'ngày học', BAI: 'bài', SUA: 'câu Sổ tay' };
-  const nhaSeg = (on) => (App.has('nhom') ? `<div class="gm-nh-seg" role="tablist"><a href="#/hoc-sinh" role="tab" aria-selected="${on === 'ds'}" class="${on === 'ds' ? 'on' : ''}">Danh sách</a><a href="#/hoc-sinh/nhom" role="tab" aria-selected="${on === 'nhom'}" class="${on === 'nhom' ? 'on' : ''}">Nhóm học</a>${App.has('hoiDap') ? `<a href="#/hoc-sinh/hoi-dap" role="tab" aria-selected="${on === 'hoiDap'}" class="${on === 'hoiDap' ? 'on' : ''}">Hỏi đáp</a>` : ''}</div>` : '');
+  const nhaSeg = (on) => (App.has('nhom') ? `<div class="gm-nh-seg" role="tablist"><a href="#/hoc-sinh" role="tab" aria-selected="${on === 'ds'}" class="${on === 'ds' ? 'on' : ''}">Danh sách</a><a href="#/hoc-sinh/nhom" role="tab" aria-selected="${on === 'nhom'}" class="${on === 'nhom' ? 'on' : ''}">Nhóm học</a>${App.has('hoiDap') ? `<a href="#/hoc-sinh/hoi-dap" role="tab" aria-selected="${on === 'hoiDap'}" class="${on === 'hoiDap' ? 'on' : ''}">Hỏi đáp</a>` : ''}${App.has('nuocRut') ? `<a href="#/hoc-sinh/nuoc-rut" role="tab" aria-selected="${on === 'nr'}" class="${on === 'nr' ? 'on' : ''}">Nước rút</a>` : ''}</div>` : '');
   async function viewNhom() {
     $app.onclick = null;
     $app.innerHTML = `<h1>Học sinh</h1>${nhaSeg('nhom')}${loadingHtml()}`;
@@ -2096,6 +2237,11 @@
     DINH_DIEM: { label: 'Đỉnh: mốc điểm', feat: 'thuongDiem', def: '8.5', num: [5, 10], step: 0.25, dec: true, hint: 'Lượt đầu đạt từ điểm này là Đỉnh. Từ 5 đến 10.' },
     DINH_TOP: { label: 'Đỉnh: top của mỗi lớp', feat: 'thuongDiem', def: '3', num: [0, 20], step: 1, hint: 'Top N của lớp cũng là Đỉnh (bằng điểm thì ai nhanh hơn đứng trên), chỉ khi lớp có từ 10 bài hợp lệ. 0 = không xét top.' },
     BUT_PHA_DIEM: { label: 'Bứt phá: cao hơn điểm tốt nhất cũ (điểm)', feat: 'thuongDiem', def: '1', num: [0.25, 10], step: 0.25, dec: true, hint: 'So với lượt đầu các đề Kiểm tra từ 20 câu trước đó của em. Từ 0,25 đến 10.' },
+    // Pha 18: nước rút trước kỳ thi (kỳ thi khai ở khung "Kỳ thi" bên dưới)
+    CHO_NUOC_RUT: { label: 'Chế độ nước rút trước kỳ thi', yesno: ['Bật', 'Tắt'], feat: 'nuocRut', def: 'CO', hint: 'Cần bật Thành tích. Trong những ngày trước kỳ thi thầy khai: thẻ Nước rút thay dòng nhiệm vụ ở trang chủ (đếm ngược, bài hôm nay, nhiệm vụ tăng cường +25 XP), bản đồ chương, đề thi thử hằng tuần. Chưa khai kỳ thi thì không có gì thay đổi.' },
+    NUOC_RUT_SO_NGAY: { label: 'Nước rút: bắt đầu trước kỳ thi (ngày)', feat: 'nuocRut', def: '30', num: [3, 120], step: 1, hint: 'Mặc định cho kỳ không ghi số ngày riêng. Từ 3 đến 120.' },
+    THI_THU_SO_PHUT: { label: 'Đề thi thử: thời gian (phút)', feat: 'nuocRut', def: '50', num: [10, 90], step: 5, hint: 'Đề 28 câu (18/4/6) như đề tốt nghiệp. Từ 10 đến 90.' },
+    THI_THU_CHUONG: { label: 'Đề thi thử: chương ra đề', feat: 'nuocRut', def: '', wide: true, hint: 'Trống = mọi chương của khối trong kho luyện tập. Ghi tên chương cách nhau dấu phẩy để giới hạn, VD: Vật lí nhiệt, Khí lí tưởng.' },
     HOI_DAP_TU_CAM: { label: 'Từ cấm trong hỏi đáp', feat: 'hoiDap', def: '', wide: true, hint: 'Thêm từ, cách nhau dấu phẩy. Máy có sẵn danh sách từ tục (như biệt danh), chặn cả số điện thoại và đường link. Ảnh hỏi đáp lưu ở thư mục Drive "Luyện đề — Ảnh hỏi đáp nhóm", không chia sẻ công khai.' }
   };
 
@@ -2120,6 +2266,7 @@
             return `<div class="field" ${k === 'GOOGLE_CLIENT_ID' || k === 'EMAIL_GIAO_VIEN' || u.wide ? 'style="grid-column:1/-1"' : ''}><label>${u.label}</label>${input}${u.hint ? `<span class="hint">${u.hint}</span>` : ''}</div>`;
           }).join('')}</div>
           <button class="btn btn-primary" id="btnSaveSet">Lưu cài đặt</button></div>
+        ${App.has('nuocRut') ? `<div class="card" id="nrKy"><div class="gm-hd-sec"><h2 style="margin:0">⏳ Kỳ thi (nước rút)</h2><button class="btn btn-sm btn-primary" id="nrKyThem">+ Thêm kỳ thi</button></div><div id="nrKyBody">${loadingHtml()}</div></div>` : ''}
         ${App.has('xp') ? '<div class="card" id="xpWeek"><h2>XP tuần theo lớp</h2><div id="xpWeekBody">' + loadingHtml() + '</div></div>' : ''}
         <div class="card"><h2>Đổi mật khẩu quản trị</h2><div class="form-grid"><div class="field"><label>Mật khẩu mới</label><input id="newPw" type="password" autocomplete="new-password" minlength="6"></div>
           <div class="field"><label>Nhập lại</label><input id="newPw2" type="password" autocomplete="new-password"></div></div>
@@ -2145,9 +2292,11 @@
           if (!(await refreshPub())) { store.del('ld_pub'); }
           toast('Đã lưu cài đặt', 'ok');
           if (document.getElementById('xpWeek')) xpWeekLoad(ov.sheetUrl);
+          nrKyLoad();
         } catch (err) { toast(err.message, 'err'); }
       });
       if (document.getElementById('xpWeek')) xpWeekLoad(ov.sheetUrl);
+      nrKyLoad(); // Pha 18
       document.getElementById('btnPw').onclick = (e) => withBusy(e.currentTarget, async () => {
         const a = document.getElementById('newPw').value, b = document.getElementById('newPw2').value;
         if (a.length < 6) return toast('Mật khẩu cần ít nhất 6 kí tự', 'err');
