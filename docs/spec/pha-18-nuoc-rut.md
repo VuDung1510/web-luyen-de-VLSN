@@ -1,6 +1,6 @@
 # Pha 18 — Chế độ nước rút trước kỳ thi
 
-**Trạng thái: chờ giáo viên duyệt** (trang mẫu `docs/spec/mau/pha-18.html`, 9 màn). Soạn 22/12/2026.
+**Trạng thái: giáo viên đã duyệt 22/12/2026, chốt Q1–Q9 theo đề xuất** (trang mẫu `docs/spec/mau/pha-18.html`, 9 màn). Soạn 22/12/2026.
 
 Ảnh các màn: `docs/bao-cao/anh/pha-18/thiet-ke/s1.jpg` … `s9.jpg`.
 

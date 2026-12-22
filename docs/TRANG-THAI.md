@@ -10,7 +10,7 @@ Cập nhật lần cuối: 22/12/2026 (phiên Pha 15–17)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 18 Nước rút trước kỳ thi | `claude/epic-davinci-zozcvu` | phiên Pha 15–18 | Thầy bảo làm Pha 18 trước khi gộp đợt B (22/12). Thiết kế + đặc tả `docs/spec/pha-18-nuoc-rut.md`, trang mẫu `docs/spec/mau/pha-18.html`: **chờ thầy duyệt Q1–Q9**. Code.gs dự kiến 1.19.0 (đợt C). Pha 14–17 xong, Code.gs 1.18.3 chờ dán đợt B. |
+| Pha 18 Nước rút trước kỳ thi | `claude/epic-davinci-zozcvu` | phiên Pha 15–18 | Thầy bảo làm Pha 18 trước khi gộp đợt B (22/12). Thiết kế + đặc tả `docs/spec/pha-18-nuoc-rut.md`, trang mẫu `docs/spec/mau/pha-18.html`: thầy duyệt Q1–Q9 ngày 22/12; **đang làm máy chủ**. Code.gs dự kiến 1.19.0 (đợt C). Pha 14–17 xong, Code.gs 1.18.3 chờ dán đợt B. |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -27,6 +27,5 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Bản đang chạy thật: **1.14.3** (thầy dán 15/12/2026, đợt A). Bản kế tiếp dán ở đợt B.
 
 ## Chờ thầy
-- Duyệt thiết kế Pha 18 (9 câu hỏi cuối `docs/spec/pha-18-nuoc-rut.md`).
 - Chọn: gộp nhánh `claude/epic-davinci-zozcvu` (Pha 14–17) vào `main` (em mở PR khi thầy bảo), rồi dán Code.gs 1.18.3 (đợt B).
 - PR #6 (đổi tông màu): quyết gộp hay đóng.
