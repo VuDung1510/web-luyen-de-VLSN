@@ -75,3 +75,8 @@ Mục tiêu khớp:
 
 ## Việc giáo viên cần làm (đợt C)
 - Dán `apps-script/Code.gs` bản cuối của đợt C, triển khai Phiên bản mới, chạy `setup` một lần (ghi ở `docs/VIEC-GIAO-VIEN.md`), rồi khai kỳ thi trong Cài đặt.
+
+## Duyệt
+Giáo viên duyệt báo cáo ngày 22/12/2026, chốt 2 câu hỏi theo đề xuất. Đã sửa ở Code.gs **1.19.5**:
+- Đề thi thử là việc của tuần: vẫn trên thẻ Nước rút, vẫn +10 XP khi xong; +25 XP tính theo các việc ngắn trong ngày. Hôm chỉ có đề thi thử thì tính chính nó.
+- Chương chưa đủ 10 câu: chấm **xám** "Chưa đủ dữ liệu"; máy vẫn giao ôn như chương đỏ.

@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.19.4';
+var APP_VERSION = '1.19.5';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -5512,7 +5512,12 @@ function nvParse_(v) {
   if (!o.alt || typeof o.alt !== 'object') o.alt = {};
   return o;
 }
-function nvXong_(nv) { return nv.ds.filter(function (t) { return t.xong; }).length; }
+/** Việc tính cho "xong hết": bỏ đề thi thử (việc của tuần, thầy chốt 22/12); hôm chỉ có đề thi thử thì tính nó. */
+function nvNgan_(nv) {
+  var ng = nv.ds.filter(function (t) { return t.ma !== 'THI_THU'; });
+  return ng.length ? ng : nv.ds;
+}
+function nvXong_(nv) { return nvNgan_(nv).filter(function (t) { return t.xong; }).length; }
 function nvAddDays_(day, n) {
   var d = day.split('-').map(Number);
   return new Date(Date.UTC(d[0], d[1] - 1, d[2] + n)).toISOString().slice(0, 10);
@@ -5654,7 +5659,7 @@ function nvEnsure_(st, now, ms) {
     var s = xpState_(row, now);
     if (con(s.nv)) return s.nv;
     var lich = (s.nv && s.nv.lich) || {};
-    if (s.nv && s.nv.ngay && s.nv.ds.length) lich[s.nv.ngay] = [nvXong_(s.nv), s.nv.ds.length];
+    if (s.nv && s.nv.ngay && s.nv.ds.length) lich[s.nv.ngay] = [nvXong_(s.nv), nvNgan_(s.nv).length];
     var tu = nvAddDays_(day, -NV_LICH);
     Object.keys(lich).forEach(function (d) { if (d < tu || d >= day) delete lich[d]; });
     s.nv = { ngay: day, ds: pick.ds, alt: pick.alt, doi: 0, du: 0, lich: lich };
@@ -5694,7 +5699,7 @@ function nvTick_(s, passed, now) {
     });
   });
   var duMoi = false;
-  if (!nv.du && nvXong_(nv) === nv.ds.length) { nv.du = 1; duMoi = true; doi = true; thuong.push({ ma: 'NV_DU', nguon: 'NV_DU:' + nv.ngay, xp: nv.nr ? XP_NV_DU_NR : XP_LUAT.NV_DU }); } // Pha 18: nước rút +25
+  if (!nv.du && nvXong_(nv) === nvNgan_(nv).length) { nv.du = 1; duMoi = true; doi = true; thuong.push({ ma: 'NV_DU', nguon: 'NV_DU:' + nv.ngay, xp: nv.nr ? XP_NV_DU_NR : XP_LUAT.NV_DU }); } // Pha 18: nước rút +25
   if (!doi) return null;
   return { doi: true, ds: nv.ds, moiXong: moiXong, du: nv.du, duMoi: duMoi, thuong: thuong, luat: { NV: XP_LUAT.NV, NV_DU: nv.nr ? XP_NV_DU_NR : XP_LUAT.NV_DU } }; // Pha 18: trang kết quả ghi đúng +25
 }
@@ -5706,7 +5711,7 @@ function nvDuTuan_(nv, now) {
   Object.keys(nv.lich || {}).forEach(function (d) { var v = nv.lich[d]; if (d >= wk && d < day && v[1] && v[0] >= v[1]) n++; });
   if (nv.ngay === day && nv.du) n++;
   // soát Pha 11 N-2: ngày cũ chưa kịp chuyển vào lịch (em chưa mở web hôm nay) vẫn được đếm
-  else if (nv.ngay && nv.ngay < day && nv.ngay >= wk && !(nv.lich || {})[nv.ngay] && nv.ds && nv.ds.length && nvXong_(nv) >= nv.ds.length) n++;
+  else if (nv.ngay && nv.ngay < day && nv.ngay >= wk && !(nv.lich || {})[nv.ngay] && nv.ds && nv.ds.length && nvXong_(nv) >= nvNgan_(nv).length) n++;
   return n;
 }
 function nvShort_(ds) {
@@ -5717,7 +5722,7 @@ function nvView_(nv, now) {
   var day = dayOf_(now), lich7 = [];
   for (var i = 6; i >= 0; i--) {
     var d = nvAddDays_(day, -i);
-    var v = d === day ? (nv.ds.length ? [nvXong_(nv), nv.ds.length] : null) : (nv.lich && nv.lich[d]) || null;
+    var v = d === day ? (nv.ds.length ? [nvXong_(nv), nvNgan_(nv).length] : null) : (nv.lich && nv.lich[d]) || null;
     lich7.push({ ngay: d, v: v });
   }
   return {
@@ -5866,7 +5871,7 @@ function apiAdminXpLop_(req) {
     var x = xpState_(by[s.id], now);
     var nvHom = null, nvTuan = 0;
     try { // Pha 11 (soát G-2: một em hỏng không làm lỗi cả lớp)
-      nvHom = x.nv && x.nv.ngay === dayOf_(now) && x.nv.ds.length ? [nvXong_(x.nv), x.nv.ds.length] : null;
+      nvHom = x.nv && x.nv.ngay === dayOf_(now) && x.nv.ds.length ? [nvXong_(x.nv), nvNgan_(x.nv).length] : null;
       nvTuan = nvDuTuan_(x.nv, now);
     } catch (e) { nvHom = null; nvTuan = 0; }
     var hh = null;
@@ -9664,11 +9669,11 @@ var NR_DO = 50, NR_XANH = 70;            // Q3: đỏ dưới 50%, vàng 50–69
 var NR_CUOI = 7;                         // 7 ngày cuối: không học bài mới
 var NR_TT_MIN_NGAY = 3;                  // còn dưới 3 ngày: không ghép đề thi thử mới
 var NR_TT_CAU = { TN: 18, DS: 4, TL: 6 }; // cấu trúc đề tốt nghiệp
-var NR_TAN = { do: 2, vang: 1, xanh: 0.5 }; // số lần ôn mỗi tuần theo màu chương
+var NR_TAN = { xam: 2, do: 2, vang: 1, xanh: 0.5 }; // số lần ôn mỗi tuần theo màu chương
 var NR_LICH_GIU = 21, NR_SNAP_GIU = 8;   // ngày giữ lộ trình đã giao / ảnh tỉ lệ chương (▲▼ so 7 ngày trước)
 var NR_SO_NGAY_MIN = 3, NR_SO_NGAY_MAX = 120;
 var XP_NV_DU_NR = 25;                    // Q7: xong hết nhiệm vụ nước rút
-var NR_MAU_THU = { do: 0, vang: 1, xanh: 2 };
+var NR_MAU_THU = { xam: 0, do: 0, vang: 1, xanh: 2 };
 
 function nrOn_() {
   if (!thanhTichOn_()) return false;
@@ -9761,11 +9766,11 @@ function nrChuongDs_(khoi) {
   return (MEMO_[key] = ds);
 }
 
-/** Màu một chương từ bộ đếm Pha 14 (h.ch[ten]: tỉ lệ điểm 60 câu gần nhất). */
+/** Màu một chương ('xam' = chưa đủ 10 câu, giao ôn như chương đỏ — thầy chốt 22/12) từ bộ đếm Pha 14 (h.ch[ten]: tỉ lệ điểm 60 câu gần nhất). */
 function nrMau_(c) {
   var n = c && Array.isArray(c.g) ? c.g.length : 0;
   var tho = n ? hhTiLeCh_(c, true) : 0;
-  return { n: n, pct: n ? hhTiLeCh_(c) : 0, mau: n < NR_CAU_MIN || tho < NR_DO - 1e-9 ? 'do' : tho < NR_XANH - 1e-9 ? 'vang' : 'xanh', thieu: n < NR_CAU_MIN ? 1 : 0 };
+  return { n: n, pct: n ? hhTiLeCh_(c) : 0, mau: n < NR_CAU_MIN ? 'xam' : tho < NR_DO - 1e-9 ? 'do' : tho < NR_XANH - 1e-9 ? 'vang' : 'xanh', thieu: n < NR_CAU_MIN ? 1 : 0 };
 }
 function nrBanDo_(h, chs, snap7) {
   var hch = (h && h.ch) || {};

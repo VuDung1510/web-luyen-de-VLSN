@@ -15,7 +15,11 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const errors = [];
 const results = [];
 const check = (name, cond, info) => { results.push((cond ? '✓ ' : '✗ ') + name + (cond || !info ? '' : ' — ' + info)); if (!cond) errors.push(name + (info ? ': ' + info : '')); };
-const hook = (q) => fetch(BASE + '/__' + q).then((r) => r.json());
+const hook = (q) => {
+  daTua += +(q.match(/^tua\?ms=(\d+)/) || [0, 0])[1] + (/^nrtt/.test(q) ? 6e4 * +(q.match(/phut=(\d+)/) || [0, 40])[1] : 0);
+  return fetch(BASE + '/__' + q).then((r) => r.json());
+};
+let daTua = 0; // số ms đã tua đồng hồ máy chủ giả
 const shot = (p, name, full) => p.screenshot({ path: path.join(SHOTS, name), fullPage: !!full });
 const DAY = 864e5;
 const KATEX = process.env.KATEX_DIST || path.join(__dirname, '..', 'node_modules', 'katex', 'dist');
@@ -63,10 +67,9 @@ async function adminLogin(pc) {
   if (await pc.$('#pw:visible')) { await pc.fill('#pw', process.env.ADMIN_PW || ''); await pc.click('#btnLogin'); }
   await pc.waitForSelector('text=Bài nộp mới nhất');
 }
-/** Ngày dd/MM/yyyy sau n ngày theo đồng hồ của máy chủ giả (lấy từ serverNow). */
+/** Ngày dd/MM/yyyy sau n ngày theo đồng hồ của máy chủ giả (giờ thật + số đã tua). */
 async function ngaySau(n) {
-  const r = await fetch(BASE + '/exec', { method: 'POST', body: JSON.stringify({ action: 'publicConfig' }) }).then((x) => x.json());
-  const d = new Date((r.data.serverNow || Date.now()) + n * DAY + 7 * 3600e3);
+  const d = new Date(Date.now() + daTua + n * DAY + 7 * 3600e3);
   return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear();
 }
 /** Làm đề thi thử trên giao diện: sai "sai" câu đầu, ở lại "phut" phút rồi nộp. */
@@ -118,6 +121,8 @@ function finish(browser) {
 
 (async () => {
   const browser = await chromium.launch();
+  // Đưa đồng hồ máy chủ giả tới 07:00 (giờ VN) kế tiếp: bộ này tua thêm vài giờ, chạy buổi tối thì qua nửa đêm và lệch ngày.
+  if (!COMPAT) await hook('tua?ms=' + (DAY - Date.now() % DAY));
   const A = await newPage(browser);
 
   if (COMPAT) {
@@ -166,6 +171,7 @@ function finish(browser) {
   check('Trang chủ: thẻ Nước rút đếm ngược 28 ngày', /28\s*ngày/.test(home) && /Thi tốt nghiệp THPT 2027/.test(home), home.slice(0, 200));
   check('Trang chủ: thẻ Nước rút thay dòng nhiệm vụ (không còn #nvHome)', !(await A.$('#nvHome')));
   check('Trang chủ: 3 nhiệm vụ, A là đề thi thử tuần 1, B ôn bài hôm nay; +25 XP', /Đề thi thử tuần 1/.test(home) && /Ôn bài hôm nay/.test(home) && /\+25 XP/.test(home), home);
+  check('Trang chủ: +25 tính theo việc ngắn, đề thi thử là việc của tuần', /việc ngắn: \+25 XP/.test(home) && /Đề thi thử là việc của tuần/.test(home), home);
   check('Trang chủ: bài hôm nay thuộc chương đỏ Vật lí nhiệt', /Ôn hôm nay:.*\n?.*Vật lí nhiệt/s.test(await A.textContent('#nrBai')));
   check('Trang chủ 390px không tràn ngang', await noOverflow(A));
   await shot(A, 's1-trang-chu.png');
@@ -186,7 +192,7 @@ function finish(browser) {
   // ---------- em: trang Nước rút (màn 2), đổi bài ----------
   await go(A, '#/nuoc-rut', '#nrMap');
   const mau = await A.$$eval('#nrMap li', (l) => l.map((x) => x.dataset.mau));
-  check('Bản đồ chương: đỏ (42%) · vàng (61%) · đỏ (chưa đủ 10 câu)', mau.join(',') === 'do,vang,do', mau.join(','));
+  check('Bản đồ chương: đỏ (42%) · vàng (61%) · xám (chưa đủ 10 câu)', mau.join(',') === 'do,vang,xam', mau.join(','));
   check('Lịch 7 ngày tới có 7 ô', (await A.$$('#nrWeek > div')).length === 7);
   check('Trang Nước rút 390px không tràn ngang', await noOverflow(A));
   await shot(A, 's2-lo-trinh.png', true);
@@ -250,8 +256,7 @@ function finish(browser) {
   check('7 ngày cuối: không còn nhiệm vụ Ôn bài', !/Ôn bài hôm nay/.test(h7), h7);
   await shot(A, 's6a-tuan-cuoi.png');
   // ngày nghỉ chung: vẫn đếm ngược, vẫn vào được lộ trình (soát G-16)
-  const homNay = new Date(Date.now() + (21 * DAY) + 45 * 4 * 6e4 + 7 * 36e5);
-  await hook('set?k=CHUOI_NGAY_NGHI&v=' + encodeURIComponent([0, -1].map((n) => { const d = new Date(+homNay + n * DAY); return [d.getUTCDate(), d.getUTCMonth() + 1].map((x) => String(x).padStart(2, '0')).join('/') + '/' + d.getUTCFullYear(); }).join(', ')));
+  await hook('set?k=CHUOI_NGAY_NGHI&v=' + encodeURIComponent([await ngaySau(-1), await ngaySau(0)].join(', ')));
   await go(A, '#/', '#nrHome');
   const ng = await A.textContent('#nrHome');
   check('Ngày nghỉ: vẫn đếm ngược, không giao việc, có "Xem lộ trình"', /ngày nghỉ/.test(ng) && /còn 7 ngày/.test(ng) && !!(await A.$('#nrGo')) && !(await A.$('#nrNv')), ng);

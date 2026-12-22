@@ -36,7 +36,7 @@ Nguồn:
 - **Nhiệm vụ tăng cường** (Q7):
   - trong nước rút, nhiệm vụ ngày luôn có việc **"Ôn bài hôm nay"**: đề nhanh 10 phút đúng bài trọng tâm;
   - tuần nào em chưa làm thi thử thì việc A là thi thử;
-  - xong hết nhiệm vụ: **+25 XP** thay cho +15.
+  - xong hết nhiệm vụ: **+25 XP** thay cho +15. *(Sửa 22/12, thầy duyệt báo cáo: +25 tính theo các việc ngắn trong ngày; đề thi thử là việc của tuần, vẫn +10. Hôm chỉ có đề thi thử thì tính nó.)*
 - **Huy hiệu bộ "🏁 Về đích"** (Q8): 6 huy hiệu, ví dụ Khởi động, Bốn tuần bền bỉ, Lấp hổng, Về đích.
 - **Thầy:**
   - **Học sinh → Nước rút** cho từng lớp:
@@ -108,7 +108,8 @@ Không làm:
 - **Nguồn:** bộ đếm chương của Pha 14 (`h.ch`: tỉ lệ đúng 60 câu gần nhất của chương, từ bài nghiêm túc). Có sẵn kể cả khi thầy tắt huy hiệu.
 - **Chương của kỳ thi:** các chương của khối em trong kho, hoặc `THI_THU_CHUONG` nếu thầy đặt.
 - **Màu:**
-  - 🔴 Cần ôn: dưới 50% hoặc chưa đủ 10 câu đã làm (Q3);
+  - 🔴 Cần ôn: dưới 50% (Q3);
+  - ⚪ Chưa đủ dữ liệu: chưa đủ 10 câu đã làm; máy giao ôn như chương đỏ *(sửa 22/12)*;
   - 🟡 Đang lên: 50–69%;
   - 🟢 Vững: từ 70%.
   - Mũi tên ▲ / ▼ so với 7 ngày trước.
@@ -216,7 +217,7 @@ Không làm:
   - còn 31 ngày không bật, 30 ngày bật, ngày thi và ngày sau có thẻ, ngày sau nữa tắt;
   - nhiều kỳ lấy kỳ gần nhất của lớp; lớp không áp không bật;
   - tắt `CHO_NUOC_RUT` / Thành tích thì không có `nr`.
-- TC-18.2 Bản đồ chương: đúng màu theo ngưỡng; chưa đủ 10 câu là đỏ; ▲▼ so 7 ngày trước.
+- TC-18.2 Bản đồ chương: đúng màu theo ngưỡng; chưa đủ 10 câu là xám (22/12); ▲▼ so 7 ngày trước.
 - TC-18.3 Bài hôm nay:
   - cố định trong ngày; đổi được 1 lần;
   - chương đỏ 2 lần/tuần, không lặp chương hai ngày liền; bài có nhiều câu đỏ Sổ tay trước; 7 ngày cuối không có bài.

@@ -1,6 +1,6 @@
 # Pha 19 — Thử thách tháng và thử thách lớp
 
-**Trạng thái: BẢN NHÁP, chờ giáo viên duyệt Q1–Q8** (trang mẫu `docs/spec/mau/pha-19.html`, 8 màn). Soạn 22/12/2026. Chưa viết code.
+**Trạng thái: giáo viên duyệt 22/12/2026, chốt Q1–Q8 theo đề xuất** (trang mẫu `docs/spec/mau/pha-19.html`, 8 màn). Đang làm (Code.gs 1.20.0).
 
 Ảnh các màn: `docs/bao-cao/anh/pha-19/thiet-ke/s1.jpg` … `s8.jpg`.
 

@@ -248,7 +248,7 @@ t('K-B1 ngưỡng 49,9 / 50 / 69,9 / 70 và 9 / 10 câu', () => {
   assert.deepStrictEqual(mau(deu(10, 50)), ['vang', 0, 50]);
   assert.deepStrictEqual(mau(deu(9, 70).concat(69)), ['vang', 0, 69], '69,9% là vàng');
   assert.deepStrictEqual(mau(deu(10, 70)), ['xanh', 0, 70]);
-  assert.deepStrictEqual(mau(deu(9, 100)).slice(0, 2), ['do', 1], '9 câu đúng hết vẫn đỏ, "chưa đủ dữ liệu"');
+  assert.deepStrictEqual(mau(deu(9, 100)).slice(0, 2), ['xam', 1], '9 câu đúng hết vẫn xám, "chưa đủ dữ liệu"');
   assert.deepStrictEqual(mau(deu(10, 100)).slice(0, 2), ['xanh', 0]);
 });
 t('K-B2 21 ngày liền: mỗi ngày một bài có thật trong kho, không lặp chương hai ngày liền, chương đỏ dày hơn vàng, vàng dày hơn xanh', () => {

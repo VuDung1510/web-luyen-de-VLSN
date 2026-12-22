@@ -121,11 +121,11 @@ function world(o = {}) {
 
 console.log('Pha 18 — Nước rút trước kỳ thi (máy chủ):');
 
-t('Cấu hình: 1.19.4, features "nuocRut", trang KyThi / ThiThu, cột nuocRut, 4 cài đặt sửa được, kiểm tra giá trị', () => {
+t('Cấu hình: 1.19.5, features "nuocRut", trang KyThi / ThiThu, cột nuocRut, 4 cài đặt sửa được, kiểm tra giá trị', () => {
   const w = world({ tn: 0, ds: 0, tl: 0 });
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('nuocRut'));
-  assert.strictEqual(p.version, '1.19.4');
+  assert.strictEqual(p.version, '1.19.5');
   assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Nước rút (JSON)');
   assert.deepStrictEqual(w.g._sheets.KyThi._data()[0], ['Mã', 'Tên kỳ thi', 'Ngày thi', 'Lớp / khối áp dụng', 'Số ngày nước rút', 'Bật', 'Tạo lúc']);
   assert.strictEqual(w.g._sheets.ThiThu._data()[0][0], 'Mã đề');
@@ -186,13 +186,13 @@ t('TC-18.1 kỳ thi: 31 ngày chưa bật, 30 ngày bật; ngày thi, ngày sau 
   assert.strictEqual(w.me().nr, undefined, 'hai ngày sau kỳ thi: tắt');
 });
 
-t('TC-18.2 bản đồ chương: đỏ dưới 50% hoặc chưa đủ 10 câu, vàng 50–69% (69,5 vẫn vàng), xanh từ 70%; ▲▼ so 7 ngày trước', () => {
+t('TC-18.2 bản đồ chương: đỏ dưới 50%, xám chưa đủ 10 câu, vàng 50–69% (69,5 vẫn vàng), xanh từ 70%; ▲▼ so 7 ngày trước', () => {
   const w = world();
   w.ky(30);
   w.chuong(w.a, { 'Vật lí nhiệt': [40, 20], 'Khí lí tưởng': [69.5, 20], 'Từ trường': [90, 9] });
   let bd = w.nr().banDo;
   assert.deepStrictEqual(bd.map((c) => c.ten), ['Vật lí nhiệt', 'Khí lí tưởng', 'Từ trường'], 'theo thứ tự chương');
-  assert.deepStrictEqual(bd.map((c) => c.mau), ['do', 'vang', 'do']);
+  assert.deepStrictEqual(bd.map((c) => c.mau), ['do', 'vang', 'xam']);
   assert.strictEqual(bd[2].thieu, 1);
   assert.strictEqual(bd[1].pct, 69);
   w.chuong(w.a, { 'Từ trường': [70, 10] });
@@ -347,12 +347,13 @@ t('TC-18.6 nhiệm vụ: A thi thử, B ôn bài hôm nay, C như cũ; +25 khi x
   assert.ok(!(x1.xp.nv && x1.xp.nv.moiXong.includes('ON_BAI')));
   const x2 = w.nhanh(w.a, me.nr.baiHomNay.bai);
   assert.deepStrictEqual(x2.xp.nv.moiXong, ['ON_BAI']);
+  assert.ok(x2.xp.cong.some((c) => c.ma === 'NV_DU' && c.xp === 25), 'xong việc ngắn là +25, không cần đề thi thử: ' + JSON.stringify(x2.xp.cong));
   const r = w.thiThu(w.a).res;
   assert.ok(r.xp.nv.moiXong.includes('THI_THU'));
   assert.deepStrictEqual(x2.xp.nv.luat, { NV: 10, NV_DU: 25 }, 'trang kết quả ghi đúng thưởng nước rút');
   const ds = w.me().nv.ds;
   assert.strictEqual(ds.length, 2, 'em chưa có câu sai nên không có việc C');
-  assert.ok(r.xp.cong.some((c) => c.ma === 'NV_DU' && c.xp === 25), 'xong hết +25: ' + JSON.stringify(r.xp.cong));
+  assert.ok(r.xp.cong.some((c) => c.ma === 'NV' && c.xp === 10) && !r.xp.cong.some((c) => c.ma === 'NV_DU'), 'đề thi thử vẫn +10, không +25 lần nữa: ' + JSON.stringify(r.xp.cong));
   assert.ok(w.table('NhatKyXP').some((l) => l['Loại'] === 'NV_DU' && +l.XP === 25));
   // hôm sau: thi thử tuần đã làm → A là ôn bài (không có đề thầy), B là Sổ tay / câu sai
   w.g._tua(DAY);

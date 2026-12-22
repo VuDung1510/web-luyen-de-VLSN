@@ -2037,8 +2037,10 @@
     ON_BAI: ['đề nhanh đúng bài hôm nay, đúng từ 1/3 số câu', 'Làm ngay']
   };
   const nvTask = (nv, ma) => ((nv && nv.ds) || []).find((t) => t.ma === ma);
-  const nvDone = (nv) => nv.ds.filter((t) => t.xong).length;
-  const nvBonus = (nv) => { const l = nv.luat || { NV: 10, NV_DU: 15 }; return nv.ds.length * l.NV + l.NV_DU; };
+  // Pha 18 (thầy chốt 22/12): đề thi thử là việc của tuần, không tính vào "xong hết" (+25); hôm chỉ có nó thì tính
+  const nvNgan = (nv) => { const g = nv.ds.filter((t) => t.ma !== 'THI_THU'); return g.length ? g : nv.ds; };
+  const nvDone = (nv) => nvNgan(nv).filter((t) => t.xong).length;
+  const nvBonus = (nv) => { const l = nv.luat || { NV: 10, NV_DU: 15 }; return nvNgan(nv).length * l.NV + l.NV_DU; };
   const nvMini = (k, n) => `<span class="nv-mini" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</span>`;
   /** Một dòng nhiệm vụ. opt: { why, lbl, nogo } */
   function nvRowHtml(t, opt) {
@@ -2056,7 +2058,7 @@
   function nvHomeHtml(x) {
     const nv = x && x.bat && x.nv;
     if (!nvOn() || !nv || !nv.ds || !nv.ds.length || (nrOn(x) && !x.nr.sauThi)) return ''; // Pha 18: nhiệm vụ nằm trong thẻ Nước rút
-    const k = nvDone(nv), n = nv.ds.length;
+    const k = nvDone(nv), n = nvNgan(nv).length;
     if (nv.du || k === n) {
       return `<a class="nv-strip nv-done" id="nvHome" href="#/thanh-tich/nhiem-vu">${nvMini(n, n)}<b>Xong hết nhiệm vụ hôm nay!</b><span class="nv-so">+${xpInt(nvBonus(nv))} XP</span></a>`;
     }
@@ -2089,10 +2091,10 @@
   function nvResHtml(x) {
     const nv = x && x.nv;
     if (!nv || !nvOn() || !nv.ds || !nv.ds.length) return '';
-    const n = nv.ds.length, k = nvDone(nv);
+    const n = nvNgan(nv).length, k = nvDone(nv);
     if (nv.du) {
       return x._nvAll ? `<div class="nv-all" id="nvAll"><div class="st">✦ ✦ ✦</div><div class="big">Xong ${n === 3 ? 'cả 3' : 'hết'} nhiệm vụ!</div>
-        <div class="muted small">${nv.ds.map((t) => NV_NHOM_TEN[t.nh]).join(' · ')} — một ngày học trọn vẹn.</div>${nvMini(n, n)}</div>` : '';
+        <div class="muted small">${nvNgan(nv).map((t) => NV_NHOM_TEN[t.nh]).join(' · ')} — một ngày học trọn vẹn.</div>${nvMini(n, n)}</div>` : '';
     }
     return `<div class="nv-res" id="nvRes"><div class="nv-head"><b>Nhiệm vụ hôm nay ${k}/${n}</b>${nvMini(k, n)}</div>
       <ul class="nv-list">${nv.ds.map((t) => nvRowHtml(t, { nogo: t.xong })).join('')}</ul>
@@ -2108,7 +2110,7 @@
   /** Sổ tay: xong nhiệm vụ cuối bằng ghi chú → khung chúc mừng (một lần mỗi ngày). */
   function nvAllModal(x) {
     if (!NV) return;
-    const h = NV.huong(x.nhanVat), n = x.nv.ds.length;
+    const h = NV.huong(x.nhanVat), n = nvNgan(x.nv).length;
     const cau = xpFill(x.thoai && x.thoai.NV_XONG, h, x.sau);
     const back = document.activeElement;
     const d = document.createElement('div');
@@ -2142,8 +2144,8 @@
   /* ---------- Pha 18: nước rút trước kỳ thi — docs/spec/pha-18-nuoc-rut.md, mẫu docs/spec/mau/pha-18.html ---------- */
   /** Nước rút hiện cho học sinh: có Thành tích + máy chủ có "nuocRut" (máy chủ chỉ gửi x.nr khi em đang trong nước rút). */
   function nrOn(x) { return xpOn() && App.has('nuocRut') && (x === undefined || !!(x && x.bat && x.nr)); }
-  const NR_MAU = { do: 'var(--nr-do)', vang: 'var(--nr-vang)', xanh: 'var(--primary)' };
-  const NR_MAU_TEN = { do: 'Cần ôn', vang: 'Đang lên', xanh: 'Vững' };
+  const NR_MAU = { xam: 'var(--nr-xam)', do: 'var(--nr-do)', vang: 'var(--nr-vang)', xanh: 'var(--primary)' };
+  const NR_MAU_TEN = { xam: 'Chưa đủ dữ liệu', do: 'Cần ôn', vang: 'Đang lên', xanh: 'Vững' };
   const nrDot = (m) => `<span class="gm-nr-dot ${esc(m || 'do')}" aria-hidden="true"></span>`;
   const nrD = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
   const nrDm = (s) => { const d = nrD(s); return d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}` : ''; };
@@ -2196,8 +2198,9 @@
         ${t.xong ? `<span class="x">+${xpInt(l.NV)}</span>` : `<button type="button" class="nv-go" ${data} aria-label="${esc(g[1] + ': ' + t.chu)}">${esc(g[1])} →</button>`}</li>`;
     }).join('')}</ul>` : '';
     let foot;
-    if (nv && (nv.du || nvDone(nv) === nv.ds.length)) foot = `✓ Xong hết nhiệm vụ hôm nay: <b>+${xpInt(l.NV_DU)} XP</b>${nv.nr ? ' (nước rút)' : ''}.`;
-    else if (nv) foot = `Xong ${nv.ds.length === 3 ? 'cả 3' : 'hết'} việc: <b>+${xpInt(l.NV_DU)} XP</b>${nv.nr ? ' (nước rút)' : ''}.`;
+    const conTT = nv && nvNgan(nv).length < nv.ds.length && nv.ds.some((t) => t.ma === 'THI_THU' && !t.xong) ? ' Đề thi thử là việc của tuần, làm hôm nào cũng được.' : '';
+    if (nv && (nv.du || nvDone(nv) === nvNgan(nv).length)) foot = `✓ Xong hết việc hôm nay: <b>+${xpInt(l.NV_DU)} XP</b>${nv.nr ? ' (nước rút)' : ''}.${conTT}`;
+    else if (nv) foot = `Xong ${conTT ? (nvNgan(nv).length > 1 ? nvNgan(nv).length + ' việc ngắn' : 'việc ngắn') : nv.ds.length === 3 ? 'cả 3 việc' : 'hết việc'}: <b>+${xpInt(l.NV_DU)} XP</b>${nv.nr ? ' (nước rút)' : ''}.${conTT}`;
     else foot = '';
     if (n.cuoi7) foot = '7 ngày cuối: không học bài mới, chỉ ôn câu đỏ và thi thử.' + (foot ? ' ' + foot : '');
     const tt = n.thiThu && !nv ? `<div class="small" style="margin-top:6px">📝 Đề thi thử tuần ${xpInt(n.thiThu.so)}: ${n.thiThu.daLam ? `đã làm · <b>${nrDiem(n.thiThu.diem)}</b> điểm` : '<a href="#/nuoc-rut/thi-thu">chưa làm →</a>'}</div>` : '';
@@ -2260,9 +2263,9 @@
         <div class="muted small">Đề nhanh của bài này. Mỗi ngày đổi được 1 lần sang bài khác.</div></div>` : ''}
       <div class="card"><div class="gm-hd-sec"><h3>🗺️ Bản đồ chương</h3></div>
         <div class="muted small">Tỉ lệ đúng 60 câu gần nhất của mỗi chương.</div>
-        <div class="gm-nr-leg"><span>${nrDot('do')} Cần ôn (dưới 50% hoặc chưa đủ 10 câu)</span><span>${nrDot('vang')} Đang lên (50–69%)</span><span>${nrDot('xanh')} Vững (từ 70%)</span></div>${map}</div>
+        <div class="gm-nr-leg"><span>${nrDot('do')} Cần ôn (dưới 50%)</span><span>${nrDot('vang')} Đang lên (50–69%)</span><span>${nrDot('xanh')} Vững (từ 70%)</span><span>${nrDot('xam')} Chưa đủ 10 câu</span></div>${map}</div>
       ${week ? `<div class="card"><div class="gm-hd-sec"><h3>📅 7 ngày tới</h3></div><div class="gm-nr-week" id="nrWeek">${week}</div>
-        <div class="muted small">Dự kiến theo bản đồ chương hôm nay; bài thật chọn vào sáng mỗi ngày. Chương đỏ quay lại nhiều hơn, không ôn một chương hai ngày liền. 7 ngày cuối không học bài mới, chỉ ôn câu đỏ trong Sổ tay và thi thử.</div></div>` : ''}
+        <div class="muted small">Dự kiến theo bản đồ chương hôm nay; bài thật chọn vào sáng mỗi ngày. Chương đỏ và chương chưa đủ dữ liệu quay lại nhiều hơn, không ôn một chương hai ngày liền. 7 ngày cuối không học bài mới, chỉ ôn câu đỏ trong Sổ tay và thi thử.</div></div>` : ''}
       <div class="card" id="nrTT"><div class="gm-hd-sec"><h3>📝 Đề thi thử hằng tuần</h3>${tb.soDe ? '<a class="btn btn-sm" href="#/nuoc-rut/tien-bo">Đường tiến bộ</a>' : ''}</div>
         <div class="small">${ttLine}</div>
         <div class="small" style="margin-top:4px">${tb.soDe ? `${xpInt(tb.soDe)} đề đã làm · điểm hiện tại <b>${nrDiem(tb.hienTai)}</b> (trung bình ${xpInt(tb.soTinh)} đề gần nhất, ước tính từ đề thi thử)` : 'Em chưa làm đề thi thử nào.'}</div>
@@ -3401,7 +3404,7 @@
   const NV_THU = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   /** #/thanh-tich/nhiem-vu: hôm nay (Vì sao), đổi 1 nhiệm vụ, 7 ngày qua, cách chọn + bảng thưởng. */
   function renderNvTab(x) {
-    const nv = x.nv, n = nv.ds.length, k = nvDone(nv), l = nv.luat || { NV: 10, NV_DU: 15 };
+    const nv = x.nv, n = nvNgan(nv).length, k = nvDone(nv), l = nv.luat || { NV: 10, NV_DU: 15 };
     const today = new Date();
     const ngay = `${NV_THU[today.getDay()] === 'CN' ? 'Chủ nhật' : 'Thứ ' + (today.getDay() + 1)} ${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}`;
     const coDoi = nv.ds.some((t) => t.coDoi);
