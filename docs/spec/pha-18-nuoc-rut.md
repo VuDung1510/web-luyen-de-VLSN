@@ -237,6 +237,13 @@ Không làm:
 - Thầy: khai kỳ thi, cảnh báo kho thiếu, trang Nước rút, bỏ câu.
 - Không tràn ngang 390 px.
 
+## Chốt thêm sau soát code (thầy chốt 22/12/2026, Code.gs 1.19.2)
+- **Lượt đầu** phải là bài làm đủ: từ 1/2 số câu và 1/3 thời gian. Chưa đủ thì ghi "Chưa tính", em làm lại được; lời giải ẩn tới khi làm lại (hoặc sau 14 ngày); bài đó không vào Sổ tay, câu sai, huy hiệu.
+- **Nhiệm vụ thi thử** xong khi bài làm đủ, kể cả đúng dưới 1/3 hoặc đã hết lượt XP luyện trong ngày. XP luyện tập giữ luật cũ.
+- **Lấp hổng** chỉ tính chương từng dưới 50% khi đã đủ 10 câu.
+- **Không lặp câu** chỉ trong cùng năm học (từ 01/07). Câu thầy đã bỏ thì không lấy lại.
+- Kỳ đặt từ 7 ngày nước rút trở xuống: cả kỳ là "7 ngày cuối", không có bài ôn mỗi ngày.
+
 ## Thứ tự làm
 1. Máy chủ: kỳ thi, trạng thái nước rút, bản đồ chương, bài hôm nay → `tests/pha18.test.js`.
 2. Ghép và làm đề thi thử, kết quả; nhiệm vụ tăng cường; huy hiệu.

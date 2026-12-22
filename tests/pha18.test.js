@@ -121,11 +121,11 @@ function world(o = {}) {
 
 console.log('Pha 18 — Nước rút trước kỳ thi (máy chủ):');
 
-t('Cấu hình: 1.19.1, features "nuocRut", trang KyThi / ThiThu, cột nuocRut, 4 cài đặt sửa được, kiểm tra giá trị', () => {
+t('Cấu hình: 1.19.2, features "nuocRut", trang KyThi / ThiThu, cột nuocRut, 4 cài đặt sửa được, kiểm tra giá trị', () => {
   const w = world({ tn: 0, ds: 0, tl: 0 });
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('nuocRut'));
-  assert.strictEqual(p.version, '1.19.1');
+  assert.strictEqual(p.version, '1.19.2');
   assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Nước rút (JSON)');
   assert.deepStrictEqual(w.g._sheets.KyThi._data()[0], ['Mã', 'Tên kỳ thi', 'Ngày thi', 'Lớp / khối áp dụng', 'Số ngày nước rút', 'Bật', 'Tạo lúc']);
   assert.strictEqual(w.g._sheets.ThiThu._data()[0][0], 'Mã đề');
@@ -572,18 +572,65 @@ t('G-3 khóa bận lúc cả khối mở web: vẫn có thẻ Nước rút, khô
   }
 });
 
-t('G-4 nộp trắng: vẫn là lượt đầu nhưng không mở Khởi động, Bốn tuần, Lên một bậc, Về đích', () => {
-  const w = world({ tn: 120, ds: 24, tl: 36 });
+t('G-4 + thầy chốt 1: nộp trắng không phải lượt đầu (làm lại được), không mở huy hiệu, lời giải ẩn tới khi làm lại, không vào Sổ tay / câu sai', () => {
+  const w = world({ nv: true });
+  w.ky(25);
+  const r = w.thiThu(w.a, () => null, 20).res;
+  assert.strictEqual(r.thiThu.lanDau, false); assert.strictEqual(r.thiThu.chuaTinh, 1);
+  assert.ok(r.items.every((x) => x.an && x.dapAn === undefined && !x.loiGiai && /chưa tính/.test(x.anNote)));
+  const xem = ok(w.call('getResult', { resultId: r.id }) );
+  assert.ok(xem.items.every((x) => x.dapAn === undefined), 'mở lại từ lịch sử vẫn ẩn');
+  assert.ok(ok(w.gv('getResult', { resultId: r.id })).items.every((x) => x.dapAn !== undefined), 'thầy vẫn xem được');
+  assert.strictEqual(w.g.wrongList_({ id: w.a.id }).length, 0);
+  assert.strictEqual(w.g.nbCompute_({ id: w.a.id }).items.length, 0);
+  let nr = w.me().nr;
+  assert.strictEqual(nr.thiThu.daLam, 0); assert.strictEqual(nr.diemHienTai, null); assert.strictEqual(nr.soDe, 0);
+  assert.match(ok(w.gv('adminNuocRut', { lop: '12A1' })).hocSinh.find((h) => h.id === w.a.id).ghiChu[0], /Chưa tính/);
+  assert.ok(!(w.hh(w.a.id).co || {}).nr1);
+  const r2 = w.thiThu(w.a).res;
+  assert.strictEqual(r2.thiThu.lanDau, true);
+  assert.ok(r2.items.every((x) => x.dapAn !== undefined));
+  assert.ok(ok(w.call('getResult', { resultId: r.id })).items.every((x) => x.dapAn !== undefined), 'đã làm lại: bài cũ hiện lời giải');
+  nr = w.me().nr;
+  assert.strictEqual(nr.diemHienTai, 10);
+  const co = w.hh(w.a.id).co;
+  assert.ok(co.nr1 && !co.nrUp, JSON.stringify(co));
+});
+
+t('Thầy chốt 2: làm nghiêm túc nhưng đúng dưới 1/3 vẫn xong nhiệm vụ thi thử (không có XP luyện); hết 5 lượt luyện cũng xong', () => {
+  const w = world({ nv: true });
+  w.ky(25); w.me();
+  const r = w.thiThu(w.a, (m, i) => (i < 24 ? w.wrong(m) : w.right(m)), 45).res;
+  assert.strictEqual(r.xp.lyDo, 'IT_DUNG');
+  assert.strictEqual(r.thiThu.lanDau, true);
+  assert.deepStrictEqual(Array.from(r.xp.nv.moiXong), ['THI_THU']);
+  assert.ok(!r.xp.cong.some((c) => c.ma === 'LUYEN'), JSON.stringify(r.xp.cong));
+  assert.ok(w.me().nv.ds.find((x) => x.ma === 'THI_THU').xong);
+  // nộp trắng thì nhiệm vụ không xong
+  const b = w.hs('Bạn Trắng', '12A1'); w.me(b);
+  w.thiThu(b, () => null, 20);
+  assert.ok(!w.me(b).nv.ds.find((x) => x.ma === 'THI_THU').xong);
+});
+
+t('Thầy chốt 3: Lấp hổng chỉ tính chương từng dưới 50%; chưa đủ 10 câu rồi lên xanh thì không', () => {
+  const w = world();
   w.ky(28);
-  for (let i = 0; i < 4; i++) { const r = w.thiThu(w.a, () => null, 20); assert.strictEqual(r.res.thiThu.lanDau, true); w.g._tua(7 * DAY - 20 * MIN); }
-  assert.strictEqual(w.me().nr.homThi, 1);
-  const co = w.hh(w.a.id).co || {};
-  ['nr1', 'nr4', 'nrUp', 'nrDich'].forEach((id) => assert.ok(!co[id], id));
-  const x = world();
-  x.ky(25);
-  x.thiThu(x.a, () => null, 20); x.g._tua(7 * DAY); x.thiThu(x.a);
-  const c2 = x.hh(x.a.id).co;
-  assert.ok(c2.nr1 && !c2.nrUp, JSON.stringify(c2));
+  w.chuong(w.a, { 'Từ trường': [90, 9] }); w.me();
+  w.chuong(w.a, { 'Từ trường': [90, 12] }); w.me(); w.g._tua(DAY); w.me();
+  assert.ok(!(w.hh(w.a.id).co || {}).nrLap, 'chưa đủ câu → xanh');
+  // chưa đủ câu → đủ câu và dưới 50% → xanh
+  w.chuong(w.a, { 'Khí lí tưởng': [30, 15] }); w.g._tua(DAY); w.me();
+  w.chuong(w.a, { 'Khí lí tưởng': [80, 30] }); w.me();
+  assert.ok(w.hh(w.a.id).co.nrLap);
+});
+
+t('Thầy chốt 4: câu đã ra dùng lại được năm học sau (từ 01/07), trong năm học thì không; câu thầy bỏ thì không bao giờ', () => {
+  const w = world({ tn: 18, ds: 4, tl: 6 });
+  const g = w.g, all = [].concat(...Array.from(g.nrChuongDs_(12), (c) => Array.from(c.rows, (x) => x.maKho)));
+  const tt = [{ id: 'TT-2027-05-31-12', khoi: 12, tuan: '2027-05-31', qids: { TN: [all[0]], DS: [], TL: [] }, boCau: [all[1]] }];
+  assert.deepStrictEqual(Object.keys(g.nrDaDung_(tt, 12, '', '2027-06-14')).sort(), [all[0], all[1]].sort());
+  assert.deepStrictEqual(Object.keys(g.nrDaDung_(tt, 12, '', '2027-08-02')), [all[1]]);
+  assert.deepStrictEqual([g.nrNamHoc_('2027-06-30'), g.nrNamHoc_('2027-07-01')], [2026, 2027]);
 });
 
 t('G-5 em có bài cũ nhưng chưa có bộ đếm chương: bản đồ tính từ bài cũ, không được Lấp hổng oan', () => {

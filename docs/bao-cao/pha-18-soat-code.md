@@ -124,3 +124,5 @@ Mỗi lỗi máy chủ có ca hồi quy trong `tests/pha18.test.js` (13 ca mới
 | G-20 | Đã sửa: chữ tối trên nền cam, nút cao 44 px, nhận "Khối 12" / "lớp 12A1" gõ tay. |
 
 **Chạy lại:** `pha18.test` 23/23; `pha18.e2e` 37/37; máy chủ cũ 1/1. Các bộ khác đều đạt, trừ 3 bộ trượt từ trước Pha 18 (`pha5`, `pha5-kiem-thu`: TC-5.1 bảng màu; `pha8-kiem-thu`: TC-8.13 cỡ chỉ mục). Ba bộ `docx`, `pha3-kiem-thu`, `pha6b-hinh-kiem-thu` cần đặt `LIBS_DIR` mới chạy được; đã chạy, đạt.
+
+**Thầy chốt 22/12/2026 (5 câu hỏi, theo đề xuất), đã làm ở Code.gs 1.19.2:** xem `docs/spec/pha-18-nuoc-rut.md`, mục "Chốt thêm sau soát code". G-18 vì vậy đã sửa; `pha18.test` 26/26.

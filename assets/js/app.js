@@ -2022,7 +2022,7 @@
     CAU_SAI: ['làm lại các câu sai gần đây', 'Làm ngay'],
     GHI_CHU: ['chọn loại lỗi + viết vì sao sai (từ 3 từ)', 'Ghi chú'],
     ON_LOI: ['5 câu · 7 phút', 'Làm ngay'],
-    THI_THU: ['lượt đầu là lượt tính, đúng từ 1/3 số câu', 'Làm đề'], // Pha 18
+    THI_THU: ['làm ít nhất nửa số câu và 1/3 thời gian là xong', 'Làm đề'], // Pha 18
     ON_BAI: ['đề nhanh đúng bài hôm nay, đúng từ 1/3 số câu', 'Làm ngay']
   };
   const nvTask = (nv, ma) => ((nv && nv.ds) || []).find((t) => t.ma === ma);
@@ -2263,7 +2263,7 @@
       <div class="muted small">Máy ghép từ kho luyện tập theo cấu trúc đề tốt nghiệp · cả khối cùng đề · làm lúc nào trong tuần cũng được</div>
       <div class="stats gm-nr-st3" style="margin-top:12px"><div class="stat"><b>${xpInt(d.phut || 50)}′</b><span>Thời gian</span></div><div class="stat"><b>${xpInt(tt.soCau)}</b><span>Số câu</span></div><div class="stat"><b>${tt.daLam ? nrDiem(tt.diem) : '—'}</b><span>${tt.daLam ? 'Điểm lượt đầu' : 'Chưa làm'}</span></div></div>
       <table class="gm-tbl" style="margin:10px 0"><tbody>${dong}</tbody></table>
-      <div class="gm-ld-note"><span class="f" aria-hidden="true">⏳</span><div>${tt.daLam ? '<b>Em đã làm lượt đầu.</b> Lượt này là luyện lại, không tính vào đường tiến bộ.' : '<b>Lượt đầu là lượt tính</b> vào đường tiến bộ của em.'} Làm lại được để luyện. Không xếp hạng, không vào điểm thật. Lời giải hiện ngay khi nộp.</div></div>
+      <div class="gm-ld-note"><span class="f" aria-hidden="true">⏳</span><div>${tt.daLam ? '<b>Em đã làm lượt đầu.</b> Lượt này là luyện lại, không tính vào đường tiến bộ.' : '<b>Lượt đầu là lượt tính</b> vào đường tiến bộ của em.'} Làm lại được để luyện. Không xếp hạng, không vào điểm thật. Lời giải hiện ngay khi nộp. Làm dưới nửa số câu hoặc dưới 1/3 thời gian thì chưa tính, em làm lại được.</div></div>
       <ul class="small"><li>Đồng hồ chạy ngay khi bấm Bắt đầu; hết giờ tự nộp.</li>${App.has('leaveCount') ? '<li>Rời trang làm bài được đếm số lần như đề thi, thầy cô thấy số này.</li>' : ''}<li>Chuẩn bị giấy nháp và máy tính bỏ túi như phòng thi.</li></ul>
       <button class="btn btn-primary btn-block" id="nrTTStart">${tt.daLam ? 'Làm lại để luyện' : 'Bắt đầu làm bài'}</button>
       <div style="margin-top:8px"><a href="#/nuoc-rut">← Nước rút</a></div></div>`;
@@ -2291,7 +2291,8 @@
     const p = t.phan || {};
     const so = t.truoc != null ? +(diem - t.truoc).toFixed(2) : null;
     const part = (k, ten) => (p[k] ? `<div><b>${fmtNum(p[k][0])}</b><span>Phần ${k} · /${fmtNum(p[k][1])}</span></div>` : '');
-    return `<div class="card no-print" id="nrRes"><div class="gm-hd-sec"><h3>📝 Đề thi thử tuần ${xpInt(t.so)}</h3><span class="gm-hd-tag">${t.lanDau ? 'Lượt đầu · tính vào tiến bộ' : 'Luyện lại · không tính'}</span></div>
+    return `<div class="card no-print" id="nrRes"><div class="gm-hd-sec"><h3>📝 Đề thi thử tuần ${xpInt(t.so)}</h3><span class="gm-hd-tag">${t.lanDau ? 'Lượt đầu · tính vào tiến bộ' : t.chuaTinh ? 'Chưa tính' : 'Luyện lại · không tính'}</span></div>
+      ${t.chuaTinh ? '<div class="notice small" id="nrChuaTinh">Em làm chưa tới nửa số câu hoặc chưa tới 1/3 thời gian nên bài này <b>chưa tính là lượt đầu</b>. Em làm lại đề khi sẵn sàng, lời giải sẽ hiện sau đó. <a href="#/nuoc-rut/thi-thu">Làm lại →</a></div>' : ''}
       ${t.lanDau && so != null ? `<div class="small">So với tuần trước (${fmtNum(t.truoc)}): <b class="${so >= 0 ? 'gm-nr-up' : 'gm-nr-dn'}">${so >= 0 ? '▲' : '▼'} ${fmtNum(Math.abs(so))}</b></div>` : ''}
       <div class="gm-nr-parts">${part('I')}${part('II')}${part('III')}</div>
       ${(t.baiMat || []).length ? `<h3 style="margin:10px 0 4px">🎯 Bài mất điểm nhiều nhất</h3><ul class="gm-nr-map">${t.baiMat.map((b) => `<li><div class="t"><b>${esc(b.bai)}</b><span>${esc(b.chuong)} · sai ${xpInt(b.sai)}/${xpInt(b.cau)} câu · mất ${fmtNum(b.mat)} điểm</span></div>
