@@ -1290,7 +1290,7 @@ a.stat { color: inherit; text-decoration: none; display: block; } a.stat:hover {
 .gm-tc-xl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:.8rem;color:var(--muted);text-align:right}
 .gm-tc-xl b{display:block;color:var(--text);font-size:.88rem}
 .gm-tc-xl .co b{color:var(--primary)}
-.gm-tc-so{font-size:2rem;font-weight:800;color:var(--accent);line-height:1.1}
+.gm-tc-so{font-size:2rem;font-weight:800;color:var(--primary);line-height:1.1}
 .gm-tc-hua{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.9rem;margin-top:10px;text-align:left;overflow-wrap:anywhere}
 .gm-tc-tem{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .gm-tc-tem span{width:76px;height:76px;border-radius:50%;border:3px dashed var(--primary);color:var(--primary);display:grid;place-items:center;align-content:center;text-align:center;font-weight:800;font-size:.82rem;line-height:1.25}
@@ -1302,3 +1302,6 @@ a.stat { color: inherit; text-decoration: none; display: block; } a.stat:hover {
 .gm-tc-form>label,.gm-tc-form>.l{display:block;font-weight:700;font-size:.9rem;margin:12px 0 4px}
 .gm-tc-form>input,.gm-tc-form>select{width:100%}
 #tcLop .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+#tcDang td a,#tcXong td a{display:inline-flex;align-items:center;min-height:44px}
+#tcMo,#tcSua,#tcKet,.gm-tc-form select,.gm-tc-form input:not([type=radio]){min-height:44px}
+#tcMo,#tcSua,#tcKet{display:inline-flex;align-items:center}

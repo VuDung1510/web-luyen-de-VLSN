@@ -2236,9 +2236,10 @@
   function tcPopup(x) {
     const t = tcOn() && x && x.tt && x.tt.lop;
     if (!t || t.tt !== 'DAT' || document.querySelector('.overlay') || document.querySelector('.gm-dim')) return;
-    const key = 'ld_tc_xem_' + user.id, xem = store.get(key, []), k = t.id + (t.daNhan ? ':n' : '');
-    if (xem.indexOf(k) >= 0) return;
+    const key = 'ld_tc_xem_' + user.id, xem = store.get(key, []), k = t.id + (t.daNhan ? ':n' : ''), khac = (x.tt.moiNhan && x.tt.moiNhan.khac) || [];
+    if (xem.indexOf(k) >= 0 || (t.daXem || 0) >= (t.daNhan ? 2 : 1)) return; // daXem: đã xem ở máy khác
     store.set(key, xem.concat([k]).slice(-20));
+    api('thuThachXem', { id: t.id }).catch(() => {});
     const som = Math.round((Date.parse(t.den) - Date.parse(t.dat)) / 864e5);
     const em = t.daNhan ? `Em góp <b>${xpInt(t.cuaEm)} ${TC_DVN[t.loai]}</b>${t.xp ? ` · <b style="color:var(--primary)">+${xpInt(t.xp)} XP</b>` : ''}`
       : tcNhan(t) && tcConHan(t) ? `Em góp thêm <b>${xpInt(tcNhan(t))} ${TC_DVN[t.loai]}</b> trước hết ngày ${tdDm(t.han)} thì cũng được +${xpInt(t.xp)} XP nhé.` : '';
@@ -2246,7 +2247,7 @@
     const offHash = () => { if (off) off(null); };
     window.addEventListener('hashchange', offHash, { once: true });
     modal(`<div class="gm-tc-pop" id="tcPop"><div class="e" aria-hidden="true">🎉</div><h2>Lớp ${esc(t.lop)} đạt mốc!</h2>
-      <p>${xpInt(t.soBan)} bạn cùng nhau đạt <b>${xpInt(t.muc)} ${TC_DV[t.loai]}</b>${som > 0 ? `, sớm ${xpInt(som)} ngày` : ''}.</p>${em ? `<p>${em}</p>` : ''}${tcHua(t)}</div>
+      <p>${xpInt(t.soBan)} bạn cùng nhau đạt <b>${xpInt(t.muc)} ${TC_DV[t.loai]}</b>${som > 0 ? `, sớm ${xpInt(som)} ngày` : ''}.</p>${em ? `<p>${em}</p>` : ''}${tcHua(t)}${khac.map((o) => `<p style="margin-top:14px">Lớp ${esc(o.lop)} cũng đã đạt <b>${xpInt(o.muc)} ${TC_DV[o.loai]}</b>${o.xp ? ` · <b style="color:var(--primary)">+${xpInt(o.xp)} XP</b>` : ''}</p>${tcHua(o)}`).join('')}</div>
       <div class="modal-actions"><button class="btn btn-primary" data-close="ok" style="width:100%">Tuyệt vời</button></div>`, { onOpen(md, close) { off = close; } })
       .then(() => window.removeEventListener('hashchange', offHash));
   }
@@ -2291,7 +2292,7 @@
     const h = d.thang, dau = (new Date(d.homNay.slice(0, 7) + '-01T00:00:00Z').getUTCDay() + 6) % 7;
     const TEN = { h: 'đã học', t: 'dùng thẻ giữ lửa', n: 'ngày nghỉ' };
     const lich = `<div class="gm-tc-lich" id="tcLich">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((t) => `<b>${t}</b>`).join('')}${'<i></i>'.repeat(dau)}${d.lich.map((o) =>
-      `<span class="${o.loai || ''}${o.ngay === d.homNay ? ' nay' : ''}" role="img" aria-label="${+o.ngay.slice(8)}${TEN[o.loai] ? ', ' + TEN[o.loai] : ''}"${TEN[o.loai] ? ` title="${TEN[o.loai]}"` : ''}>${+o.ngay.slice(8)}</span>`).join('')}</div>`;
+      `<span class="${o.loai || ''}${o.ngay === d.homNay ? ' nay' : ''}" role="img" aria-label="${+o.ngay.slice(8)}${o.ngay === d.homNay ? ', hôm nay' : ''}${TEN[o.loai] ? ', ' + TEN[o.loai] : ''}"${TEN[o.loai] ? ` title="${TEN[o.loai]}"` : ''}>${+o.ngay.slice(8)}</span>`).join('')}</div>`;
     const thTen = tcThang(d.homNay.slice(0, 7));
     let thang;
     if (!h) thang = `<div class="card" id="tcThang"><div class="gm-hd-sec"><h3>🗓️ Tháng ${thTen}</h3></div>${lich}<p class="small" style="margin:10px 0 0">Tháng này gần như nghỉ cả tháng nên không có thử thách. Hẹn em tháng sau!</p></div>`;

@@ -1855,7 +1855,7 @@
     if (!cu && !lops.length) { $app.innerHTML = `${nutVe}<h1>Mở thử thách lớp</h1><div class="card empty" id="tcHetLop">${d.lops.length ? 'Lớp nào cũng đang có thử thách. Thầy chờ xong hoặc kết thúc sớm một thử thách rồi mở cái mới.' : 'Chưa có lớp nào có học sinh.'}</div>`; return; }
     $app.innerHTML = `${nutVe}<h1>${cu ? `Sửa thử thách lớp ${esc(cu.lop)}` : 'Mở thử thách lớp'}</h1><div class="card gm-tc-form">
       ${cu ? '' : `<label for="tcLop">Lớp</label><select id="tcLop">${lops.map((l) => `<option value="${esc(l.lop)}"${l.lop === store.get('ld_tc_lop', '') ? ' selected' : ''}>${esc(l.lop)} (${l.siSo} em)</option>`).join('')}</select>`}
-      <span class="l">Cả lớp cùng</span><div class="gm-ld-pick" id="tcLoai">${TC_LOAI.map(([k, t, m]) => `<label class="${k === loai0 ? 'on' : ''}"><input type="radio" name="tcLoai" value="${k}"${k === loai0 ? ' checked' : ''}${(k === 'SUA' && d.suaTat && k !== loai0) || (cu && cu.soBan && k !== cu.loai) ? ' disabled' : ''}><span>${t}<small>${m}${k === 'SUA' && d.suaTat ? ` (${esc(d.suaTat)} đang tắt)` : ''}</small></span></label>`).join('')}</div>
+      <span class="l">Cả lớp cùng</span><div class="gm-ld-pick" id="tcLoai" role="radiogroup" aria-label="Cả lớp cùng">${TC_LOAI.map(([k, t, m]) => `<label class="${k === loai0 ? 'on' : ''}"><input type="radio" name="tcLoai" value="${k}"${k === loai0 ? ' checked' : ''}${(k === 'SUA' && d.suaTat && k !== loai0) || (cu && cu.soBan && k !== cu.loai) ? ' disabled' : ''}><span>${t}<small>${m}${k === 'SUA' && d.suaTat ? ` (${esc(d.suaTat)} đang tắt)` : ''}</small></span></label>`).join('')}</div>
       ${cu && cu.soBan ? '<div class="muted small" style="margin-top:4px">Đã có em góp nên không đổi loại được.</div>' : ''}
       <label for="tcDen">${cu ? `Từ ${tcVn(cu.tu)} tới` : 'Từ hôm nay tới'}</label><input id="tcDen" inputmode="numeric" value="${tcVn(den)}" placeholder="31/01/2027">
       <label for="tcMuc">Mốc</label><input id="tcMuc" type="number" inputmode="numeric" min="10" max="5000" value="${cu ? cu.muc : ''}"><div class="muted small" id="tcGoiY" style="margin-top:4px" aria-live="polite"></div>
@@ -1873,6 +1873,10 @@
       if (!dung) ra.push('Thử thách kéo dài từ 7 đến 31 ngày, tính cả ngày mở.');
       if (goi) ra.push(`Gợi ý: <b>${n0(goi)} ${dv}</b> cho ${si} em trong ${ngay} ngày.`);
       if (m >= 10) ra.push(`Mốc ${n0(m)}: khoảng ${Math.floor(tb) === Math.ceil(tb) ? tb : Math.floor(tb) + '–' + Math.ceil(tb)} ${dv} mỗi em. Một em tính tối đa ${Math.ceil(d.tran * tb - 1e-9)} ${dv}${d.xp ? `; góp từ ${Math.max(1, Math.ceil(tb / 2 - 1e-9))} ${dv} thì được thưởng` : ''}.`);
+      if (cu && (cu.gops || []).length && m >= 10) { // hạ mốc thì phần tối đa mỗi em cũng giảm → tổng có thể tụt
+        const tr = Math.ceil(d.tran * tb - 1e-9), moi = cu.gops.reduce((a, g) => a + Math.min(g, tr), 0);
+        ra.push(`<b>Với mốc này lớp đang có ${n0(moi)}/${n0(m)}</b>${moi < cu.tong ? ` (đang hiện ${n0(cu.tong)}; phần tối đa mỗi em giảm theo mốc)` : ''}${moi >= m ? ', lưu là đạt luôn' : ''}.`);
+      }
       $('tcGoiY').innerHTML = ra.join(' ');
     };
     $('tcMuc').oninput = () => { tay = $('tcMuc').value !== ''; tinh(); };

@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.20.1';
+var APP_VERSION = '1.20.2';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut', 'thuThach'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -572,6 +572,7 @@ var ROUTES = {
   adminThiThuBoCau: apiAdminThiThuBoCau_,
   // Thử thách tháng và thử thách lớp (Pha 19)
   thuThach: apiThuThach_,
+  thuThachXem: apiThuThachXem_,
   adminThuThach: apiAdminThuThach_,
   adminThuThachLuu: apiAdminThuThachLuu_,
   adminThuThachKet: apiAdminThuThachKet_
@@ -5211,7 +5212,7 @@ function xpSave_(sid, row, s, now) {
   if (s.tn && (nhomTnCo_(s.tn) || (row && str_(row.tuanNhom)))) obj.tuanNhom = JSON.stringify(s.tn); // Pha 13
   if (s.hhDoi && s.hh) obj.huyHieu = JSON.stringify(s.hh); // Pha 14: chỉ ghi khi đổi
   if (s.tdDoi && s.td) obj.nenTen = JSON.stringify(s.td.an ? { mo: s.td.mo, chon: s.td.chon, an: 1 } : { mo: s.td.mo, chon: s.td.chon }); // Pha 17
-  if (s.ttDoi && s.tt) obj.thuThach = JSON.stringify(s.tt); // Pha 19
+  if (s.ttDoi && s.tt) obj.thuThach = JSON.stringify(s.tt, function (k, v) { return k === 'xem' && v && !Object.keys(v).length ? undefined : v; }); // Pha 19
   if (row) updateRow_('ThanhTich', row._row, obj, 'studentId', sid);
   else appendRows_('ThanhTich', [obj]);
 }
@@ -10605,19 +10606,21 @@ function tcParse_(v) {
   var o = parseJson_(v, null);
   if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
   var obj = function (x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; };
-  var out = { th: {}, tem: [], gop: {}, nhan: [] };
+  var out = { th: {}, tem: [], gop: {}, nhan: [], xem: {} };
   Object.keys(obj(o.th)).forEach(function (k) { if (/^\d{4}-\d{2}$/.test(k)) out.th[k] = Math.max(0, Math.min(3, Math.floor(num_(o.th[k]) || 0))); });
   (Array.isArray(o.tem) ? o.tem : []).forEach(function (k) { if (/^\d{4}-\d{2}$/.test(str_(k)) && out.tem.indexOf(str_(k)) < 0) out.tem.push(str_(k)); });
   Object.keys(obj(o.gop)).forEach(function (k) {
     if (Array.isArray(o.gop[k])) out.gop[k] = o.gop[k].slice(0, 5).map(function (x) { return Math.max(0, Math.floor(num_(x) || 0)); });
   });
   (Array.isArray(o.nhan) ? o.nhan : []).forEach(function (k) { if (str_(k) && out.nhan.indexOf(str_(k)) < 0) out.nhan.push(str_(k)); });
+  Object.keys(obj(o.xem)).forEach(function (k) { out.xem[k] = num_(o.xem[k]) >= 2 ? 2 : 1; });
   return out;
 }
 function tcGon_(t) {
   Object.keys(t.th).sort().slice(0, -3).forEach(function (k) { delete t.th[k]; });
   Object.keys(t.gop).slice(0, -TC_GIU).forEach(function (k) { delete t.gop[k]; });
   t.nhan = t.nhan.slice(-TC_GIU);
+  Object.keys(t.xem).slice(0, -TC_GIU).forEach(function (k) { delete t.xem[k]; });
 }
 function tcCong_(a) { return (a || []).reduce(function (x, y) { return x + y; }, 0); }
 function tcNgayTrongThang_(th) { var p = th.split('-').map(Number); return new Date(Date.UTC(p[0], p[1], 0)).getUTCDate(); }
@@ -10657,7 +10660,7 @@ function tcDs_(fresh) {
   return readTable_('ThuThach', fresh ? { fresh: true } : null).map(function (r) {
     var muc = Math.floor(num_(r.muc)), ss = Math.max(1, Math.floor(num_(r.siSo)) || 1);
     return { id: str_(r.id), lop: str_(r.lop), loai: str_(r.loai).toUpperCase(), muc: muc, tu: chuoiNgay_(r.tu), den: chuoiNgay_(r.den), siSo: ss,
-      loiHua: str_(r.loiHua), tt: str_(r.trangThai).toUpperCase() || 'MO', dat: chuoiNgay_(r.datLuc), taoLuc: str_(r.taoLuc), _row: r._row,
+      loiHua: str_(r.loiHua), tt: str_(r.trangThai).toUpperCase() || 'MO', dat: chuoiNgay_(str_(r.datLuc).replace(/^(\d{4}-\d{2}-\d{2})[T ].*$/, '$1')), taoLuc: str_(r.taoLuc), _row: r._row,
       toiDa: Math.ceil(TC_TRAN * muc / ss - 1e-9), toiThieu: Math.max(1, Math.ceil(muc / ss / 2 - 1e-9)) };
   }).filter(function (t) { return t.id && t.lop && TC_LOAI[t.loai] && t.muc > 0 && t.tu && t.den && ['MO', 'DAT', 'HET', 'HUY'].indexOf(t.tt) >= 0; }).reverse();
 }
@@ -10711,7 +10714,7 @@ function tcView_(t, x, s, now) {
   var today = dayOf_(now), cua = tcCong_(s.tt.gop[t.id]);
   return { id: t.id, lop: t.lop, loai: t.loai, muc: t.muc, tong: x.tong, soBan: x.soBan, siSo: x.siSo, cuaEm: cua, toiThieu: t.toiThieu, toiDa: t.toiDa,
     tu: t.tu, den: t.den, con: Math.max(0, nvDaysBetween_(today, t.den)), loiHua: t.loiHua, tt: tcTT_(t, today), dat: t.tt === 'DAT' ? t.dat : '',
-    han: t.tt === 'DAT' ? tcHanNhan_(t) < t.den ? tcHanNhan_(t) : t.den : '', conHan: t.tt === 'DAT' && t.den >= today && tcHanNhan_(t) >= today ? 1 : 0, daNhan: s.tt.nhan.indexOf(t.id) >= 0 ? 1 : 0, xp: tcXpLop_() };
+    han: t.tt === 'DAT' ? tcHanNhan_(t) < t.den ? tcHanNhan_(t) : t.den : '', conHan: t.tt === 'DAT' && t.den >= today && tcHanNhan_(t) >= today ? 1 : 0, daNhan: s.tt.nhan.indexOf(t.id) >= 0 ? 1 : 0, daXem: s.tt.xem[t.id] || 0, xp: tcXpLop_() };
 }
 
 /** Trong xpAward_ (đã giữ khóa): mốc tháng khi có ngày học mới, góp cho thử thách lớp, nhận thưởng. */
@@ -10779,7 +10782,11 @@ function tcTrangChu_(st, now) {
       if (logs.length) appendRows_('NhatKyXP', logs);
       return { s: s1, nhan: nhan };
     }, 3000); } catch (eK) { /* khóa bận: vẫn trả tiến độ, lần mở sau nhận */ }
-    if (got) { s = got.s; ds = tcDs_(); if (got.nhan.length) out.moiNhan = got.nhan[0]; }
+    if (got) { s = got.s; ds = tcDs_(); if (got.nhan.length) {
+      out.moiNhan = got.nhan[0];
+      // nhận hai thử thách cùng lúc: cái còn lại kèm lời hứa để khung chúc mừng báo đủ
+      if (got.nhan.length > 1) out.moiNhan.khac = got.nhan.slice(1).map(function (n) { var t = ds.filter(function (x) { return x.id === n.id; })[0]; return t ? { lop: t.lop, loai: t.loai, muc: t.muc, loiHua: t.loiHua, xp: n.xp } : null; }).filter(Boolean);
+    } }
   }
   // thử thách mới nhất của lớp (cũ đã đạt không hiện lại khi cái mới hết hạn); vừa nhận thưởng thì báo cái đó trước
   var nhanNay = out.moiNhan ? ds.filter(function (t) { return t.id === out.moiNhan.id; })[0] : null;
@@ -10813,6 +10820,20 @@ function apiThuThach_(req) {
   var dang = ds[0] && tcSong_(ds[0], today) ? ds[0] : null, xong = (dang ? ds[1] : ds[0]) || null;
   var v = function (t) { return t ? tcView_(t, tcTong_(t, st.id, s), s, now) : null; };
   return { homNay: today, thang: home.thang, lich: lich, tem: s.tt.tem.slice(), lop: v(dang), truoc: v(xong), moiNhan: home.moiNhan || null };
+}
+
+/** Em đã xem khung chúc mừng của thử thách này (1 = lúc chưa nhận thưởng, 2 = đã nhận): máy khác không hiện lại. */
+function apiThuThachXem_(req) {
+  var st = requireStudent_(req), id = str_(req.id);
+  if (!tcOn_()) throw new Error(TC_OFF);
+  if (!tcDs_().some(function (t) { return t.id === id && t.tt === 'DAT'; })) return false;
+  return withLock_(function () {
+    var now = Date.now(), row = xpRowOf_(st.id, true), s = xpState_(row, now), muc = s.tt.nhan.indexOf(id) >= 0 ? 2 : 1;
+    if (!row || (s.tt.xem[id] || 0) >= muc) return true; // em chưa có hàng thành tích thì không tạo hàng chỉ để ghi dấu này
+    s.tt.xem[id] = muc; s.ttDoi = true; tcGon_(s.tt);
+    xpSave_(st.id, row, s, now);
+    return true;
+  });
 }
 
 /* ---- Phần của giáo viên ---- */
@@ -10855,7 +10876,11 @@ function apiAdminThuThach_(req) {
   ['CHO_THU_THACH', 'THU_THACH_NGAY', 'THU_THACH_XP_LOP'].forEach(function (k) { cd[k] = str_(getSetting_(k)); });
   return { bat: tcOn_(), thanhTich: thanhTichOn_(), suaTat: tcSuaTat_(), homNay: today, caiDat: cd, xp: tcXpLop_(), heSo: TC_HE_SO, tran: TC_TRAN,
     lops: Object.keys(lops).sort(sortVi_).map(function (l) { return lops[l]; }),
-    ds: ds.filter(function (t) { return t.tt !== 'HUY'; }).slice(0, 40).map(function (t) { return tcAdmin_(t, tcTong_(t), today); }),
+    ds: ds.filter(function (t) { return t.tt !== 'HUY'; }).slice(0, 40).map(function (t) {
+      var x = tcTong_(t), o = tcAdmin_(t, x, today);
+      if (o.tt === 'MO') o.gops = Object.keys(x.em).map(function (k) { return x.em[k]; }).filter(Boolean); // trang sửa mốc tính trước tổng mới
+      return o;
+    }),
     thang: { th: th, muc: luat.muc, moc: luat.moc, nghi: luat.nghi } };
 }
 /** Câu lên màu cần cả Sổ tay và Luyện tập; trả tên mục đang tắt ('' = dùng được). */

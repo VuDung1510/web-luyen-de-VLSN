@@ -90,10 +90,10 @@ const ngays = (th, n) => Array.from({ length: n }, (_, i) => th + '-' + String(i
 
 console.log('Pha 19 — Thử thách tháng và thử thách lớp (máy chủ):');
 
-t('Cấu hình: 1.20.1, features "thuThach", trang ThuThach, cột cuối ThanhTich, 3 cài đặt sửa được và kiểm tra giá trị', () => {
+t('Cấu hình: 1.20.2, features "thuThach", trang ThuThach, cột cuối ThanhTich, 3 cài đặt sửa được và kiểm tra giá trị', () => {
   const w = world();
   const p = ok(w.g.call('publicConfig'));
-  assert.ok(p.features.includes('thuThach')); eq(p.version, '1.20.1'); eq(p.thuThach, true);
+  assert.ok(p.features.includes('thuThach')); eq(p.version, '1.20.2'); eq(p.thuThach, true);
   eq(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Thử thách (JSON)');
   same(w.g._sheets.ThuThach._data()[0], ['Mã', 'Lớp', 'Loại', 'Mốc', 'Từ ngày', 'Đến ngày', 'Sĩ số lúc mở', 'Lời hứa của thầy', 'Trạng thái', 'Đạt lúc', 'Mở lúc']);
   assert.match(err(w.gv('adminSaveSettings', { settings: { THU_THACH_NGAY: '40' } })), /3 đến 31/);
@@ -323,6 +323,12 @@ t('Soát G-6, G-8: cờ giam khi mục tiêu bị hạ; thưởng lớp 0 XP th�
   const id = w.mo({ muc: 10 }); w.gop(w.em[1], id, 5); w.gop(w.a, id, 4); w.lam(w.a); w.gop(w.em[1], id, 6); w.lam(w.a);
   const m = w.me().tt.lop; eq(m.tt, 'DAT'); eq(m.daNhan, 1); eq(w.g._sheets.NhatKyXP._data().filter((r) => r.includes('THU_THACH')).length, 0);
   w.set({ THU_THACH_NGAY: '31' }); eq(w.me().tt.thang.giam, 1);
+});
+
+t('KT-1: thuThachXem ghi mức đã xem (1 chưa nhận, 2 đã nhận), chỉ thử thách đã đạt, gọi lại không ghi thêm', () => {
+  const w = world({ em: 2 }), id = w.mo({ muc: 10 }); eq(ok(w.call('thuThachXem', { id })), false); w.gop(w.em[1], id, 9); w.lam(w.a);
+  eq(w.me().tt.lop.daXem, 0); eq(ok(w.call('thuThachXem', { id })), true); eq(w.me().tt.lop.daXem, w.js().nhan.includes(id) ? 2 : 1);
+  w.xoa(); w.g._resetStats(); ok(w.g.call('thuThachXem', { token: w.a.tok, id })); eq(w.g._stats.writes.ThanhTich, undefined); err(w.g.call('thuThachXem', { id }));
 });
 
 t('Dữ liệu hỏng: ô Thử thách, dòng ThuThach bị sửa tay → trang chủ, nộp bài, trang thầy không vỡ', () => {
