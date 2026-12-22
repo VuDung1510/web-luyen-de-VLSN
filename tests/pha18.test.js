@@ -121,11 +121,11 @@ function world(o = {}) {
 
 console.log('Pha 18 — Nước rút trước kỳ thi (máy chủ):');
 
-t('Cấu hình: 1.19.3, features "nuocRut", trang KyThi / ThiThu, cột nuocRut, 4 cài đặt sửa được, kiểm tra giá trị', () => {
+t('Cấu hình: 1.19.4, features "nuocRut", trang KyThi / ThiThu, cột nuocRut, 4 cài đặt sửa được, kiểm tra giá trị', () => {
   const w = world({ tn: 0, ds: 0, tl: 0 });
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('nuocRut'));
-  assert.strictEqual(p.version, '1.19.3');
+  assert.strictEqual(p.version, '1.19.4');
   assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Nước rút (JSON)');
   assert.deepStrictEqual(w.g._sheets.KyThi._data()[0], ['Mã', 'Tên kỳ thi', 'Ngày thi', 'Lớp / khối áp dụng', 'Số ngày nước rút', 'Bật', 'Tạo lúc']);
   assert.strictEqual(w.g._sheets.ThiThu._data()[0][0], 'Mã đề');
@@ -734,6 +734,37 @@ t('G-13 … G-17, G-19, G-20: mũi tên chỉ so 7–10 ngày; chương không g
   assert.strictEqual(s.sauThi, 1); assert.strictEqual(s.tongKet, undefined);
   w = world(); w.ky(25);
   ['Khối 12', 'lớp 12A1'].forEach((v) => { sua(w, 'KyThi', (r, c) => { r[c('Lớp / khối áp dụng')] = v; }); assert.ok(w.me().nr, v); });
+});
+
+t('Khách hàng: lý do "Chưa tính"; làm lại đề thi thử không đẩy bản đồ chương, không mở huy hiệu theo câu; tính lại huy hiệu cũng vậy; mở lại từ Đường tiến bộ', () => {
+  const w = world({ nv: true }); w.ky(25); w.me();
+  const ch = () => JSON.stringify(w.nr().banDo.map((c) => [c.ten, c.n, c.pct]));
+  const r1 = w.thiThu(w.a, (m, i) => (i < 5 ? w.right(m) : null), 30).res;
+  assert.strictEqual(r1.thiThu.thieu, 'IT_CAU');
+  assert.strictEqual(ok(w.call('getResult', { resultId: r1.id })).thiThu.thieu, 'IT_CAU');
+  const r2 = w.thiThu(w.a, w.right, 3).res;
+  assert.strictEqual(r2.thiThu.thieu, 'IT_GIO');
+  assert.strictEqual(ok(w.call('getResult', { resultId: r2.id })).thiThu.thieu, 'IT_GIO');
+  const truoc = ch();
+  const dau = w.thiThu(w.a, w.wrong, 30).res; // lượt đầu: vào bản đồ chương
+  assert.strictEqual(dau.thiThu.lanDau, true);
+  const sau = ch(); assert.notStrictEqual(sau, truoc);
+  for (let i = 0; i < 3; i++) assert.strictEqual(w.thiThu(w.a, w.right, 30).res.thiThu.lanDau, false);
+  assert.strictEqual(ch(), sau);
+  const co = () => w.g.hhParse_(w.g.xpRowOf_('HS0001', true).huyHieu).co;
+  assert.ok(!co().lien10, JSON.stringify(co()));
+  const cu = w.g.hhBaiCu_(w.g.findStudent_('HS0001'), '').filter((b) => b.kieu === 'THI_THU' && b.serious);
+  assert.deepStrictEqual(Array.from(cu, (b) => b.lapTT).slice(-4), [false, true, true, true]);
+  assert.strictEqual(w.nr().tienBo.ds[0].kq, dau.id);
+});
+
+t('Khách hàng: ôn xong bài hôm nay thì thôi đổi bài', () => {
+  const w = world({ nv: true }); w.ky(25);
+  const b = w.me().nr; assert.strictEqual(b.doiDuoc, 1);
+  w.nhanh(w.a, b.baiHomNay.bai);
+  const m = w.me(); assert.ok(m.nv.ds.find((x) => x.ma === 'ON_BAI').xong);
+  assert.strictEqual(m.nr.doiDuoc, 0); assert.strictEqual(m.nr.onXong, 1);
+  assert.match(err(w.call('nuocRutDoiBai')), /ôn xong/);
 });
 
 console.log(passed + ' ca đạt' + (process.exitCode ? ', CÓ LỖI' : ''));

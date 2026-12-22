@@ -93,7 +93,15 @@ async function thiThuUi(page, sai, phut, o) {
     else if (d.loai === 'DS') { for (let k = 0; k < 4; k++) { const v = sai1 ? (d.dap[k] === 'D' ? 'S' : 'D') : d.dap[k]; const b = await qs[i].$(`[data-tf="${k}:${v}"]`); if (b) await b.click(); } }
     else { const inp = await qs[i].$('[data-short]'); if (inp) await inp.fill(sai1 ? '99999' : d.dap); }
   }
+  if (o && o.som) { // khách hàng: nộp sớm thì hộp Nộp bài báo trước
+    await page.click('#btnSubmit');
+    const hop = await page.textContent('.modal');
+    check('Nộp sớm lượt đầu: báo bài sẽ chưa tính, ghi đang có và cần bao nhiêu phút', /chưa tính/.test(hop) && /0 phút/.test(hop) && /ít nhất 17 phút/.test(hop) && !/câu<\/b>, cần/.test(hop), hop);
+    await shot(page, 's3b-nop-som.png');
+    await page.click('.modal [data-close=""]');
+  }
   await hook('tua?ms=' + phut * 60000);
+  await page.reload(); await page.waitForSelector('.timer'); // đồng hồ trang theo máy chủ
   await page.click('#btnSubmit');
   await page.click('[data-close="ok"]');
   await page.waitForSelector('#nrRes', { timeout: 20000 });
@@ -192,7 +200,7 @@ function finish(browser) {
   const intro = await A.textContent('#nrTTIntro');
   check('Vào đề thi thử: 50 phút, 28 câu, 18/4/6, "lượt đầu là lượt tính"', /50′/.test(intro) && /28/.test(intro) && /18 câu/.test(intro) && /4 câu/.test(intro) && /6 câu/.test(intro) && /Lượt đầu là lượt tính/i.test(intro), intro);
   await shot(A, 's3-vao-thi-thu.png');
-  const n1 = await thiThuUi(A, 12, 45, { roi: true });
+  const n1 = await thiThuUi(A, 12, 45, { roi: true, som: true });
   const res = await A.textContent('#nrRes');
   check('Đề thi thử phát đủ 28 câu', n1 === 28, String(n1));
   check('Kết quả: Lượt đầu, 3 phần, bài mất điểm nhiều nhất', /Lượt đầu/.test(res) && /Phần I/.test(res) && /Phần II/.test(res) && /Phần III/.test(res) && /Bài mất điểm nhiều nhất/.test(res), res);
@@ -208,7 +216,16 @@ function finish(browser) {
   await A.click('#ptGoalSkip').catch(() => {});
   await A.waitForSelector('.timer', { timeout: 15000 });
   check('"Ôn bài này" mở đề nhanh đúng bài', (await A.textContent('#app')).includes(bai), bai);
-  await A.click('#btnSubmit'); await A.click('[data-close="ok"]'); await A.waitForSelector('.score-ring', { timeout: 15000 });
+  await A.click('#btnSubmit'); await A.click('[data-close="ok"]'); await A.waitForSelector('#nrVeKq', { timeout: 15000 });
+  await A.click('#nrVeKq'); await A.waitForSelector('#nrRes', { timeout: 15000 });
+  check('Ôn xong: nút "← Kết quả thi thử" mở lại đúng bài thi thử', /Bài mất điểm nhiều nhất/.test(await A.textContent('#nrRes')));
+  { // đổi bài ngay ở trang chủ (em B chưa đổi)
+    const P = await newPage(browser); await login(P, B); await go(P, '#/', '#nrDoiHome');
+    const cu = await P.textContent('#nrBai'); await P.click('#nrDoiHome');
+    await P.waitForFunction(() => document.querySelector('#nrBai') && !document.querySelector('#nrDoiHome'), null, { timeout: 15000 });
+    check('Trang chủ: bấm "Đổi bài" một lần là đổi xong', (await P.textContent('#nrBai')) !== cu && !/nuoc-rut/.test(P.url()));
+    await P.context().close();
+  }
 
   // ---------- 3 tuần sau: đường tiến bộ 4 cột (màn 5) ----------
   for (const [w, sai] of [[2, 9], [3, 6], [4, 3]]) {
@@ -222,6 +239,9 @@ function finish(browser) {
   const tb = await A.textContent('#nrTienBo');
   check('Đường tiến bộ: 4 cột, "Điểm hiện tại" là TB 3 đề gần nhất', (await A.$$('.gm-nr-cols .c')).length === 4 && /Điểm hiện tại/.test(tb) && /TB 3 đề gần nhất/.test(tb), tb);
   await shot(A, 's5-duong-tien-bo.png', true);
+  check('Đường tiến bộ: bấm từng tuần mở lại kết quả', (await A.$$('#nrTienBo a.nr-kq')).length === 4);
+  await A.click('#nrTienBo a.nr-kq'); await A.waitForSelector('#nrRes');
+  check('Mở lại kết quả tuần 1 từ Đường tiến bộ', /Đề thi thử tuần 1/.test(await A.textContent('#nrRes')));
 
   // ---------- 7 ngày cuối, ngày trước kỳ thi, ngày thi, tổng kết (màn 6) ----------
   await go(A, '#/', '#nrHome');
@@ -241,11 +261,13 @@ function finish(browser) {
   await go(A, '#/', '#nrHome');
   check('Ngày trước kỳ thi: "Mai em thi rồi!", không có nhiệm vụ', /Mai em thi rồi/.test(await A.textContent('#nrHome')) && !(await A.$('#nrNv')));
   await shot(A, 's6b-mai-thi.png');
+  check('Không giục nhóm lửa lại (hôm trước thi)', !(await A.$('#stNote [data-stx="khep"]')));
   await hook('tua?ms=' + DAY);
   await go(A, '#/', '#nrHome');
   check('Ngày thi: "Chúc em thi tốt!"', /Chúc em thi tốt/.test(await A.textContent('#nrHome')));
   check('Ngày thi: mở huy hiệu Về đích (đã làm đủ mọi đề thi thử)', /Về đích/.test(await A.textContent('#nrHhMoi').catch(() => '')));
   await shot(A, 's6c-ngay-thi.png');
+  check('Không giục nhóm lửa lại (ngày thi)', !(await A.$('#stNote [data-stx="khep"]')));
   await hook('tua?ms=' + DAY);
   await go(A, '#/', '#nrHome');
   const tk = await A.textContent('#nrHome');

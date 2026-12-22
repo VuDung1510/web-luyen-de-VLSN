@@ -555,6 +555,15 @@
       if (q.loai === 'DS') return Array.isArray(a) && a.every(Boolean);
       return a != null && String(a).trim() !== '';
     }
+    /** Pha 18: lượt đầu đề thi thử, nộp lúc này có bị "Chưa tính" không (dưới nửa số câu hoặc dưới 1/3 thời gian). */
+    function nrChuaDu() {
+      const lam = qs.filter((q) => { const a = att.answers[q.stt]; return Array.isArray(a) ? a.some(Boolean) : a != null && String(a).trim() !== ''; }).length;
+      const canCau = Math.ceil(qs.length / 2), canPhut = Math.ceil(att.durationSec / 180), giay = att.durationSec - (att.endAt - Date.now()) / 1000, phut = Math.floor(giay / 60);
+      const y = [];
+      if (lam < canCau) y.push(`em mới làm <b>${lam} câu</b>, cần ít nhất ${canCau} câu`);
+      if (giay * 3 < att.durationSec) y.push(`em mới làm <b>${phut} phút</b>, cần ít nhất ${canPhut} phút`);
+      return y.length ? `Bài chưa được tính là lượt đầu: ${y.join('; ')}. Em làm tiếp hoặc soát lại bài nhé. Nếu vẫn nộp thì chưa có điểm, em phải làm lại đề.` : '';
+    }
     function updateProgress() {
       const done = qs.filter(isDone).length;
       document.getElementById('prog').style.width = (done / qs.length * 100) + '%';
@@ -608,7 +617,8 @@
       if (submitting) return;
       if (!auto) {
         const blank = qs.filter((q) => !isDone(q)).length;
-        const ok = await confirmBox('Nộp bài?', blank ? `Bạn còn <b>${blank} câu</b> chưa làm xong. Vẫn nộp bài?` : 'Bạn đã làm hết các câu. Nộp bài ngay?', 'Nộp bài');
+        const nrTin = att.nrDau ? nrChuaDu() : '';
+        const ok = nrTin ? await confirmBox('Nộp bây giờ thì chưa tính', nrTin, 'Vẫn nộp', true) : await confirmBox('Nộp bài?', blank ? `Bạn còn <b>${blank} câu</b> chưa làm xong. Vẫn nộp bài?` : 'Bạn đã làm hết các câu. Nộp bài ngay?', 'Nộp bài');
         if (!ok) return;
       }
       submitting = true;
@@ -671,7 +681,8 @@
     store.del('ld_lastResult');
     if (v.luyenTap) {
       const tt = v.thiThu && nrOn(); // Pha 18: đề thi thử về trang Nước rút
-      const acts = `<div class="row no-print" style="margin-top:12px"><a class="btn" href="${tt ? '#/nuoc-rut' : '#/luyen-tap'}">← ${tt ? 'Nước rút' : 'Luyện tập'}</a>
+      const ve = store.get(NR_VE, null), veTT = !tt && nrOn() && ve && ve.id !== v.id && Date.now() - ve.luc < 6 * 3600000 ? ve.id : '';
+      const acts = `<div class="row no-print" style="margin-top:12px">${veTT ? `<a class="btn" id="nrVeKq" href="#/ket-qua/${encodeURIComponent(veTT)}">← Kết quả thi thử</a>` : ''}<a class="btn" href="${tt ? '#/nuoc-rut' : '#/luyen-tap'}">← ${tt ? 'Nước rút' : 'Luyện tập'}</a>
         <a class="btn btn-primary" href="#/luyen-tap" id="btnMorePractice">Luyện tiếp</a>
         <button class="btn" onclick="window.print()">In / Lưu PDF</button></div>`;
       setNav('practice');
@@ -681,7 +692,7 @@
       hdResultLinks(v);
       xpAfterResult(v);
       nbAfterResult(v);
-      if (v.thiThu && nrOn()) { const c = $app.querySelector('.card'); if (c) c.insertAdjacentHTML('afterend', nrResHtml(v.thiThu, v.diem)); App.cacheDel('nuocRut'); } // Pha 18
+      if (v.thiThu && nrOn()) { const c = $app.querySelector('.card'); if (c) c.insertAdjacentHTML('afterend', nrResHtml(v.thiThu, v.diem, v.id)); App.cacheDel('nuocRut'); } // Pha 18
       if (v.phong && phOn()) { const c = $app.querySelector('.card'); if (c) c.insertAdjacentHTML('afterend', phResultHtml(v.phong)); } // Pha 16: đề chung
       return;
     }
@@ -2163,7 +2174,7 @@
     }
     if (n.homThi) {
       return `<div class="card gm-nr gm-nr-big" id="nrHome"><div class="e" aria-hidden="true">🍀</div><h2>Chúc em thi tốt!</h2>
-        <p class="small">Hôm nay là ngày thi ${esc(ky.ten)}. Bình tĩnh, đọc kỹ đề, làm câu chắc trước.</p>${nrHhLine(n.huyHieuMoi)}</div>`;
+        <p class="small">Hôm nay em thi: <b>${esc(ky.ten)}</b>. Bình tĩnh, đọc kỹ đề, làm câu chắc trước.</p>${nrHhLine(n.huyHieuMoi)}</div>`;
     }
     if (n.conNgay === 1 || n.nghi) {
       return `<div class="card gm-nr" id="nrHome">${top}<div class="gm-nr-big"><div class="e" aria-hidden="true">🌙</div><h2>${n.conNgay === 1 ? 'Mai em thi rồi!' : 'Hôm nay là ngày nghỉ'}</h2>
@@ -2174,7 +2185,7 @@
     const nv = x.nv && nvOn() && x.nv.ds && x.nv.ds.length ? x.nv : null;
     // nhiệm vụ "Ôn bài hôm nay" đã có nút làm → ô bài chỉ còn nút Đổi bài (sang trang Nước rút)
     const coOn = nv && nv.ds.some((t) => t.ma === 'ON_BAI');
-    const nut = !b ? '' : coOn ? (n.doiDuoc ? '<a class="btn btn-sm" href="#/nuoc-rut">Đổi bài</a>' : '')
+    const nut = !b ? '' : coOn ? (n.doiDuoc ? '<button type="button" class="btn btn-sm" id="nrDoiHome" data-nrdoi="1">Đổi bài</button>' : '')
       : practiceAllowed() ? `<button type="button" class="btn btn-sm btn-primary" data-nrbai="${esc(b.bai)}">Ôn ngay</button>` : '';
     const bai = b ? `<div class="gm-nr-ch" id="nrBai">${nrDot(b.mau)}<b>Ôn hôm nay: ${esc(b.bai)}<div class="muted small" style="font-weight:400">${esc(nrNgan(b.chuong))} · ${esc(nrPct(b))}</div></b>${nut}</div>` : '';
     const l = (nv && nv.luat) || { NV: 10, NV_DU: 25 };
@@ -2193,11 +2204,26 @@
     return `<div class="card gm-nr" id="nrHome">${top}${bai}${list}${tt}${nrHhLine(n.huyHieuMoi)}
       ${foot ? `<div class="muted small" style="margin-top:6px">${foot}</div>` : ''}<a class="btn btn-sm" id="nrGo" style="width:100%;margin-top:8px" href="#/nuoc-rut">Xem lộ trình →</a></div>`;
   }
+  const NR_VE = 'ld_nr_ve';
+  function nrDoiBai(btn, xong) {
+    return withBusy(btn, async () => {
+      try {
+        const r = await api('nuocRutDoiBai');
+        App.cacheDel('nuocRut', 'home'); homeInflight = null;
+        toast('Đã đổi sang ' + r.baiHomNay.bai, 'ok');
+        xong();
+      } catch (e) { toast(e.message, 'err'); }
+    });
+  }
   /** "Ôn ngay" / "Ôn bài này": đề nhanh đúng bài. */
   document.addEventListener('click', (e) => {
+    const d = e.target.closest('[data-nrdoi]');
+    if (d) { nrDoiBai(d, () => { if (/nuoc-rut/.test(location.hash)) viewNuocRut(''); else viewHome(); }); return; }
     const b = e.target.closest('[data-nrbai]');
     if (!b) return;
     e.preventDefault();
+    const kq = b.closest('#nrRes'); // từ kết quả thi thử → bài ôn xong có lối quay về
+    if (kq && kq.dataset.kq) store.set(NR_VE, { id: kq.dataset.kq, luc: Date.now() }); else store.del(NR_VE);
     startPractice(b, { kieu: 'NHANH', bai: [b.dataset.nrbai] });
   });
 
@@ -2228,7 +2254,7 @@
     const ttLine = tt ? `Tuần này: <b>Đề thi thử tuần ${xpInt(tt.so)}</b> — ${tt.daLam ? `đã làm, lượt đầu <b>${nrDiem(tt.diem)}</b> điểm` : 'chưa làm'}` : (d.conNgay >= 0 ? 'Đề thi thử tuần này chưa có (đề ghép khi còn từ 3 ngày trở lên tới kỳ thi).' : '');
     const vd = d.veDich && hhOn() ? d.veDich : null;
     $app.innerHTML = `<h1>⏳ Nước rút</h1><div class="muted small">${esc(ky.ten)} · ${esc(ky.ngay)}${d.conNgay > 0 ? ` · còn <b>${xpInt(d.conNgay)} ngày</b>` : d.homThi ? ' · <b>hôm nay thi</b>' : ''}</div>
-      ${b ? `<div class="card" id="nrToday"><div class="gm-hd-sec"><h3>🎯 Bài hôm nay</h3>${d.doiDuoc ? '<button type="button" class="btn btn-sm" id="nrDoi">⇄ Đổi bài</button>' : '<span class="gm-hd-tag">đã đổi 1 lần</span>'}</div>
+      ${b ? `<div class="card" id="nrToday"><div class="gm-hd-sec"><h3>🎯 Bài hôm nay</h3>${d.doiDuoc ? '<button type="button" class="btn btn-sm" id="nrDoi" data-nrdoi="1">⇄ Đổi bài</button>' : `<span class="gm-hd-tag">${d.onXong ? '✓ đã ôn xong' : 'đã đổi 1 lần'}</span>`}</div>
         <div class="gm-nr-ch" style="margin-top:4px">${nrDot(b.mau)}<b>${esc(b.bai)}<div class="muted small" style="font-weight:400">${esc(b.goc || b.chuong)} · ${esc(nrPct(b))}</div></b>
         ${practiceAllowed() ? `<button type="button" class="btn btn-sm btn-primary" data-nrbai="${esc(b.bai)}">Ôn ngay</button>` : ''}</div>
         <div class="muted small">Đề nhanh của bài này. Mỗi ngày đổi được 1 lần sang bài khác.</div></div>` : ''}
@@ -2243,15 +2269,6 @@
         ${tt && practiceAllowed() ? `<a class="btn ${tt.daLam ? '' : 'btn-primary'} btn-block" style="margin-top:10px" href="#/nuoc-rut/thi-thu" id="nrTTGo">${tt.daLam ? 'Làm lại để luyện' : 'Vào đề thi thử tuần ' + xpInt(tt.so)} →</a>` : ''}</div>
       ${vd ? `<div class="card" id="nrVeDich"><h3>🏁 Về đích · ${vd.filter((h) => h.co).length}/${vd.length}</h3><ul class="gm-nr-map">${vd.map((h) => `<li class="${h.co ? '' : 'muted'}"><span aria-hidden="true" style="font-size:1.3rem;${h.co ? '' : 'filter:grayscale(1);opacity:.5'}">${esc(h.icon)}</span>
         <div class="t"><b>${esc(h.ten)}${h.co ? ' ✓' : ''}</b><span>${esc(h.moTa || '')}${h.tienDo ? ` · ${xpInt(h.tienDo[0])}/${xpInt(h.tienDo[1])}` : ''}</span></div></li>`).join('')}</ul></div>` : ''}`;
-    const doi = document.getElementById('nrDoi');
-    if (doi) doi.onclick = () => withBusy(doi, async () => {
-      try {
-        const r = await api('nuocRutDoiBai');
-        App.cacheDel('nuocRut', 'home'); homeInflight = null;
-        toast('Đã đổi sang ' + r.baiHomNay.bai, 'ok');
-        viewNuocRut('');
-      } catch (e) { toast(e.message, 'err'); }
-    });
   }
   function renderThiThuIntro(d) {
     const tt = d.thiThu;
@@ -2268,7 +2285,7 @@
       <button class="btn btn-primary btn-block" id="nrTTStart">${tt.daLam ? 'Làm lại để luyện' : 'Bắt đầu làm bài'}</button>
       <div style="margin-top:8px"><a href="#/nuoc-rut">← Nước rút</a></div></div>`;
     const s = document.getElementById('nrTTStart');
-    s.onclick = () => startPractice(s, {}, { action: 'thiThuStart', noGoal: true });
+    s.onclick = () => startPractice(s, {}, { action: 'thiThuStart', noGoal: true, dau: !tt.daLam });
   }
   function renderNrTienBo(d) {
     const tb = d.tienBo || { ds: [] };
@@ -2281,18 +2298,18 @@
         ${tb.ds.length ? `<div class="gm-nr-cols" role="img" aria-label="${esc(lam.map((r) => 'Tuần ' + r.so + ': ' + fmtNum(r.diem)).join(', ') || 'Chưa có điểm')}">${cols}${tbLine}</div>
         <div class="gm-nr-xl">${tb.ds.map((r) => `<span>T${xpInt(r.so)}</span>`).join('')}</div>
         <div class="table-wrap"><table class="gm-tbl" style="margin-top:12px"><thead><tr><th>Tuần</th><th class="n">I</th><th class="n">II</th><th class="n">III</th><th class="n">Tổng</th></tr></thead><tbody>
-          ${tb.ds.map((r) => `<tr><td>T${xpInt(r.so)}${r.ngay ? ' · ' + esc(r.ngay) : ''}</td>${r.daLam ? `<td class="n">${ph(r, 'I')}</td><td class="n">${ph(r, 'II')}</td><td class="n">${ph(r, 'III')}</td><td class="n"><b>${fmtNum(r.diem)}</b></td>` : '<td class="n muted" colspan="4">chưa làm</td>'}</tr>`).join('')}</tbody></table></div>`
+          ${tb.ds.map((r) => `<tr><td>${r.kq ? `<a class="nr-kq" href="#/ket-qua/${encodeURIComponent(r.kq)}" aria-label="Mở lại kết quả tuần ${xpInt(r.so)}">T${xpInt(r.so)} · xem lại</a>` : 'T' + xpInt(r.so)}${r.ngay ? ' · ' + esc(r.ngay) : ''}</td>${r.daLam ? `<td class="n">${ph(r, 'I')}</td><td class="n">${ph(r, 'II')}</td><td class="n">${ph(r, 'III')}</td><td class="n"><b>${fmtNum(r.diem)}</b></td>` : '<td class="n muted" colspan="4">chưa làm</td>'}</tr>`).join('')}</tbody></table></div>`
         : '<p class="muted small">Chưa có đề thi thử nào.</p>'}</div>
       <a class="btn" href="#/nuoc-rut">← Nước rút</a>`;
   }
   /** Trang kết quả đề thi thử: điểm 3 phần, so tuần trước, 3 bài mất điểm nhiều nhất. */
-  function nrResHtml(t, diem) {
+  function nrResHtml(t, diem, id) {
     if (!t) return '';
     const p = t.phan || {};
     const so = t.truoc != null ? +(diem - t.truoc).toFixed(2) : null;
     const part = (k, ten) => (p[k] ? `<div><b>${fmtNum(p[k][0])}</b><span>Phần ${k} · /${fmtNum(p[k][1])}</span></div>` : '');
-    return `<div class="card no-print" id="nrRes"><div class="gm-hd-sec"><h3>📝 Đề thi thử tuần ${xpInt(t.so)}</h3><span class="gm-hd-tag">${t.lanDau ? 'Lượt đầu · tính vào tiến bộ' : t.chuaTinh ? 'Chưa tính' : 'Luyện lại · không tính'}</span></div>
-      ${t.chuaTinh ? '<div class="notice small" id="nrChuaTinh">Em làm chưa tới nửa số câu hoặc chưa tới 1/3 thời gian nên bài này <b>chưa tính là lượt đầu</b>.' + (t.giu ? ' Em làm lại đề khi sẵn sàng; điểm và lời giải hiện sau lượt đó.</div><a class="btn btn-primary btn-block" id="nrLamLai" style="margin-top:10px" href="#/nuoc-rut/thi-thu">Làm lại đề này</a>' : '</div>') : ''}
+    return `<div class="card no-print" id="nrRes" data-kq="${esc(id || '')}"><div class="gm-hd-sec"><h3>📝 Đề thi thử tuần ${xpInt(t.so)}</h3><span class="gm-hd-tag">${t.lanDau ? 'Lượt đầu · tính vào tiến bộ' : t.chuaTinh ? 'Chưa tính' : 'Luyện lại · không tính'}</span></div>
+      ${t.chuaTinh ? '<div class="notice small" id="nrChuaTinh">' + (t.thieu === 'IT_CAU' ? 'Em làm chưa tới nửa số câu' : t.thieu === 'IT_GIO' ? 'Em làm chưa tới 1/3 thời gian' : 'Em làm chưa tới nửa số câu hoặc chưa tới 1/3 thời gian') + ' nên bài này <b>chưa tính là lượt đầu</b>.' + (t.giu ? ' Em làm lại đề khi sẵn sàng; điểm và lời giải hiện sau lượt đó.</div><a class="btn btn-primary btn-block" id="nrLamLai" style="margin-top:10px" href="#/nuoc-rut/thi-thu">Làm lại đề này</a>' : '</div>') : ''}
       ${t.lanDau && so != null ? `<div class="small">So với tuần trước (${fmtNum(t.truoc)}): <b class="${so >= 0 ? 'gm-nr-up' : 'gm-nr-dn'}">${so >= 0 ? '▲' : '▼'} ${fmtNum(Math.abs(so))}</b></div>` : ''}
       ${t.giu ? '' : `<div class="gm-nr-parts">${part('I')}${part('II')}${part('III')}</div>`}
       ${t.giu ? '' : (t.baiMat || []).length ? `<h3 style="margin:10px 0 4px">🎯 Bài mất điểm nhiều nhất</h3><ul class="gm-nr-map">${t.baiMat.map((b) => `<li><div class="t"><b>${esc(b.bai)}</b><span>${esc(b.chuong)} · sai ${xpInt(b.sai)}/${xpInt(b.cau)} câu · mất ${fmtNum(b.mat)} điểm</span></div>
@@ -2328,7 +2345,8 @@
     const nh = nhNoteHtml(x); // Pha 13: cổ vũ → nhóm đạt mục tiêu tuần, trước "lửa đã tắt"
     if (nh) return nh;
     const c = x.chuoi, k = c.khep;
-    if (c.trangThai === 'khep' && k && k.so > 0 && store.get(stKhepKey(), '') !== k.ngay) {
+    const nghiThi = nrOn(x) && (x.nr.homThi || x.nr.sauThi || x.nr.conNgay === 1 || x.nr.nghi); // Pha 18: hôm trước thi, ngày thi, mấy ngày tổng kết không giục làm đề
+    if (!nghiThi && c.trangThai === 'khep' && k && k.so > 0 && store.get(stKhepKey(), '') !== k.ngay) {
       return `<div class="card gm-st-note" id="stNote" role="status"><span class="f" aria-hidden="true">🌙</span><div><b>Ngọn lửa ${xpInt(k.so)} ngày đã tắt</b>
         <p>Kỷ lục ${xpInt(c.kyLuc)} ngày vẫn là của em. Làm một đề nhanh để nhóm lửa lại nhé.</p>${stGoHtml()}</div>
         <button class="x" type="button" data-stx="khep" data-ngay="${esc(k.ngay)}" aria-label="Ẩn thông báo">×</button></div>`;
@@ -3637,6 +3655,7 @@
           attemptToken: s.attemptToken, exam: s.exam, questions: s.questions, studentId: user.id, mucTieu: s.mucTieu, practice: true, kieu: s.kieu,
           thongBao: s.thongBao || [], endAt: s.startedAt + s.durationSec * 1000 - offset, durationSec: s.durationSec, answers: {}, flags: {}
         };
+        if (opt.dau) att.nrDau = 1; // lượt đầu đề thi thử: hộp Nộp bài báo trước nếu bài sẽ chưa tính
         store.set(ATTEMPT_KEY, att);
         if (location.hash !== '#/luyen-tap/lam') history.replaceState(null, '', '#/luyen-tap/lam');
         runExam(att);

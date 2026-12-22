@@ -242,6 +242,7 @@ Không làm:
 - **Nhiệm vụ thi thử** xong khi bài làm đủ, kể cả đúng dưới 1/3 hoặc đã hết lượt XP luyện trong ngày. XP luyện tập giữ luật cũ.
 - **Lấp hổng** chỉ tính chương từng dưới 50% khi đã đủ 10 câu.
 - **Không lặp câu** chỉ trong cùng năm học (từ 01/07). Hai đề cách nhau không quá 60 ngày cũng không lặp câu (kỳ thi vắt qua 01/07). Câu thầy đã bỏ thì không lấy lại.
+- **Lượt làm lại** đề thi thử (sau lượt đầu) không vào bản đồ chương, không mở huy hiệu tính theo câu; vẫn có XP như đề luyện tập (sửa sau khách hàng, 1.19.4).
 - **Hỏi đáp nhóm:** câu của đề thi thử tuần này chỉ mở được khi em đã làm lượt đầu.
 - Kỳ đặt từ 7 ngày nước rút trở xuống: cả kỳ là "7 ngày cuối", không có bài ôn mỗi ngày.
 
