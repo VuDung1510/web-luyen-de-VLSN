@@ -1809,7 +1809,7 @@
   }
   /* ================= THỬ THÁCH (Pha 19) — docs/spec/pha-19-thu-thach.md §7, mẫu docs/spec/mau/pha-19.html màn 6–8 ================= */
   const TC_DV = { SUA: 'câu sửa', BAI: 'bài nghiêm túc', NGAY: 'ngày học' };
-  const TC_LOAI = [['SUA', 'Sửa câu trong Sổ tay', 'Câu từng sai, làm lại đúng và lên màu. Giúp lên điểm nhất.'],
+  const TC_LOAI = [['SUA', 'Sửa câu trong Sổ tay', 'Câu từng sai, làm lại đúng và lên màu (mỗi lần lên màu tính 1). Giúp lên điểm nhất.'],
     ['BAI', 'Làm bài nghiêm túc', 'Đề thầy giao hoặc đề luyện, đúng từ 1/3 số câu.'], ['NGAY', 'Ngày học', 'Mỗi em mỗi ngày có ít nhất một bài làm nghiêm túc.']];
   const tcVn = (d) => (d ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''), tcDm = (d) => (d ? d.slice(8) + '/' + d.slice(5, 7) : '');
   const tcIso = (v) => { const m = String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
@@ -1824,7 +1824,13 @@
     try { d = await api('adminThuThach', p1 === 'xem' ? { id: p2 } : {}); } catch (e) { $app.innerHTML = dau + errorBox(e); return; }
     if (my && App.currentView() !== my) return;
     if (p1 === 'xem') return tcXem(d);
-    if (p1 === 'mo' || p1 === 'sua') return tcForm(d, p1 === 'sua' ? d.ds.find((t) => t.id === p2 && t.tt === 'MO') : null);
+    if (p1 === 'sua') {
+      const cu = d.ds.find((t) => t.id === p2 && t.tt === 'MO');
+      if (cu) return tcForm(d, cu);
+      toast('Thử thách này đã xong, không sửa được nữa.', 'err');
+      history.replaceState(null, '', '#/hoc-sinh/thu-thach');
+    }
+    if (p1 === 'mo') return tcForm(d, null);
     const dang = d.ds.filter((t) => t.tt === 'MO'), xong = d.ds.filter((t) => t.tt !== 'MO');
     const row = (t) => `<tr data-tc="${esc(t.id)}"><td><b>${esc(t.lop)}</b></td><td><a href="#/hoc-sinh/thu-thach/xem/${encodeURIComponent(t.id)}">${n0(t.muc)} ${TC_DV[t.loai]}</a><div class="muted small">${t.tt === 'MO' ? `tới ${tcDm(t.den)} · ${t.soBan}/${t.siSo} em đã góp` : `${tcDm(t.tu)} → ${tcDm(t.den)}`}</div></td>
       <td class="n">${t.tt === 'DAT' ? `<b style="color:var(--primary)">✓ Đạt ${tcDm(t.dat)}</b>` : `<b>${n0(t.tong)}</b> (${t.pct}%)`}</td></tr>`;
@@ -1844,17 +1850,17 @@
     const lops = cu ? [] : d.lops.filter((l) => !ban.has(l.lop) && l.siSo >= 2);
     const nay = d.homNay, dauTh = nay.slice(0, 7) + '-01', cuoi = tcCong(new Date(Date.UTC(+nay.slice(0, 4), +nay.slice(5, 7), 1)).toISOString().slice(0, 10), -1);
     const den = cu ? cu.den : dauTh && tcTru(nay, cuoi) >= 6 ? cuoi : tcCong(nay, 29);
-    const loai0 = cu ? cu.loai : d.soTay ? 'SUA' : 'BAI';
+    const loai0 = cu ? cu.loai : !d.suaTat ? 'SUA' : 'BAI';
     const nutVe = '<a class="gm-hh-back" href="#/hoc-sinh/thu-thach">‹ Thử thách</a>';
     if (!cu && !lops.length) { $app.innerHTML = `${nutVe}<h1>Mở thử thách lớp</h1><div class="card empty" id="tcHetLop">${d.lops.length ? 'Lớp nào cũng đang có thử thách. Thầy chờ xong hoặc kết thúc sớm một thử thách rồi mở cái mới.' : 'Chưa có lớp nào có học sinh.'}</div>`; return; }
     $app.innerHTML = `${nutVe}<h1>${cu ? `Sửa thử thách lớp ${esc(cu.lop)}` : 'Mở thử thách lớp'}</h1><div class="card gm-tc-form">
       ${cu ? '' : `<label for="tcLop">Lớp</label><select id="tcLop">${lops.map((l) => `<option value="${esc(l.lop)}"${l.lop === store.get('ld_tc_lop', '') ? ' selected' : ''}>${esc(l.lop)} (${l.siSo} em)</option>`).join('')}</select>`}
-      <span class="l">Cả lớp cùng</span><div class="gm-ld-pick" id="tcLoai">${TC_LOAI.map(([k, t, m]) => `<label class="${k === loai0 ? 'on' : ''}"><input type="radio" name="tcLoai" value="${k}"${k === loai0 ? ' checked' : ''}${(k === 'SUA' && !d.soTay) || (cu && cu.soBan && k !== cu.loai) ? ' disabled' : ''}><span>${t}<small>${m}${k === 'SUA' && !d.soTay ? ' (Sổ tay đang tắt)' : ''}</small></span></label>`).join('')}</div>
+      <span class="l">Cả lớp cùng</span><div class="gm-ld-pick" id="tcLoai">${TC_LOAI.map(([k, t, m]) => `<label class="${k === loai0 ? 'on' : ''}"><input type="radio" name="tcLoai" value="${k}"${k === loai0 ? ' checked' : ''}${(k === 'SUA' && d.suaTat && k !== loai0) || (cu && cu.soBan && k !== cu.loai) ? ' disabled' : ''}><span>${t}<small>${m}${k === 'SUA' && d.suaTat ? ` (${esc(d.suaTat)} đang tắt)` : ''}</small></span></label>`).join('')}</div>
       ${cu && cu.soBan ? '<div class="muted small" style="margin-top:4px">Đã có em góp nên không đổi loại được.</div>' : ''}
       <label for="tcDen">${cu ? `Từ ${tcVn(cu.tu)} tới` : 'Từ hôm nay tới'}</label><input id="tcDen" inputmode="numeric" value="${tcVn(den)}" placeholder="31/01/2027">
       <label for="tcMuc">Mốc</label><input id="tcMuc" type="number" inputmode="numeric" min="10" max="5000" value="${cu ? cu.muc : ''}"><div class="muted small" id="tcGoiY" style="margin-top:4px" aria-live="polite"></div>
       <label for="tcHua">Lời hứa của thầy (không bắt buộc)</label><input id="tcHua" maxlength="120" value="${esc(cu ? cu.loiHua : '')}" placeholder="VD: Thầy chữa một đề do cả lớp chọn">
-      <div class="muted small" style="margin-top:4px">Học sinh thấy ngay từ đầu. Bỏ trống thì chỉ có +${n0(d.xp)} XP.</div>
+      <div class="muted small" style="margin-top:4px">Học sinh thấy ngay từ đầu. ${d.xp ? `Bỏ trống thì chỉ có +${n0(d.xp)} XP.` : 'Thưởng XP đang để 0 ở Cài đặt nên thầy nên ghi lời hứa.'}</div>
       <button class="btn btn-primary btn-block" id="tcLuu" style="margin-top:14px">${cu ? 'Lưu' : 'Mở thử thách'}</button></div>`;
     const $ = (id) => document.getElementById(id), loai = () => $app.querySelector('[name=tcLoai]:checked').value;
     let tay = !!cu;
@@ -1866,7 +1872,7 @@
       const ra = [];
       if (!dung) ra.push('Thử thách kéo dài từ 7 đến 31 ngày, tính cả ngày mở.');
       if (goi) ra.push(`Gợi ý: <b>${n0(goi)} ${dv}</b> cho ${si} em trong ${ngay} ngày.`);
-      if (m >= 10) ra.push(`Mốc ${n0(m)}: khoảng ${Math.floor(tb) === Math.ceil(tb) ? tb : Math.floor(tb) + '–' + Math.ceil(tb)} ${dv} mỗi em. Một em tính tối đa ${Math.ceil(d.tran * tb - 1e-9)} ${dv}; góp từ ${Math.max(1, Math.ceil(tb / 2 - 1e-9))} ${dv} thì được thưởng.`);
+      if (m >= 10) ra.push(`Mốc ${n0(m)}: khoảng ${Math.floor(tb) === Math.ceil(tb) ? tb : Math.floor(tb) + '–' + Math.ceil(tb)} ${dv} mỗi em. Một em tính tối đa ${Math.ceil(d.tran * tb - 1e-9)} ${dv}${d.xp ? `; góp từ ${Math.max(1, Math.ceil(tb / 2 - 1e-9))} ${dv} thì được thưởng` : ''}.`);
       $('tcGoiY').innerHTML = ra.join(' ');
     };
     $('tcMuc').oninput = () => { tay = $('tcMuc').value !== ''; tinh(); };

@@ -10,7 +10,7 @@ Cập nhật lần cuối: 22/12/2026 (phiên Pha 15–19)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 19 Thử thách tháng, thử thách lớp | `claude/epic-davinci-zozcvu` | phiên Pha 15–19 | Máy chủ + giao diện xong (Code.gs **1.20.0**, `tests/pha19.test.js`, `tests/pha19.e2e.js`). **Đang soát code** → kiểm thử độc lập → khách hàng → báo cáo, rồi đóng đợt C. |
+| Pha 19 Thử thách tháng, thử thách lớp | `claude/epic-davinci-zozcvu` | phiên Pha 15–19 | Máy chủ + giao diện xong (Code.gs **1.20.1**, `tests/pha19.test.js`, `tests/pha19.e2e.js`). Soát code xong, đã sửa. **Đang kiểm thử độc lập** → khách hàng → báo cáo, rồi đóng đợt C. |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 

@@ -1275,7 +1275,7 @@ a.stat { color: inherit; text-decoration: none; display: block; } a.stat:hover {
 .gm-nr .btn{display:inline-flex;align-items:center;justify-content:center}
 #nrHome{margin-bottom:14px}
 /* ===== Pha 19: thử thách (tiền tố .gm-tc-*) ===== */
-.gm-tc-line{flex-basis:100%;display:flex;gap:6px;align-items:center;border-top:1px dashed var(--border);padding-top:6px;margin-top:2px;min-height:32px;font-size:.84rem;text-decoration:none;color:inherit}
+.gm-tc-line{flex-basis:100%;display:flex;gap:6px;align-items:center;border-top:1px dashed var(--border);margin-top:2px;margin-bottom:-8px;min-height:44px;font-size:.84rem;text-decoration:none;color:inherit}
 .gm-tc-line>span:nth-child(2){flex:1;min-width:0}
 .gm-tc-line b{color:var(--primary)}
 .gm-tc-lich{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px auto;max-width:380px}

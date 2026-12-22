@@ -1841,6 +1841,7 @@
     try { x = await api('xpMe'); } catch (e) { if (App.currentView() === my) $app.innerHTML = errorBox(e); return; }
     if (App.currentView() !== my) return;
     if (!x.bat) { location.hash = '#/'; return; }
+    if (x.tt && x.tt.moiNhan) tcPopup(x); // Pha 19: vừa nhận thưởng ở đây thì chúc mừng luôn (trang chủ sau đó có thể đã sang thử thách mới)
     if (arg === 'chon') return renderPick(x);
     tcLop = tcOn() && x.tt ? x.tt.lop : null; // Pha 19
     if (arg === 'nhiem-vu') { if (nvOn() && x.nv) return renderNvTab(x); history.replaceState(null, '', '#/thanh-tich'); }
@@ -1971,7 +1972,7 @@
     const h = NV.huong(x.nhanVat), cong = x.cong || [];
     const tong = cong.reduce((s, c) => s + (+c.xp || 0), 0);
     const label = (c) => c.ma === 'DUNG' ? `${c.so} câu đúng` : c.ma === 'KHAC_PHUC' ? `Khắc phục ${c.so} câu trong Sổ tay`
-      : c.ma === 'GHI_CHU' ? `Ghi chú ${c.so} câu sai` : c.ma === 'NV_DU' ? '★ Xong hết nhiệm vụ hôm nay' : c.ma === 'THANG_MOC' ? `🗓️ Mốc ${((x.tt && x.tt.thang && x.tt.thang.moi) || []).map(xpInt).join(', ')} ngày học trong tháng` : (XP_TEN[c.ma] || c.ma);
+      : c.ma === 'GHI_CHU' ? `Ghi chú ${c.so} câu sai` : c.ma === 'NV_DU' ? '★ Xong hết nhiệm vụ hôm nay' : c.ma === 'THANG_MOC' ? `🗓️ Mốc ${((x.tt && x.tt.thang && x.tt.thang.moi) || []).map(xpInt).join(', ') || 'tháng trước:'} ngày học trong tháng`.replace('tháng trước: ngày học trong tháng', 'ngày học của tháng trước') : (XP_TEN[c.ma] || c.ma);
     const why = [];
     if (x.lyDo === 'IT_CAU' || x.lyDo === 'IT_GIO') why.push('Làm ít nhất nửa số câu và dùng 1/3 thời gian để nhận XP.');
     if (x.lyDo === 'IT_DUNG') why.push(`Đúng từ ${xpInt(x.canDung)} câu trở lên mới nhận ${v.luyenTap ? '+10 XP luyện tập' : '+20 XP nộp đề'}.`);
@@ -2217,7 +2218,7 @@
   const TC_VIEC = { SUA: (n) => `Cùng sửa <b>${n} câu</b> trong Sổ tay`, BAI: (n) => `Cùng làm <b>${n} bài</b> nghiêm túc`, NGAY: (n) => `Cùng có <b>${n} ngày học</b>` };
   const tcThang = (th) => `${+String(th).slice(5)}/${String(th).slice(0, 4)}`;
   let tcLop = null; // thử thách lớp đang mở (để ghi "góp luôn cho lớp" ở việc sửa câu)
-  const tcNhan = (t) => (t.toiThieu > t.cuaEm ? t.toiThieu - t.cuaEm : 0);
+  const tcNhan = (t) => (t.xp && t.toiThieu > t.cuaEm ? t.toiThieu - t.cuaEm : 0); // thầy đặt thưởng 0 XP thì không nhắc góp thêm
   const tcConHan = (t) => !!t.conHan; // máy chủ tính, không theo đồng hồ máy của em
   function tcGopLuon(ma) { return tcLop && tcLop.tt === 'MO' && tcLop.loai === 'SUA' && (ma === 'SUA_CAU' || ma === 'ON_LOI') ? 'Góp luôn cho thử thách của lớp' : ''; }
   /** Trang chủ: một dòng trong ô nhân vật (M5: không thêm thẻ). Lớp không có thử thách thì không có dòng này. */
@@ -2261,7 +2262,7 @@
     if (t) {
       if (t.nhan) { const k = 'ld_tc_xem_' + user.id, m = store.get(k, []); if (!t.datMoi) store.set(k, m.concat([t.id + ':n']).slice(-20)); }
       const dv = TC_DVN[t.loai];
-      const small = t.tt === 'DAT' ? (t.nhan ? `Em góp đủ phần nên được +${xpInt(t.nhan)} XP.` : t.daNhan ? 'Lớp đã đạt mốc, em đã nhận thưởng.' : tcNhan(t) && tcConHan(t) ? `Góp thêm ${xpInt(tcNhan(t))} ${dv} trước hết ngày ${tdDm(t.han)} thì em được +${xpInt(t.xp)} XP.` : '')
+      const small = t.tt === 'DAT' ? (t.nhan ? `Em góp đủ phần nên được +${xpInt(t.nhan)} XP.` : t.daNhan ? (t.xp ? 'Lớp đã đạt mốc, em đã nhận thưởng.' : 'Lớp đã đạt mốc, có phần của em.') : tcNhan(t) && tcConHan(t) ? `Góp thêm ${xpInt(tcNhan(t))} ${dv} trước hết ngày ${tdDm(t.han)} thì em được +${xpInt(t.xp)} XP.` : '')
         : t.cuaEm > t.toiDa ? 'Phần tính cho lớp của em đã tối đa. Rủ bạn cùng góp nhé.' : `Cả lớp còn ${xpInt(t.muc - t.tong)} ${dv}, tới ${tdDm(t.den)}.`;
       out.push(`<div class="gm-td-line" id="tcResLop"><span class="f" aria-hidden="true">🎯</span><div class="t"><b>${t.datMoi ? `Lớp ${esc(t.lop)} vừa đạt mốc ${xpInt(t.muc)} ${TC_DV[t.loai]}!` : `Em góp ${xpInt(t.them)} ${dv} cho lớp: ${xpInt(t.tong)}/${xpInt(t.muc)}`}</b>${small ? `<small>${small}</small>` : ''}</div></div>`);
     }
@@ -2271,8 +2272,8 @@
     const het = t.tt === 'HET', dat = t.tt === 'DAT', pct = Math.min(100, Math.floor(100 * t.tong / t.muc));
     const tag = het ? 'đã kết thúc' : dat ? '✓ đã đạt' : t.con ? `còn ${xpInt(t.con)} ngày` : 'ngày cuối';
     const nut = het || (dat && (t.daNhan || !tcConHan(t))) ? '' : t.loai === 'SUA' ? (notebookAllowed() ? ['#/so-tay', 'Sửa câu trong Sổ tay'] : '') : practiceAllowed() ? ['#/luyen-tap', 'Vào luyện tập'] : ['#/', 'Xem đề đang mở'];
-    const phan = het ? '' : t.daNhan ? `<p class="small" style="margin:8px 0 0">✓ Em đã nhận <b>+${xpInt(t.xp)} XP</b>.</p>`
-      : dat && !tcConHan(t) ? '' : `<p class="muted small" style="margin:8px 0 0">${dat ? '' : `Góp từ ${xpInt(t.toiThieu)} ${TC_DVN[t.loai]} thì được +${xpInt(t.xp)} XP khi lớp đạt mốc. `}${tcNhan(t) ? `Em cần thêm <b>${xpInt(tcNhan(t))}</b>${dat ? ` ${TC_DVN[t.loai]} trước hết ngày ${tdDm(t.han)} để nhận +${xpInt(t.xp)} XP` : ''}.` : 'Em đã đủ.'}${t.cuaEm > t.toiDa ? ` Lớp tính tối đa ${xpInt(t.toiDa)} cho mỗi bạn.` : ''}</p>`;
+    const phan = het ? '' : t.daNhan ? (t.xp ? `<p class="small" style="margin:8px 0 0">✓ Em đã nhận <b>+${xpInt(t.xp)} XP</b>.</p>` : '')
+      : dat && !tcConHan(t) ? '' : `<p class="muted small" style="margin:8px 0 0">${!dat && t.loai === 'SUA' ? 'Mỗi lần một câu lên màu tính 1. ' : ''}${dat || !t.xp ? '' : `Góp từ ${xpInt(t.toiThieu)} ${TC_DVN[t.loai]} thì được +${xpInt(t.xp)} XP khi lớp đạt mốc. `}${tcNhan(t) ? `Em cần thêm <b>${xpInt(tcNhan(t))}</b>${dat ? ` ${TC_DVN[t.loai]} trước hết ngày ${tdDm(t.han)} để nhận +${xpInt(t.xp)} XP` : ''}.` : t.xp ? 'Em đã đủ.' : ''}${t.cuaEm > t.toiDa ? ` Lớp tính tối đa ${xpInt(t.toiDa)} cho mỗi bạn.` : ''}</p>`;
     return `<div class="card" id="tcLop"><div class="gm-hd-sec"><h3>🎯 Thử thách lớp ${esc(t.lop)}</h3><span class="gm-hd-tag${dat ? ' hieu' : ''}">${tag}</span></div>
       <div class="small">${TC_VIEC[t.loai](xpInt(t.muc))}, ${tdDm(t.tu)} → ${tdDm(t.den)}</div>
       <div style="margin-top:8px"><span class="gm-tc-so">${xpInt(t.tong)}</span> <span class="muted">/ ${xpInt(t.muc)} ${TC_DVN[t.loai]}</span></div>
@@ -2290,17 +2291,17 @@
     const h = d.thang, dau = (new Date(d.homNay.slice(0, 7) + '-01T00:00:00Z').getUTCDay() + 6) % 7;
     const TEN = { h: 'đã học', t: 'dùng thẻ giữ lửa', n: 'ngày nghỉ' };
     const lich = `<div class="gm-tc-lich" id="tcLich">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((t) => `<b>${t}</b>`).join('')}${'<i></i>'.repeat(dau)}${d.lich.map((o) =>
-      `<span class="${o.loai || ''}${o.ngay === d.homNay ? ' nay' : ''}" aria-label="${+o.ngay.slice(8)}${TEN[o.loai] ? ', ' + TEN[o.loai] : ''}"${TEN[o.loai] ? ` title="${TEN[o.loai]}"` : ''}>${+o.ngay.slice(8)}</span>`).join('')}</div>`;
+      `<span class="${o.loai || ''}${o.ngay === d.homNay ? ' nay' : ''}" role="img" aria-label="${+o.ngay.slice(8)}${TEN[o.loai] ? ', ' + TEN[o.loai] : ''}"${TEN[o.loai] ? ` title="${TEN[o.loai]}"` : ''}>${+o.ngay.slice(8)}</span>`).join('')}</div>`;
     const thTen = tcThang(d.homNay.slice(0, 7));
     let thang;
     if (!h) thang = `<div class="card" id="tcThang"><div class="gm-hd-sec"><h3>🗓️ Tháng ${thTen}</h3></div>${lich}<p class="small" style="margin:10px 0 0">Tháng này gần như nghỉ cả tháng nên không có thử thách. Hẹn em tháng sau!</p></div>`;
     else {
-      const loi = !h.ke ? `🎉 Em đã đạt thử thách tháng này!` : h.con >= h.ke - h.ngay ? `Còn <b>${xpInt(h.ke - h.ngay)} ngày học</b> nữa là tới mốc ${xpInt(h.ke)}. Không cần học liền nhau.`
+      const loi = !h.ke ? (h.nhan < h.moc.length ? `🎉 Em đã đủ ngày học của tháng này! XP và tem sẽ nhận ở ngày học kế tiếp.` : '🎉 Em đã đạt thử thách tháng này!') : h.con >= h.ke - h.ngay ? `Còn <b>${xpInt(h.ke - h.ngay)} ngày học</b> nữa là tới mốc ${xpInt(h.ke)}. Không cần học liền nhau.`
         : `Tháng này em có <b>${xpInt(h.ngay)} ngày học</b>. Sang tháng mới mình đếm lại từ đầu.`;
       thang = `<div class="card" id="tcThang"><div class="gm-hd-sec"><h3>🗓️ Tháng ${thTen}</h3><span class="gm-hd-tag${h.ke ? '' : ' hieu'}">${xpInt(h.ngay)}/${xpInt(h.muc)} ngày học</span></div>${lich}
         <div class="gm-tc-moc" role="img" aria-label="${xpInt(h.ngay)} trên ${xpInt(h.muc)} ngày học"><i style="width:${Math.min(100, 100 * h.ngay / h.muc)}%"></i></div>
         <div class="gm-tc-xl">${h.moc.map((m, i) => { const co = h.ngay >= m || h.nhan > i; return `<span class="${co ? 'co' : ''}"><b>${co ? '✓ ' : ''}${xpInt(m)} ngày</b>+${xpInt(h.xp[i])} XP${i === 2 ? ', tem' : ''}</span>`; }).join('')}</div>
-        <p class="small" style="margin:10px 0 0">${loi}${h.nghi && h.muc < 21 ? ` Tháng này có ${xpInt(h.nghi)} ngày nghỉ nên mục tiêu là <b>${xpInt(h.muc)} ngày</b>.` : ''}</p>
+        <p class="small" style="margin:10px 0 0">${loi}${h.giam ? ` Tháng này ${h.nghi ? `có ${xpInt(h.nghi)} ngày nghỉ` : 'ngắn'} nên mục tiêu là <b>${xpInt(h.muc)} ngày</b>.` : ''}</p>
         <p class="muted small" style="margin:4px 0 0">Ngày học là ngày có ít nhất một bài làm nghiêm túc.</p></div>`;
     }
     const nay = d.homNay.slice(0, 7), tem = d.tem.filter((t) => t !== nay).sort();

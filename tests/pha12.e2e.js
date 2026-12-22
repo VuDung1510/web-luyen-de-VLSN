@@ -84,6 +84,8 @@ function finish(browser) {
 
 (async () => {
   const browser = await chromium.launch();
+  // Đồng hồ máy chủ giả tới 07:00 (giờ VN) kế tiếp: chạy buổi tối mà tua thêm vài giờ thì qua nửa đêm, lệch ngày học.
+  if (!process.env.SERVER_COMPAT) await hook('tua?ms=' + (86400e3 - Date.now() % 86400e3));
   const page = await newPage(browser);
 
   // ---------- TC-12.26: công tắc tắt (mặc định) / máy chủ cũ ----------

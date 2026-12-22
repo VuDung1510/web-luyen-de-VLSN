@@ -90,10 +90,10 @@ const ngays = (th, n) => Array.from({ length: n }, (_, i) => th + '-' + String(i
 
 console.log('Pha 19 — Thử thách tháng và thử thách lớp (máy chủ):');
 
-t('Cấu hình: 1.20.0, features "thuThach", trang ThuThach, cột cuối ThanhTich, 3 cài đặt sửa được và kiểm tra giá trị', () => {
+t('Cấu hình: 1.20.1, features "thuThach", trang ThuThach, cột cuối ThanhTich, 3 cài đặt sửa được và kiểm tra giá trị', () => {
   const w = world();
   const p = ok(w.g.call('publicConfig'));
-  assert.ok(p.features.includes('thuThach')); eq(p.version, '1.20.0'); eq(p.thuThach, true);
+  assert.ok(p.features.includes('thuThach')); eq(p.version, '1.20.1'); eq(p.thuThach, true);
   eq(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Thử thách (JSON)');
   same(w.g._sheets.ThuThach._data()[0], ['Mã', 'Lớp', 'Loại', 'Mốc', 'Từ ngày', 'Đến ngày', 'Sĩ số lúc mở', 'Lời hứa của thầy', 'Trạng thái', 'Đạt lúc', 'Mở lúc']);
   assert.match(err(w.gv('adminSaveSettings', { settings: { THU_THACH_NGAY: '40' } })), /3 đến 31/);
@@ -284,6 +284,45 @@ t('Thử thách mới hết hạn chưa đạt: thử thách cũ (đã đạt, c
   const w = world({ em: 3 }), cu = w.mo({ muc: 10, den: vn(w.ngay(20)) }); w.gop(w.em[1], cu, 9); w.lam(w.a); eq(w.me().tt.lop.tt, 'DAT');
   const moi = w.mo({ muc: 40, den: vn(w.ngay(6)) }); eq(w.me().tt.lop.id, moi); eq(w.tc().truoc.id, cu);
   w.g._tua(7 * DAY); w.xoa(); eq(w.me().tt.lop, null); const x = w.tc(); eq(x.lop, null); same([x.truoc.id, x.truoc.tt], [moi, 'HET']);
+});
+
+t('Soát G-1: ghi trang ThuThach lỗi → mốc tháng vẫn có XP + nhật ký + dòng báo, phần góp còn; trang chủ chốt đạt sau', () => {
+  const w = world({ em: 2 }); w.lich(w.a, ngays('2027-03', 6)); w.den('2027-03-20'); const id = w.mo({ muc: 10 }); w.gop(w.em[1], id, 9);
+  const cu = w.g.updateRow_; w.g.updateRow_ = function (sh) { if (sh === 'ThuThach') throw new Error('Sheets bận'); return cu.apply(null, arguments); };
+  const x = w.lam(w.a).xp; w.g.updateRow_ = cu;
+  assert.ok(x.cong.some((c) => c.ma === 'THANG_MOC' && c.xp === 20)); same(x.tt.thang.moi, [7]); eq(w.js().th['2027-03'], 1);
+  eq(w.g._sheets.NhatKyXP._data().filter((r) => r.includes('THANG_MOC')).length, 1);
+  const t = w.me().tt; eq(t.lop.tt, 'DAT'); eq(t.lop.cuaEm, 1); eq(t.lop.daNhan, w.js().nhan.length);
+});
+
+t('Soát G-2: khóa bận lúc nhận thưởng → trang chủ vẫn có tiến độ, lần sau nhận', () => {
+  const w = world({ em: 2 }), id = w.mo({ muc: 10 }); w.gop(w.em[1], id, 4); w.gop(w.a, id, 5); w.lam(w.a);
+  w.gop(w.em[1], id, 6); w.xoa();
+  const cu = w.g.withLock_; w.g.withLock_ = () => { throw new Error('Máy chủ đang bận'); };
+  const t = w.g.tcTrangChu_(w.g.findStudent_(w.a.id), w.now()); w.g.withLock_ = cu;
+  eq(t.lop.id, id); assert.ok(t.thang); eq(t.moiNhan, undefined); w.xoa(); eq(w.me().tt.lop.daNhan, 1);
+});
+
+t('Soát G-3: loại câu sửa cần cả Sổ tay và Luyện tập; đang chạy thì vẫn sửa được ngày, lời hứa', () => {
+  const w = world({ em: 2 }), id = w.mo({ loai: 'SUA', muc: 20 });
+  w.set({ CHO_LUYEN_TAP: 'KHONG' }); eq(ok(w.gv('adminThuThach')).suaTat, 'Luyện tập');
+  ok(w.gv('adminThuThachLuu', { tc: { id, lop: '12A1', loai: 'SUA', muc: 20, den: vn(w.ngay(9)), loiHua: 'Mới' } })); ok(w.gv('adminThuThachKet', { id }));
+  assert.match(err(w.gv('adminThuThachLuu', { tc: { lop: '12A1', loai: 'SUA', muc: 20, den: vn(w.ngay(9)), loiHua: '' } })), /Luyện tập đang tắt/);
+});
+
+t('Soát G-4: hạ mục tiêu sau ngày học cuối tháng → tháng sau bù mốc và tem; đã nhận đủ rồi tăng mục tiêu thì không đòi thêm', () => {
+  const w = world({ em: 2 }); w.lich(w.a, ngays('2027-03', 13)); w.den('2027-03-20'); w.lam(w.a); eq(w.js().th['2027-03'], 2);
+  w.set({ THU_THACH_NGAY: '14' }); const h = w.me().tt.thang; same([h.ngay, h.muc, h.nhan, h.ke, h.tem], [14, 14, 2, 0, 0]);
+  w.den('2027-04-01'); const x = w.lam(w.a).xp; assert.ok(x.cong.some((c) => c.ma === 'THANG_MOC' && c.xp === 50)); same(w.js().tem, ['2027-03']);
+  const y = world({ em: 2, set: { THU_THACH_NGAY: '3' } }); y.lich(y.a, ngays('2027-03', 2)); y.den('2027-03-20'); y.lam(y.a); eq(y.js().th['2027-03'], 3);
+  y.set({ THU_THACH_NGAY: '21' }); eq(y.me().tt.thang.ke, 0);
+});
+
+t('Soát G-6, G-8: cờ giam khi mục tiêu bị hạ; thưởng lớp 0 XP thì không có dòng XP, không ghi nhật ký, vẫn tính đã nhận', () => {
+  const w = world({ em: 2, set: { THU_THACH_XP_LOP: '0' } }); eq(w.me().tt.thang.giam, 0);
+  const id = w.mo({ muc: 10 }); w.gop(w.em[1], id, 5); w.gop(w.a, id, 4); w.lam(w.a); w.gop(w.em[1], id, 6); w.lam(w.a);
+  const m = w.me().tt.lop; eq(m.tt, 'DAT'); eq(m.daNhan, 1); eq(w.g._sheets.NhatKyXP._data().filter((r) => r.includes('THU_THACH')).length, 0);
+  w.set({ THU_THACH_NGAY: '31' }); eq(w.me().tt.thang.giam, 1);
 });
 
 t('Dữ liệu hỏng: ô Thử thách, dòng ThuThach bị sửa tay → trang chủ, nộp bài, trang thầy không vỡ', () => {

@@ -293,7 +293,7 @@ const den = (d) => hook('tua?ms=' + (Date.parse(d + 'T00:00:00Z') - Date.now() -
   // ---------- mốc 21: tem tháng ----------
   await hook(`ch?sid=${me.id}&hoc=${Array.from({ length: 21 }, (_, i) => -1 - i).join(',')}&so=21&max=21&the=1`);
   await go(A, '#/thanh-tich/thu-thach', '#tcThang');
-  check('Đủ 21 ngày: "Em đã đạt thử thách tháng này", ✓ cả 3 mốc', /Em đã đạt thử thách tháng này/.test(await A.textContent('#tcThang')) && (await A.$$('.gm-tc-xl .co')).length === 3);
+  check('Đủ 21 ngày nhưng chưa nhận XP (hook ghi thẳng lịch): ghi rõ nhận ở ngày học kế tiếp, ✓ cả 3 mốc', /XP và tem sẽ nhận ở ngày học kế tiếp/.test(await A.textContent('#tcThang')) && (await A.$$('.gm-tc-xl .co')).length === 3);
   await shot(A, 's2b-du-21-ngay.png', true);
 
   // ---------- tắt ----------
