@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.19.2';
+var APP_VERSION = '1.19.3';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -936,7 +936,7 @@ function apiMyResults_(req) {
   var st = requireStudent_(req);
   if (req.loai === 'luyen') {
     return rowsWhere_('KetQuaLuyenTap', 'studentId', st.id)
-      .map(function (r) { return Object.assign(resultSummary_(r), { kieu: r.kieu, luyenTap: true }); }).reverse();
+      .map(function (r) { return nrGiauDiem_(Object.assign(resultSummary_(r), { kieu: r.kieu, luyenTap: true }), nrGiuLoiGiai_(r)); }).reverse();
   }
   return readTable_('KetQua').filter(function (r) { return r.studentId === st.id; }).map(resultSummary_).reverse();
 }
@@ -949,7 +949,8 @@ function apiGetResult_(req) {
     var lt = (u.role === 'student' ? lts.filter(function (x) { return x.studentId === u.student.id; })[0] : null) || lts[0];
     if (!lt) throw new Error('Không tìm thấy bài làm.');
     if (u.role === 'student' && lt.studentId !== u.student.id) throw new Error('Bạn không xem được bài làm này.');
-    return buildPracticeView_(lt, u.role);
+    var lv = buildPracticeView_(lt, u.role);
+    return u.role === 'student' ? nrGanKetQua_(lv, lt) : lv;
   }
   var rs = readTable_('KetQua').filter(function (x) { return x.id === str_(req.resultId); });
   var r = (u.role === 'student' ? rs.filter(function (x) { return x.studentId === u.student.id; })[0] : null) || rs[0];
@@ -3011,6 +3012,7 @@ function apiReportQuestion_(req) {
   if (/^LT/.test(rid)) {
     r = rowsWhere_('KetQuaLuyenTap', 'id', rid).filter(function (x) { return x.studentId === st.id; })[0];
     if (!r) throw new Error('Không tìm thấy bài làm của em.');
+    if (nrGiuLoiGiai_(r)) throw new Error(KHONG_XEM); // Pha 18, KT-1
     d = parseJson_(r.chiTiet, []).filter(function (x) { return num_(x.s) === stt; })[0];
     if (!d || !d.q || d.gone) throw new Error('Câu này không có trong bài của em.');
     var q = practiceQuestions_([d.q])[d.q];
@@ -3610,7 +3612,7 @@ function practiceSubmit_(st, p, req) {
     Object.keys(MEMO_).forEach(function (k) { if (k.indexOf('__rw_KetQuaLuyenTap') === 0 || k === '__si_KetQuaLuyenTap') delete MEMO_[k]; });
     var r = rowsWhere_('KetQuaLuyenTap', 'id', id).filter(function (x) { return x.studentId === st.id; })[0];
     if (!r) throw new Error('Lượt làm bài không hợp lệ hoặc đã quá hạn.');
-    return buildPracticeView_(r, 'student');
+    return nrGanKetQua_(buildPracticeView_(r, 'student'), r);
   };
   if (cache.get(doneKey)) return view();
   var map = practiceQuestions_(p.qids);
@@ -3625,8 +3627,8 @@ function practiceSubmit_(st, p, req) {
   var late = usedSec > p.dur + GRACE_SECONDS;
   var roiTT = p.tt ? leaveInfo_(req.roiTrang, usedSec).n : 0; // Pha 18 (soát G-8): đề thi thử đếm rời trang như đề thi, ghi vào Ghi chú
   var mine = rowsWhere_('KetQuaLuyenTap', 'studentId', st.id);
-  if (mine.some(function (r) { return r.id === id; })) return buildPracticeView_(mine.filter(function (r) { return r.id === id; })[0], 'student');
-  var prevAll = mine.map(function (r) { return num_(r.diem); });
+  if (mine.some(function (r) { return r.id === id; })) return view();
+  var prevAll = mine.filter(function (r) { return !nrChuaTinh_(r); }).map(function (r) { return num_(r.diem); });
   var goal = p.goal == null ? null : num_(p.goal);
   var fb = buildFeedback_(qs, graded, { usedSec: usedSec, limitSec: p.dur, prevAll: prevAll, goal: goal });
   var result = {
@@ -3691,7 +3693,7 @@ function buildPracticeView_(r, role) {
   var blocked = role === 'teacher' ? {} : blockedBankIds_();
   var giu = role !== 'teacher' && nrGiuLoiGiai_(r); // Pha 18
   var goal = null;
-  if (r.mucTieu !== '' && r.mucTieu != null) {
+  if (!giu && r.mucTieu !== '' && r.mucTieu != null) {
     var g = num_(r.mucTieu), d10 = num_(r.diem);
     goal = { mucTieu: g, dat: d10 >= g - 1e-9, chenh: round2_(d10 - g), lanTruoc: null, lamLai: false, goiY: [] };
   }
@@ -3714,7 +3716,7 @@ function buildPracticeView_(r, role) {
       if (q && giu) hide = true;
       if (q) {
         it.noiDung = q.noiDung; it.hinhAnh = q.hinhAnh; it.A = q.A; it.B = q.B; it.C = q.C; it.D = q.D;
-        if (hide) { it.an = true; it.anNote = giu ? 'Bài này chưa tính vì làm chưa đủ. Lời giải hiện khi em làm lại đề này.' : PRACTICE_HIDDEN_NOTE; }
+        if (hide) { it.an = true; it.anNote = giu ? 'Bài này chưa tính vì làm chưa đủ. Đáp án và lời giải hiện khi em làm lại đề này, hoặc khi sang tuần mới.' : PRACTICE_HIDDEN_NOTE; }
         else { it.dapAn = q.dapAn; it.loiGiai = q.loiGiai; }
       } else {
         it.go = true;
@@ -3723,6 +3725,11 @@ function buildPracticeView_(r, role) {
       return it;
     })
   });
+  if (giu) { // Pha 18, KT-1: không lộ câu đúng / sai, điểm, thống kê
+    nrGiauDiem_(view, true);
+    view.nhanXet = ''; view.feedback = []; view.breakdown = { byTopic: [], byLevel: [], byType: [] };
+    view.items.forEach(function (it) { delete it.score; delete it.correct; delete it.nCorrect; });
+  }
   return view;
 }
 
@@ -4397,6 +4404,7 @@ function apiNotebookResult_(req) {
   var luyen = id.indexOf('LT') === 0;
   var r = rowsWhere_(luyen ? 'KetQuaLuyenTap' : 'KetQua', 'id', id).filter(function (x) { return x.studentId === st.id; })[0];
   if (!r) throw new Error('Không tìm thấy bài làm.');
+  if (luyen && nrGiuLoiGiai_(r)) return { resultId: id, items: [], daPhanLoai: true }; // Pha 18, KT-1
   var nb = nbCompute_(st);
   var byKey = {};
   nb.items.forEach(function (x) { byKey[x.key] = x; });
@@ -5636,8 +5644,8 @@ function nvEnsureSafe_(st, now, ms) {
 /** ms: thời gian chờ khóa tối đa (trang chủ chờ ngắn — soát Pha 11 N-3; hết giờ thì lần sau tạo). */
 function nvEnsure_(st, now, ms) {
   var day = dayOf_(now);
-  // Pha 18 (soát G-19): thầy tắt nước rút giữa ngày mà em chưa làm việc nào → chọn lại bộ thường
-  var con = function (nv) { return !!nv && nv.ngay === day && !(nv.nr && !nrOn_() && !nv.du && !nv.ds.some(function (t) { return t.da || t.xong; })); };
+  // Pha 18 (soát G-19): thầy tắt nước rút, xóa hoặc dời kỳ thi giữa ngày mà em chưa làm việc nào (kỳ thi chỉ xem ở trang chủ, nộp bài không đọc thêm trang) → chọn lại bộ thường
+  var con = function (nv) { return !!nv && nv.ngay === day && !(nv.nr && !(ms ? nrCtx_(st, now) : nrOn_()) && !nv.du && !nv.ds.some(function (t) { return t.da || t.xong; })); };
   var s0 = xpState_(xpRowOf_(st.id), now);
   if (con(s0.nv)) return s0.nv;
   var pick = nvPick_(st, now);
@@ -8718,6 +8726,10 @@ function hdView_(qid, me, now, gv) {
   var g = ctx.byId[gid];
   var out = { id: qid, cau: hdNhan_(ref), trangThai: tt, chan: chan, nhom: g ? { ten: str_(g.ten), lop: str_(g.lop) } : null, soTheoDoi: theo.length,
     theoDoi: theo.map(function (s) { return hdTen_(ctx, s); }), soHieu: hieu.length, toiHieu: hieu.indexOf(me) >= 0 };
+  if (!chan && !gv && laHoi === false && ref.k) { // Pha 18, KT-2: câu của đề thi thử em chưa làm → chưa xem được đáp án, lời giảng
+    var toi = activeStudents_().filter(function (x) { return x.id === me; })[0];
+    if (toi && nrCauGiu_(toi, rowsWhere_('KetQuaLuyenTap', 'studentId', me)).indexOf(str_(ref.k)) >= 0) out.chan = chan = 'Câu này nằm trong đề thi thử tuần em chưa làm. Em làm đề thi thử trước, rồi xem lời giải và lời giảng.';
+  }
   if (chan && !gv) { out.khoa = true; return out; }
   var res = nbResolve_([ref])[0];
   if (res.q) {
@@ -9066,7 +9078,8 @@ function phChonNhanh_(st, bai) {
   var want = { TN: conf.TN, DS: conf.DS, TL: conf.TL };
   var scope = cand.filter(function (x) { return x.bai === bai; });
   if (!scope.length) throw new Error('Bài này chưa có câu trong pool luyện tập. Chọn bài khác nhé.');
-  var done = practiceDone_(rowsWhere_('KetQuaLuyenTap', 'studentId', st.id)), taken = {};
+  var lam = rowsWhere_('KetQuaLuyenTap', 'studentId', st.id), done = practiceDone_(lam), taken = {};
+  nrCauGiu_(st, lam).forEach(function (m) { done[m] = 2; }); // Pha 18, KT-5: câu của đề thi thử để sau cùng
   var got = pickPractice_(scope, want, done, taken), ch = scope[0].chuong, lack = {};
   ['TN', 'DS', 'TL'].forEach(function (t) { lack[t] = Math.max(0, want[t] - got[t].length); });
   if (ch != null && (lack.TN || lack.DS || lack.TL)) {
@@ -9974,9 +9987,9 @@ function nrChonCau_(chs, dung, want) {
 function nrNamHoc_(d) { return +d.slice(0, 4) - (d.slice(5, 7) < '07' ? 1 : 0); }
 /** Câu đã ra ở các đề thi thử của khối trong năm học của `tuan` (kèm câu thầy bỏ). */
 function nrDaDung_(rows, khoi, bo, tuan) {
-  var nam = nrNamHoc_(tuan); // thầy chốt 22/12: chỉ tránh lặp trong cùng năm học; câu thầy đã bỏ thì không bao giờ lấy lại
+  var nam = nrNamHoc_(tuan); // thầy chốt 22/12: chỉ tránh lặp trong cùng năm học; câu thầy đã bỏ thì không bao giờ lấy lại. KT-4: đề cách nhau ≤ 60 ngày cũng không lặp (kỳ thi vắt qua 01/07)
   var dung = {};
-  rows.forEach(function (r) { if (r.khoi === khoi && r.id !== bo) { (nrNamHoc_(r.tuan) === nam ? nrQidsTT_(r) : []).concat(r.boCau).forEach(function (m) { dung[m] = 1; }); } });
+  rows.forEach(function (r) { if (r.khoi === khoi && r.id !== bo) { (nrNamHoc_(r.tuan) === nam || Math.abs(nvDaysBetween_(r.tuan, tuan)) <= 60 ? nrQidsTT_(r) : []).concat(r.boCau).forEach(function (m) { dung[m] = 1; }); } });
   return dung;
 }
 /** Đề đang thiếu câu mà kho nay có thêm câu, và chưa có bài nộp → ghép bù được (soát G-2). */
@@ -10046,8 +10059,32 @@ function nrCauGiu_(st, mine) {
 function nrChuaTinh_(r) { return str_(r.kieu) === 'THI_THU' && str_(r.ghiChu).indexOf(NR_CHUA_TINH) >= 0; }
 /** Em còn được làm lượt đầu của đề này → chưa hiện lời giải ở bài chưa tính (không thì nộp trắng để xem đáp án rồi làm lại). */
 function nrGiuLoiGiai_(r) {
-  if (!nrChuaTinh_(r) || Date.now() - (timeOf_(r.nopLuc) || 0) > 14 * 86400e3) return false;
-  return !nrLuotDau_(rowsWhere_('KetQuaLuyenTap', 'studentId', str_(r.studentId)))[str_(r.examId)];
+  if (!nrChuaTinh_(r)) return false;
+  var sid = str_(r.studentId);
+  if (nrLuotDau_(rowsWhere_('KetQuaLuyenTap', 'studentId', sid))[str_(r.examId)]) return false;
+  try { // KT-6: đề không còn làm được (sang tuần mới, hết nước rút) thì hiện lời giải
+    var st = activeStudents_().filter(function (x) { return x.id === sid; })[0], now = Date.now();
+    var ctx = st ? nrCtx_(st, now) : null, d = ctx ? nrDeTuan_(ctx, now, false) : null;
+    return !!d && d.id === str_(r.examId);
+  } catch (e) { return true; }
+}
+/** KT-1: bài chưa tính mà còn làm lại được thì không cho biết điểm, số câu đúng (nộp nhiều lần sẽ dò ra đáp án). */
+function nrGiauDiem_(o, giu) {
+  if (!giu) return o;
+  o.diem = o.diemGoc = o.soCauDung = o.mucTieu = null;
+  o.giuDiem = true;
+  return o;
+}
+/** KT-7: mở lại bài thi thử đã nộp → thẻ kết quả như lúc vừa nộp (so với các bài trước nó). */
+function nrGanKetQua_(view, r) {
+  if (str_(r.kieu) !== 'THI_THU') return view;
+  try {
+    var all = rowsWhere_('KetQuaLuyenTap', 'studentId', str_(r.studentId)), i = all.map(function (x) { return str_(x.id); }).indexOf(str_(r.id));
+    var ds = parseJson_(r.chiTiet, []), map = practiceQuestions_(ds.map(function (d) { return d.q; }).filter(Boolean));
+    view.thiThu = nrKetQua_({ id: str_(r.studentId), lop: str_(r.lop) }, { tt: str_(r.examId) }, ds.map(function (d) { return map[d.q] || {}; }),
+      { max: r.diemToiDa, items: ds.map(function (d) { return { loai: d.l, score: d.sc, max: d.m }; }) }, r, i < 0 ? all : all.slice(0, i));
+  } catch (e) { try { console.error('nrGanKetQua_: ' + (e && e.message || e)); } catch (x) { /* bỏ qua */ } }
+  return view;
 }
 /** Lượt đầu (bài sớm nhất được tính) mỗi đề thi thử trong các bài luyện của em. → { ttId: hàng } */
 function nrLuotDau_(rows) {
@@ -10110,7 +10147,10 @@ function nrKetQua_(st, p, qs, graded, result, mine) {
     .map(function (m) { return { bai: m.bai, chuong: m.chuong, mat: mx ? round2_(m.mat / mx * 10) : 0, sai: m.sai, cau: m.cau }; });
   var diem = round2_(num_(result.diem));
   var out = { id: str_(p.tt), lanDau: lanDau, so: tt ? nrTTSo_(rows, tt, ky) : 1, phan: nrPhan_(graded.items), truoc: truoc, baiMat: baiMat };
-  if (chuaTinh) out.chuaTinh = 1;
+  if (chuaTinh) {
+    out.chuaTinh = 1;
+    if (nrGiuLoiGiai_(result)) { out.giu = 1; delete out.phan; delete out.baiMat; } // KT-1
+  }
   if (lanDau && truoc != null && diem - truoc >= 1 - 1e-9) out.len = 1;
   return out;
 }

@@ -238,10 +238,11 @@ Không làm:
 - Không tràn ngang 390 px.
 
 ## Chốt thêm sau soát code (thầy chốt 22/12/2026, Code.gs 1.19.2)
-- **Lượt đầu** phải là bài làm đủ: từ 1/2 số câu và 1/3 thời gian. Chưa đủ thì ghi "Chưa tính", em làm lại được; lời giải ẩn tới khi làm lại (hoặc sau 14 ngày); bài đó không vào Sổ tay, câu sai, huy hiệu.
+- **Lượt đầu** phải là bài làm đủ: từ 1/2 số câu và 1/3 thời gian. Chưa đủ thì ghi "Chưa tính", em làm lại được; điểm, câu đúng/sai và lời giải ẩn tới khi làm lại, hoặc tới khi đề không còn làm lại được (sang tuần có đề mới); bài đó không vào Sổ tay, câu sai, huy hiệu.
 - **Nhiệm vụ thi thử** xong khi bài làm đủ, kể cả đúng dưới 1/3 hoặc đã hết lượt XP luyện trong ngày. XP luyện tập giữ luật cũ.
 - **Lấp hổng** chỉ tính chương từng dưới 50% khi đã đủ 10 câu.
-- **Không lặp câu** chỉ trong cùng năm học (từ 01/07). Câu thầy đã bỏ thì không lấy lại.
+- **Không lặp câu** chỉ trong cùng năm học (từ 01/07). Hai đề cách nhau không quá 60 ngày cũng không lặp câu (kỳ thi vắt qua 01/07). Câu thầy đã bỏ thì không lấy lại.
+- **Hỏi đáp nhóm:** câu của đề thi thử tuần này chỉ mở được khi em đã làm lượt đầu.
 - Kỳ đặt từ 7 ngày nước rút trở xuống: cả kỳ là "7 ngày cuối", không có bài ôn mỗi ngày.
 
 ## Thứ tự làm

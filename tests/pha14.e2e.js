@@ -191,7 +191,7 @@ function finish(browser) {
   const api = await page.evaluate(() => App.api('huyHieuCuaEm'));
   const ring = (await page.textContent('#hhHero .gm-hh-ring')).replace(/\s+/g, ' ');
   check('TC-14.21 tổng / tối đa khớp máy chủ', ring.includes(String(api.tong)) && ring.includes(String(api.toiDa)), ring);
-  check('TC-14.21 có 10 bộ sưu tập', (await page.$$('#hhBo .gm-hh-row')).length === 10, String((await page.$$('#hhBo .gm-hh-row')).length));
+  check('TC-14.21 có 11 bộ sưu tập (Pha 18 thêm Về đích)', (await page.$$('#hhBo .gm-hh-row')).length === 11, String((await page.$$('#hhBo .gm-hh-row')).length));
   check('TC-14.21 "Mới mở" có các huy hiệu mới, nhãn MỚI', (await page.$$('#hhMoi .gm-hh-it')).length >= 3 && (await page.$$('#hhMoi [data-hh="kp1"] .moi, #hhMoi [data-hh="newton"] .moi, #hhMoi [data-hh="CH:Dao động:bac"] .moi')).length === 3);
   check('Duyệt 16/12: bộ Chương đứng đầu danh sách', (await page.getAttribute('#hhBo .gm-hh-row', 'href')).endsWith('/chuong'));
   const canOn = await page.textContent('#hhCanOn').catch(() => '');

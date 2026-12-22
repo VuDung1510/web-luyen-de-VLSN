@@ -530,7 +530,7 @@
     const head = `<div class="q-head"><span><span class="q-num">Câu ${it.stt}</span>
       <span class="badge">${TYPES[it.loai] || it.loai}</span> ${it.chuDe ? `<span class="badge">${esc(it.chuDe)}</span>` : ''}
       ${it.mucDo ? `<span class="badge">${LEVELS[it.mucDo] || esc(it.mucDo)}</span>` : ''}</span>
-      <span class="review-tag ${it.correct ? 'ok' : 'no'}">${it.correct ? '✓ Đúng' : (it.score > 0 ? '◐ Đúng một phần' : '✗ Sai')} · ${fmtNum(it.score)}/${fmtNum(it.max)}</span></div>`;
+      ${it.score == null ? '' : `<span class="review-tag ${it.correct ? 'ok' : 'no'}">${it.correct ? '✓ Đúng' : (it.score > 0 ? '◐ Đúng một phần' : '✗ Sai')} · ${fmtNum(it.score)}/${fmtNum(it.max)}</span>`}</div>`;
     let body = `<div class="q-body">${rich(it.noiDung)}</div>${it.hinhAnh ? `<img class="q-img" src="${esc(it.hinhAnh)}" alt="Hình câu ${it.stt}" loading="lazy">` : ''}`;
     if (it.go) {
       // bài luyện tập: câu đã bị xóa khỏi pool / đề nguồn đã sửa (Pha 4)
@@ -711,29 +711,29 @@
 
   function resultHtml(v, opts) {
     opts = opts || {};
+    const giu = !!v.giuDiem; // Pha 18: bài thi thử chưa tính, còn làm lại được → không hiện điểm, câu đúng / sai
     const p = Math.round((v.diem || 0) * 10);
-    const ring = v.diem >= 8 ? 'var(--good)' : v.diem < 5 ? 'var(--bad)' : 'var(--primary)';
+    const ring = giu ? 'var(--border)' : v.diem >= 8 ? 'var(--good)' : v.diem < 5 ? 'var(--bad)' : 'var(--primary)';
     let h = `<div class="card"><div class="score-hero">
-      <div class="score-ring" style="--p:${p};--ring:${ring}"><div><div><b>${fmtNum(v.diem)}</b><br><span>/ 10 điểm</span></div></div></div>
+      <div class="score-ring" style="--p:${p};--ring:${ring}"><div><div><b>${giu ? '—' : fmtNum(v.diem)}</b><br><span>${giu ? 'chưa tính' : '/ 10 điểm'}</span></div></div></div>
       <div style="flex:1;min-width:220px">
         <h1 style="margin-bottom:4px">${esc(v.tieuDe)}</h1>
         ${opts.showName ? `<div><b>${esc(v.hoTen)}</b> — Lớp ${esc(v.lop)}</div>` : ''}
         ${v.luyenTap ? `<div class="small"><span class="badge badge-primary" id="practiceBadge">Luyện tập${PRACTICE_KIEU[v.kieu] ? ' · ' + PRACTICE_KIEU[v.kieu] : ''}</span> <span class="muted">không tính vào bảng xếp hạng</span></div>` : ''}
-        <div class="row" style="margin:6px 0"><span class="badge ${scoreClass(v.diem)}">${gradeName(v.diem)}</span>
-          <span class="badge">Đúng ${v.soCauDung}/${v.tongCau} câu</span><span class="badge">${fmtNum(v.diemGoc)}/${fmtNum(v.diemToiDa)} điểm gốc</span></div>
+        ${giu ? '' : `<div class="row" style="margin:6px 0"><span class="badge ${scoreClass(v.diem)}">${gradeName(v.diem)}</span>
+          <span class="badge">Đúng ${v.soCauDung}/${v.tongCau} câu</span><span class="badge">${fmtNum(v.diemGoc)}/${fmtNum(v.diemToiDa)} điểm gốc</span></div>`}
         <div class="muted small">Thời gian làm: ${esc(v.thoiGianLam)} · Nộp lúc ${esc(v.nopLuc)}${v.ghiChu ? ' · <b>' + esc(v.ghiChu) + '</b>' : ''}</div>
         ${v.roiTrang != null ? `<div class="small" id="leaveInfo">${v.roiTrang > 0 ? `<span class="badge badge-bad">${esc(leaveText(v))}</span>` : '<span class="muted">Không rời trang làm bài lần nào</span>'}</div>` : ''}
         ${opts.actions || ''}
       </div></div></div>`;
-    h += goalHtml(v, opts);
-    h += reviewSummaryHtml(v);
+    if (!giu) h += goalHtml(v, opts) + reviewSummaryHtml(v);
     const b = v.breakdown || {};
-    h += `<div class="grid grid-2 section-gap">
+    if (!giu) h += `<div class="grid grid-2 section-gap">
       <div class="card"><h3>Theo chủ đề</h3>${barsHtml(b.byTopic)}</div>
       <div class="card"><h3>Theo mức độ & dạng câu</h3>${barsHtml(b.byLevel)}<div style="height:14px"></div>${barsHtml(b.byType)}</div></div>`;
     h += '<div class="section-gap" id="rvDetail">';
     if (v.reveal) {
-      const nWrong = v.items.filter((it) => itemStatus(it) !== 'ok').length;
+      const nWrong = giu ? 0 : v.items.filter((it) => itemStatus(it) !== 'ok').length;
       h += `<div class="card-title"><h2>Chi tiết bài làm</h2>${nWrong ? `<div class="seg no-print" role="group" aria-label="Lọc câu">
         <button class="active" data-rvfilter="all">Tất cả (${v.items.length})</button><button data-rvfilter="wrong">Chỉ câu sai (${nWrong})</button></div>` : ''}</div>`;
       if (v.tronPA) h += '<div class="notice small" id="tronPANote" style="margin-bottom:12px">Đề này trộn thứ tự phương án A–D khi làm bài. Phần xem lại hiện theo thứ tự của đề gốc.</div>';

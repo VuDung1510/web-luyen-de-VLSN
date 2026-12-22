@@ -359,9 +359,9 @@
 
   function resultsTable(rs) {
     return `<div class="table-wrap"><table><thead><tr><th>Đề</th><th class="num">Điểm</th><th class="num">Mục tiêu</th><th class="num">Số câu đúng</th><th>Thời gian</th><th>Nộp lúc</th><th></th></tr></thead><tbody>
-      ${rs.map((r) => `<tr><td>${esc(r.tieuDe)}</td><td class="num"><span class="badge ${App.scoreClass(r.diem)}">${fmtNum(r.diem)}</span></td>
+      ${rs.map((r) => `<tr><td>${esc(r.tieuDe)}</td><td class="num">${r.giuDiem ? '<span class="badge">Chưa tính</span>' : `<span class="badge ${App.scoreClass(r.diem)}">${fmtNum(r.diem)}</span>`}</td>
         <td class="num nowrap">${r.mucTieu == null ? '—' : fmtNum(r.mucTieu) + (r.diem >= r.mucTieu ? ' <span style="color:var(--good)">✓</span>' : ' <span style="color:var(--bad)">✗</span>')}</td>
-        <td class="num">${r.soCauDung}/${r.tongCau}</td><td class="nowrap">${esc(r.thoiGianLam)}</td><td class="nowrap">${esc(r.nopLuc)}</td>
+        <td class="num">${r.giuDiem ? '—' : `${r.soCauDung}/${r.tongCau}`}</td><td class="nowrap">${esc(r.thoiGianLam)}</td><td class="nowrap">${esc(r.nopLuc)}</td>
         <td><a href="#/ket-qua/${encodeURIComponent(r.id)}">Xem</a></td></tr>`).join('')}</tbody></table></div>`;
   }
 
@@ -1491,7 +1491,7 @@
    * (nằm trong trang, không che điểm và lời giải), bỏ qua được; nút "Phân loại lỗi" mở lại.
    */
   async function nbAfterResult(v) {
-    if (!notebookAllowed() || !v || !v.id) return;
+    if (!notebookAllowed() || !v || !v.id || v.giuDiem) return;
     const wrongs = (v.items || []).filter((it) => !(it.score >= it.max - 1e-9 && it.max > 0));
     const kp = (v.khacPhuc || []).filter((x) => x.truoc !== x.sau);
     if (!wrongs.length && !kp.length) return;
@@ -2185,8 +2185,8 @@
         ${t.xong ? `<span class="x">+${xpInt(l.NV)}</span>` : `<button type="button" class="nv-go" ${data} aria-label="${esc(g[1] + ': ' + t.chu)}">${esc(g[1])} →</button>`}</li>`;
     }).join('')}</ul>` : '';
     let foot;
-    if (nv && (nv.du || nvDone(nv) === nv.ds.length)) foot = `✓ Xong hết nhiệm vụ hôm nay: <b>+${xpInt(l.NV_DU)} XP</b> (nước rút).`;
-    else if (nv) foot = `Xong ${nv.ds.length === 3 ? 'cả 3' : 'hết'} việc: <b>+${xpInt(l.NV_DU)} XP</b> (nước rút).`;
+    if (nv && (nv.du || nvDone(nv) === nv.ds.length)) foot = `✓ Xong hết nhiệm vụ hôm nay: <b>+${xpInt(l.NV_DU)} XP</b>${nv.nr ? ' (nước rút)' : ''}.`;
+    else if (nv) foot = `Xong ${nv.ds.length === 3 ? 'cả 3' : 'hết'} việc: <b>+${xpInt(l.NV_DU)} XP</b>${nv.nr ? ' (nước rút)' : ''}.`;
     else foot = '';
     if (n.cuoi7) foot = '7 ngày cuối: không học bài mới, chỉ ôn câu đỏ và thi thử.' + (foot ? ' ' + foot : '');
     const tt = n.thiThu && !nv ? `<div class="small" style="margin-top:6px">📝 Đề thi thử tuần ${xpInt(n.thiThu.so)}: ${n.thiThu.daLam ? `đã làm · <b>${nrDiem(n.thiThu.diem)}</b> điểm` : '<a href="#/nuoc-rut/thi-thu">chưa làm →</a>'}</div>` : '';
@@ -2292,10 +2292,10 @@
     const so = t.truoc != null ? +(diem - t.truoc).toFixed(2) : null;
     const part = (k, ten) => (p[k] ? `<div><b>${fmtNum(p[k][0])}</b><span>Phần ${k} · /${fmtNum(p[k][1])}</span></div>` : '');
     return `<div class="card no-print" id="nrRes"><div class="gm-hd-sec"><h3>📝 Đề thi thử tuần ${xpInt(t.so)}</h3><span class="gm-hd-tag">${t.lanDau ? 'Lượt đầu · tính vào tiến bộ' : t.chuaTinh ? 'Chưa tính' : 'Luyện lại · không tính'}</span></div>
-      ${t.chuaTinh ? '<div class="notice small" id="nrChuaTinh">Em làm chưa tới nửa số câu hoặc chưa tới 1/3 thời gian nên bài này <b>chưa tính là lượt đầu</b>. Em làm lại đề khi sẵn sàng, lời giải sẽ hiện sau đó. <a href="#/nuoc-rut/thi-thu">Làm lại →</a></div>' : ''}
+      ${t.chuaTinh ? '<div class="notice small" id="nrChuaTinh">Em làm chưa tới nửa số câu hoặc chưa tới 1/3 thời gian nên bài này <b>chưa tính là lượt đầu</b>.' + (t.giu ? ' Em làm lại đề khi sẵn sàng; điểm và lời giải hiện sau lượt đó.</div><a class="btn btn-primary btn-block" id="nrLamLai" style="margin-top:10px" href="#/nuoc-rut/thi-thu">Làm lại đề này</a>' : '</div>') : ''}
       ${t.lanDau && so != null ? `<div class="small">So với tuần trước (${fmtNum(t.truoc)}): <b class="${so >= 0 ? 'gm-nr-up' : 'gm-nr-dn'}">${so >= 0 ? '▲' : '▼'} ${fmtNum(Math.abs(so))}</b></div>` : ''}
-      <div class="gm-nr-parts">${part('I')}${part('II')}${part('III')}</div>
-      ${(t.baiMat || []).length ? `<h3 style="margin:10px 0 4px">🎯 Bài mất điểm nhiều nhất</h3><ul class="gm-nr-map">${t.baiMat.map((b) => `<li><div class="t"><b>${esc(b.bai)}</b><span>${esc(b.chuong)} · sai ${xpInt(b.sai)}/${xpInt(b.cau)} câu · mất ${fmtNum(b.mat)} điểm</span></div>
+      ${t.giu ? '' : `<div class="gm-nr-parts">${part('I')}${part('II')}${part('III')}</div>`}
+      ${t.giu ? '' : (t.baiMat || []).length ? `<h3 style="margin:10px 0 4px">🎯 Bài mất điểm nhiều nhất</h3><ul class="gm-nr-map">${t.baiMat.map((b) => `<li><div class="t"><b>${esc(b.bai)}</b><span>${esc(b.chuong)} · sai ${xpInt(b.sai)}/${xpInt(b.cau)} câu · mất ${fmtNum(b.mat)} điểm</span></div>
         ${practiceAllowed() ? `<button type="button" class="btn btn-sm" data-nrbai="${esc(b.bai)}">Ôn bài này</button>` : ''}</li>`).join('')}</ul>` : '<p class="small">Em không mất điểm ở bài nào. Tuyệt vời!</p>'}
       <div style="margin-top:8px"><a href="#/nuoc-rut">Xem lộ trình nước rút →</a></div></div>`;
   }
