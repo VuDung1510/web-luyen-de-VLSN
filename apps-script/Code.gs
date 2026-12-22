@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.18.2';
+var APP_VERSION = '1.18.3';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -8212,7 +8212,7 @@ function xhHocSinh_(req, st) {
     var nv = xhNv_();
     rows = rows.map(function (r) {
       var o = { hang: r.hang, bietDanh: bdTen_(hs[r.sid] || { id: r.sid }), diem: r.diem, thoiGianLam: r.thoiGianLam, laToi: r.laToi };
-      if (nv && nv[r.sid]) { o.nhanVat = nv[r.sid].nhanVat; o.cap = nv[r.sid].cap; tdGan_(o, r.sid, nv[r.sid].nen || ''); }
+      if (nv && nv[r.sid]) { o.nhanVat = nv[r.sid].nhanVat; o.cap = nv[r.sid].cap; tdGan_(o, r.sid, nv[r.sid].nen || '', true); }
       return o;
     });
   }
@@ -8251,7 +8251,7 @@ function apiXepHangXpTuan_(req) {
   var nv = xhNv_() || {};
   var rows = d.tuan.map(function (p) {
     var o = { bietDanh: bdTen_(hs2[p[0]] || { id: p[0] }), xpTuan: p[1], laToi: p[0] === st.id };
-    if (nv[p[0]]) { o.nhanVat = nv[p[0]].nhanVat; o.cap = nv[p[0]].cap; tdGan_(o, p[0], nv[p[0]].nen || ''); }
+    if (nv[p[0]]) { o.nhanVat = nv[p[0]].nhanVat; o.cap = nv[p[0]].cap; tdGan_(o, p[0], nv[p[0]].nen || '', true); }
     return o;
   });
   xhHang_(rows, function (r) { return r.xpTuan; });
@@ -9292,10 +9292,11 @@ function tdVang_(now) {
   MEMO_.__tdVang = m;
   return m;
 }
-/** Gắn khung vàng + nền tên cho một người có ảnh nhân vật (nhóm, bảng Thi đua / XP tuần, hỏi đáp). */
-function tdGan_(o, sid, nenTen) {
+/** Gắn khung vàng + nền tên cho một người có ảnh nhân vật (nhóm, bảng Thi đua / XP tuần, hỏi đáp).
+ *  khongVang: bảng dùng biệt danh — không gắn khung vàng cho bạn khác (thầy chốt 22/12: tránh đoán biệt danh qua Vinh danh). */
+function tdGan_(o, sid, nenTen, khongVang) {
   if (!o || !tdOn_()) return o;
-  if (tdVang_()[sid]) o.vang = true;
+  if (tdVang_()[sid] && !(khongVang && !o.laToi)) o.vang = true;
   var n = typeof nenTen === 'string' ? nenTen : tdNenParse_(nenTen && nenTen.nenTen).chon;
   if (n) o.nen = n;
   return o;

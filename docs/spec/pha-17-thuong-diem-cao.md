@@ -15,7 +15,7 @@ Nguồn (QUYET-DINH mục 4):
 - **Chỉ đề Kiểm tra từ 20 câu** (Q1), **chỉ tính lượt làm đầu tiên** (Q2).
 - **Đỉnh**: từ **8,5 điểm**, **hoặc top 3 của lớp** ở đề đó (lớp có từ 10 bài nộp, Q3).
   - Hiện ở **thẻ "🏆 Vinh danh"** trên trang chủ của các bạn **cùng lớp** trong 7 ngày, kể từ lúc bảng xếp hạng đề đó mở (sau giờ đóng đề).
-  - Ảnh nhân vật của em có **khung vàng 7 ngày** (Q5), ở mọi chỗ có ảnh nhân vật: trang chủ, Nhóm, bảng Thi đua / XP tuần, Hỏi đáp.
+  - Ảnh nhân vật của em có **khung vàng 7 ngày** (Q5), ở trang chủ, Nhóm, Hỏi đáp; trên bảng dùng biệt danh (Thi đua / XP tuần) chỉ dòng của chính em có khung (thầy chốt 22/12: tránh đoán biệt danh qua Vinh danh).
   - Lần đầu mở trang chủ sau giờ đóng đề, em thấy một hộp chúc mừng.
 - **Bứt phá**: lượt đầu cao hơn **điểm tốt nhất trước đây ở các đề Kiểm tra** của em từ **1 điểm** (Q8).
   - Em nhận **ngay khi nộp bài**: +1 thẻ giữ lửa (được giữ quá mức 2, tối đa 3 — Q7) và **mở một nền tên mới**.
@@ -114,7 +114,8 @@ Không làm:
 - **Bật/tắt:** `CHO_THUONG_DIEM_CAO` (mặc định CO; cần bật Thành tích). Tắt thì:
   - không xét, không ghi;
   - thẻ Vinh danh ẩn, khung vàng và nền tên ẩn;
-  - dữ liệu giữ nguyên.
+  - dữ liệu giữ nguyên;
+  - bật lại trong 7 ngày: đề đã mở bảng lúc tắt vẫn được xét Đỉnh (thầy chốt 22/12, K-3).
 - **Cài đặt mới:** `DINH_DIEM` (8.5), `DINH_TOP` (3), `BUT_PHA_DIEM` (1). Các mốc khác (20 câu, 10 bài, 3 lần rời trang, 7 ngày) là hằng số trong mã.
 - **Trang chủ** (`apiHome_` / dữ liệu thành tích trang chủ) thêm `vinhDanh`:
   - `{ ds: [{ hoTen, nhanVat, cap, nen, lyDo:'DIEM'|'TOP'|'DIEM+TOP', diem, hang, deId, tieuDe, laToi }], conLai: N, moi: { … } | null }`;
@@ -124,7 +125,7 @@ Không làm:
   - em đã bấm "Ẩn tên em khỏi vinh danh" thì không có trong danh sách của bạn, nhưng em vẫn có khung vàng (Q4).
 - **Danh sách vinh danh đầy đủ (màn 4):** dùng luôn `td.de` của trang chủ (đã đủ mọi bạn còn hạn, theo đề), không cần API riêng.
 - **Khung vàng và nền tên ở mọi chỗ có ảnh nhân vật:**
-  - các API đang trả `nhanVat`, `cap` (nhóm, bảng Thi đua / XP tuần, hỏi đáp) trả thêm `vang: true` và `nen: 'daiDuong'`;
+  - các API đang trả `nhanVat`, `cap` (nhóm, bảng Thi đua / XP tuần, hỏi đáp) trả thêm `vang: true` và `nen: 'daiDuong'` (bảng Thi đua / XP tuần: `vang` chỉ ở dòng `laToi`, thầy chốt 22/12);
   - đọc từ `ThanhTich` cùng lần với `nhanVat` (`xhNv_`, ngữ cảnh nhóm), **không thêm lần đọc**.
 - **`nenTenChon {nen}`:** chọn nền đã mở, hoặc `''` để bỏ nền. `vinhDanhAn {an}`: em ẩn / hiện tên mình ở vinh danh.
 - **Thầy:**

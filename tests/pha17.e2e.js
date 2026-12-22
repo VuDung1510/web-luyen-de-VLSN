@@ -249,7 +249,7 @@ function finish(browser) {
   await K.waitForSelector('#ldBdDlg', { timeout: 3000 }).catch(() => {});
   if (await K.$('#ldBdDlg')) { await K.click('#ldBdDlg .btn-primary'); await K.waitForSelector('#ldBdDlg', { state: 'detached' }); } // chọn biệt danh gợi ý lần đầu
   await K.waitForSelector('#xhList');
-  check('XP tuần: có khung vàng và nền tên', (await K.$$('#xhList .ava.td-vang')).length >= 3 && !!(await K.$('#xhList .gm-td-nen')));
+  check('XP tuần (biệt danh): chỉ dòng của em có khung vàng, vẫn có nền tên', (await K.$$('#xhList .ava.td-vang')).length === 1 && !!(await K.$('#xhList li.me .ava.td-vang')) && !!(await K.$('#xhList .gm-td-nen')));
   check('XP tuần 390 px không tràn ngang', await noOverflow(K));
   await shot(K, 's6b-xp-tuan-toi.png', true);
 

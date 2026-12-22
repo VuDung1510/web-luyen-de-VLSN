@@ -272,12 +272,14 @@ t('TC-17.6 khung vàng và nền tên ở nhóm, XP tuần, bảng Thi đua; h�
   clearCache(w.g); w.g.__MEMO();
   const xh = ok(w.call('xepHangXpTuan', {}, b));
   const me = xh.rows.find((r) => r.bietDanh && !r.laToi);
-  assert.strictEqual(me.vang, true); assert.strictEqual(me.nen, 'binhMinh');
+  assert.ok(!me.vang, 'bảng biệt danh: không khung vàng của bạn khác (thầy chốt 22/12)'); assert.strictEqual(me.nen, 'binhMinh');
+  clearCache(w.g); w.g.__MEMO();
+  assert.strictEqual(ok(w.call('xepHangXpTuan', {})).rows.find((r) => r.laToi).vang, true, 'em vẫn thấy khung của mình');
   assert.strictEqual(w.me().td.vang, true);
   clearCache(w.g); w.g.__MEMO();
   const bd = ok(w.call('leaderboard', { examId: td }, b));
   const ra = bd.rows.find((r) => !r.laToi);
-  assert.strictEqual(ra.vang, true); assert.strictEqual(ra.nen, 'binhMinh');
+  assert.ok(!ra.vang); assert.strictEqual(ra.nen, 'binhMinh');
   w.g._tua(8 * DAY);
   clearCache(w.g); w.g.__MEMO();
   nb = ok(w.call('nhomCuaEm', {}, b));

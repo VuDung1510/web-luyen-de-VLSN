@@ -2,7 +2,7 @@
 
 ## Đợt B (game hóa Pha 14–17): dán Code.gs bản cuối của đợt MỘT LẦN, sau khi xong Pha 17 và đã gộp vào `main` — CHƯA ĐẾN LÚC
 
-Pha 14 Huy hiệu đặt số **1.15.3** (1.15.0 + sửa sau soát code, kiểm thử, khách hàng); Pha 15 Loại đề + biệt danh đặt số **1.16.0** (sửa sau soát code, kiểm thử, khách hàng, thầy chốt: **1.16.3**); Pha 16 Học cùng nhau đặt số **1.17.0** (sửa sau soát code, kiểm thử, khách hàng: **1.17.2**; thầy duyệt 20/12: **1.17.3**); Pha 17 Thưởng điểm thi cao đặt số **1.18.0** (sửa sau soát code, kiểm thử: 1.18.1; sau góp ý khách hàng: **1.18.2**); thầy chỉ dán **bản cuối của đợt**. Trước khi dán, web vẫn chạy như Pha 13: thẻ Huy hiệu, chấm đỏ và dòng 🏅 tự ẩn; bảng xếp hạng giữ kiểu cũ (chưa có loại đề, biệt danh, XP tuần).
+Pha 14 Huy hiệu đặt số **1.15.3** (1.15.0 + sửa sau soát code, kiểm thử, khách hàng); Pha 15 Loại đề + biệt danh đặt số **1.16.0** (sửa sau soát code, kiểm thử, khách hàng, thầy chốt: **1.16.3**); Pha 16 Học cùng nhau đặt số **1.17.0** (sửa sau soát code, kiểm thử, khách hàng: **1.17.2**; thầy duyệt 20/12: **1.17.3**); Pha 17 Thưởng điểm thi cao đặt số **1.18.0** (sửa sau soát code, kiểm thử: 1.18.1; sau góp ý khách hàng: 1.18.2; thầy duyệt 22/12: **1.18.3**); thầy chỉ dán **bản cuối của đợt**. Trước khi dán, web vẫn chạy như Pha 13: thẻ Huy hiệu, chấm đỏ và dòng 🏅 tự ẩn; bảng xếp hạng giữ kiểu cũ (chưa có loại đề, biệt danh, XP tuần).
 
 - ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
   - có thêm trang tính `HuyHieu` (87 huy hiệu cố định + 3 dòng mẫu cho huy hiệu Chương) — tổng cộng 21 trang tính của web (tính cả 2 trang Pha 16 và 1 trang Pha 17 bên dưới);

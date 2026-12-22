@@ -526,9 +526,10 @@ t('K-D4 khung vàng + nền ở Nhóm, XP tuần, bảng Thi đua, Hỏi đáp; 
   assert.ok(ban.vang && ban.nen === 'binhMinh', 'Nhóm: ' + JSON.stringify(ban));
   clearCache(w.g);
   const xh = ok(w.call('xepHangXpTuan', {}, b)).rows.find((x) => !x.laToi);
-  assert.ok(xh.vang && xh.nen === 'binhMinh', 'XP tuần');
+  assert.ok(!xh.vang && xh.nen === 'binhMinh', 'XP tuần (thầy chốt 22/12: bảng biệt danh không hiện khung vàng của bạn khác)');
+  assert.ok(ok(w.call('xepHangXpTuan', {})).rows.find((x) => x.laToi).vang, 'XP tuần: em vẫn thấy khung vàng của mình');
   const lb = ok(w.call('leaderboard', { examId: td }, b)).rows.find((x) => !x.laToi);
-  assert.ok(lb.vang && lb.nen === 'binhMinh', 'Thi đua');
+  assert.ok(!lb.vang && lb.nen === 'binhMinh', 'Thi đua (không khung vàng của bạn khác)');
   const kt = ok(w.call('leaderboard', { examId: e }, b));
   assert.ok((kt.rows || []).length && kt.rows.every((x) => !x.nen && !x.vang), 'bảng Kiểm tra có nền/khung: ' + JSON.stringify(kt.rows));
   // Hỏi đáp: em hỏi một câu sai, bạn xem

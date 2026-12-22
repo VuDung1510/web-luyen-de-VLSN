@@ -25,7 +25,7 @@ Mục tiêu khớp:
   - Tổng quan có dòng "🏆 7 ngày qua: 3 Đỉnh, 1 Bứt phá".
   - Cài đặt thêm 4 dòng: công tắc `CHO_THUONG_DIEM_CAO`, mốc Đỉnh (5–10, gõ được "8,75"), top lớp, mốc Bứt phá.
   - Thầy tắt **bảng xếp hạng** thì vinh danh lớp cũng ẩn (em vẫn giữ khung vàng của mình).
-- **Cần Code.gs 1.18.2**, dán ở **đợt B** cùng Pha 14–16. Trước đó web chạy như cũ, không có gì của Pha 17.
+- **Cần Code.gs 1.18.3**, dán ở **đợt B** cùng Pha 14–16. Trước đó web chạy như cũ, không có gì của Pha 17.
 - Kết quả các bước kiểm:
 
 | Bước | Kết luận | Tình trạng |
@@ -109,4 +109,12 @@ Khách hàng (học sinh lớp 12) làm đề Kiểm tra trên điện thoại 3
    - **Đề xuất: giữ** (tắt rồi bật lại thường là thầy muốn có thưởng), ghi vào đặc tả. Thầy đồng ý không?
 
 ## Việc giáo viên cần làm (đợt B)
-- Dán `apps-script/Code.gs` **1.18.2** (gồm Pha 14–17), triển khai Phiên bản mới, chạy `setup` một lần (ghi ở `docs/VIEC-GIAO-VIEN.md`).
+- Dán `apps-script/Code.gs` **1.18.3** (gồm Pha 14–17), triển khai Phiên bản mới, chạy `setup` một lần (ghi ở `docs/VIEC-GIAO-VIEN.md`).
+
+## Duyệt 22/12 (Code.gs 1.18.3)
+Thầy duyệt báo cáo và 3 câu hỏi theo đề xuất:
+1. Bảng dùng biệt danh (Thi đua, XP tuần) **không hiện khung vàng của bạn khác**; em vẫn thấy khung vàng trên dòng của mình. Nền tên vẫn hiện. Đã làm (máy chủ không gửi khung vàng của bạn khác trên hai bảng này); `pha17.test` TC-17.6, `pha17-kiem-thu.test` và `pha17.e2e` sửa theo.
+2. Vinh danh **giữ điểm** của bạn lên Đỉnh, kể cả ngoài top 10.
+3. K-3: tắt rồi bật lại công tắc trong 7 ngày thì đề vừa mở bảng **vẫn được xét** Đỉnh. Đã ghi vào đặc tả.
+
+Chạy lại: `pha17.test` 12, `pha17-kiem-thu.test` 35, `pha17.e2e` 49, `pha17-kiem-thu.e2e` 43, `pha6.test` 10/10, `pha14.test` 18 — đạt.
