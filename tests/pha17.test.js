@@ -80,8 +80,8 @@ t('Cấu hình: 1.18.x+, features "thuongDiem", trang ThuongDiem, cột nenTen, 
   const w = world();
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('thuongDiem'));
-  assert.match(p.version, /^1\.1[89]\./);
-  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-2)[0], 'Nền tên (JSON)');
+  assert.match(p.version, /^1\.(1[89]|2\d)\./);
+  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-3)[0], 'Nền tên (JSON)');
   assert.deepStrictEqual(w.g._sheets.ThuongDiem._data()[0].slice(0, 6), ['Mã', 'Lúc', 'Mã đề', 'Mã HS', 'Mã bài', 'Mức']);
   const cd = Object.fromEntries(w.table('CaiDat').map((r) => [r['Khóa'], r['Giá trị']]));
   assert.strictEqual(cd.CHO_THUONG_DIEM_CAO, 'CO'); assert.strictEqual(cd.DINH_DIEM, '8.5'); assert.strictEqual(cd.DINH_TOP, '3'); assert.strictEqual(cd.BUT_PHA_DIEM, '1');
@@ -352,7 +352,7 @@ t('TC-17.9 nộp bài không có Bứt phá: không ghi ThuongDiem; trang tính 
   assert.strictEqual(w.me().td.nen, '');
   w.lam(w.makeExam(), w.a, 4); // Bứt phá
   assert.strictEqual(w.td().length, 1);
-  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-2)[0], 'Nền tên (JSON)');
+  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-3)[0], 'Nền tên (JSON)');
 });
 
 t('TC-17.10 sau soát code: bắt đầu sát giờ đóng vẫn xét (G-1); Đúng/Sai bỏ trống không tính đã làm (G-1b); nộp quá giờ không thưởng (G-2); tắt bảng xếp hạng thì ẩn bạn ở vinh danh (G-3); hai lượt cùng đề một Bứt phá (G-6); không lồng khóa (G-4)', () => {

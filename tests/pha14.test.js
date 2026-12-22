@@ -102,15 +102,15 @@ const cau = (n, o) => Array.from({ length: n }, () => Object.assign({}, o || {})
 
 console.log('Pha 14 — Huy hiệu (máy chủ):');
 
-t('Cấu hình: features có "huyHieu", 1.19.5, cột cuối ThanhTich, trang HuyHieu đủ 96 dòng, 2 cài đặt', () => {
+t('Cấu hình: features có "huyHieu", 1.20.0, cột cuối ThanhTich, trang HuyHieu đủ 99 dòng, 2 cài đặt', () => {
   const w = world();
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('huyHieu'));
-  assert.strictEqual(p.version, '1.19.5');
-  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-4)[0], 'Huy hiệu (JSON)');
+  assert.strictEqual(p.version, '1.20.0');
+  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-5)[0], 'Huy hiệu (JSON)');
   assert.deepStrictEqual(w.g._sheets.HuyHieu._data()[0], ['Mã', 'Biểu tượng', 'Tên', 'Cách mở', 'Bật']);
   const hh = w.table('HuyHieu');
-  assert.strictEqual(hh.length, 96);
+  assert.strictEqual(hh.length, 99);
   assert.strictEqual(hh.filter((r) => /^CH_/.test(r['Mã'])).length, 3);
   assert.ok(hh.find((r) => r['Mã'] === 'CH_bac')['Tên'].includes('{chuong}'));
   assert.strictEqual(w.g.HH_DS.length, 93);
@@ -124,7 +124,7 @@ t('Cấu hình: features có "huyHieu", 1.19.5, cột cuối ThanhTich, trang Hu
   w.set({ HH_NGAY_TET: '29/01/2028' });
   assert.strictEqual(w.g.hhNgayTet_(), '2028-01-29');
   w.g.setup(); // chạy lại không trùng dòng
-  assert.strictEqual(w.table('HuyHieu').length, 96);
+  assert.strictEqual(w.table('HuyHieu').length, 99);
 });
 
 t('TC-14.1 bài nghiêm túc đầu tiên mở de1; bài chưa nghiêm túc không mở; nộp lại cùng lượt không mở lần hai', () => {
@@ -444,7 +444,7 @@ t('TC-14.11 trang HuyHieu: tắt thì không mở nữa và ẩn (đã có vẫn
   const v = ok(w.call('huyHieuCuaEm'));
   assert.ok(!v.ds.some((d) => d.id === 'de1'));
   assert.strictEqual(v.ds.find((d) => d.id === 'c3').ten, 'Ba ngày đẹp trời');
-  assert.strictEqual(v.toiDa, 92 + v.ch.length * 0 + Object.keys(w.g.hhChuongDs_()).length * 3);
+  assert.strictEqual(v.toiDa, 95 + v.ch.length * 0 + Object.keys(w.g.hhChuongDs_()).length * 3);
   assert.strictEqual(w.g.hhInfo_('CH:Sóng:dong').ten, 'Đồng chương Sóng');
   // em đã có rồi thầy mới tắt: vẫn giữ trong dữ liệu, không hiện
   row('de1')[H.indexOf('Bật')] = 'CO'; clearCache(w.g); w.g.__MEMO();
@@ -555,15 +555,15 @@ t('TC-14.15 Sheet cũ thiếu cột huyHieu / trang HuyHieu vẫn chạy; lần 
   const e = w.makeExam();
   const r = w.exam(e);
   assert.ok(w.moi(r).includes('de1'));
-  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-4)[0], 'Huy hiệu (JSON)');
+  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-5)[0], 'Huy hiệu (JSON)');
   const k0 = w.g.kiemTraSauTrienKhai();
   assert.ok(k0.dong.some((d) => /Thiếu trang tính "HuyHieu"/.test(d)), k0.dong.join('\n'));
   w.g.setup();
-  assert.strictEqual(w.table('HuyHieu').length, 96);
+  assert.strictEqual(w.table('HuyHieu').length, 99);
   w.g.__MEMO();
   const k = w.g.kiemTraSauTrienKhai();
   assert.strictEqual(k.loi, 0, k.dong.join('\n'));
-  assert.ok(k.dong.some((d) => /HuyHieu: đủ 5 cột, 96 hàng/.test(d)));
+  assert.ok(k.dong.some((d) => /HuyHieu: đủ 5 cột, 99 hàng/.test(d)));
 });
 
 t('Trang chủ: hhMoi = số huy hiệu mới (+1 khi có khung "có sẵn"); mở thẻ Huy hiệu thì về 0', () => {
@@ -581,7 +581,7 @@ t('Trang chủ: hhMoi = số huy hiệu mới (+1 khi có khung "có sẵn"); m�
   assert.strictEqual(v2.moi.length, 0);
   // tiến độ huy hiệu chưa mở, 10 bộ sưu tập
   assert.deepStrictEqual(v2.ds.find((d) => d.id === 'de10').tienDo, [1, 10]);
-  assert.strictEqual(v2.bo.length, 11);
+  assert.strictEqual(v2.bo.length, 12);
   assert.strictEqual(v2.tong, v2.ds.filter((d) => d.ngay).length + v2.ch.reduce((t0, c) => t0 + Object.values(c.hang).filter(Boolean).length, 0));
 });
 

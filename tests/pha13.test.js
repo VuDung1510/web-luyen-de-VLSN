@@ -107,8 +107,8 @@ t('Cấu hình: features có "nhom", 1.14.x, 3 cột cuối ThanhTich, trang Nho
   const w = world();
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('nhom'));
-  assert.match(p.version, /^1\.1[456789]\./); // Pha 14: 1.15.x
-  assert.deepStrictEqual(w.g._sheets.ThanhTich._data()[0].slice(-7, -4), ['Mã nhóm', 'Tuần đổi nhóm gần nhất', 'Đếm tuần nhóm (JSON)']);
+  assert.match(p.version, /^1\.(1[4-9]|2\d)\./); // Pha 14: 1.15.x
+  assert.deepStrictEqual(w.g._sheets.ThanhTich._data()[0].slice(-8, -5), ['Mã nhóm', 'Tuần đổi nhóm gần nhất', 'Đếm tuần nhóm (JSON)']);
   assert.deepStrictEqual(w.g._sheets.Nhom._data()[0], ['Mã nhóm', 'Tên nhóm', 'Lớp', 'Mã mời', 'Tạo lúc', 'Tạo bởi', 'Lửa nhóm', 'Kỷ lục lửa nhóm', 'Ngày đạt cuối', 'Mục tiêu tuần (JSON)', 'Cập nhật', 'Ngày đổi thành viên']);
   assert.deepStrictEqual(w.g._sheets.CoVu._data()[0], ['Mã', 'Lúc', 'Từ (mã HS)', 'Đến (mã HS)', 'Mã nhóm', 'Câu', 'Lúc em xem']);
   const cd = Object.fromEntries(w.table('CaiDat').map((r) => [r['Khóa'], r['Giá trị']]));

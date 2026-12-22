@@ -121,12 +121,12 @@ function world(o = {}) {
 
 console.log('Pha 18 — Nước rút trước kỳ thi (máy chủ):');
 
-t('Cấu hình: 1.19.5, features "nuocRut", trang KyThi / ThiThu, cột nuocRut, 4 cài đặt sửa được, kiểm tra giá trị', () => {
+t('Cấu hình: 1.20.0, features "nuocRut", trang KyThi / ThiThu, cột nuocRut, 4 cài đặt sửa được, kiểm tra giá trị', () => {
   const w = world({ tn: 0, ds: 0, tl: 0 });
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('nuocRut'));
-  assert.strictEqual(p.version, '1.19.5');
-  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Nước rút (JSON)');
+  assert.strictEqual(p.version, '1.20.0');
+  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-2)[0], 'Nước rút (JSON)');
   assert.deepStrictEqual(w.g._sheets.KyThi._data()[0], ['Mã', 'Tên kỳ thi', 'Ngày thi', 'Lớp / khối áp dụng', 'Số ngày nước rút', 'Bật', 'Tạo lúc']);
   assert.strictEqual(w.g._sheets.ThiThu._data()[0][0], 'Mã đề');
   const cd = Object.fromEntries(w.table('CaiDat').map((r) => [r['Khóa'], r['Giá trị']]));
@@ -489,7 +489,7 @@ t('TC-18.9 nộp bài thường không đọc thêm trang KyThi / ThiThu; chưa 
   x.ky(30);
   const nr = x.me().nr;
   assert.ok(nr && nr.thiThu, 'tự tạo trang khi ghi lần đầu');
-  assert.strictEqual(x.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Nước rút (JSON)');
+  assert.strictEqual(x.g._sheets.ThanhTich._data()[0].slice(-2)[0], 'Nước rút (JSON)');
   const k = x.g.kiemTraSauTrienKhai();
   assert.strictEqual(k.loi, 0, k.dong.join('\n'));
 });

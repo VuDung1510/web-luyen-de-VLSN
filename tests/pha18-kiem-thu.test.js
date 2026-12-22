@@ -577,13 +577,14 @@ t('K-G2 nộp bài thường (đề luyện, đề thi): số lần đọc / ghi
     return ra;
   };
   const cu = do1(codeCu()), moi = do1(undefined), nr = do1(undefined, true);
-  eq(moi.luyen, cu.luyen); eq(moi.thi, cu.thi);
+  const boTC = (x) => { const a = JSON.parse(x); assert.ok((a[0].ThuThach || 0) <= 1 && !a[1].ThuThach); delete a[0].ThuThach; return J(a); }; // Pha 19: thêm đúng một lần đọc trang ThuThach (nhỏ, có đệm 60 giây)
+  eq(boTC(moi.luyen), cu.luyen); eq(boTC(moi.thi), cu.thi);
   [nr.luyen, nr.thi].forEach((s) => assert.ok(!/KyThi|ThiThu/.test(s), s));
 });
 t('K-G3 em ngoài nước rút: trang chủ chỉ đọc thêm trang KyThi, không ghi gì thêm so với bản cũ; mở lại trong nước rút không ghi', () => {
   const do1 = (code) => { const w = the({ code }); w.me(); w.xoaDem(); w.g._resetStats(); w.me(); return JSON.parse(J([w.g._stats.reads, w.g._stats.writes])); };
   const cu = do1(codeCu()), moi = do1(); const them = Object.keys(moi[0]).filter((k) => moi[0][k] !== cu[0][k]);
-  assert.ok(them.every((k) => k === 'KyThi'), J(them)); assert.deepStrictEqual(moi[1], cu[1]);
+  assert.ok(them.every((k) => k === 'KyThi' || k === 'ThuThach'), J(them)); assert.deepStrictEqual(moi[1], cu[1]);
   const w = the(); w.ky(25); w.me(); w.me(); w.g._resetStats(); w.me(); assert.deepStrictEqual(Object.keys(w.g._stats.writes).filter((k) => w.g._stats.writes[k]), []);
 });
 t('K-G4 ô bị sửa hỏng tay: ThiThu.qids, ThanhTich.nuocRut, KyThi.ngày hỏng, hai dòng đề trùng → trang chủ và nộp bài không vỡ', () => {

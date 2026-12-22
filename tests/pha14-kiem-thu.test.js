@@ -547,7 +547,7 @@ t('F1 Thầy sửa trang HuyHieu: "KHÔNG" có dấu cũng tắt; tắt CH_bac t
   assert.ok(!s.includes('Táo rơi') && !s.includes('Đáp số 9,8'), 'tên/mô tả mới của huy hiệu ẩn không lộ');
   const x = xetBai(w, { items: cau(40, { ch: 'Sóng' }) });
   assert.ok(x.h.co['CH:Sóng:dong'] && !x.h.co['CH:Sóng:bac']);
-  assert.strictEqual(v.toiDa, 92 + Object.keys(w.g.hhChuongDs_()).length * 2);
+  assert.strictEqual(v.toiDa, 95 + Object.keys(w.g.hhChuongDs_()).length * 2);
 });
 
 t('F2 GHI NHẬN: thầy sửa tên mẫu Chương mà quên {chuong} → máy dùng lại tên mặc định, không báo', () => {
