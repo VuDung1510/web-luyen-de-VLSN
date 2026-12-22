@@ -403,10 +403,10 @@ t('K19-E5 công tắc: tắt CHO_THU_THACH hoặc CHO_THANH_TICH thì không hi�
   ['CHO_THU_THACH', 'CHO_THANH_TICH'].forEach((k) => { w.set({ [k]: 'KHONG' }); eq((w.me(h) || {}).tt, undefined); err(w.em(h, 'thuThach')); eq((w.lam(h).xp || {}).tt, undefined); eq(J(w.js(h)), luu, k); err(w.gv('adminThuThachLuu', { tc: { id, lop: '12A1', loai: 'BAI', muc: 20, den: '20/01/2027' } })); w.set({ [k]: 'CO' }); });
   eq(w.me(h).tt.lop.cuaEm, 1);
 });
-t('K19-E6 giữ dữ liệu gọn: qua 8 thử thách chỉ giữ 6 gần nhất, cái đang chạy không bị xóa; phiên bản 1.20.2, có tính năng thuThach; máy chủ 1.19.5 không có', () => {
+t('K19-E6 giữ dữ liệu gọn: qua 8 thử thách chỉ giữ 6 gần nhất, cái đang chạy không bị xóa; phiên bản 1.20.3, có tính năng thuThach; máy chủ 1.19.5 không có', () => {
   const w = the({ em: 2 }), [a, b] = w.ds; let id; for (let i = 0; i < 8; i++) { id = w.moTC({ muc: 10, den: vn(w.ngay(6)) }); w.gop(b, id, 9); w.lam(a); eq(w.me(b).tt.moiNhan.id, id); w.tua(DAY); }
   const s = w.js(a); eq(Object.keys(s.gop).length, 6); assert.ok(s.gop[id]); eq(w.js(b).nhan.length, 6); eq(w.nk(b, 'THU_THACH').length, 8); w.me(b); eq(w.nk(b, 'THU_THACH').length, 8, 'bỏ mã cũ khỏi danh sách đã nhận không làm thưởng lại'); w.khop(b);
-  const p = ok(w.g.call('publicConfig')); eq(p.version, '1.20.2'); assert.ok(p.features.includes('thuThach')); assert.ok(!ok(the({ code: codeCu() }).g.call('publicConfig')).features.includes('thuThach'));
+  const p = ok(w.g.call('publicConfig')); eq(p.version, '1.20.3'); assert.ok(p.features.includes('thuThach')); assert.ok(!ok(the({ code: codeCu() }).g.call('publicConfig')).features.includes('thuThach'));
 });
 
 console.log(`\npha19-kiem-thu: ${dat} đạt, ${truot} trượt, ${ghiNhan.length} ghi nhận` + (ghiNhan.length ? ' (' + ghiNhan.join(', ') + ')' : ''));

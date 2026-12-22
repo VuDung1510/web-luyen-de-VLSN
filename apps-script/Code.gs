@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.20.2';
+var APP_VERSION = '1.20.3';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut', 'thuThach'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -4520,7 +4520,7 @@ function nbSimilar_(x, cand, taken, done) {
 }
 
 /** Đề khắc phục (practiceStart kieu KHAC_PHUC, mau ON_NHANH | MUOI_CAU | MOT_LOI, ma?): câu gốc làm lại được + câu tương tự. */
-function nbFixStart_(st, req, goal) {
+function nbFixStart_(st, req, goal, moRong) {
   requireNotebookOn_();
   var key = str_(req.mau).toUpperCase(), mau = NB_MAU_DE[key];
   if (!mau) throw new Error('Mẫu đề khắc phục không hợp lệ.');
@@ -4532,7 +4532,7 @@ function nbFixStart_(st, req, goal) {
     if (ma !== 'HONG' && (!NB_LOAI[ma] || ma === 'CHUA_RO')) throw new Error('Loại lỗi không hợp lệ.');
     its = its.filter(function (x) { return ma === 'HONG' ? (x.loi.ma === 'HONG_KT' || x.loi.ma === 'DOAN_MO' || x.loi.ma === 'CHUA_RO') : x.loi.ma === ma; });
     tieuDe += ' — ' + (ma === 'HONG' ? 'Hổng kiến thức' : NB_LOAI[ma].ten);
-  } else if (key === 'ON_NHANH') {
+  } else if (key === 'ON_NHANH' && !moRong) {
     var top = nb.tongHop.saiNgoo.filter(function (s) { return s.mau !== 'xanh' && its.some(function (x) { return x.loi.ma === s.ma; }); })[0];
     if (top) { its = its.filter(function (x) { return x.loi.ma === top.ma; }); tieuDe += ' — ' + top.ten; }
   }
@@ -4569,7 +4569,9 @@ function nbFixStart_(st, req, goal) {
     }
     if (!added) break;
   }
-  if (!qids.length) throw new Error('Chưa dựng được đề: các câu sai của em chưa làm lại được (đề chưa công bố lời giải) và pool luyện tập chưa có câu cùng bài.');
+  // khách hàng Pha 19: loại lỗi đứng đầu không dựng được câu nào thì lấy mọi câu sai, không báo cụt
+  if (!qids.length && key === 'ON_NHANH' && top) return nbFixStart_(st, req, goal, true);
+  if (!qids.length) throw new Error('Chưa dựng được đề: các câu sai của em thuộc đề chưa công bố lời giải, và kho luyện tập chưa có câu cùng bài. Em làm một đề nhanh ở mục Luyện tập nhé.');
   var notes = [];
   if (qids.length < mau.so) notes.push('Chỉ dựng được ' + qids.length + ' câu (' + nGoc + ' câu em từng sai, ' + (qids.length - nGoc) + ' câu tương tự): pool luyện tập chưa đủ câu cùng bài.');
   return practiceIssue_(st, 'KHAC_PHUC', qids, goc, mau.phut, tieuDe, notes, goal);
@@ -5444,6 +5446,12 @@ function xpForPractice_(st, p, graded, result, out, now, qs) {
   if (lyDo) res.lyDo = lyDo;
   if (lyDo === 'IT_DUNG') res.canDung = xpCanDung_(graded.items);
   if (hocLuyen === 'IT_DUNG_BUA') res.chuoiKhong = { cau: Math.ceil(graded.items.length * CHUOI_BUA_CAU - 1e-9), phut: Math.ceil((+p.dur || 0) * CHUOI_BUA_GIO / 60) };
+  // khách hàng Pha 19: làm vội mà hôm nay chưa có ngày học thì nói rõ cần gì (hôm nay đã có ngày học thì thôi)
+  if (hocLuyen === 'KHONG_NGHIEM_TUC') {
+    try {
+      if (chuoiParse_(xpRowOf_(st.id)).lich[dayOf_(now)] !== 'h') res.ngayKhong = { cau: Math.ceil(graded.items.length / 2), phut: Math.ceil((+p.dur || 0) / 180) };
+    } catch (eN) { /* chỉ là lời nhắc */ }
+  }
   // Pha 12 (thầy chốt 10/12): bài chưa nghiêm túc hoặc đúng < 1/3 thì nhân vật không nói câu khen "Luyện đều…"
   var kpCo = res.cong.some(function (c) { return c.ma === 'KHAC_PHUC'; });
   res.tinhHuong = kpCo ? 'KHAC_PHUC' : lyDo ? '' : 'LUYEN_XONG';
@@ -5804,6 +5812,7 @@ function xpView_(res) {
   if (res.lyDo) v.lyDo = res.lyDo;
   if (res.mucTieuSan != null) v.mucTieuSan = res.mucTieuSan;
   if (res.canDung != null) v.canDung = res.canDung;
+  if (res.ngayKhong) v.ngayKhong = res.ngayKhong; // Pha 19
   if (res.chuoiKhong) v.chuoiKhong = res.chuoiKhong; // Pha 12: vì sao bài này chưa tính ngày học
   var th = res.chamTran && !res.cong.length ? 'CHAM_TRAN' : res.tinhHuong;
   if (th) { v.tinhHuong = th; v.thoai[th] = xpPick_(xpLines_(h, th), 1)[0] || ''; }
@@ -10819,7 +10828,8 @@ function apiThuThach_(req) {
   var ds = tcDs_().filter(function (t) { return t.lop === str_(st.lop) && t.tt !== 'HUY'; });
   var dang = ds[0] && tcSong_(ds[0], today) ? ds[0] : null, xong = (dang ? ds[1] : ds[0]) || null;
   var v = function (t) { return t ? tcView_(t, tcTong_(t, st.id, s), s, now) : null; };
-  return { homNay: today, thang: home.thang, lich: lich, tem: s.tt.tem.slice(), lop: v(dang), truoc: v(xong), moiNhan: home.moiNhan || null };
+  var thT = nvAddDays_(th + '-01', -1).slice(0, 7), ngayT = tcNgayHoc_(s.ch.lich, thT);
+  return { homNay: today, thang: home.thang, thangTruoc: ngayT ? { th: thT, ngay: ngayT, nhan: s.tt.th[thT] || 0 } : null, lich: lich, tem: s.tt.tem.slice(), lop: v(dang), truoc: v(xong), moiNhan: home.moiNhan || null };
 }
 
 /** Em đã xem khung chúc mừng của thử thách này (1 = lúc chưa nhận thưởng, 2 = đã nhận): máy khác không hiện lại. */

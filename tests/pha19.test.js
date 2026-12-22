@@ -90,10 +90,10 @@ const ngays = (th, n) => Array.from({ length: n }, (_, i) => th + '-' + String(i
 
 console.log('Pha 19 — Thử thách tháng và thử thách lớp (máy chủ):');
 
-t('Cấu hình: 1.20.2, features "thuThach", trang ThuThach, cột cuối ThanhTich, 3 cài đặt sửa được và kiểm tra giá trị', () => {
+t('Cấu hình: 1.20.3, features "thuThach", trang ThuThach, cột cuối ThanhTich, 3 cài đặt sửa được và kiểm tra giá trị', () => {
   const w = world();
   const p = ok(w.g.call('publicConfig'));
-  assert.ok(p.features.includes('thuThach')); eq(p.version, '1.20.2'); eq(p.thuThach, true);
+  assert.ok(p.features.includes('thuThach')); eq(p.version, '1.20.3'); eq(p.thuThach, true);
   eq(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Thử thách (JSON)');
   same(w.g._sheets.ThuThach._data()[0], ['Mã', 'Lớp', 'Loại', 'Mốc', 'Từ ngày', 'Đến ngày', 'Sĩ số lúc mở', 'Lời hứa của thầy', 'Trạng thái', 'Đạt lúc', 'Mở lúc']);
   assert.match(err(w.gv('adminSaveSettings', { settings: { THU_THACH_NGAY: '40' } })), /3 đến 31/);
@@ -329,6 +329,21 @@ t('KT-1: thuThachXem ghi mức đã xem (1 chưa nhận, 2 đã nhận), chỉ t
   const w = world({ em: 2 }), id = w.mo({ muc: 10 }); eq(ok(w.call('thuThachXem', { id })), false); w.gop(w.em[1], id, 9); w.lam(w.a);
   eq(w.me().tt.lop.daXem, 0); eq(ok(w.call('thuThachXem', { id })), true); eq(w.me().tt.lop.daXem, w.js().nhan.includes(id) ? 2 : 1);
   w.xoa(); w.g._resetStats(); ok(w.g.call('thuThachXem', { token: w.a.tok, id })); eq(w.g._stats.writes.ThanhTich, undefined); err(w.g.call('thuThachXem', { id }));
+});
+
+t('Khách hàng: bài luyện làm vội → ngayKhong ghi cần mấy câu, mấy phút; hôm nay đã có ngày học thì không nhắc; tháng trước còn số ngày', () => {
+  const w = world({ em: 2 }); same(w.lam(w.a, { phut: 1 }).xp.ngayKhong, { cau: 3, phut: 4 }); eq(w.lam(w.a).xp.ngayKhong, undefined); eq(w.lam(w.a, { phut: 1 }).xp.ngayKhong, undefined);
+  eq(w.tc().thangTruoc, null); w.den('2027-04-02'); same(w.tc().thangTruoc, { th: '2027-03', ngay: 1, nhan: 0 });
+});
+
+t('Khách hàng: "Ôn trước giờ kiểm tra" — loại lỗi đứng đầu không dựng được câu nào thì lấy mọi câu sai; không còn câu nào thì báo câu dễ hiểu', () => {
+  const w = world({ em: 2 }); w.lam(w.a, { n: 8, fn: (m, i) => (i < 6 ? w.sai(m) : w.dung(m)) }); w.den('2027-03-02');
+  const its = ok(w.call('notebook')).items; ok(w.call('notebookTag', { items: its.slice(0, 4).map((x) => ({ key: x.key, ma: 'DOC_DE' })) }));
+  const top = ok(w.call('notebook')).tongHop.saiNgoo[0]; eq(top.ma, 'DOC_DE'); assert.notStrictEqual(top.mau, 'xanh');
+  const cu = w.g.nbRedoQid_, cs = w.g.nbSimilar_; w.g.nbSimilar_ = () => null; w.g.nbRedoQid_ = (x, c) => (x.loi.ma === 'DOC_DE' ? null : cu(x, c));
+  const s = ok(w.call('practiceStart', { kieu: 'KHAC_PHUC', mau: 'ON_NHANH' })); eq(s.questions.length, 2);
+  w.g.nbRedoQid_ = () => null; assert.match(err(w.call('practiceStart', { kieu: 'KHAC_PHUC', mau: 'ON_NHANH' })), /Em làm một đề nhanh/);
+  w.g.nbRedoQid_ = cu; w.g.nbSimilar_ = cs;
 });
 
 t('Dữ liệu hỏng: ô Thử thách, dòng ThuThach bị sửa tay → trang chủ, nộp bài, trang thầy không vỡ', () => {

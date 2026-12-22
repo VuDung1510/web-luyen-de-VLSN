@@ -2,7 +2,7 @@
 
 ## Đợt C (Pha 18–19): dán Code.gs bản cuối của đợt MỘT LẦN, sau khi xong Pha 19 và đã gộp vào `main` — CHƯA ĐẾN LÚC
 
-Pha 18 Nước rút trước kỳ thi đặt số **1.19.5**; Pha 19 Thử thách tháng, thử thách lớp đặt số **1.20.2**; thầy chỉ dán **bản cuối của đợt**. Bản đợt C đã gồm cả đợt B: nếu thầy chưa dán 1.18.3 thì dán thẳng bản đợt C. Trước khi dán, web chạy như cũ (không có thẻ Nước rút, không có mục Thử thách).
+Pha 18 Nước rút trước kỳ thi đặt số **1.19.5**; Pha 19 Thử thách tháng, thử thách lớp đặt số **1.20.3**; thầy chỉ dán **bản cuối của đợt**. Bản đợt C đã gồm cả đợt B: nếu thầy chưa dán 1.18.3 thì dán thẳng bản đợt C. Trước khi dán, web chạy như cũ (không có thẻ Nước rút, không có mục Thử thách).
 
 - ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
   - (Pha 18) có thêm 2 trang tính `KyThi` (kỳ thi thầy khai) và `ThiThu` (đề thi thử hằng tuần máy ghép, mỗi tuần mỗi khối một dòng) — tổng cộng 24 trang tính của web (tính cả trang Pha 19 bên dưới); trang `ThanhTich` có thêm cột cuối "Nước rút (JSON)" (máy tự ghi); trang `CaiDat` có thêm `CHO_NUOC_RUT` (CO), `NUOC_RUT_SO_NGAY` (30), `THI_THU_SO_PHUT` (50), `THI_THU_CHUONG` (trống = mọi chương của khối trong kho luyện tập); 6 huy hiệu bộ "Về đích" được thêm vào trang `HuyHieu`.

@@ -111,6 +111,8 @@ function finish(browser) {
 
 (async () => {
   const browser = await chromium.launch();
+  // Đồng hồ máy chủ giả tới 07:00 (giờ VN) kế tiếp: chạy buổi tối mà tua thêm vài giờ thì qua nửa đêm, lệch ngày.
+  if (!process.env.SERVER_COMPAT) await hook('tua?ms=' + (86400e3 - Date.now() % 86400e3));
 
   if (COMPAT) { // ---------- TC-14.29 (máy chủ cũ) ----------
     const page = await newPage(browser);
@@ -212,7 +214,7 @@ function finish(browser) {
   await page.click('[data-hh="kp1"]');
   await page.waitForSelector('#hhDlg');
   const dt = await page.textContent('#hhDlg');
-  check('TC-14.22 chi tiết: cách mở, ngày mở, % bạn cùng lớp', /Em mở hôm nay/.test(dt) && /% bạn cùng lớp đã có/.test(dt), dt.slice(0, 200));
+  check('TC-14.22 chi tiết: cách mở, ngày mở, % bạn cùng lớp', /Em mở (hôm nay, |ngày )\d/.test(dt) && /% bạn cùng lớp đã có/.test(dt), dt.slice(0, 200));
   check('TC-14.22 có công tắc trưng (nhóm đang bật)', !!(await page.$('#hhTrungSw')));
   await page.waitForTimeout(600); // chờ hộp hiện xong (hiệu ứng)
   await shot(page, '05-chi-tiet.png');

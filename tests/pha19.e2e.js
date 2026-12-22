@@ -176,12 +176,14 @@ const den = (d) => hook('tua?ms=' + (Date.parse(d + 'T00:00:00Z') - Date.now() -
   await pc.fill('#tcDen', '31/01/2027');
   await pc.click('#tcLoai label:has([value=BAI])');
   await pc.fill('#tcMuc', '10');
-  await pc.fill('#tcHua', 'Thầy chữa một đề do cả lớp chọn <b>');
+  await pc.fill('#tcHua', 'Thầy chữa một đề do cả lớp chọn');
+  await pc.waitForFunction(() => !document.querySelector('.toast-wrap .toast'), null, { timeout: 15000 }).catch(() => {}); // chờ thông báo cũ tắt để ảnh sạch
+  await pc.evaluate(() => window.scrollTo(0, 0));
   await pc.screenshot({ path: path.join(SHOTS, 's7-gv-mo.png'), fullPage: true });
   await pc.click('#tcLuu');
   await pc.waitForSelector('#tcCt');
   const x0 = await pc.textContent('#app');
-  check('Chi tiết: 0/10 bài nghiêm túc, lời hứa thoát HTML', /\/ 10 bài nghiêm túc/.test(x0) && x0.includes('cả lớp chọn <b>'), x0.slice(0, 300));
+  check('Chi tiết: 0/10 bài nghiêm túc, có lời hứa', /\/ 10 bài nghiêm túc/.test(x0) && x0.includes('cả lớp chọn'), x0.slice(0, 300));
   await pc.goto(BASE + '/admin.html#/hoc-sinh/thu-thach/mo'); await pc.waitForSelector('.gm-tc-form, #tcHetLop');
   check('Mở lần nữa: lớp 12A1 đang có thử thách nên không còn trong danh sách', !(await pc.$('#tcLop option[value="12A1"]')));
 
@@ -202,6 +204,7 @@ const den = (d) => hook('tua?ms=' + (Date.parse(d + 'T00:00:00Z') - Date.now() -
   check('Thẻ lớp: tổng, 2 bạn đã góp, lời hứa, phần cần góp', /2\/\d+ bạn đã góp/.test(lop) && /Lời hứa của thầy: Thầy chữa một đề/.test(lop) && new RegExp(`Góp từ ${toiThieu} bài thì được \\+50 XP khi lớp đạt mốc\\. Em cần thêm ${toiThieu}`).test(lop), lop);
   check('Thẻ lớp: không có tên bạn nào', ![B, C].some((h) => h.hoTen && lop.includes(h.hoTen)));
   check('Trang Thử thách 390px không tràn ngang', await noOverflow(A));
+  await A.evaluate(() => window.scrollTo(0, 0));
   await shot(A, 's2-thu-thach.png', true);
 
   // ---------- nộp bài: qua mốc 7 ngày, lớp đạt (màn 3, 4) ----------
@@ -252,12 +255,14 @@ const den = (d) => hook('tua?ms=' + (Date.parse(d + 'T00:00:00Z') - Date.now() -
   // ---------- thử thách 2: sửa, hết hạn chưa đạt (màn 5) ----------
   await pc.goto(BASE + '/admin.html#/hoc-sinh/thu-thach/mo'); await pc.waitForSelector('#tcLuu');
   await pc.selectOption('#tcLop', '12A1');
-  await pc.fill('#tcDen', '27/01/2027'); await pc.fill('#tcMuc', '30');
+  await pc.fill('#tcDen', '27/01/2027'); await pc.fill('#tcMuc', '30'); await pc.fill('#tcHua', 'Hứa <b>đậm</b>');
   await pc.click('#tcLuu'); await pc.waitForSelector('#tcCt');
+  check('Lời hứa thoát HTML', (await pc.textContent('#app')).includes('Hứa <b>đậm</b>'));
   await hook(`tc?sid=${me.id}&gop=6`); await hook(`tc?sid=${B.id}&gop=9`);
   await pc.reload(); await pc.waitForSelector('#tcCt');
   await pc.screenshot({ path: path.join(SHOTS, 's8-gv-chi-tiet.png'), fullPage: true });
   await pc.click('#tcSua'); await pc.waitForSelector('#tcLuu');
+  await pc.fill('#tcHua', '');
   check('Sửa: đã có em góp thì khóa loại', (await pc.$$('#tcLoai input:disabled')).length === 2);
   await pc.fill('#tcMuc', '20'); await pc.click('#tcLuu'); await pc.waitForSelector('#tcCt');
   check('Sửa mốc 30 → 20 được, còn 15/20', /\/ 20 câu sửa/.test(await pc.textContent('#tcCt')));

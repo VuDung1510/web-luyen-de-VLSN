@@ -102,11 +102,11 @@ const cau = (n, o) => Array.from({ length: n }, () => Object.assign({}, o || {})
 
 console.log('Pha 14 — Huy hiệu (máy chủ):');
 
-t('Cấu hình: features có "huyHieu", 1.20.2, cột cuối ThanhTich, trang HuyHieu đủ 99 dòng, 2 cài đặt', () => {
+t('Cấu hình: features có "huyHieu", 1.20.3, cột cuối ThanhTich, trang HuyHieu đủ 99 dòng, 2 cài đặt', () => {
   const w = world();
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('huyHieu'));
-  assert.strictEqual(p.version, '1.20.2');
+  assert.strictEqual(p.version, '1.20.3');
   assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-5)[0], 'Huy hiệu (JSON)');
   assert.deepStrictEqual(w.g._sheets.HuyHieu._data()[0], ['Mã', 'Biểu tượng', 'Tên', 'Cách mở', 'Bật']);
   const hh = w.table('HuyHieu');

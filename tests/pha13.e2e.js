@@ -13,7 +13,8 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const errors = [];
 const results = [];
 const check = (name, cond, info) => { results.push((cond ? '✓ ' : '✗ ') + name + (cond || !info ? '' : ' — ' + info)); if (!cond) errors.push(name + (info ? ': ' + info : '')); };
-const hook = (q) => fetch(BASE + '/__' + q).then((r) => r.json());
+let TUA = 0; // đã tua đồng hồ máy chủ giả bao nhiêu
+const hook = (q) => { TUA += +(/^tua\?ms=(\d+)/.exec(q) || [0, 0])[1]; return fetch(BASE + '/__' + q).then((r) => r.json()); };
 const shot = (p, name, full) => p.screenshot({ path: path.join(SHOTS, name), fullPage: !!full });
 
 async function newPage(browser, vp, dark) {
@@ -99,6 +100,8 @@ function finish(browser) {
 
 (async () => {
   const browser = await chromium.launch();
+  // Đồng hồ máy chủ giả tới 07:00 (giờ VN) kế tiếp: chạy buổi tối mà tua thêm vài giờ thì qua nửa đêm, lệch ngày.
+  if (!process.env.SERVER_COMPAT) await hook('tua?ms=' + (86400e3 - Date.now() % 86400e3));
   const page = await newPage(browser);
 
   if (COMPAT) { // ---------- TC-13.26 ----------
@@ -171,7 +174,7 @@ function finish(browser) {
   await hook(`ch?sid=${C.id}&so=0`); await hook(`ch?sid=${D.id}&so=0`); // học sinh giả đã nộp bài lúc dựng máy: xóa lịch để đếm rõ
 
   // thầy chốt 11/12: tuần nhóm được lập thì mức tính theo số ngày còn lại (theo ngày giờ VN của máy chủ thử)
-  const dowVN = (new Date(Date.now() + 7 * 3600e3).getUTCDay() + 6) % 7; // thứ Hai = 0
+  const dowVN = (new Date(Date.now() + TUA + 7 * 3600e3).getUTCDay() + 6) % 7; // thứ Hai = 0
   const MUC = (m) => (7 - dowVN >= 7 ? m : Math.max(1, Math.ceil(m * (7 - dowVN) / 7)));
   // ---------- TC-13.22: thẻ Nhóm ----------
   await tabNhom(page);
