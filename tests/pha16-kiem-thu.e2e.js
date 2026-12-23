@@ -46,7 +46,7 @@ async function login(page, sid, pin, base) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function go(page, hash, sel, base) {
   await page.evaluate(() => App.clearCache && App.clearCache()).catch(() => {});

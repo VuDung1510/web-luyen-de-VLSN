@@ -19,19 +19,17 @@
 </head>
 <body>
   <header class="topbar" id="topbar">
-    <div class="topbar-in">
+    <div class="topbar-in tb-hs">
       <!-- Logo VLSN (mê cung chữ Q, lấy từ file Word mẫu; giáo viên chốt dùng 21/11/2026). Đổi logo: thay file assets/img/logo-vlsn.png, giữ tên, không sửa code. -->
       <a class="brand" href="#/"><img class="brand-logo" src="assets/img/logo-vlsn.png" alt="Vật Lý Siêu Nhẩm"><span id="appName">Luyện đề Vật lý</span></a>
       <nav class="nav hidden" id="nav">
         <a href="#/" data-nav="home">Trang chủ</a>
         <a href="#/luyen-tap" data-nav="practice" id="navPractice" class="hidden">Luyện tập</a>
         <a href="#/so-tay" data-nav="notebook" id="navNotebook" class="hidden">Sổ tay</a>
-        <a href="#/lich-su" data-nav="history">Lịch sử</a>
-        <a href="#/thong-ke" data-nav="stats">Thống kê</a>
-        <a href="#/bang-xep-hang" data-nav="board" id="navBoard">Xếp hạng</a>
-        <a href="#/thanh-tich" data-nav="achieve" id="navAchieve" class="hidden">Thành tích</a>
+        <a href="#/nhom" data-nav="group" id="navGroup" class="hidden">Nhóm</a>
+        <a href="#/lich-su" data-nav="result">Kết quả</a>
       </nav>
-      <button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false" aria-label="Mở danh sách mục"><span aria-hidden="true">☰</span><span id="navToggleText">Mục</span></button>
+      <button type="button" class="nav-toggle" id="navToggle" aria-controls="nav" aria-expanded="false" aria-label="Mở menu" data-nhan="Menu"><span aria-hidden="true">☰</span><span id="navToggleText">Menu</span></button>
       <div class="spacer"></div>
       <div id="userBox" class="row"></div>
     </div>

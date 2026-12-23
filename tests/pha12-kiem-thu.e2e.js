@@ -5,6 +5,7 @@
 // Máy chủ cũ: SERVER_COMPAT=1.8.0 cho cả dev-server và script này.
 // PIN học sinh là PIN mẫu của dev-server (HS0001, HS0002: 0101), không phải dữ liệu thật.
 const { chromium } = require('playwright');
+const { moTaiKhoan } = require('./nav-helper');
 const path = require('path');
 const fs = require('fs');
 
@@ -40,13 +41,13 @@ async function login(page, sid) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', PIN_MAU);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
   await page.waitForTimeout(400);
 }
 async function logout(page) {
   page.removeAllListeners('dialog');
   page.on('dialog', (d) => d.accept());
-  await page.click('#btnLogout');
+  await moTaiKhoan(page); await page.click('#btnLogout');
   const ok = await page.$('[data-close="ok"]'); if (ok) await ok.click();
   await page.waitForSelector('#btnLogin');
 }
@@ -54,7 +55,7 @@ async function freshHome(page) {
   await page.evaluate(() => { localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); App.clearCache(); });
   await page.goto(BASE + '/#/');
   await page.reload();
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
   await page.waitForTimeout(500);
 }
 async function adminLogin(pc) {
@@ -122,20 +123,20 @@ function finish(browser) {
       check(`[${vp}] viên 🔥 trạng thái ${ten}: "${txt}"`, !!pill && re.test(txt));
       if (!pill) continue;
       const m = await p.evaluate(() => {
-        const pl = document.getElementById('stPill'), card = document.getElementById('gmHome');
+        const pl = document.getElementById('stPill'), card = document.querySelector('.chao');
         const r = pl.getBoundingClientRect(), c = card.getBoundingClientRect();
         const h1 = c.height; const n = pl.nextSibling, par = pl.parentNode; pl.remove();
         const h0 = card.getBoundingClientRect().height; par.insertBefore(pl, n);
         const lines = Math.round(r.height / parseFloat(getComputedStyle(pl).lineHeight || 16));
         return { h1, h0, inside: r.left >= c.left - 1 && r.right <= c.right + 1, pillH: r.height, cls: pl.className };
       });
-      check(`[${vp}] ${ten}: ô nhân vật không cao thêm (±2 px), viên nằm trong ô`, Math.abs(m.h1 - m.h0) <= 2 && m.inside, JSON.stringify(m));
+      check(`[${vp}] ${ten}: hàng lời chào không cao thêm quá 12 px, viên nằm trong hàng`, m.h1 - m.h0 <= 12 && m.inside, JSON.stringify(m));
       check(`[${vp}] ${ten}: không tràn ngang`, (await overflowX(p)) <= 0);
       if (ten === 'cuoi') check(`[${vp}] cuoi: viên nền vàng (class warn)`, /warn/.test(m.cls), m.cls);
       if (ten === 'chay-chua-hoc' || ten === 'chua' || ten === 'khep') check(`[${vp}] ${ten}: lửa nhạt (class off)`, /off/.test(m.cls), m.cls);
       if (ten === 'chay-da-hoc') check(`[${vp}] đã học: lửa cam (không off)`, !/off|warn/.test(m.cls), m.cls);
       const ten2 = ten === 'cuoi' ? 'cuoi-so-lon' : ten;
-      await (await p.$('#gmHome')).screenshot({ path: path.join(SHOTS, `${vp}-vien-${ten2}.png`) });
+      await (await p.$('.chao')).screenshot({ path: path.join(SHOTS, `${vp}-vien-${ten2}.png`) });
     }
     // nút "Bắt đầu làm bài": tối đa một lần cuộn khi có cả ô lời nhắc dài 300 ký tự
     await hook('ch?sid=HS0001&so=9&max=12&the=1&hoc=-1,-2,-3');
@@ -149,7 +150,7 @@ function finish(browser) {
       await freshHome(p);
       const note = await p.$('#stNote.teach');
       check('[mb] ô lời nhắc 300 ký tự hiện, chỉ một ô thông báo', !!note && (await p.$$('#stNote')).length === 1);
-      const btnBottom = await p.$eval('.exam-card a.btn-primary', (e) => e.getBoundingClientRect().bottom);
+      const btnBottom = await p.$eval('a[href^="#/lam-bai/"]', (e) => e.getBoundingClientRect().bottom);
       check('[mb] có lời nhắc dài: nút "Bắt đầu làm bài" thấy được sau tối đa một lần cuộn (≤ 2 × 844)', btnBottom <= 2 * 844, Math.round(btnBottom) + ' px');
       check('[mb] có lời nhắc dài: không tràn ngang', (await overflowX(p)) <= 0);
       const xBtn = await p.$eval('#stNote [data-stx]', (b) => ({ label: b.getAttribute('aria-label'), w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height }));

@@ -285,7 +285,7 @@ async function tour(browser, o) {
       if (sc.total) verdict('Không còn màu cũ', false, `${o.tag} ${name}: ${sc.total} chỗ: ${sc.hits.join(' | ')}`);
     }
     if (o.checks && !colours.link) {
-      colours.link = await page.evaluate(() => { const a = [...document.querySelectorAll('main a, .footer a')].find((x) => x.offsetParent && !/\bbtn\b|\bcard\b|\bchip\b/.test(x.className) && x.textContent.trim()); return a ? { t: a.textContent.trim().slice(0, 30), c: getComputedStyle(a).color, scr: location.hash } : null; });
+      colours.link = await page.evaluate(() => { const a = [...document.querySelectorAll('main a, .footer a')].find((x) => x.offsetParent && !/\bbtn\b|\bcard\b|\bchip\b|\bhang\b|\bgm-st-pill\b/.test(x.className) && x.textContent.trim()); return a ? { t: a.textContent.trim().slice(0, 30), c: getComputedStyle(a).color, scr: location.hash } : null; });
       if (colours.link) verdict('Màu chủ đạo', colours.link.c === PRIMARY_RGB[o.scheme], `${o.tag}: liên kết đầu tiên trong nội dung "${colours.link.t}" (${name}) màu ${colours.link.c}`);
     }
     if (o.shots) await shot(page, `${o.shots}-${name}`);
@@ -326,7 +326,7 @@ async function tour(browser, o) {
   const hasPractice = await page.evaluate(() => [...document.querySelectorAll('a[href="#/luyen-tap"]')].some((a) => a.offsetParent !== null));
   if (hasPractice) {
     await navClick(page, '#nav a[href="#/luyen-tap"]').catch(() => page.goto(B + '/#/luyen-tap'));
-    await page.waitForSelector('#ptTree', { timeout: 10000 }).catch(() => {});
+    await page.waitForSelector('#ptBuilder', { timeout: 10000 }).catch(() => {});
     await step('luyen-tap', 500);
   } else if (o.compat && o.checks) verdict('1.0.0: không có Luyện tập', true, `${o.tag}: không có mục Luyện tập (máy chủ 1.0.0)`);
   // 4. làm bài

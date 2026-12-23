@@ -37,13 +37,13 @@ async function login(page, sid, pin) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function freshHome(page) {
   await page.evaluate(() => { localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); App.clearCache(); });
   await page.goto(BASE + '/#/');
   await page.reload();
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
   await page.waitForTimeout(500);
 }
 async function adminLogin(pc) {
@@ -55,8 +55,8 @@ async function adminLogin(pc) {
 }
 async function doExam(page) {
   await page.goto(BASE + '/#/');
-  await page.waitForSelector('.exam-card a.btn-primary');
-  await page.click('.exam-card a.btn-primary');
+  await page.waitForSelector('a[href^="#/lam-bai/"]');
+  await page.click('a[href^="#/lam-bai/"]');
   await page.waitForSelector('#btnStart');
   if (await page.$('[data-goal]')) await page.click('[data-goal]');
   await page.click('#btnStart');
@@ -108,13 +108,13 @@ function finish(browser) {
   await hook('xp?sid=HS0001&xp=520&nhanVat=phiHanhGia');
   await freshHome(page);
 
-  // ---------- TC-12.20: viên 🔥 trong ô nhân vật, ô không cao thêm, nút làm bài trong màn hình ----------
+  // ---------- TC-12.20: viên 🔥 cạnh lời chào (Pha 20), không đẩy trang xuống, nút làm bài trong màn hình ----------
   await page.waitForSelector('#stPill');
   check('TC-12.20 viên "🔥 Bắt đầu" khi chưa có ngày học', /Bắt đầu/.test(await page.textContent('#stPill')), await page.textContent('#stPill'));
-  const hCo = await page.$eval('#gmHome', (e) => e.getBoundingClientRect().height);
-  const hKhong = await page.evaluate(() => { const p = document.getElementById('stPill'); const n = p.nextSibling; const par = p.parentNode; p.remove(); const h = document.getElementById('gmHome').getBoundingClientRect().height; par.insertBefore(p, n); return h; });
-  check('TC-12.20 chiều cao ô nhân vật bằng khi không có viên (±2 px)', Math.abs(hCo - hKhong) <= 2, hCo + ' vs ' + hKhong);
-  const btnBottom = await page.$eval('.exam-card a.btn-primary', (e) => e.getBoundingClientRect().bottom);
+  const hCo = await page.$eval('#homeMain', (e) => e.getBoundingClientRect().top);
+  const hKhong = await page.evaluate(() => { const p = document.getElementById('stPill'); const n = p.nextSibling; const par = p.parentNode; p.remove(); const h = document.getElementById('homeMain').getBoundingClientRect().top; par.insertBefore(p, n); return h; });
+  check('TC-12.20 viên không đẩy ô đề xuống quá 12 px', hCo - hKhong <= 12, hCo + ' vs ' + hKhong);
+  const btnBottom = await page.$eval('a[href^="#/lam-bai/"]', (e) => e.getBoundingClientRect().bottom);
   check('TC-12.20 nút "Bắt đầu làm bài" trong màn hình đầu 390×844', btnBottom <= 844, String(Math.round(btnBottom)));
   await shot(page, '01-trang-chu-bat-dau.png');
 

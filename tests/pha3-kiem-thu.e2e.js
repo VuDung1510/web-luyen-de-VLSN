@@ -5,7 +5,7 @@
 // File mẫu tự sinh trong bộ nhớ (tests/fixtures/pha3-kt-make.js), đưa vào trang bằng setInputFiles.
 // Đếm adminUploadImage qua /__stats của dev-server. Mạng CDN bị chặn → route jszip/xlsx/katex/chart sang LIBS_DIR.
 const { chromium } = require('playwright');
-const { navClick } = require('./nav-helper');
+const { navClick, moDe } = require('./nav-helper');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -508,10 +508,9 @@ async function runMode(browser, compat) {
     await st.selectOption('#selStudent', 'HS0001');
     await st.fill('#pin', '0101');
     await st.click('#btnLogin');
-    await st.waitForSelector('text=Đề đang mở');
+    await st.waitForSelector('#homeMain');
     await st.waitForSelector(`text=${title}`);
-    const card = st.locator('.card, .exam, li, article', { hasText: title }).last();
-    await card.locator('text=Bắt đầu làm bài').first().click().catch(async () => { await st.click(`text=${title}`); await st.click('text=Bắt đầu làm bài'); });
+    await moDe(st, title);
     await st.waitForSelector('#btnStart');
     if (!compat && (await st.$('[data-goal="8"]'))) await st.click('[data-goal="8"]');
     await st.click('#btnStart');

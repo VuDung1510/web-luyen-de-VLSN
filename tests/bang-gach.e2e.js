@@ -2,6 +2,7 @@
 //   NODE_PATH=$(npm root -g) LIBS_DIR=... node tests/bang-gach.e2e.js
 // Biến môi trường: PORT (8781), SHOTS (docs/bao-cao/anh/pha-6b). Ảnh: 01-bang-gach.png.
 const { chromium } = require('playwright');
+const { moDe } = require('./nav-helper');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -77,7 +78,7 @@ const NOI_DUNG = ['Đo hiệu điện thế giữa hai cực của một nguồn
     await st.fill('#pin', '0101');
     await st.click('#btnLogin');
     await st.waitForSelector('text=Bảng kẻ gạch — Pha 6b');
-    await st.locator('.card', { hasText: 'Bảng kẻ gạch — Pha 6b' }).last().locator('text=Bắt đầu làm bài').first().click();
+    await moDe(st, 'Bảng kẻ gạch — Pha 6b');
     await st.waitForSelector('#btnStart');
     if (await st.$('[data-goal="8"]')) await st.click('[data-goal="8"]');
     await st.click('#btnStart');

@@ -6,7 +6,7 @@ App.soTay = function (ctx) {
   'use strict';
   const { api, esc, rich, math, toast, loadingHtml, withBusy, store, cached } = App;
   // mượn của app.js
-  const { $app, practiceAllowed, notebookAllowed, refreshPub, errorBox, startPractice, xpNoteToast, hdNbHtml } = ctx;
+  const { $app, practiceAllowed, notebookAllowed, refreshPub, errorBox, startPractice, suaCauView, hangHtml, hangIc, quickHref, xpNoteToast, hdNbHtml } = ctx;
 
   /* ---------- sổ tay cá nhân (Pha 7a, 7b) — docs/spec/pha-7-so-tay.md, mẫu docs/spec/mau-so-tay.html ---------- */
   const NB_LOAI = {
@@ -106,14 +106,15 @@ App.soTay = function (ctx) {
   function renderNotebook(d) {
     nb.data = d;
     const t = d.tongHop;
+    // Pha 20 (B1): một nút. Máy chủ cũ không báo số câu làm được ngay → vẫn cho bấm, không dựng được thì app.js mời làm đề nhanh
     const canFix = practiceAllowed() && d.items.some((x) => x.mau !== 'xanh');
+    const sua = !canFix ? null : d.suaCau ? suaCauView(d.suaCau) : { mo: '', nut: 'Sửa câu sai' };
     let h = `<div class="nb-head"><div><h1>Sổ tay của em</h1>
       <p class="muted" id="nbMeta">${t.tong} câu đã sai · ${t.chuaKhacPhuc} câu chưa làm đúng lại · ${t.lapLai} lỗi đang lặp lại</p></div>
-      ${canFix ? `<div class="nb-fixbar"><button class="btn btn-primary" data-nbstart="ON_NHANH">Ôn trước giờ kiểm tra <small>5 câu · 7 phút</small></button>
-        <button class="btn" data-nbstart="MUOI_CAU">Đề khắc phục <small>10 câu · 15 phút</small></button></div>` : ''}</div>`;
+      ${sua ? `<div class="nb-fixbar" id="nbSua">${sua.nut ? `<button class="btn btn-primary" data-nbstart="${d.suaCau ? 'SUA_CAU' : 'ON_NHANH'}">🔧 ${esc(sua.nut)}</button>` : `<a class="btn btn-primary" href="${quickHref}">⚡ Làm đề nhanh</a>`}${sua.mo ? `<div class="muted small">${esc(sua.mo)}</div>` : ''}</div>` : ''}</div>`;
     if (!d.items.length) {
       $app.innerHTML = h + `<div class="card empty" id="nbEmpty">Em chưa có câu sai nào. Sau mỗi bài làm, các câu sai sẽ tự vào sổ tay để em xem lại.
-        <div class="row" style="margin-top:10px;justify-content:center;gap:8px">${practiceAllowed() ? '<a class="btn btn-primary" href="#/luyen-tap">Làm đề luyện tập</a>' : ''}<a class="btn" href="#/">← Trang chủ</a></div></div>`;
+        <div class="row" style="margin-top:10px;justify-content:center;gap:8px">${practiceAllowed() ? '<a class="btn btn-primary" href="${quickHref}">Làm đề nhanh</a>' : ''}<a class="btn" href="#/">← Trang chủ</a></div></div>`;
       return;
     }
     const srcs = [];
@@ -300,7 +301,7 @@ App.soTay = function (ctx) {
     if (m === 'SOT') return `<div class="nb-tool"><h4>Chia thời gian từng phần</h4>${nbTimePlan(x.thoiGian, it.loai === 'DS')}</div>`;
     if (m === 'HONG_KT' || m === 'DOAN_MO') {
       return `<div class="nb-tool"><h4>${m === 'DOAN_MO' ? 'Đoán mò được tính là chưa biết làm' : 'Học lại phần này'}</h4>
-        <div class="small">Đọc kĩ lời giải${x.an ? ' (sẽ hiện khi đề công bố)' : ''}, rồi luyện thêm câu cùng bài "${esc(x.bai || it.bai)}". Câu này được ưu tiên đưa vào đề khắc phục.</div>
+        <div class="small">Đọc kĩ lời giải${x.an ? ' (sẽ hiện khi đề công bố)' : ''}, rồi luyện thêm câu cùng bài "${esc(x.bai || it.bai)}". Câu này được ưu tiên khi em bấm Sửa câu sai.</div>
         ${practiceAllowed() ? '<div class="row"><a class="btn btn-sm" href="#/luyen-tap">Mở Luyện tập</a></div>' : ''}</div>`;
     }
     return '<div class="nb-tool"><div class="small">Chọn loại lỗi ở trên để nhận cách sửa phù hợp.</div></div>';
@@ -726,34 +727,34 @@ App.soTay = function (ctx) {
   }
   window.addEventListener('resize', () => { if (document.getElementById('nbBook')) nbSnapBook(); });
 
-  /* ---------- lời nhắc ở trang chủ, trước khi làm đề, trang kết quả (Pha 7b) ---------- */
+  /* ---------- lời nhắc ở trang chủ, trước khi làm đề, trang kết quả (Pha 7b, 20) ---------- */
+  /** Trang chủ: số câu ở ô "Sửa câu sai" và một hàng "lỗi đang lặp lại". */
   async function nbHomeBanner() {
     const el = document.getElementById('nbBanner');
     if (!el) return;
     try {
       const d = await nbFetch();
-      if (!d || !document.getElementById('nbBanner')) return;
+      if (!d || !el.isConnected) return;
       const lap = d.tongHop.saiNgoo.filter((s) => s.lapLai);
-      el.innerHTML = lap.length ? `<a class="notice nb-banner" href="#/so-tay"><b>Em có ${lap.length} lỗi đang lặp lại:</b> ${lap.map((s) => esc(s.ten)).join(', ')}. <span class="nb-banner-go">Xem sổ tay →</span></a>` : '';
+      el.innerHTML = lap.length ? hangHtml({ cls: 'nb-banner', href: '#/so-tay', truoc: hangIc('📒'), b: `${lap.length} lỗi đang lặp lại`, s: lap.map((s) => esc(s.ten)).join(', ') }) : '';
+      const o = document.getElementById('homeSua'), so = document.getElementById('homeSuaSo');
+      if (!o || !so) return;
+      const sc = d.suaCau, n = d.tongHop.chuaKhacPhuc;
+      if (sc && (sc.san || sc.tuongTu)) o.dataset.suacau = '1'; // có câu làm được → bấm là vào làm luôn
+      so.textContent = sc ? (sc.san ? `${sc.san} câu làm được ngay` : sc.tuongTu ? 'Luyện câu tương tự' : sc.mai ? 'Hôm nay sửa xong rồi' : sc.cho ? `${sc.cho} câu chờ đề đóng` : 'Chưa có câu sai') : n ? `${n} câu đang chờ` : 'Chưa có câu sai';
     } catch (e) { /* không chặn trang chủ */ }
   }
 
-  /** Hộp "Điều cần nhớ" trước khi làm đề thi: bắt buộc tick "Em đã đọc" (TC-7.16). Lỗi tải sổ tay thì không chặn. */
-  async function nbExamReminder(btn) {
-    const box = document.getElementById('nbRemind');
-    if (!box || !btn) return;
-    btn.disabled = true;
-    let d = null;
-    try { d = await nbFetch(true); } catch (e) { d = null; } // Vòng 2 (R-6): không dùng lời nhắc cũ lưu trên máy
-    if (!document.getElementById('nbRemind')) return;
+  /** Lời nhắc trước khi làm đề thi, lấy từ sổ tay (Pha 20, A6: chỉ nhắc, không bắt tích). Không có gì để nhắc → ''. */
+  async function nbNhacHtml() {
+    if (!notebookAllowed()) return '';
+    const d = await nbFetch(true); // Vòng 2 (R-6): không dùng lời nhắc cũ lưu trên máy
     const list = (d && d.nhacNho) || [];
-    if (!list.length) { box.remove(); btn.disabled = false; return; }
-    const note = String((d && d.ghiChuChung) || '').trim();
-    box.innerHTML = `<div class="nb-remind"><div class="nb-blk">Điều cần nhớ, lấy từ sổ tay của em</div><ul>
+    if (!list.length) return '';
+    const note = String(d.ghiChuChung || '').trim();
+    return `<div class="nb-remind"><div class="nb-blk">Nhớ khi làm bài</div><ul>
       ${list.map((r) => `<li><i class="nb-dot ${r.mau}"></i><span><b>${esc(r.ten)}${r.lapLai ? ' (lặp lại)' : ''}.</b> ${esc(r.nhac)}</span></li>`).join('')}
-      ${note ? `<li><i class="nb-dot" style="background:var(--primary)"></i><span><b>Ghi chú của em.</b> ${esc(note).replace(/\n/g, ' · ')}</span></li>` : ''}</ul>
-      <label class="nb-check"><input type="checkbox" id="nbReadOk"> Em đã đọc và sẽ chú ý những điều trên</label></div>`;
-    document.getElementById('nbReadOk').onchange = (e) => { btn.disabled = !e.target.checked; };
+      ${note ? `<li><i class="nb-dot" style="background:var(--primary)"></i><span><b>Ghi chú của em.</b> ${esc(note).replace(/\n/g, ' · ')}</span></li>` : ''}</ul></div>`;
   }
 
   /**
@@ -789,7 +790,7 @@ App.soTay = function (ctx) {
         ${r.items.length ? `<div>Bài này có <b>${r.items.length}</b> câu sai${r.daPhanLoai ? ', em đã phân loại đủ' : ''}.</div>` : '<div>Bài này không có câu sai.</div>'}
         ${lap.length ? `<div class="nb-lap">${lap.map((x) => `Câu ${x.stt}: <b>${esc(NB_LOAI[x.loi.ma].ten)}</b>: lỗi này em đã mắc ${x.soCauLoai || 'nhiều'} lần.`).join('<br>')}</div>` : ''}`;
       if (st.open) {
-        h += `<h3 style="margin-top:14px">Em sai vì sao?</h3><p class="muted small" style="margin-top:-4px">Chọn lý do cho từng câu để sổ tay nhắc đúng lỗi của em. Có thể bỏ qua và chọn sau trong Sổ tay. Chip có dấu ? là máy đoán, chưa chắc chắn.</p>
+        h += `<h3 style="margin-top:14px">Em sai vì sao?</h3><p class="muted small" style="margin-top:-4px">Chọn lý do cho từng câu để sổ tay nhắc đúng lỗi của em. Có thể bỏ qua và chọn sau trong Sổ tay. Dấu ? là máy đoán.</p>
           <div class="nb-why">${r.items.map((x) => `<div class="nb-why-item" data-key="${esc(x.key)}"><div class="small"><b>Câu ${x.stt}.</b> ${esc(snippet(x.stt))}${x.lapLai ? '<span class="nb-rep">Lỗi lặp lại</span>' : ''}</div>
             <div class="nb-chips">${NB_PICK.map((ma) => {
               const on = st.pick[x.key] === ma, ask = !st.pick[x.key] && x.loi.nguon === 'MAY' && x.loi.canHoi && x.loi.ma === ma;
@@ -831,5 +832,5 @@ App.soTay = function (ctx) {
     };
   }
 
-  return { viewNotebook, nbHomeBanner, nbExamReminder, nbAfterResult, nbStartClick };
+  return { viewNotebook, nbHomeBanner, nbNhacHtml, nbAfterResult };
 };

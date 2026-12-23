@@ -1,5 +1,17 @@
 # Việc giáo viên cần làm
 
+## Pha 20 (dọn giao diện + Sửa câu sai một nút): dán Code.gs **1.21.0** — SAU KHI nhánh đã gộp vào `main`
+
+Giao diện mới chạy được ngay với máy chủ 1.20.4 thầy đang dùng, nên gộp `main` trước rồi dán sau cũng được. Dán xong thì có thêm:
+- nút **Sửa câu sai** ở trang chủ bấm là vào làm luôn (5 câu, 7 phút), chỉ ra câu em làm lại được ngay, báo rõ câu nào đang chờ đề đóng;
+- Ngân hàng mở nhanh hơn từ lần thứ hai (mục lục kho nay nhớ tạm được dù kho đã đủ đáp án).
+
+- ☐ Sao lưu Google Sheet (**Tệp → Tạo bản sao**), ghi lại số phiên bản triển khai đang dùng để quay về nếu cần.
+- ☐ **Tiện ích mở rộng → Apps Script**: xóa hết code cũ, dán `apps-script/Code.gs` của `main`, 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `'1.21.0'`. Bản này không thêm trang tính, cột hay cài đặt nào nên không cần chạy `setup` (chạy cũng không sao).
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
+- ☐ Thử bằng một tài khoản học sinh có câu sai: trang chủ → **Sửa câu sai** phải vào thẳng bài 5 câu.
+- ☐ Báo lớp vài điểm đổi chỗ: **Lịch sử, Thống kê, Xếp hạng** nay nằm trong **Kết quả**; **Đổi PIN, Đăng xuất** nằm trong nút tên ở góc phải; **Nhóm** có mục riêng trên menu.
+
 ## Đợt C (Pha 18–19, gồm cả đợt B): dán Code.gs **1.20.4** MỘT LẦN — ĐÃ ĐẾN LÚC (PR #13 đã gộp 23/12/2026)
 
 Pha 18 Nước rút trước kỳ thi đặt số **1.19.5**; Pha 19 Thử thách tháng, thử thách lớp đặt số **1.20.4**; thầy chỉ dán **bản cuối của đợt**. Bản đợt C đã gồm cả đợt B: nếu thầy chưa dán 1.18.3 thì dán thẳng bản đợt C. Trước khi dán, web chạy như cũ (không có thẻ Nước rút, không có mục Thử thách).

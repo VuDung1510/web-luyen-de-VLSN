@@ -48,7 +48,7 @@ async function login(page, sid, pin, lop) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function go(page, hash, sel) {
   await page.evaluate(() => App.clearCache());
@@ -73,7 +73,6 @@ async function lamUi(page, examId, sai, phut) {
     lamUi.intro = (await page.$('#tdIntro')) ? await page.textContent('#tdIntro') : '';
     if (lamUi.intro) { await page.$eval('#tdIntro', (el) => el.scrollIntoView({ block: 'center' })); await shot(page, 's0-vao-de-moc-thuong.png'); }
   }
-  if (await page.$('#nbReadOk')) await page.check('#nbReadOk'); // "Điều cần nhớ" từ Sổ tay
   if (!(await page.inputValue('#goal').catch(() => 'x'))) await page.fill('#goal', '8');
   await page.click('#btnStart');
   await page.waitForSelector('.timer', { timeout: 15000 });
@@ -106,7 +105,7 @@ function finish(browser) {
     const hs0 = (await hook('hs')).filter((x) => x.pin !== '?')[0];
     await login(A, hs0.id, hs0.pin, hs0.lop);
     await A.goto(BASE + '/#/vinh-danh'); await A.waitForTimeout(1200);
-    check('máy chủ cũ: #/vinh-danh về trang chủ, không có thẻ Vinh danh / khung vàng', !(await A.$('#tdHome, .td-vang, #tdNv')) && /Đề đang mở/.test(await A.textContent('#app')));
+    check('máy chủ cũ: #/vinh-danh về trang chủ, không có thẻ Vinh danh / khung vàng', !(await A.$('#tdHome, .td-vang, #tdNv')) && /Chào \S/.test(await A.textContent('#app')));
     return finish(browser);
   }
 

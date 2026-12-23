@@ -93,19 +93,19 @@ async function browser(base) {
   await page.selectOption('#selStudent', 'HS0001');
   await page.fill('#pin', '0101');
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở', { timeout: 60000 });
+  await page.waitForSelector('#homeMain', { timeout: 60000 });
 
   // thời gian tải lại trang chủ (đã đăng nhập) + số request
   posts = [];
   const t0 = Date.now();
   await page.reload();
-  await page.waitForSelector('.exam-card', { timeout: 60000 });
+  await page.waitForSelector('#homeMain', { timeout: 60000 });
   const firstPaint = Date.now() - t0;
   await page.waitForTimeout(+(process.env.LATENCY_MS || 1500) + 1500);
   console.log(`Tải lại trang chủ đã đăng nhập: nội dung hiện sau ${firstPaint} ms; POST: ${JSON.stringify(posts)}`);
 
   // chờ nội dung chính hiện sau khi đổi hash, đo trong trang
-  const SEL = { '#/': '.exam-card', '#/lich-su': 'h1', '#/thong-ke': 'h1', '#/bang-xep-hang': 'h1' };
+  const SEL = { '#/': '#homeMain', '#/lich-su': 'h1', '#/thong-ke': 'h1', '#/bang-xep-hang': 'h1' };
   async function switchTo(hash, sel, skeletonOnly) {
     return page.evaluate(([h, s, sk]) => new Promise((resolve) => {
       const app = document.getElementById('app');

@@ -49,7 +49,7 @@ async function login(page, h, base) {
   await page.selectOption('#selStudent', h.id);
   await page.fill('#pin', h.pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function go(page, hash, sel, base) {
   await page.evaluate(() => App.clearCache && App.clearCache()).catch(() => {});
@@ -75,7 +75,6 @@ const roiTrang = (p) => p.evaluate(async () => {
 async function lamUi(page, examId, sai, phut, roi) {
   await go(page, '#/lam-bai/' + enc(examId), '#btnStart');
   await page.waitForTimeout(500);
-  if (await page.$('#nbReadOk')) await page.check('#nbReadOk');
   if (!(await page.inputValue('#goal').catch(() => 'x'))) await page.fill('#goal', '8');
   await page.click('#btnStart');
   await page.waitForSelector('.timer', { timeout: 15000 });
@@ -328,7 +327,7 @@ function finish(browser) {
       await go(O, h, null, COMPAT_BASE); await O.waitForTimeout(800);
       check('G-16 máy chủ cũ ' + h + ': không thẻ Vinh danh / khung / nền', !(await O.$('#tdHome, .td-vang, #tdNv, .gm-td-nen')));
     }
-    check('G-16 máy chủ cũ: #/vinh-danh về trang chủ', /Đề đang mở/.test(await txt(O, '#app')));
+    check('G-16 máy chủ cũ: #/vinh-danh về trang chủ', /Chào \S/.test(await txt(O, '#app')));
   } else note('G-16', 'không chạy máy chủ cũ (thiếu COMPAT_PORT)');
 
   return finish(browser);

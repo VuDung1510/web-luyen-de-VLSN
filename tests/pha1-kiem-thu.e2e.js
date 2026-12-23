@@ -5,7 +5,7 @@
 //   SHOTS (docs/bao-cao/anh/pha-1), JSON_OUT (ghi số đo/kết quả ra file JSON).
 // Bao phủ: TC-1.0, 1.1, 1.2, 1.3, 1.4, 1.9, 1.9b, 1.10, 1.11, 1.14 (+ bảo mật kho lưu trình duyệt).
 const { chromium } = require('playwright');
-const { navClick } = require('./nav-helper');
+const { navClick, moTaiKhoan } = require('./nav-helper');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -100,6 +100,7 @@ async function nav(page, hash, title, timeout = 9000) {
     const main = document.querySelector('main');
     let done = false, tSk = null, blank = 0, tFirst = null;
     let t0;
+    const khop = (h1) => { const tab = main.querySelector('#kqTab .active'); return [h1, tab].some((e) => e && e.textContent.trim().startsWith(title.trim())); };
     const chk = () => {
       if (done) return true;
       const now = performance.now();
@@ -108,8 +109,8 @@ async function nav(page, hash, title, timeout = 9000) {
       const h1 = main.querySelector('h1');
       const hasText = main.innerText.trim().length > 0;
       if (!sk && !hasText) blank++;
-      if (tFirst == null && h1 && h1.textContent.trim().startsWith(title)) tFirst = now - t0;
-      if (!sk && h1 && h1.textContent.trim().startsWith(title)) { done = true; mo.disconnect(); res({ tSk, tReady: now - t0, tFirst, blank }); return true; }
+      if (tFirst == null && khop(h1)) tFirst = now - t0;
+      if (!sk && khop(h1)) { done = true; mo.disconnect(); res({ tSk, tReady: now - t0, tFirst, blank }); return true; }
       if (now - t0 > timeout) { done = true; mo.disconnect(); res({ tSk, tReady: null, tFirst, blank, timeout: true, h1: h1 && h1.textContent }); return true; }
       return false;
     };
@@ -147,7 +148,8 @@ async function loginStudent(page, base, id, pin) {
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
 }
-const SCREENS = [['#/', 'Xin chào'], ['#/lich-su', 'Lịch sử'], ['#/thong-ke', 'Thống kê'], ['#/bang-xep-hang', 'Bảng xếp hạng']];
+// Pha 20: ba màn Kết quả chung tiêu đề "Kết quả" → nhận màn theo tab đang chọn; trang chủ mở đầu "Chào …"
+const SCREENS = [['#/', 'Chào '], ['#/lich-su', 'Bài đã làm'], ['#/thong-ke', 'Tiến bộ'], ['#/bang-xep-hang', 'Xếp hạng']];
 const ADMIN_TABS = [['#/', 'Tổng quan'], ['#/de-thi', 'Đề thi'], ['#/ket-qua', 'Kết quả']];
 
 // Làm bài đề mẫu: đáp án giống e2e.js → 5,56 điểm.
@@ -202,9 +204,11 @@ async function runNew(browser) {
 
     // ---- đăng nhập HS A
     await loginStudent(page, B, 'HS0001', '0101');
-    await page.waitForSelector('text=Đề đang mở', { timeout: 20000 });
+    await page.waitForSelector('#homeMain', { timeout: 20000 });
+    await moTaiKhoan(page);
     const pinBtn = await page.$('#btnPin');
-    verdict('TC-1.0', !!pinBtn && (await pinBtn.isVisible()), '[mới] nút Đổi PIN hiển thị trên trang chủ');
+    verdict('TC-1.0', !!pinBtn && (await pinBtn.isVisible()), '[mới] nút Đổi PIN hiển thị trong khung mở từ nút tên');
+    await page.keyboard.press('Escape');
     await page.screenshot({ path: path.join(SHOTS, '03-trang-chu-may-chu-moi.png') });
 
     // ---- TC-1.11 + TC-1.10: làm bài, nộp, về trang chủ không tải lại
@@ -218,7 +222,7 @@ async function runNew(browser) {
     await navClick(page, 'a[data-nav="home"]');
     let newScoreShown = false;
     try {
-      await page.waitForFunction(() => /5,56/.test(document.querySelector('main').innerText) && /Xin chào/.test(document.querySelector('main').innerText), null, { timeout: 4 * LAT + 3000 });
+      await page.waitForFunction(() => /5,56/.test(document.querySelector('main').innerText) && /Chào /.test(document.querySelector('main').innerText), null, { timeout: 4 * LAT + 3000 });
       newScoreShown = true;
     } catch (e) { /* hết giờ */ }
     const tHome = Date.now() - tHome0;
@@ -226,7 +230,7 @@ async function runNew(browser) {
     const done1 = await page.$eval('main .stat b', (e) => e.textContent).catch(() => '?');
     verdict('TC-1.10', newScoreShown && noReload, `về trang chủ sau nộp: điểm 5,56 hiện sau ${tHome} ms, không tải lại trang=${noReload}, "Bài đã làm"=${done1}`);
     R.measure.tc110_ms = tHome;
-    const h = await nav(page, '#/lich-su', 'Lịch sử');
+    const h = await nav(page, '#/lich-su', 'Bài đã làm');
     const histHas = await page.evaluate(() => /5,56/.test(document.querySelector('main').innerText));
     verdict('TC-1.10', histHas, `Lịch sử có bài mới ngay (sẵn sàng sau ${r0(h.tReady)} ms)`);
 
@@ -249,8 +253,8 @@ async function runNew(browser) {
 
     // ---- chỉ báo "đang cập nhật" + ảnh
     await page.waitForTimeout(LAT + 500);
-    await nav(page, '#/lich-su', 'Lịch sử'); await page.waitForTimeout(LAT + 500);
-    await nav(page, '#/', 'Xin chào');
+    await nav(page, '#/lich-su', 'Bài đã làm'); await page.waitForTimeout(LAT + 500);
+    await nav(page, '#/', 'Chào ');
     const pill = await page.waitForSelector('.sync-pill:not(.hidden)', { timeout: 1500 }).catch(() => null);
     const pillText = pill ? (await pill.textContent()).trim() : '';
     if (pill) await page.screenshot({ path: path.join(SHOTS, '02-dang-cap-nhat.png') });
@@ -274,7 +278,7 @@ async function runNew(browser) {
     // ---- TC-1.2 học sinh: chưa có đệm → khung xương < 150 ms, không màn trắng
     const sk = {};
     for (const [hs, title] of [SCREENS[1], SCREENS[2], SCREENS[3], SCREENS[0]]) {
-      await nav(page, hs === '#/' ? '#/lich-su' : '#/', hs === '#/' ? 'Lịch sử' : 'Xin chào');
+      await nav(page, hs === '#/' ? '#/lich-su' : '#/', hs === '#/' ? 'Bài đã làm' : 'Chào ');
       await page.waitForTimeout(LAT + 600);
       await clearViewCache(page);
       const m = await nav(page, hs, title);
@@ -283,7 +287,7 @@ async function runNew(browser) {
     }
     R.measure.tc12_student = sk;
     // ảnh khung xương
-    await nav(page, '#/', 'Xin chào'); await page.waitForTimeout(LAT + 600);
+    await nav(page, '#/', 'Chào '); await page.waitForTimeout(LAT + 600);
     await clearViewCache(page);
     await page.evaluate(() => { location.hash = '#/thong-ke'; });
     if (await page.waitForSelector('main .skeleton', { timeout: 1000 }).catch(() => null)) await page.screenshot({ path: path.join(SHOTS, '01-khung-xuong-hoc-sinh.png') });
@@ -294,7 +298,7 @@ async function runNew(browser) {
     await page.waitForTimeout(LAT + 600);
     await clearViewCache(page);
     await page.reload();
-    await page.waitForFunction(() => /Xin chào/.test(document.querySelector('main').innerText) && !document.querySelector('main .skeleton'), null, { timeout: 4 * LAT + 3000 });
+    await page.waitForFunction(() => /Chào /.test(document.querySelector('main').innerText) && !document.querySelector('main .skeleton'), null, { timeout: 4 * LAT + 3000 });
     const reloadSk = await page.evaluate(() => window.__first.sk);
     const dcl = await page.evaluate(() => performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd);
     R.measure.tc12_reload = { skeletonFromNavStart: reloadSk, domContentLoaded: dcl };
@@ -306,7 +310,7 @@ async function runNew(browser) {
       const tr = trackPosts(page);
       const t0 = Date.now();
       await page.reload();
-      await page.waitForFunction(() => /Xin chào/.test(document.querySelector('main').innerText) && /Đề đang mở/.test(document.querySelector('main').innerText) && !document.querySelector('main .skeleton'), null, { timeout: 4 * LAT + 3000 });
+      await page.waitForFunction(() => /Chào /.test(document.querySelector('main').innerText) && /Chào \S/.test(document.querySelector('main').innerText) && !document.querySelector('main .skeleton'), null, { timeout: 4 * LAT + 3000 });
       const tShown = Date.now() - t0;
       await page.waitForTimeout(2 * LAT + 1000); // chờ các lời gọi ngầm
       tr.stop();
@@ -342,10 +346,10 @@ async function runNew(browser) {
     await page.waitForTimeout(LAT + 500);
 
     // ---- TC-1.9: đăng xuất A, đăng nhập B
-    await nav(page, '#/', 'Xin chào'); await page.waitForTimeout(LAT + 600);
+    await nav(page, '#/', 'Chào '); await page.waitForTimeout(LAT + 600);
     const beforeOut = await storageDump(page);
     note('Khóa localStorage của HS A trước đăng xuất: ' + Object.keys(beforeOut.local).join(', '));
-    await page.click('#btnLogout');
+    await moTaiKhoan(page); await page.click('#btnLogout');
     await page.click('[data-close="ok"]');
     await page.waitForSelector('#selStudent', { timeout: 20000 });
     const afterOut = await storageDump(page);
@@ -356,18 +360,18 @@ async function runNew(browser) {
     // B đăng nhập — theo dõi từng khung hình xem có thoáng hiện dữ liệu A không
     await page.evaluate(() => {
       window.__leak = [];
-      const chk = () => { const t = document.querySelector('main').innerText; if (/5,56|Xin chào, Mẫu/.test(t)) window.__leak.push(t.slice(0, 80)); };
+      const chk = () => { const t = document.querySelector('main').innerText; if (/5,56|Chào Mẫu/.test(t)) window.__leak.push(t.slice(0, 80)); };
       new MutationObserver(chk).observe(document.querySelector('main'), { childList: true, subtree: true, characterData: true });
     });
     await loginStudent(page, B, hsB.id, '0202');
-    await page.waitForSelector('text=Đề đang mở', { timeout: 20000 });
+    await page.waitForSelector('#homeMain', { timeout: 20000 });
     await page.waitForTimeout(LAT + 600);
     const leak1 = await page.evaluate(() => window.__leak);
     const leakScreens = [];
     for (const [hs, title] of SCREENS.slice(0, 3)) {
       await nav(page, hs, title); await page.waitForTimeout(LAT + 600);
       const t = await page.evaluate(() => document.querySelector('main').innerText);
-      if (/5,56|Xin chào, Mẫu/.test(t)) leakScreens.push(title);
+      if (/5,56|Chào Mẫu/.test(t)) leakScreens.push(title);
     }
     const stB = await storageDump(page);
     const keysA = Object.keys(Object.assign({}, stB.local, stB.session)).filter((k) => k.includes('HS0001'));
@@ -501,7 +505,7 @@ async function runCompat(browser) {
     await routeCdn(page);
     const tr = trackPosts(page);
     await loginStudent(page, B, 'HS0001', '0101');
-    await page.waitForSelector('text=Đề đang mở', { timeout: 20000 });
+    await page.waitForSelector('#homeMain', { timeout: 20000 });
     await page.waitForTimeout(LAT + 500);
     verdict('TC-1.4', true, '[1.0.0] đăng nhập được, trang chủ hiện "Đề đang mở"');
     const pinBtn = await page.$('#btnPin');
@@ -532,10 +536,10 @@ async function runCompat(browser) {
     R.measure.tc11_compat = { median: med, raw: per };
     note('[1.0.0] chuyển màn có đệm, trung vị ms: ' + JSON.stringify(Object.fromEntries(Object.entries(med).map(([k, v]) => [k, v && +v.toFixed(1)]))));
     // đếm POST khi tải lại trang chủ
-    await nav(page, '#/', 'Xin chào'); await page.waitForTimeout(LAT + 600);
+    await nav(page, '#/', 'Chào '); await page.waitForTimeout(LAT + 600);
     const tr2 = trackPosts(page);
     await page.reload();
-    await page.waitForFunction(() => /Đề đang mở/.test(document.querySelector('main').innerText) && !document.querySelector('main .skeleton'), null, { timeout: 4 * LAT + 3000 });
+    await page.waitForFunction(() => /Chào \S/.test(document.querySelector('main').innerText) && !document.querySelector('main .skeleton'), null, { timeout: 4 * LAT + 3000 });
     await page.waitForTimeout(2 * LAT + 800);
     tr2.stop();
     note('[1.0.0] POST khi tải lại trang chủ (có ld_pub): ' + tr2.list.join(', '));
@@ -544,7 +548,7 @@ async function runCompat(browser) {
     await page.evaluate(() => { localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); Object.keys(localStorage).filter((k) => k.startsWith('ld_c_')).forEach((k) => localStorage.removeItem(k)); });
     const tr3 = trackPosts(page);
     await page.reload();
-    await page.waitForFunction(() => /Đề đang mở/.test(document.querySelector('main').innerText) && !document.querySelector('main .skeleton'), null, { timeout: 6 * LAT + 3000 });
+    await page.waitForFunction(() => /Chào \S/.test(document.querySelector('main').innerText) && !document.querySelector('main .skeleton'), null, { timeout: 6 * LAT + 3000 });
     await page.waitForTimeout(2 * LAT + 800);
     tr3.stop();
     note('[1.0.0] POST khi tải lại không có ld_pub/đệm: ' + tr3.list.join(', '));
@@ -556,9 +560,9 @@ async function runCompat(browser) {
     const fnToast = toasts.filter(([, t]) => /Không có chức năng/.test(t));
     verdict('TC-1.4', !bodyBad && !fnToast.length && !reds.length, `[1.0.0] HS: "Không có chức năng" trên trang=${bodyBad}, toast "Không có chức năng"=${fnToast.length}, toast đỏ=${JSON.stringify(reds)}`);
     // đăng xuất / đăng nhập lại
-    await page.click('#btnLogout'); await page.click('[data-close="ok"]');
+    await moTaiKhoan(page); await page.click('#btnLogout'); await page.click('[data-close="ok"]');
     await loginStudent(page, B, 'HS0001', '0101');
-    await page.waitForSelector('text=Đề đang mở', { timeout: 20000 });
+    await page.waitForSelector('#homeMain', { timeout: 20000 });
     verdict('TC-1.4', true, '[1.0.0] đăng xuất rồi đăng nhập lại được');
     await ctx.close();
 

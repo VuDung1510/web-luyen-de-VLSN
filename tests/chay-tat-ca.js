@@ -40,8 +40,7 @@ const CAN_LIBS = ['docx.test.js', 'pha3-kiem-thu.test.js', 'pha6b-hinh-kiem-thu.
 
 // Trượt từ trước, đã biết lý do. Đừng thêm vào đây để che lỗi mới.
 const BIET_TRUOC = {
-  'pha5.test.js': 'TC-5.1: danh sách mã màu chốt ở Pha 5, chưa có các màu thêm hợp lệ từ Pha 7–19 (vàng vinh danh, huy hiệu, lịch…)',
-  'pha8-kiem-thu.test.js': 'TC-8.13: kho 13 000 câu đã điền gần đủ đáp án thì khối chỉ mục > 2 MB, không nhớ tạm được (tab Ngân hàng đọc lại Sheet); cần sửa Code.gs'
+  'pha5.test.js': 'TC-5.1: danh sách mã màu chốt ở Pha 5, chưa có các màu thêm hợp lệ từ Pha 7–19 (vàng vinh danh, huy hiệu, lịch…)'
 };
 
 let congKe = +process.env.CONG_DAU || 8810; // 8780–8809 để dành cho dev-server chạy tay

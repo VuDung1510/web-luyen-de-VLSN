@@ -121,11 +121,11 @@ function world(o = {}) {
 
 console.log('Pha 18 — Nước rút trước kỳ thi (máy chủ):');
 
-t('Cấu hình: 1.20.4, features "nuocRut", trang KyThi / ThiThu, cột nuocRut, 4 cài đặt sửa được, kiểm tra giá trị', () => {
+t('Cấu hình: phiên bản hiện hành, features "nuocRut", trang KyThi / ThiThu, cột nuocRut, 4 cài đặt sửa được, kiểm tra giá trị', () => {
   const w = world({ tn: 0, ds: 0, tl: 0 });
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('nuocRut'));
-  assert.strictEqual(p.version, '1.20.4');
+  assert.strictEqual(p.version, require('./version').APP_VERSION);
   assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-2)[0], 'Nước rút (JSON)');
   assert.deepStrictEqual(w.g._sheets.KyThi._data()[0], ['Mã', 'Tên kỳ thi', 'Ngày thi', 'Lớp / khối áp dụng', 'Số ngày nước rút', 'Bật', 'Tạo lúc']);
   assert.strictEqual(w.g._sheets.ThiThu._data()[0][0], 'Mã đề');

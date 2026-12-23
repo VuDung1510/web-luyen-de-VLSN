@@ -186,7 +186,7 @@ async function pass(browser, srv, opt) {
   await page.selectOption('#selStudent', 'HS0001');
   await page.fill('#pin', '0101');
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
   await page.waitForTimeout(300);
   await step(page, 'trang-chu', true, async () => { await checkLogo(page, `trang chủ ${tag}`); await checkFooter(page, `trang chủ ${tag}`); });
 
@@ -199,7 +199,7 @@ async function pass(browser, srv, opt) {
     const png = widePng(300, 100);
     await page.route('**/' + LOGO_PATH, (r) => r.fulfill({ status: 200, contentType: 'image/png', body: png }));
     await page.reload();
-    await page.waitForSelector('text=Đề đang mở');
+    await page.waitForSelector('#homeMain');
     await page.waitForFunction(() => { const i = document.querySelector('img.brand-logo'); return i && i.complete && i.naturalWidth === 300; }, null, { timeout: 5000 }).catch(() => {});
     const W = await logoInfo(page);
     const wl = await measure(page);
@@ -208,16 +208,13 @@ async function pass(browser, srv, opt) {
     if (save) await page.screenshot({ path: path.join(SHOTS, '_thu-logo-ngang-1280.png'), clip: { x: 0, y: 0, width: 640, height: 60 } });
     await page.unroute('**/' + LOGO_PATH);
     await page.reload();
-    await page.waitForSelector('text=Đề đang mở');
+    await page.waitForSelector('#homeMain');
   }
 
   // làm bài
   await page.goto(srv.base + '/#/lam-bai/DEMAU');
   await page.waitForSelector('#btnStart');
   if (await page.$('[data-goal="8"]')) await page.click('[data-goal="8"]');
-  // Từ Pha 7b: có lỗi trong sổ tay thì phải tick "Em đã đọc" (Điều cần nhớ) rồi mới bắt đầu được
-  await page.waitForFunction(() => !document.querySelector('#btnStart').disabled || document.querySelector('#nbReadOk'));
-  if (await page.$('#nbReadOk')) await page.check('#nbReadOk');
   await page.click('#btnStart');
   await page.waitForSelector('.timer');
   const qs = await page.$$('.q');

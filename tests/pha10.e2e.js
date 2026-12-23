@@ -36,21 +36,21 @@ async function login(page, sid, pin) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 /** Bỏ cấu hình máy chủ đã lưu + bộ đệm (như F5 sau khi giáo viên đổi công tắc) rồi về trang chủ. */
 async function freshHome(page) {
   await page.evaluate(() => { localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); App.clearCache(); });
   await page.goto(BASE + '/#/');
   await page.reload();
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
   await page.waitForTimeout(400);
 }
 /** Làm đề đang mở đầu tiên: trả lời mọi câu, tua máy chủ 40 phút (≥ 1/3 thời gian), nộp. */
 async function doExam(page, goal, checkGoalXp) {
   await page.goto(BASE + '/#/');
-  await page.waitForSelector('.exam-card a.btn-primary'); // "Bắt đầu làm bài" hoặc "Làm lại"
-  await page.click('.exam-card a.btn-primary');
+  await page.waitForSelector('a[href^="#/lam-bai/"]'); // "Bắt đầu làm bài" hoặc "Làm lại"
+  await page.click('a[href^="#/lam-bai/"]');
   await page.waitForSelector('#btnStart');
   if (checkGoalXp) {
     // Q2 (soát N-3a): em chưa có bài nào → mức tối thiểu 5; gõ mục tiêu 3 thì ô mục tiêu ghi trước "Đặt từ 5 điểm…"
@@ -83,7 +83,7 @@ async function doExam(page, goal, checkGoalXp) {
   // ---------- TC-10.25: công tắc tắt (mặc định) hoặc máy chủ cũ → không có gì mới ----------
   await login(page, 'HS0001', '0101');
   check('TC-10.25 công tắc tắt: không có ô nhân vật', !(await page.$('#gmHome')));
-  check('TC-10.25 công tắc tắt: menu không có "Thành tích"', await page.$eval('#navAchieve', (e) => e.classList.contains('hidden')));
+  check('TC-10.25 công tắc tắt: trang chủ không có liên kết nào tới Thành tích', !(await page.$('#app a[href^="#/thanh-tich"]')));
   await page.goto(BASE + '/#/thanh-tich');
   await page.waitForFunction(() => location.hash === '#/' || location.hash === '', null, { timeout: 8000 }).catch(() => {});
   check('TC-10.25 #/thanh-tich về trang chủ', /^#?\/?$/.test(await page.evaluate(() => location.hash)), await page.evaluate(() => location.hash));
@@ -96,10 +96,10 @@ async function doExam(page, goal, checkGoalXp) {
   // TC-10.21: chưa chọn nhân vật
   const card = await page.$('#gmHome');
   check('TC-10.21 ô trang chủ hiện "Chọn bạn đồng hành"', !!card && /Chọn bạn đồng hành/.test(await card.textContent()));
-  check('TC-10.25 (bật) menu có "Thành tích"', await page.$eval('#navAchieve', (e) => !e.classList.contains('hidden')));
-  // TC-10.20: ô nhân vật trên các ô thống kê; nút Bắt đầu làm bài thấy được sau tối đa 1 lần cuộn (≤ 2 màn hình)
-  const yCard = (await card.boundingBox()).y, yStats = (await (await page.$('.stats')).boundingBox()).y;
-  check('TC-10.20 ô nhân vật nằm trên .stats', yCard < yStats);
+  check('TC-10.25 (bật) dòng nhân vật mở được mục Thành tích', /^#\/thanh-tich/.test(await card.getAttribute('href')));
+  // TC-10.20 (Pha 20: việc làm đề đứng trên, dòng nhân vật đứng dưới); nút Bắt đầu làm bài thấy được sau tối đa 1 lần cuộn (≤ 2 màn hình)
+  const yCard = (await card.boundingBox()).y, yMain = (await (await page.$('#homeMain')).boundingBox()).y;
+  check('TC-10.20 ô đề thầy giao nằm trên dòng nhân vật', yMain < yCard);
   const bb = await (await page.$('text=Bắt đầu làm bài')).boundingBox();
   check('TC-10.20 nút "Bắt đầu làm bài" trong 2 màn hình đầu (390×844)', bb.y + bb.height <= 2 * 844, 'y=' + Math.round(bb.y));
   await shot(page, '01-trang-chu-chua-chon.png', false);
@@ -127,14 +127,11 @@ async function doExam(page, goal, checkGoalXp) {
   await shot(page, '04-thanh-tich.png');
   await page.goto(BASE + '/#/');
   await page.waitForSelector('#gmHome');
-  check('TC-10.21 ô trang chủ đổi hình, tên cấp đúng', /Cấp 1 · Mèo trong hộp/.test(await page.$eval('#gmHome', (e) => e.textContent)) && !!(await page.$('#gmHome img[src*="meo-1.svg"]')));
+  check('TC-10.21 ô trang chủ đổi hình, tên cấp đúng', /Mèo trong hộp · Cấp 1/.test(await page.$eval('#gmHome', (e) => e.textContent)) && !!(await page.$('#gmHome img[src*="meo-1.svg"]')));
   {
-    const bt = await page.$eval('.exam-card a.btn-primary', (e) => e.getBoundingClientRect().bottom);
+    const bt = await page.$eval('a[href^="#/lam-bai/"]', (e) => e.getBoundingClientRect().bottom);
     check('Duyệt 10/12: nút làm bài nằm trong màn hình đầu (844 px)', bt <= 844, Math.round(bt) + ' px');
-    const hid = async () => page.$eval('#gmChao', (e) => e.classList.contains('hidden'));
-    const h0 = await hid();
-    await page.click('#gmTalk');
-    check('Duyệt 10/12: câu chào ẩn, bấm 💬 mới hiện', h0 && !(await hid()));
+    check('Pha 20: trang chủ không có câu chào của nhân vật (câu chào ở trang Thành tích)', !(await page.$('#gmChao, #gmTalk')));
   }
   await shot(page, '05-trang-chu-meo.png', false);
 

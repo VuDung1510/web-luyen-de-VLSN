@@ -2,6 +2,7 @@
 // làm mới ngầm (myStats/bootstrap) của A trả về → kho của B không được chứa dữ liệu của A.
 // Cần dev-server đang chạy (PORT, mặc định 8787). node tests/pha1-r1.e2e.js
 const { chromium } = require('playwright');
+const { moTaiKhoan } = require('./nav-helper');
 
 const BASE = 'http://localhost:' + (process.env.PORT || 8787);
 
@@ -29,7 +30,7 @@ const BASE = 'http://localhost:' + (process.env.PORT || 8787);
     await page.waitForSelector(`#selStudent option[value="${id}"]`, { state: 'attached' });
     await page.selectOption('#selStudent', id);
     await page.fill('#pin', pin); await page.click('#btnLogin');
-    await page.waitForSelector('text=Đề đang mở');
+    await page.waitForSelector('#homeMain');
   };
   await login('HS0001', '0101');
   // giữ lại các lời gọi làm mới ngầm sau khi nộp bài
@@ -48,7 +49,7 @@ const BASE = 'http://localhost:' + (process.env.PORT || 8787);
   await page.waitForTimeout(300);
   if (!held.length) errors.push('Không giữ được lời gọi làm mới ngầm nào');
   hold = false;
-  await page.click('#btnLogout'); await page.click('[data-close="ok"]');
+  await moTaiKhoan(page); await page.click('#btnLogout'); await page.click('[data-close="ok"]');
   await page.waitForSelector('#btnLogin');
   await login('HS0002', '0704', true);
   for (const r of held) await r.continue(); // dữ liệu của A về muộn
@@ -61,7 +62,8 @@ const BASE = 'http://localhost:' + (process.env.PORT || 8787);
   if (home && JSON.parse(home).d.results.length) errors.push('Kho Trang chủ của B chứa bài của A');
   await page.goto(BASE + '/#/thong-ke');
   await page.waitForSelector('h1');
-  if (!(await page.$('text=Làm ít nhất một bài'))) errors.push('B thấy thống kê không phải của mình');
+  await page.waitForFunction(() => !document.querySelector('main .skeleton'));
+  if (!/Tiến bộ/.test(await page.textContent('#kqTab .active')) || !(await page.$('main >> text=/Làm một đề thi là em thấy/')) || (await page.$('.stats'))) errors.push('B thấy thống kê không phải của mình');
   await br.close();
   if (errors.length) { console.error('LỖI:\n' + errors.join('\n')); process.exit(1); }
   console.log('✓ R-1: dữ liệu làm mới ngầm của HS A không lọt vào kho của HS B (' + held.length + ' lời gọi bị giữ)');

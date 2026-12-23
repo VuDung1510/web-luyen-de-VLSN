@@ -38,7 +38,7 @@ for (const bad of [0.72, 0.1]) {
     const pk = g.bankBuildIndex_();
     if (g.bankSplit_) {
       const sp = g.bankSplit_(pk);
-      const a = Buffer.byteLength(sp.chinh, 'utf8'), b = Buffer.byteLength(sp.phu, 'utf8');
+      const a = Buffer.byteLength(sp.dau || sp.chinh, 'utf8'), b = Math.max(0, ...(sp.khoi || [sp.phu]).map((x) => Buffer.byteLength(x, 'utf8')));
       out.push(`${ten}: chính ${a} byte (${mb(a)}) + phụ ${b} byte (${mb(b)})`);
     } else {
       const b = Buffer.byteLength(JSON.stringify(pk), 'utf8');

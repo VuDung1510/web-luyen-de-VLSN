@@ -48,13 +48,13 @@ async function login(page, sid, pin, lop) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function freshHome(page) {
   await page.evaluate(() => { localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); App.clearCache(); });
   await page.goto(BASE + '/#/');
   await page.reload();
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
   await page.waitForTimeout(500);
 }
 async function go(page, hash, sel) {
@@ -73,13 +73,12 @@ async function adminLogin(pc) {
 }
 async function doExam(page, dung, examId) {
   await page.goto(BASE + '/#/');
-  await page.waitForSelector('.exam-card a.btn-primary');
+  await page.waitForSelector('a[href^="#/lam-bai/"]');
   if (examId) await page.goto(BASE + '/#/lam-bai/' + encodeURIComponent(examId));
-  else await page.click('.exam-card a.btn-primary');
+  else await page.click('a[href^="#/lam-bai/"]');
   await page.waitForSelector('#btnStart');
   if (await page.$('[data-goal]')) await page.click('[data-goal]');
   await page.waitForTimeout(600);
-  if (await page.$('#nbReadOk')) await page.check('#nbReadOk');
   await page.click('#btnStart');
   await page.waitForSelector('.timer');
   const ma = decodeURIComponent((page.url().match(/#\/lam-bai\/([^/?]+)/) || [])[1] || '');
@@ -150,9 +149,8 @@ function finish(browser) {
   if (Z) await hook(`hh?sid=${Z.id}&xoa=1&tl=0`);
   await login(page, B.id, B.pin);
   await freshHome(page);
-  check('TC-14.20 chưa tính lại lần nào → Thành tích có chấm đỏ', !!(await page.$('#navAchieve .gm-hh-dot')));
-  const toggleDot = await page.$('#navToggle .gm-hh-dot');
-  check('TC-14.20 nút ☰ có chấm + nhãn đọc màn hình', !!toggleDot && /huy hiệu mới/.test(await page.getAttribute('#navToggle', 'aria-label')));
+  check('TC-14.20 chưa tính lại lần nào → dòng nhân vật ghi "Huy hiệu mới"', /Huy hiệu mới/.test(await page.textContent('#gmHome')));
+  check('Pha 20: huy hiệu mới không bật chấm đỏ ở nút Menu (chấm đỏ chỉ dành cho việc của nhóm)', !(await page.$('#navToggle .gm-hh-dot')));
   await shot(page, '01-trang-chu-cham-do.png');
   await go(page, 'thanh-tich/huy-hieu', '#hhHero');
   const coSan = await page.$('#hhCoSanDlg');
@@ -161,7 +159,7 @@ function finish(browser) {
   await page.waitForTimeout(600);
   await shot(page, '02-co-san.png');
   if (coSan) await page.click('#hhCoSanDlg [data-hhclose]');
-  check('TC-14.20 mở thẻ Huy hiệu → chấm mất', !(await page.$('#navAchieve .gm-hh-dot')));
+  check('TC-14.20 mở thẻ Huy hiệu → chấm trên thẻ mất', !(await page.$('.gm-tabs .gm-hh-dot')));
   if (Z) {
     const pz = await newPage(browser);
     await login(pz, Z.id, Z.pin);
@@ -180,8 +178,8 @@ function finish(browser) {
   await hook(`hh?sid=HS0001&co=${enc('de1~20,de10~3,d7~3,kp1,CH:Dao động:dong~4,CH:Dao động:bac,CH:Động học:dong~9,CH:Động học:bac~9,CH:Động học:vang~1,newton')}&moi=${enc('kp1,CH:Dao động:bac,newton')}&trung=&ch=${enc(JSON.stringify(CH))}&dem=${enc(JSON.stringify({ bai: 12, kp: 7 }))}`);
   await login(page, 'HS0001', '0101');
   await freshHome(page);
-  check('TC-14.20 có huy hiệu mới → chấm đỏ trên Thành tích', !!(await page.$('#navAchieve .gm-hh-dot')));
-  const fold = await page.$eval('.exam-card a.btn-primary', (b) => b.getBoundingClientRect().bottom);
+  check('TC-14.20 có huy hiệu mới → dòng nhân vật ghi "Huy hiệu mới", bấm vào mở thẻ Huy hiệu', /Huy hiệu mới/.test(await page.textContent('#gmHome')) && (await page.getAttribute('#gmHome', 'href')) === '#/thanh-tich/huy-hieu');
+  const fold = await page.$eval('a[href^="#/lam-bai/"]', (b) => b.getBoundingClientRect().bottom);
   check('TC-14.20 nút làm bài vẫn trong màn hình đầu (390×844)', fold <= 844, String(fold));
   check('TC-14.20 trang chủ không có dòng huy hiệu', !(await page.$('#app .gm-hh')));
   await page.goto(BASE + '/#/thanh-tich');
@@ -200,7 +198,7 @@ function finish(browser) {
   check('Duyệt 16/12: dòng "Chương cần ôn" là chương tỉ lệ thấp nhất', /Chương cần ôn: Dao động · 80%/.test(canOn.replace(/\s+/g, ' ')), canOn);
   check('TC-14.21 "Gần mở" ghi cách mở', !!(await page.$('#hhGan li .gm-hh-ganmt')));
   check('TC-14.21 "Gần mở" tối đa 3 dòng', (await page.$$('#hhGan li')).length >= 1 && (await page.$$('#hhGan li')).length <= 3);
-  check('TC-14.20 mở thẻ → chấm mất', !(await page.$('#navAchieve .gm-hh-dot')));
+  check('TC-14.20 mở thẻ → chấm mất', !(await page.$('.gm-tabs .gm-hh-dot')));
   check('TC-14.21 các dòng bộ sưu tập cao ≥ 44 px', await page.$$eval('#hhBo .gm-hh-row', (a) => a.every((x) => x.getBoundingClientRect().height >= 44)));
   check('TC-14.21 không tràn ngang 390 px', await noOverflow(page));
   await shot(page, '03-the-huy-hieu.png', true);
@@ -277,7 +275,8 @@ function finish(browser) {
   check('TC-14.25 dòng 🏅 nằm sau các dòng khác trong ô XP', await p3.$eval('#gmXp', (c) => { const l = c.querySelectorAll('.gm-st-line'); return l.length && l[l.length - 1].id === 'hhRes'; }));
   await (await p3.$('#gmXp')).scrollIntoViewIfNeeded();
   await shot(p3, '09-ket-qua.png');
-  check('TC-14.20 sau khi nộp có huy hiệu mới → chấm đỏ', !!(await p3.$('#navAchieve .gm-hh-dot')));
+  await go(p3, '', '#gmHome');
+  check('TC-14.20 sau khi nộp có huy hiệu mới → trang chủ ghi "Huy hiệu mới"', /Huy hiệu mới/.test(await p3.textContent('#gmHome')));
   await doExam(p3, false);
   check('TC-14.25 bài không mở huy hiệu nào → không có dòng 🏅', !(await p3.$('#hhRes')));
   // nhiều huy hiệu (≥ 4): chèn vào kết quả nộp bài để kiểm phần vẽ

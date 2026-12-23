@@ -5,7 +5,7 @@
 // Bao phủ: lọc, giỏ câu, Lấy đề gốc, Ma trận 1 chạm (đủ/thiếu), Tạo đề → trình soạn → lưu → học sinh làm đề
 // (đáp án/mã kho không tới trình duyệt học sinh), TC-2.12 ([BẢNG] 2 cột × 5 hàng), TC-2.14 (máy chủ 1.0.0).
 const { chromium } = require('playwright');
-const { navClick } = require('./nav-helper');
+const { navClick, moDe } = require('./nav-helper');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -267,8 +267,7 @@ async function runNew(browser) {
     await st.goto(B + '/#/lam-bai/' + exNew.id).catch(() => {});
     if (!(await st.$('#btnStart'))) {
       await st.goto(B + '/');
-      const card = st.locator('.card', { hasText: 'Đề từ kho — kiểm thử Pha 2' }).last();
-      await card.locator('text=Bắt đầu làm bài').first().click();
+      await moDe(st, 'Đề từ kho — kiểm thử Pha 2');
     }
     await st.waitForSelector('#btnStart');
     if (await st.$('[data-goal="8"]')) await st.click('[data-goal="8"]');

@@ -100,7 +100,6 @@ async function doExamUI(page, base, examId, hasGoal) {
   await page.waitForSelector('#btnStart');
   await page.waitForTimeout(300);
   if (hasGoal && (await page.$('[data-goal="8"]'))) await page.click('[data-goal="8"]');
-  if (await page.$('#nbReadOk')) await page.check('#nbReadOk'); // Pha 7: nhắc điều cần nhớ từ sổ tay
   await page.click('#btnStart');
   await page.waitForSelector('.timer');
   await page.click('#btnSubmit');
@@ -410,7 +409,6 @@ async function runNew(browser) {
     await studentLogin(p3, off.base);
     await p3.click('text=Bắt đầu làm bài'); await p3.waitForSelector('#btnStart');
     await p3.waitForTimeout(300); if (await p3.$('[data-goal="8"]')) await p3.click('[data-goal="8"]');
-    if (await p3.$('#nbReadOk')) await p3.check('#nbReadOk');
     await p3.click('#btnStart'); await p3.waitForSelector('.timer'); await p3.click('#btnSubmit'); await p3.click('[data-close="ok"]');
     await p3.waitForSelector('.score-ring'); await p3.waitForTimeout(400);
     const n = await p3.$$eval('text=Báo lỗi câu này', (e) => e.length);
@@ -462,7 +460,6 @@ async function runCompat(browser, ver, port, env) {
   await studentLogin(p2, B);
   await p2.click('text=Bắt đầu làm bài'); await p2.waitForSelector('#btnStart');
   await p2.waitForTimeout(300); if (await p2.$('[data-goal="8"]')) await p2.click('[data-goal="8"]');
-  if (await p2.$('#nbReadOk')) await p2.check('#nbReadOk');
   await p2.click('#btnStart'); await p2.waitForSelector('.timer'); await p2.click('#btnSubmit'); await p2.click('[data-close="ok"]');
   await p2.waitForSelector('.score-ring', { timeout: 15000 }); await p2.waitForTimeout(500);
   const n = await p2.$$eval('text=Báo lỗi câu này', (e) => e.length);

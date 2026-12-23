@@ -60,7 +60,7 @@ async function login(page, sid, pin, lop) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function go(page, hash, sel, keepCache) {
   if (!keepCache) await page.evaluate(() => { App.clearCache(); localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); });
@@ -288,7 +288,7 @@ async function finish(browser) {
   // ======== G-KT11 Chế độ tối: nhãn loại, dòng của em ========
   const pd = await newPage(browser, 'mb', true);
   await login(pd, me.id, me.pin);
-  await go(pd, '', '.exam-card');
+  await go(pd, '', '#homeMain');
   const cr = [];
   for (const c of ['kt', 'td', 'lt']) { const sel = '.gm-ld-loai.' + c; if (await pd.$(sel)) cr.push(c + '=' + await tuongPhan(pd, sel)); }
   check('G-KT11 tối: nhãn loại đề đọc được (≥ 4,5)', cr.every((x) => +x.split('=')[1] >= 4.5), cr.join(' '));

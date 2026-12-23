@@ -4,6 +4,7 @@
 // Rời trang giả lập bằng cách ghi đè document.visibilityState rồi phát 'visibilitychange'; tải lại trang bằng page.reload().
 // Ảnh: docs/bao-cao/anh/pha-9/NN-*.png. Học sinh B giả (PIN mặc định theo ngày sinh), câu hỏi tự soạn.
 const { chromium } = require('playwright');
+const { moDe } = require('./nav-helper');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -65,7 +66,7 @@ async function studentLogin(page, base, id, pin) {
   await page.selectOption('#selStudent', id || 'HS0001');
   await page.fill('#pin', pin || '0101');
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở', { timeout: 15000 });
+  await page.waitForSelector('#homeMain', { timeout: 15000 });
   await page.waitForTimeout(400);
 }
 async function adminLogin(page, base, pw) {
@@ -74,16 +75,14 @@ async function adminLogin(page, base, pw) {
   await page.click('#btnLogin');
   await page.waitForSelector('text=Bài nộp mới nhất', { timeout: 15000 });
 }
-// Thẻ đề trên trang chủ (khối div sâu nhất chứa tiêu đề và nút bắt đầu)
-const START_RE = /Bắt đầu làm bài|Làm lại|Làm tiếp|Làm bài/;
-const cardOf = (page, title) => page.locator('div', { hasText: title }).filter({ has: page.locator('a, button', { hasText: START_RE }) }).last();
+// Ô chính hoặc hàng của đề trên trang chủ (Pha 20)
+const cardOf = (page, title) => page.locator('.exam-card, .exam-row').filter({ hasText: title }).last();
 async function openIntro(page, title) {
-  await cardOf(page, title).locator('a, button', { hasText: START_RE }).first().click();
+  await moDe(page, title);
   await page.waitForSelector('#btnStart, .timer', { timeout: 15000 });
 }
 async function startFromIntro(page) {
   if (await page.$('.timer')) return;
-  if (await page.$('#nbReadOk')) await page.check('#nbReadOk');
   if (await page.$('#goal')) await page.click('[data-goal="8"]').catch(() => page.fill('#goal', '8'));
   await page.click('#btnStart');
   await page.waitForSelector('.timer', { timeout: 15000 });
@@ -167,7 +166,7 @@ async function runNew(browser) {
   await studentLogin(page, base);
   // TC-9.12 (đầu): đề chưa ai làm không hiện
   const card0 = await cardOf(page, TITLE).innerText();
-  verdict('TC-9.12', !/bạn đã làm/.test(card0), 'đề chưa ai làm: thẻ không có "bạn đã làm"');
+  verdict('TC-9.12', !/bạn (khác )?đã làm/.test(card0), 'đề chưa ai làm: thẻ không có "bạn đã làm"');
 
   // ---------- TC-9.1 ----------
   await openIntro(page, TITLE);
@@ -194,7 +193,7 @@ async function runNew(browser) {
   const rid1 = res1.id;
 
   // ---------- TC-9.2 + TC-9.10 + TC-9.11 (cùng một lượt làm) ----------
-  await page.goto(base + '/'); await page.waitForSelector('text=Đề đang mở'); await page.waitForTimeout(500);
+  await page.goto(base + '/'); await page.waitForSelector('#homeMain'); await page.waitForTimeout(500);
   await openIntro(page, TITLE); await startFromIntro(page);
   verdict('TC-9.10', (await nhapKeys(page)).length === 0, 'lượt mới: chưa có ld_nhap');
   await leave(page, 1500);
@@ -300,22 +299,24 @@ async function runNew(browser) {
 
   // ---------- TC-9.12 thẻ đề ----------
   const b = await api(base, 'adminSaveStudent', { token: T, student: { hoTen: 'Học sinh B giả', lop: '12A1', ngaySinh: '01/02/2008' } });
-  await page.goto(base + '/'); await page.waitForSelector('text=Đề đang mở'); await page.waitForTimeout(1200);
-  await page.reload(); await page.waitForSelector('text=Đề đang mở'); await page.waitForTimeout(1200);
-  const c1 = await cardOf(page, TITLE).innerText();
-  verdict('TC-9.12', /\b1 bạn đã làm/.test(c1), 'một em nộp 2 lần → thẻ: "' + ((c1.match(/.{0,4}\d+ bạn đã làm/) || [''])[0]) + '"');
+  await page.goto(base + '/'); await page.waitForSelector('#homeMain'); await page.waitForTimeout(1200);
+  await page.reload(); await page.waitForSelector('#homeMain'); await page.waitForTimeout(1200);
+  // Pha 20: chỉ đếm bạn KHÁC, và hiện ở màn vào đề (trang chủ: đề em chưa làm)
+  const vaoDe = async () => { await openIntro(page, TITLE); const x = await page.$eval('#deTt', (e) => e.innerText); await page.goto(base + '/'); await page.waitForSelector('#homeMain'); return x; };
+  const c1 = await vaoDe();
+  verdict('TC-9.12', !/bạn khác đã làm/.test(c1), 'chỉ mình em làm (2 lần) → không ghi "bạn khác đã làm": ' + c1.replace(/\s+/g, ' '));
   const sb = (await api(base, 'loginPin', { studentId: b.id, pin: ['01', '02'].join('') })).token;
   const st = await api(base, 'startExam', { token: sb, examId: 'DEMAU' });
   await api(base, 'submitExam', { token: sb, attemptToken: st.attemptToken, answers: {} });
-  await page.reload(); await page.waitForSelector('text=Đề đang mở'); await page.waitForTimeout(1500);
-  await page.reload(); await page.waitForSelector('text=Đề đang mở'); await page.waitForTimeout(800);
-  const c2 = await cardOf(page, TITLE).innerText();
-  verdict('TC-9.12', /\b2 bạn đã làm/.test(c2), 'thêm học sinh B → thẻ: "' + ((c2.match(/.{0,4}\d+ bạn đã làm/) || [''])[0]) + '"');
+  await page.reload(); await page.waitForSelector('#homeMain'); await page.waitForTimeout(1500);
+  await page.reload(); await page.waitForSelector('#homeMain'); await page.waitForTimeout(800);
+  const c2 = await vaoDe();
+  verdict('TC-9.12', /\b1 bạn khác đã làm/.test(c2), 'thêm học sinh B → màn vào đề: ' + c2.replace(/\s+/g, ' '));
   await (await cardOf(page, TITLE).elementHandle()).scrollIntoViewIfNeeded();
   await shot(page, '03-the-de-ban-da-lam-390');
   await openIntro(page, TITLE);
   const intro2 = await page.$eval('main', (e) => e.innerText);
-  verdict('TC-9.12', /Bạn đã làm/i.test(intro2) && /\b2\s*\n?\s*Bạn đã làm|Bạn đã làm\s*\n?\s*2\b/i.test(intro2), 'trang giới thiệu có ô "Bạn đã làm" = 2');
+  verdict('TC-9.12', /\b1 bạn khác đã làm/.test(intro2), 'màn vào đề ghi "1 bạn khác đã làm"');
 
   // ---------- 1280: học sinh ----------
   const pc = await newPage(browser, [1280, 800], errs, 'hs1280');
@@ -405,7 +406,7 @@ async function runNew(browser) {
   await ad390b.$eval('#eShuffleOpt', (e) => e.scrollIntoView({ block: 'center' }));
   await shot(ad390b, '10-qt-tron-phuong-an-390');
   // Đề mới chưa ai làm: thẻ không hiện "bạn đã làm"
-  await page.goto(base + '/'); await page.waitForSelector('text=Đề đang mở'); await page.waitForTimeout(800);
+  await page.goto(base + '/'); await page.waitForSelector('#homeMain'); await page.waitForTimeout(800);
   await page.reload(); await page.waitForSelector('text=Đề thử trộn phương án'); await page.waitForTimeout(500);
   const cNew = await cardOf(page, 'Đề thử trộn phương án (giao diện)').innerText();
   verdict('TC-9.12', !/bạn đã làm/.test(cNew), 'đề mới chưa ai làm: thẻ không có "bạn đã làm"');
@@ -460,9 +461,9 @@ async function runCompat(browser) {
   await submitUI(page);
   const score = await page.$eval('.score-ring b', (e) => e.textContent);
   verdict('TC-9.13', !!score, 'nộp bài bình thường (máy chủ cũ bỏ qua roiTrang): điểm ' + score);
-  await page.goto(base + '/'); await page.waitForSelector('text=Đề đang mở'); await page.waitForTimeout(1000);
+  await page.goto(base + '/'); await page.waitForSelector('#homeMain'); await page.waitForTimeout(1000);
   const card = await cardOf(page, TITLE).innerText();
-  verdict('TC-9.13', !/bạn đã làm/.test(card), 'thẻ đề không hiện số bạn đã làm');
+  verdict('TC-9.13', !/bạn (khác )?đã làm/.test(card), 'thẻ đề không hiện số bạn đã làm');
   const ad = await newPage(browser, [1280, 800], errs, 'compatGV');
   await adminLogin(ad.page, base, S.pw);
   await ad.page.goto(base + '/admin.html#/de-thi/moi'); await ad.page.waitForSelector('#eTitle'); await ad.page.waitForTimeout(500);

@@ -49,7 +49,7 @@ async function login(page, sid, pin, lop) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function go(page, hash, sel) {
   await page.evaluate(() => App.clearCache());
@@ -109,7 +109,7 @@ function finish(browser) {
   if (COMPAT) {
     await login(A, 'HS0001', '0101');
     await A.goto(BASE + '/#/hoi-dap/H1'); await A.waitForTimeout(1200);
-    check('máy chủ cũ: #/hoi-dap về trang chủ, không có nút Hỏi nhóm / phòng học', !(await A.$('#hdCard, #hdZone, .gm-hd-nb')) && /Đề đang mở/.test(await A.textContent('#app')));
+    check('máy chủ cũ: #/hoi-dap về trang chủ, không có nút Hỏi nhóm / phòng học', !(await A.$('#hdCard, #hdZone, .gm-hd-nb')) && /Chào \S/.test(await A.textContent('#app')));
     return finish(browser);
   }
 
@@ -171,7 +171,7 @@ function finish(browser) {
   await go(pB, '#/', '#stNote');
   const note = await pB.textContent('#stNote');
   check('Trang chủ B: ô thông báo "… nhờ nhóm giảng câu 1" + Giảng giúp', /nhờ nhóm giảng câu 1/.test(note) && /Giảng giúp/.test(note), note);
-  check('Trang chủ B: chấm đỏ trên mục Thành tích', !!(await pB.$('#navAchieve .gm-hh-dot, #navToggle .gm-hh-dot')));
+  check('Trang chủ B: chấm đỏ trên mục Nhóm và nút Menu', !!(await pB.$('#navGroup .gm-hh-dot')) && !!(await pB.$('#navToggle .gm-hh-dot')) && /việc mới/.test(await pB.getAttribute('#navToggle', 'aria-label')));
   await shot(pB, 's8-trang-chu-thong-bao.png');
   await pB.click('#stNote .gm-st-go');
   await pB.waitForSelector('#hdGiangBtn');
@@ -300,7 +300,7 @@ function finish(browser) {
   await hook('set?k=CHO_HOI_DAP&v=KHONG');
   await hook('set?k=CHO_PHONG_HOC&v=KHONG');
   await A.evaluate(() => { localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); });
-  await go(A, '#/', '.stats'); // tải lại cấu hình máy chủ trước (chưa có cấu hình thì Sổ tay chờ một nhịp)
+  await go(A, '#/', '#homeMain'); // tải lại cấu hình máy chủ trước (chưa có cấu hình thì Sổ tay chờ một nhịp)
   await A.waitForTimeout(800);
   await go(A, '#/so-tay', '.nb-tabs');
   await A.click('#nbTabList');

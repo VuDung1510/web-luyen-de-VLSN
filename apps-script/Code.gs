@@ -21,9 +21,9 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.20.4';
+var APP_VERSION = '1.21.0';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
-var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut', 'thuThach'];
+var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut', 'thuThach', 'suaCau'];
 var TZ = 'Asia/Ho_Chi_Minh';
 
 var SCHEMA = {
@@ -234,7 +234,6 @@ var DEFAULT_SETTINGS = [
   ['THU_THACH_XP_LOP', '50', 'Pha 19: XP cho em góp đủ phần khi lớp đạt mốc thử thách (ngoài trần ngày)']
 ];
 
-var TEXT_SHEETS = ['HocSinh', 'DeThi', 'CauHoi', 'CaiDat'];
 var MAX_FAIL = 5;            // số lần nhập sai PIN/mật khẩu trước khi bị khóa tạm
 var LOCK_SECONDS = 600;      // khóa 10 phút
 var GRACE_SECONDS = 120;     // cho phép nộp trễ tối đa 2 phút so với giờ làm bài
@@ -815,7 +814,7 @@ function apiStartExam_(req) {
   var max = num_(e.soLanLam);
   if (max) {
     var done = readTable_('KetQua').filter(function (r) { return r.studentId === st.id && r.examId === e.id; }).length;
-    if (done >= max) throw new Error('Bạn đã dùng hết ' + max + ' lượt làm đề này.');
+    if (done >= max) throw new Error('Em đã dùng hết ' + max + ' lượt làm đề này.');
   }
   var qs = examQuestions_(e.id);
   if (!qs.length) throw new Error('Đề chưa có câu hỏi.');
@@ -965,14 +964,14 @@ function apiGetResult_(req) {
     var lts = rowsWhere_('KetQuaLuyenTap', 'id', req.resultId);
     var lt = (u.role === 'student' ? lts.filter(function (x) { return x.studentId === u.student.id; })[0] : null) || lts[0];
     if (!lt) throw new Error('Không tìm thấy bài làm.');
-    if (u.role === 'student' && lt.studentId !== u.student.id) throw new Error('Bạn không xem được bài làm này.');
+    if (u.role === 'student' && lt.studentId !== u.student.id) throw new Error('Em không xem được bài làm này.');
     var lv = buildPracticeView_(lt, u.role);
     return u.role === 'student' ? nrGanKetQua_(lv, lt) : lv;
   }
   var rs = readTable_('KetQua').filter(function (x) { return x.id === str_(req.resultId); });
   var r = (u.role === 'student' ? rs.filter(function (x) { return x.studentId === u.student.id; })[0] : null) || rs[0];
   if (!r) throw new Error('Không tìm thấy bài làm.');
-  if (u.role === 'student' && r.studentId !== u.student.id) throw new Error('Bạn không xem được bài làm này.');
+  if (u.role === 'student' && r.studentId !== u.student.id) throw new Error('Em không xem được bài làm này.');
   return buildResultView_(r, findExam_(r.examId), u.role);
 }
 
@@ -1297,8 +1296,8 @@ function buildFeedback_(qs, graded, ctx) {
   // Thời gian
   if (ctx && ctx.limitSec) {
     var r = ctx.usedSec / ctx.limitSec;
-    if (r < 0.4 && pct < 70) lines.push('[>] Bạn nộp bài khá sớm (dùng ' + Math.round(r * 100) + '% thời gian) nhưng điểm chưa cao — hãy dành thời gian còn lại để kiểm tra lại bài.');
-    else if (r >= 0.97 && blank.length) lines.push('[>] Bạn dùng gần hết thời gian mà vẫn còn câu bỏ trống — làm câu dễ trước, đánh dấu câu khó để quay lại sau.');
+    if (r < 0.4 && pct < 70) lines.push('[>] Em nộp bài khá sớm (dùng ' + Math.round(r * 100) + '% thời gian) nhưng điểm chưa cao — hãy dành thời gian còn lại để kiểm tra lại bài.');
+    else if (r >= 0.97 && blank.length) lines.push('[>] Em dùng gần hết thời gian mà vẫn còn câu bỏ trống — làm câu dễ trước, đánh dấu câu khó để quay lại sau.');
     else if (r < 0.6 && pct >= 85) lines.push('[+] Làm bài nhanh và chính xác (dùng ' + Math.round(r * 100) + '% thời gian).');
   }
 
@@ -1334,7 +1333,7 @@ function feedbackFromText_(text) {
 
 function overallAdvice_(b, scores) {
   var out = [];
-  if (!scores.length) return ['Bạn chưa làm bài nào. Hãy bắt đầu với một đề đang mở!'];
+  if (!scores.length) return ['Em chưa làm bài nào. Hãy bắt đầu với một đề đang mở!'];
   var weak = b.byTopic.filter(function (t) { return t.pct < 60 && t.key !== 'Khác' && t.count >= 2; }).slice(0, 3);
   var strong = b.byTopic.filter(function (t) { return t.pct >= 80 && t.key !== 'Khác' && t.count >= 2; }).reverse().slice(0, 3);
   if (strong.length) out.push('Điểm mạnh: ' + strong.map(function (t) { return t.name; }).join(', ') + '.');
@@ -1745,9 +1744,11 @@ var BANK_COLS = {
 };
 /** Cột cần để dựng chỉ mục (không đọc Lời giải, Mức độ từng ý… cho nhẹ). */
 var BANK_INDEX_KEYS = ['maKho', 'lop', 'chuong', 'bai', 'dang', 'mucDo', 'noiDung', 'A', 'B', 'C', 'D', 'dapAn', 'hinhVe', 'nguon', 'viTri'];
-var BANK_INDEX_V = 2;                // Pha 8: chỉ mục v2 (thêm ky, da, tom cho mọi hàng, gid) — bản v1 trong đệm bị bỏ qua
+var BANK_INDEX_V = 3;                // Pha 20: chỉ mục v3 (đệm thành nhiều khối) — bản v1, v2 trong đệm bị bỏ qua
+var BANK_BLOCK_CHARS = 800000;       // mỗi khối chỉ mục ≤ 800 000 ký tự (khoảng 1 MB)
+var BANK_BLOCK_MAX = 12;             // kho lớn hơn thì không đệm (CacheService giữ tối đa 1 000 mảnh cho cả web)
 var BANK_CACHE_SECONDS = 600;        // chỉ mục và bản đồ hình: 10 phút
-var BANK_INDEX_MAX_BYTES = 2000000;  // chỉ mục lớn hơn 2 MB thì không đệm (vẫn đúng, chậm hơn)
+var BANK_INDEX_MAX_BYTES = 2000000;  // một khối chỉ mục lớn hơn 2 MB thì không đệm (vẫn đúng, chậm hơn)
 var BANK_WARN_ROWS = 3000;
 var BANK_TOM_CHARS = 160;
 var BANK_TOM_LOI_CHARS = 80;         // Pha 8: tóm tắt câu chưa có đáp án rút còn 80 ký tự (đặc tả, mục Rủi ro)
@@ -1960,7 +1961,8 @@ function bankReadRows_(kho, rowNums) {
 
 /**
  * Chỉ mục kho: { id, gid, docLuc, gen, rows:[{maKho,hang,lop,chuong,bai,loai,phan,cau,mucDo,nguon,viTri,coDapAn,coHinh,loi,tom,ky,da}], ten:{nguồn→tên}, khongDem }.
- * Pha 8 (v2): đệm thành 2 bản — chính (bk_<thế hệ>) và phụ chứa tóm tắt câu bị loại (bkx_<thế hệ>); thiếu một bản thì đọc lại kho.
+ * Pha 20 (v3): đệm thành bản đầu (bk_<thế hệ>: từ điển, số khối) và các khối hàng bk1_<thế hệ>, bk2_…; thiếu một khối, hoặc khối của
+ * lần đọc kho khác (mã "lan" lệch), thì đọc lại kho.
  * Đọc từ đệm (10 phút) nếu có; opts.refresh = đọc lại kho.
  */
 function bankIndex_(opts) {
@@ -1976,15 +1978,8 @@ function bankIndex_(opts) {
       head = 'bk_' + gen;
       if (!refresh) {
         var json = cacheGetChunked_(cache, head);
-        var packed = json ? parseJson_(json, null) : null;
-        if (packed && packed.id === id && packed.v === BANK_INDEX_V) {
-          // bản phụ (tóm tắt câu bị loại) phải cùng lần đọc kho; thiếu thì đọc lại kho
-          var xp = parseJson_(cacheGetChunked_(cache, 'bkx_' + gen), null);
-          if (xp && xp.docLuc === packed.docLuc && xp.id === id && Array.isArray(xp.x)) {
-            packed.x = xp.x;
-            MEMO_.__bank = bankUnpack_(packed); MEMO_.__bank.gen = gen; return MEMO_.__bank;
-          }
-        }
+        var packed = json ? bankJoin_(parseJson_(json, null), id, function (i) { return cacheGetChunked_(cache, 'bk' + i + '_' + gen); }) : null;
+        if (packed) { MEMO_.__bank = bankUnpack_(packed); MEMO_.__bank.gen = gen; return MEMO_.__bank; }
       }
     } catch (e) { head = null; }
   }
@@ -1993,8 +1988,10 @@ function bankIndex_(opts) {
   if (cache && head) {
     try {
       var sp = bankSplit_(packed2);
-      stored = cachePutChunked_(cache, 'bkx_' + gen, sp.phu, BANK_CACHE_SECONDS, BANK_INDEX_MAX_BYTES) &&
-        cachePutChunked_(cache, head, sp.chinh, BANK_CACHE_SECONDS, BANK_INDEX_MAX_BYTES);
+      // cất các khối trước, bản đầu sau cùng: có bản đầu nghĩa là đã đủ khối
+      stored = sp.khoi.length <= BANK_BLOCK_MAX && sp.khoi.every(function (j, i) {
+        return cachePutChunked_(cache, 'bk' + (i + 1) + '_' + gen, j, BANK_CACHE_SECONDS, BANK_INDEX_MAX_BYTES);
+      }) && cachePutChunked_(cache, head, sp.dau, BANK_CACHE_SECONDS, BANK_INDEX_MAX_BYTES);
     } catch (e) { stored = false; }
   }
   MEMO_.__bank = bankUnpack_(packed2);
@@ -2020,7 +2017,7 @@ function bankBuildIndex_() {
     var viTri = p.phan ? (p.phan === phan ? 0 : 'P' + p.phan + ' – Câu ' + p.cau) : str_(o.viTri).slice(0, 40);
     // Pha 8: tom giữ cho MỌI hàng (tìm cả câu bị loại, nghi trùng); ky = chữ ký nội dung; da = đáp án đã chuẩn hóa.
     // Câu chưa có đáp án không vào nhóm nghi trùng nên chỉ giữ tóm tắt ngắn (đủ để tìm theo chữ).
-    // Tóm tắt câu bị loại để ở mảng riêng x (đệm thành bản phụ "bkx_<thế hệ>"), để chỉ mục chính vẫn gọn như v1.
+    // Tóm tắt câu bị loại để ở mảng riêng x, chia vào các khối theo thứ tự hàng.
     var tom = String(o.noiDung || '').replace(/\s+/g, ' ').trim().slice(0, c.loi === 'khongDapAn' ? BANK_TOM_LOI_CHARS : BANK_TOM_CHARS);
     if (c.loi) { xs.push(tom); tom = ''; }
     rows.push([str_(o.maKho), o._row, put('lop', str_(o.lop)), put('chuong', str_(o.chuong)), put('bai', str_(o.bai)),
@@ -2032,12 +2029,33 @@ function bankBuildIndex_() {
   return { v: BANK_INDEX_V, id: kho.id, g: gid, docLuc: fmtDateTime_(new Date(nowMs_())), d: dict, r: rows, x: xs };
 }
 
-/** Tách chỉ mục để đệm: bản chính (không có x) và bản phụ { docLuc, x } — mỗi bản chịu ngưỡng BANK_INDEX_MAX_BYTES riêng. */
+/** Tách chỉ mục để đệm (Pha 20): { dau: JSON bản đầu, khoi: [JSON khối hàng] }; mỗi khối ≤ BANK_BLOCK_CHARS ký tự. */
 function bankSplit_(p) {
-  return {
-    chinh: JSON.stringify({ v: p.v, id: p.id, g: p.g, docLuc: p.docLuc, d: p.d, r: p.r }),
-    phu: JSON.stringify({ v: p.v, id: p.id, docLuc: p.docLuc, x: p.x || [] })
-  };
+  var lan = newGen_(), khoi = [], r = [], x = [], dai = 0, xi = 0, xs = p.x || [];
+  var dong = function () { khoi.push(JSON.stringify({ lan: lan, r: r, x: x })); r = []; x = []; dai = 0; };
+  p.r.forEach(function (a) {
+    var tom = a[12] ? xs[xi++] || '' : null;
+    var n = JSON.stringify(a).length + (tom == null ? 0 : tom.length + 8);
+    if (r.length && dai + n > BANK_BLOCK_CHARS) dong();
+    r.push(a); if (tom != null) x.push(tom);
+    dai += n + 1;
+  });
+  if (r.length) dong();
+  return { dau: JSON.stringify({ v: p.v, id: p.id, g: p.g, docLuc: p.docLuc, d: p.d, lan: lan, so: khoi.length, n: p.r.length }), khoi: khoi };
+}
+
+/** Ghép chỉ mục từ đệm; docKhoi(i) trả JSON khối i (từ 1). Sai phiên bản, khác kho, thiếu khối, lệch lần đọc → null. */
+function bankJoin_(dau, id, docKhoi) {
+  if (!dau || dau.id !== id || dau.v !== BANK_INDEX_V || !(dau.so >= 0)) return null;
+  var r = [], x = [];
+  for (var i = 1; i <= dau.so; i++) {
+    var k = parseJson_(docKhoi(i), null);
+    if (!k || k.lan !== dau.lan || !Array.isArray(k.r) || !Array.isArray(k.x)) return null;
+    k.r.forEach(function (a) { r.push(a); });
+    k.x.forEach(function (t) { x.push(t); });
+  }
+  if (r.length !== dau.n) return null;
+  return { v: dau.v, id: dau.id, g: dau.g, docLuc: dau.docLuc, d: dau.d, r: r, x: x };
 }
 
 /**
@@ -3465,9 +3483,12 @@ function apiPracticeMeta_(req) {
   var cay = order.map(function (k) { return tree[k]; }).sort(function (a, b) {
     return (topicNo_(a.chuong) - topicNo_(b.chuong)) || sortVi_(a.chuong, b.chuong) || (topicNo_(a.bai) - topicNo_(b.bai)) || sortVi_(a.bai, b.bai);
   });
+  var sua = null;
+  if (notebookOn_()) { try { sua = nbSuaCau_(st); } catch (e) { sua = null; } } // Pha 20 (B1); tắt Sổ tay thì giao diện dùng soCauSai
   return {
     cay: cay,
     soCauSai: wrongList_(st).length,
+    suaCau: sua,
     nhanh: quickConf_(),
     soBai: mine.length,
     diemTB: scores.length ? round2_(avg_(scores)) : null,
@@ -3502,7 +3523,7 @@ function apiPracticeStart_(req) {
   var notes = [], qids = [], tieuDe = '', phut;
   if (kieu === 'CAU_SAI') {
     qids = wrongList_(st).map(function (x) { return x.qid; });
-    if (!qids.length) throw new Error('Bạn chưa có câu sai nào để luyện lại.');
+    if (!qids.length) throw new Error('Em chưa có câu sai nào để luyện lại.');
     tieuDe = 'Luyện câu đã sai';
     phut = req.phut ? Math.floor(num_(req.phut)) : Math.max(10, qids.length * 2);
   } else {
@@ -3552,7 +3573,7 @@ function apiPracticeStart_(req) {
       tieuDe = 'Tự tạo đề — ' + (bai.length === 1 ? bai[0] : chuong.length === 1 && !bai.length ? chuong[0] : 'nhiều bài');
     }
     qids = got.TN.concat(got.DS, got.TL);
-    if (!qids.length) throw new Error('Chưa có câu nào phù hợp trong pool luyện tập. Hãy chọn bài khác.');
+    if (!qids.length) throw new Error('Phần này chưa có câu luyện tập. Em chọn bài khác nhé.');
   }
   return practiceIssue_(st, kieu, qids, null, phut, tieuDe, notes, goal, kieu === 'NHANH' ? { nb: bai[0] } : null); // Pha 18: nb = bài của đề nhanh (nhiệm vụ Ôn bài hôm nay)
 }
@@ -3570,8 +3591,8 @@ function practiceIssue_(st, kieu, qids, goc, phut, tieuDe, notes, goal, them) {
   var list = qids.filter(function (id) { var q = map[id]; return q && !(q.maKho && blocked[q.maKho]) && (id.indexOf('#') > 0 || q.bat); })
     .map(function (id, i) { return { id: id, q: map[id], i: i }; })
     .sort(function (a, b) { return (a.q.phan - b.q.phan) || (a.i - b.i); });
-  if (!list.length) throw new Error('Chưa có câu nào phù hợp trong pool luyện tập. Hãy chọn bài khác.');
-  if (list.length < qids.length) notes.push('Có ' + (qids.length - list.length) + ' câu vừa bị gỡ khỏi pool nên đề ít câu hơn.');
+  if (!list.length) throw new Error('Phần này chưa có câu luyện tập. Em chọn bài khác nhé.');
+  if (list.length < qids.length) notes.push('Có ' + (qids.length - list.length) + ' câu vừa bị gỡ nên đề ít câu hơn.');
   var dur = phut * 60, now = Date.now();
   var tok = {
     t: 'p', pid: Utilities.getUuid(), sid: st.id, kieu: kieu, qids: list.map(function (x) { return x.id; }),
@@ -4226,7 +4247,7 @@ function nbCompute_(st) {
     return {
       key: x.key, nguon: src, loai: ev.l, phan: ev.p, chuong: chuong || 'Chưa rõ chương', bai: bai, mucDo: (q && q.mucDo) || ev.md || '',
       lanSai: wrongs.length, soDe: Object.keys(srcs).length, mau: mau, loi: loi, coGhiChu: !!(tag && str_(tag.ghiChu)),
-      congBo: pub, daSua: r.daSua, go: !q,
+      congBo: pub, daSua: r.daSua, go: !q, _dung: Object.keys(days).sort().pop() || '', // Pha 20: ngày làm đúng lại gần nhất
       _src: ev.src, _ref: { ex: ev.ex || '', q: ev.q || '', s: ev.s, k: ev.k, h: ev.h, a: ev.a, n: ev.n, t: ev.t, rid: ev.rid, luyen: ev.luyen ? 1 : 0 }
     };
   });
@@ -4463,6 +4484,8 @@ function nbPatchCache_(st, fn) {
 /* ---------- Pha 7c: đề khắc phục ---------- */
 
 var NB_MAU_DE = {
+  // Pha 20 (B1): một nút "Sửa câu sai" — làm lại đúng câu đã sai, đỏ trước vàng; thiếu thì thêm câu tương tự. Hai mẫu cũ giữ cho giao diện chưa tải lại
+  SUA_CAU: { ten: 'Sửa câu sai', so: 5, goc: 5, phut: 7 },
   ON_NHANH: { ten: 'Ôn trước giờ kiểm tra', so: 5, goc: 2, phut: 7 },
   MUOI_CAU: { ten: 'Đề khắc phục', so: 10, goc: 4, phut: 15 },
   MOT_LOI: { ten: 'Ôn một lỗi', so: 5, goc: 2, phut: 7 }
@@ -4499,6 +4522,42 @@ function nbRedoQid_(x, ctx) {
   return eid + '#' + q.stt;
 }
 
+/** Dữ liệu dùng chung khi tìm câu sai làm lại được. */
+function nbRedoCtx_() {
+  var exams = {};
+  readTable_('DeThi').forEach(function (e) { exams[e.id] = e; });
+  return { exams: exams, blocked: blockedBankIds_(), pool: poolIndex_(), now: Date.now(), qsOf: {} };
+}
+
+/**
+ * Pha 20 (B1): nút "Sửa câu sai" làm được gì ngay lúc này → { san, cho, mai, tuongTu }.
+ * san: câu đỏ/vàng làm lại được ngay, trừ câu vừa làm đúng hôm nay (mai: số câu đó; làm lại cùng ngày không lên xanh); cho: câu còn chờ đề đóng mới làm lại được (không tính đề không bao giờ công bố lời giải);
+ * tuongTu: kho luyện tập có câu cùng bài / cùng chương với một câu đỏ/vàng.
+ */
+function nbSuaCau_(st, nb) {
+  var nay = dayOf_(Date.now());
+  var out = { san: 0, cho: 0, mai: 0, tuongTu: false };
+  var its = (nb || nbCompute_(st)).items.filter(function (x) {
+    if (x.mau === 'xanh' || x.go) return false;
+    if (x._dung === nay) { out.mai++; return false; }
+    return true;
+  });
+  if (!its.length) return out;
+  var ctx = nbRedoCtx_(), seen = {}, cua = {}, minh = {};
+  its.forEach(function (x) {
+    var ref = x._ref || {};
+    if (ref.k) minh[ref.k] = 1;
+    if (x.bai) cua['b' + x.bai] = 1;
+    if (x.chuong) cua['c' + x.chuong] = 1;
+    var qid = nbRedoQid_(x, ctx);
+    if (qid) { if (!seen[qid]) { seen[qid] = 1; out.san++; } return; }
+    var eid = ref.ex || (ref.q && ref.q.lastIndexOf('#') > 0 ? ref.q.slice(0, ref.q.lastIndexOf('#')) : ''), e = ctx.exams[eid];
+    if (e && e.hienLoiGiai !== 'KHONG' && examLocked_(e, ctx.now)) out.cho++;
+  });
+  out.tuongTu = practiceCandidates_(st).some(function (c) { return !minh[c.maKho] && ((c.bai && cua['b' + c.bai]) || (c.chuong && cua['c' + c.chuong])); });
+  return out;
+}
+
 /** Câu tương tự tốt nhất trong pool cho câu sai x: cùng bài (không có thì cùng chương), ưu tiên cùng mức độ, đúng phần, chưa làm. */
 function nbSimilar_(x, cand, taken, done) {
   var pref = x.loi.ma === 'TINH_TOAN' ? 'TL' : x.loi.ma === 'SOT' ? 'DS' : x.loai;
@@ -4519,7 +4578,7 @@ function nbSimilar_(x, cand, taken, done) {
   return best;
 }
 
-/** Đề khắc phục (practiceStart kieu KHAC_PHUC, mau ON_NHANH | MUOI_CAU | MOT_LOI, ma?): câu gốc làm lại được + câu tương tự. */
+/** Đề khắc phục (practiceStart kieu KHAC_PHUC, mau SUA_CAU | ON_NHANH | MUOI_CAU | MOT_LOI, ma?): câu gốc làm lại được + câu tương tự. */
 function nbFixStart_(st, req, goal, moRong) {
   requireNotebookOn_();
   var key = str_(req.mau).toUpperCase(), mau = NB_MAU_DE[key];
@@ -4536,13 +4595,16 @@ function nbFixStart_(st, req, goal, moRong) {
     var top = nb.tongHop.saiNgoo.filter(function (s) { return s.mau !== 'xanh' && its.some(function (x) { return x.loi.ma === s.ma; }); })[0];
     if (top) { its = its.filter(function (x) { return x.loi.ma === top.ma; }); tieuDe += ' — ' + top.ten; }
   }
+  if (key === 'SUA_CAU' && its.length) { // Pha 20: câu vừa làm đúng hôm nay để hôm khác
+    var nay = dayOf_(Date.now());
+    its = its.filter(function (x) { return x._dung !== nay; });
+    if (!its.length) throw new Error('Hôm nay em đã sửa hết rồi. Mai làm lại lần nữa là nhớ hẳn.');
+  }
   if (!its.length) throw new Error('Sổ tay của em chưa có câu sai nào cần khắc phục cho mẫu đề này.');
   var sev = { do: 0, vang: 1, xanh: 2 };
   var hong = function (x) { return key === 'MUOI_CAU' && (x.loi.ma === 'HONG_KT' || x.loi.ma === 'DOAN_MO') ? 0 : 1; };
   its.sort(function (a, b) { return (hong(a) - hong(b)) || (sev[a.mau] - sev[b.mau]) || ((b._ref.t || 0) - (a._ref.t || 0)); });
-  var exams = {};
-  readTable_('DeThi').forEach(function (e) { exams[e.id] = e; });
-  var ctx = { exams: exams, blocked: blockedBankIds_(), pool: poolIndex_(), now: Date.now(), qsOf: {} };
+  var ctx = nbRedoCtx_();
   var qids = [], goc = [], taken = {};
   its.forEach(function (x) { if (x._ref.k) taken[x._ref.k] = 1; });
   its.forEach(function (x) {
@@ -4571,9 +4633,9 @@ function nbFixStart_(st, req, goal, moRong) {
   }
   // khách hàng Pha 19: loại lỗi đứng đầu không dựng được câu nào thì lấy mọi câu sai, không báo cụt
   if (!qids.length && key === 'ON_NHANH' && top) return nbFixStart_(st, req, goal, true);
-  if (!qids.length) throw new Error('Chưa dựng được đề: các câu sai của em thuộc đề chưa công bố lời giải, và kho luyện tập chưa có câu cùng bài. Em làm một đề nhanh ở mục Luyện tập nhé.');
+  if (!qids.length) throw new Error('Chưa đủ câu để ôn: câu sai của em thuộc đề chưa công bố lời giải, và mục Luyện tập chưa có câu cùng bài. Em làm một đề nhanh trước nhé.');
   var notes = [];
-  if (qids.length < mau.so) notes.push('Chỉ dựng được ' + qids.length + ' câu (' + nGoc + ' câu em từng sai, ' + (qids.length - nGoc) + ' câu tương tự): pool luyện tập chưa đủ câu cùng bài.');
+  if (qids.length < mau.so) notes.push('Chỉ dựng được ' + qids.length + ' câu (' + nGoc + ' câu em từng sai, ' + (qids.length - nGoc) + ' câu tương tự): chưa đủ câu cùng bài.');
   return practiceIssue_(st, 'KHAC_PHUC', qids, goc, mau.phut, tieuDe, notes, goal);
 }
 
@@ -4590,6 +4652,7 @@ function apiNotebook_(req) {
   requireNotebookOn_();
   var nb = nbCompute_(st);
   var out = { items: nb.items.map(nbPublicItem_), tongHop: nb.tongHop, ghiChuChung: nb.ghiChuChung, nhacNho: nb.nhacNho, tuKhoa: nbKeywords_() };
+  if (practiceOn_()) out.suaCau = nbSuaCau_(st, nb); // Pha 20
   try { var hd = hdSoTay_(st, nb.items, Date.now()); if (hd) out.hoiDap = hd; } catch (eHd) { try { console.error('hdSoTay_: ' + (eHd && eHd.message || eHd)); } catch (x) { /* bỏ qua */ } } // Pha 16
   return out;
 }
@@ -5148,7 +5211,6 @@ var CHUOI_BUA_CAU = 0.8, CHUOI_BUA_GIO = 0.5; // Pha 12 (thầy chốt 10/12): b
 var XP_TI_LE_DUNG = 3;           // +NOP / +LUYEN chỉ khi đúng ≥ 1/3 số câu (giáo viên duyệt 10/12/2026)
 var XP_MUC_TIEU_SAN = 5;         // chưa có bài thi nào: mục tiêu ≥ 5 mới được +15
 var XP_MAU = { '': 0, do: 0, vang: 1, xanh: 2 };
-var XP_TINH_HUONG = ['CHAO', 'DAT_MUC_TIEU', 'TIEN_BO', 'CO_GANG', 'LUYEN_XONG', 'KHAC_PHUC', 'LEN_CAP', 'CHON', 'CHAM_TRAN', 'NV_XONG'];
 var XP_OFF = 'Mục Thành tích đang tắt.';
 
 function thanhTichOn_() { return yes_(getSetting_('CHO_THANH_TICH')); }
@@ -5526,7 +5588,6 @@ function xpPick_(arr, n) {
  *  Mỗi ngày tối đa 1 nhiệm vụ mỗi nhóm: A Làm đề, B Sửa lỗi, C Hiểu lỗi. Lưu ở cột ThanhTich.nhiemVu (JSON).
  *  Tiến độ đếm từ các sự kiện XP của Pha 10 (đã qua điều kiện nghiêm túc + giới hạn loại), trong khóa của xpAward_.
  * ===================================================================== */
-var NV_NHOM = { DE_THI: 'A', DE_NHANH: 'A', LUYEN_DE: 'A', SUA_CAU: 'B', CAU_SAI: 'B', GHI_CHU: 'C', ON_LOI: 'C' };
 var NV_CAU = 3;      // Q4: số câu của nhiệm vụ Sửa lỗi / Ghi chú
 var NV_LICH = 7;     // số ngày giữ lịch sử
 var NV_OFF = 'Nhiệm vụ ngày đang tắt.';
@@ -7234,7 +7295,6 @@ var HH_BO = [
   ['chuong', '📖', 'Chương'], ['chuoi', '🔥', 'Chuỗi ngày'], ['nv', '✅', 'Nhiệm vụ'], ['nhom', '👥', 'Nhóm học'],
   ['nvat', '🌟', 'Bạn đồng hành'], ['nr', '🏁', 'Về đích'], ['tt', '🎯', 'Thử thách'], ['an', '🗝️', 'Kho báu ẩn']
 ];
-var HH_HANG = { thuong: 'Thường', hiem: 'Hiếm', quy: 'Quý', an: 'Ẩn', dong: 'Đồng', bac: 'Bạc', vang: 'Vàng' };
 // [mã, bộ, biểu tượng, tên, cách mở, hạng, bộ đếm, ngưỡng, gợi ý khi chưa mở (chỉ huy hiệu ẩn)]
 var HH_DS = [
   ['de1', 'de', '🌱', 'Bước chân đầu tiên', 'Nộp bài làm nghiêm túc đầu tiên (đề thi hoặc luyện tập)', 'thuong', 'bai', 1],
@@ -9137,7 +9197,7 @@ function phChonNhanh_(st, bai) {
   var cand = practiceCandidates_(st), conf = quickConf_();
   var want = { TN: conf.TN, DS: conf.DS, TL: conf.TL };
   var scope = cand.filter(function (x) { return x.bai === bai; });
-  if (!scope.length) throw new Error('Bài này chưa có câu trong pool luyện tập. Chọn bài khác nhé.');
+  if (!scope.length) throw new Error('Bài này chưa có câu luyện tập. Em chọn bài khác nhé.');
   var lam = rowsWhere_('KetQuaLuyenTap', 'studentId', st.id), done = practiceDone_(lam), taken = {};
   nrCauGiu_(st, lam).forEach(function (m) { done[m] = 2; }); // Pha 18, KT-5: câu của đề thi thử để sau cùng
   var got = pickPractice_(scope, want, done, taken), ch = scope[0].chuong, lack = {};

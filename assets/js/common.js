@@ -242,7 +242,8 @@
     const line = (w) => `<div class="skeleton sk-line" style="width:${w}"></div>`;
     const stats = (n) => `<div class="stats">${'<div class="stat skeleton sk-stat"></div>'.repeat(n)}</div>`;
     let h = `<div class="sk-wrap" aria-busy="true" aria-label="Đang tải">${line('40%').replace('sk-line', 'sk-line sk-title')}`;
-    if (kind === 'cards') h += stats(4) + line('25%') + `<div class="grid grid-3">${'<div class="card skeleton sk-card"></div>'.repeat(3)}</div>`;
+    if (kind === 'home') h += `<div class="card skeleton sk-card"></div>${line('100%')}<div class="card skeleton sk-card"></div>`;
+    else if (kind === 'cards') h += stats(4) + line('25%') + `<div class="grid grid-3">${'<div class="card skeleton sk-card"></div>'.repeat(3)}</div>`;
     else if (kind === 'stats') h += stats(3) + '<div class="card skeleton sk-card"></div><div class="card skeleton sk-chart"></div>';
     else h += `<div class="table-wrap sk-table">${Array.from({ length: 6 }, () => `<div class="sk-row">${line('100%')}</div>`).join('')}</div>`;
     return h + '</div>';
@@ -543,11 +544,11 @@
     let body = `<div class="q-body">${rich(it.noiDung)}</div>${it.hinhAnh ? `<img class="q-img" src="${esc(it.hinhAnh)}" alt="Hình câu ${it.stt}" loading="lazy">` : ''}`;
     if (it.go) {
       // bài luyện tập: câu đã bị xóa khỏi pool / đề nguồn đã sửa (Pha 4)
-      body = `<div class="notice warn q-gone">Câu đã bị gỡ khỏi ngân hàng.</div><div class="muted small" style="margin-top:6px">Bạn trả lời: <b>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '(bỏ trống)')}</b></div>`;
+      body = `<div class="notice warn q-gone">Câu đã bị gỡ khỏi ngân hàng.</div><div class="muted small" style="margin-top:6px">Trả lời: <b>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '(bỏ trống)')}</b></div>`;
     } else if (it.an) {
       // câu đang nằm trong đề thi chưa kết thúc: không có đáp án / lời giải (Pha 4, R-2)
       if (it.loai !== 'TL') body += '<div>' + ['A', 'B', 'C', 'D'].map((k, i) => `<div class="small"><b>${it.loai === 'DS' ? 'abcd'[i] + ')' : k + '.'}</b> ${rich(it[k])}</div>`).join('') + '</div>';
-      body += `<div class="small" style="margin-top:6px">Bạn trả lời: <b>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '(bỏ trống)')}</b></div>
+      body += `<div class="small" style="margin-top:6px">Trả lời: <b>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '(bỏ trống)')}</b></div>
         <div class="notice q-hidden" style="margin-top:6px">${esc(it.anNote || 'Đáp án và lời giải sẽ hiện khi đề thi chứa câu này kết thúc.')}</div>`;
     } else if (it.loai === 'TN') {
       body += '<div class="opts">' + ['A', 'B', 'C', 'D'].map((k) => {
@@ -568,7 +569,7 @@
         return `<div class="tf-row"><div class="tf-text"><b>${'abcd'[i]})</b> ${rich(it[k])}</div><div class="tf-btns">${btn('D')}${btn('S')}</div></div>`;
       }).join('') + '</div><div class="muted small">Đáp án đúng: <b>' + key.map((x) => (x === 'D' ? 'Đ' : 'S')).join(' ') + '</b> · Bạn đúng ' + (it.nCorrect || 0) + '/4 ý.</div>';
     } else {
-      body += `<div>Bạn trả lời: <b>${esc(it.answer || '(bỏ trống)')}</b> · Đáp án: <b>${esc(String(it.dapAn || '').split('|').join(' hoặc '))}</b></div>`;
+      body += `<div>Trả lời: <b>${esc(it.answer || '(bỏ trống)')}</b> · Đáp án: <b>${esc(String(it.dapAn || '').split('|').join(' hoặc '))}</b></div>`;
     }
     if (it.loiGiai) body += `<div class="solution"><b>Lời giải:</b> ${rich(it.loiGiai)}</div>`;
     return `<div class="q" id="rv-${it.stt}" data-status="${itemStatus(it)}">${head}${body}</div>`;
@@ -730,7 +731,7 @@
         ${opts.showName ? `<div><b>${esc(v.hoTen)}</b> — Lớp ${esc(v.lop)}</div>` : ''}
         ${v.luyenTap ? `<div class="small"><span class="badge badge-primary" id="practiceBadge">Luyện tập${PRACTICE_KIEU[v.kieu] ? ' · ' + PRACTICE_KIEU[v.kieu] : ''}</span> <span class="muted">không tính vào bảng xếp hạng</span></div>` : ''}
         ${giu ? '' : `<div class="row" style="margin:6px 0"><span class="badge ${scoreClass(v.diem)}">${gradeName(v.diem)}</span>
-          <span class="badge">Đúng ${v.soCauDung}/${v.tongCau} câu</span><span class="badge">${fmtNum(v.diemGoc)}/${fmtNum(v.diemToiDa)} điểm gốc</span></div>`}
+          <span class="badge">Đúng ${v.soCauDung}/${v.tongCau} câu</span>${opts.showName ? `<span class="badge">${fmtNum(v.diemGoc)}/${fmtNum(v.diemToiDa)} điểm gốc</span>` : ''}</div>`}
         <div class="muted small">Thời gian làm: ${esc(v.thoiGianLam)} · Nộp lúc ${esc(v.nopLuc)}${v.ghiChu ? ' · <b>' + esc(v.ghiChu) + '</b>' : ''}</div>
         ${v.roiTrang != null ? `<div class="small" id="leaveInfo">${v.roiTrang > 0 ? `<span class="badge badge-bad">${esc(leaveText(v))}</span>` : '<span class="muted">Không rời trang làm bài lần nào</span>'}</div>` : ''}
         ${opts.actions || ''}
@@ -803,7 +804,7 @@
   /* ---------- thanh trên cùng: menu một hàng, thiếu chỗ thì thu vào nút ☰ ----------
    * Điện thoại (≤ 640 px): menu luôn nằm trong nút ☰ (CSS). Máy tính: đo thật (theo phông và mức phóng to) — thiếu chỗ
    * thì ẩn chữ cạnh logo (.nav-compact), vẫn thiếu thì thu menu vào nút ☰ (.nav-collapse). Bỏ lớp, đo, gắn lại trong
-   * cùng một lượt nên không nháy hình. Nút ☰ hiện tên mục đang mở. */
+   * cùng một lượt nên không nháy hình. Nút ☰ hiện tên mục đang mở (trang quản trị), hoặc chữ cố định data-nhan (trang học sinh: "Menu" — Pha 20, A2). */
   function setupTopbar() {
     if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return; // chạy ngoài trình duyệt (kiểm thử Node)
     const bar = document.querySelector('.topbar-in'), nav = document.getElementById('nav');
@@ -828,7 +829,7 @@
     const label = () => {
       if (!txt) return;
       const a = nav.querySelector('a.active');
-      const t = a ? a.textContent.replace(/\s+/g, ' ').trim() : 'Mục';
+      const t = btn && btn.dataset.nhan ? btn.dataset.nhan : a ? a.textContent.replace(/\s+/g, ' ').trim() : 'Mục';
       if (txt.textContent !== t) txt.textContent = t;
     };
     if (btn) {

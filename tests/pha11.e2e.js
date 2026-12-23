@@ -34,14 +34,14 @@ async function login(page, sid, pin) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 /** Như F5 sau khi giáo viên đổi công tắc / qua ngày: bỏ cấu hình đã lưu + bộ đệm rồi về trang chủ. */
 async function freshHome(page) {
   await page.evaluate(() => { localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); App.clearCache(); });
   await page.goto(BASE + '/#/');
   await page.reload();
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
   await page.waitForTimeout(500);
 }
 /** Đang ở trang làm đề mẫu (6 câu): đúng câu 1, 2, 5 (+ nửa câu Đ/S), sai câu 3, 6 → đúng ≥ 1/3, Sổ tay có câu đỏ. */
@@ -88,18 +88,20 @@ async function submit(page) {
 
   // TC-11.18 (thu gọn theo duyệt 10/12): một dòng nhiệm vụ nằm trong ô nhân vật, nút làm bài vẫn trong màn hình đầu
   const box = await page.$('#gmHome #nvHome');
-  check('TC-11.18 trang chủ có dòng "Nhiệm vụ 0/1" trong ô nhân vật', !!box && /Nhiệm vụ 0\/1/.test(await box.textContent()), box ? await box.textContent() : '');
+  check('TC-11.18 trang chủ có dòng "Nhiệm vụ 0/1" trong ô nhân vật', !!box && /Nhiệm vụ hôm nay: 0\/1/.test(await box.textContent()), box ? await box.textContent() : '');
   if (box) {
     const y = (s) => page.$eval(s, (e) => e.getBoundingClientRect().top);
-    check('TC-11.18 dòng nhiệm vụ trên .stats', (await y('#nvHome')) < (await y('.stats')));
+    check('TC-11.18 (Pha 20) dòng nhiệm vụ nằm dưới ô đề thầy giao', (await y('#homeMain')) < (await y('#nvHome')));
   }
-  const bt = await page.$eval('.exam-card a.btn-primary', (e) => e.getBoundingClientRect().bottom);
+  const bt = await page.$eval('a[href^="#/lam-bai/"]', (e) => e.getBoundingClientRect().bottom);
   check('Duyệt thu gọn 10/12: nút "Bắt đầu làm bài" trong màn hình đầu (≤ 844): ' + Math.round(bt) + ' px', bt <= 844, Math.round(bt) + ' px');
-  check('TC-11.18 em chưa làm đề mở nào → nhiệm vụ "Làm đề thi"', !!(await page.$('#nvHome [data-nvgo="DE_THI"]')));
   await shot(page, '01-trang-chu.png');
+  await page.goto(BASE + '/#/thanh-tich/nhiem-vu');
+  await page.waitForSelector('#nvToday');
+  check('TC-11.18 em chưa làm đề mở nào → nhiệm vụ "Làm đề thi"', !!(await page.$('#nvToday [data-nvgo="DE_THI"]')));
 
   // TC-11.19 (DE_THI) + TC-11.20/21: bấm "Làm đề →", làm đủ điều kiện → xong nhiệm vụ duy nhất = xong hết
-  await page.click('#nvHome [data-nvgo="DE_THI"]');
+  await page.click('#nvToday [data-nvgo="DE_THI"]');
   await page.waitForSelector('#btnStart');
   check('TC-11.19 "Làm đề →" mở đúng đề', /^#\/lam-bai\/DEMAU/.test(await hash(page)), await hash(page));
   if (await page.$('[data-goal]')) await page.click('[data-goal="5"]');
@@ -125,7 +127,7 @@ async function submit(page) {
   check('TC-11.21 tải lại trang kết quả: không hiện lại khung', !(await page.$('#nvAll')) && !(await page.$('#nvAllDlg')));
   await page.goto(BASE + '/#/');
   await page.waitForSelector('#nvHome');
-  check('TC-11.21 dòng trang chủ báo "Xong hết"', await page.$eval('#nvHome', (e) => e.classList.contains('nv-done') && /Xong hết nhiệm vụ hôm nay/.test(e.textContent)));
+  check('TC-11.21 dòng trang chủ báo "Xong hết"', await page.$eval('#nvHome', (e) => e.classList.contains('xong') && /Xong hết nhiệm vụ hôm nay/.test(e.textContent)));
   await shot(page, '03-trang-chu-xong.png');
 
   // ---------- giáo viên mở thêm một đề (để ngày 2 nhóm Làm đề có 2 việc → đổi được) ----------
@@ -146,7 +148,7 @@ async function submit(page) {
   await hook('tua?ms=' + 24 * 3600000);
   await page.evaluate(() => { Object.keys(localStorage).filter((k) => /^ld_nv_all_/.test(k)).forEach((k) => localStorage.removeItem(k)); });
   await freshHome(page);
-  check('Ngày 2: dòng trang chủ chỉ hiện 1 việc tiếp theo, "Nhiệm vụ 0/3"', (await page.$$('#nvHome [data-nvgo]')).length === 1 && /Nhiệm vụ 0\/3/.test(await page.$eval('#nvHome', (e) => e.textContent)));
+  check('Ngày 2: dòng trang chủ ghi "Nhiệm vụ hôm nay: 0/3"', /Nhiệm vụ hôm nay: 0\/3/.test(await page.$eval('#nvHome', (e) => e.textContent)));
   await shot(page, '04-trang-chu-ngay-2.png');
   await page.goto(BASE + '/#/thanh-tich/nhiem-vu');
   await page.waitForSelector('#nvToday');
@@ -196,10 +198,8 @@ async function submit(page) {
 
   // TC-11.19: "Làm ngay →" từng loại
   await freshHome(page);
-  const ma0 = await page.$eval('#nvHome [data-nvgo]', (b) => b.dataset.nvgo);
   await page.goto(BASE + '/#/thanh-tich/nhiem-vu');
   await page.waitForSelector('#nvToday');
-  check('TC-11.19 nút trên trang chủ là việc đầu tiên chưa xong', ma0 === (await page.$eval('#nvToday [data-nvgo]', (b) => b.dataset.nvgo)), ma0);
   for (const ma of await page.$$eval('#nvToday [data-nvgo]', (bs) => bs.map((b) => b.dataset.nvgo))) {
     await page.goto(BASE + '/#/thanh-tich/nhiem-vu');
     await page.waitForSelector(`#nvToday [data-nvgo="${ma}"]`);
