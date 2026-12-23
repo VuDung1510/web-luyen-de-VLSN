@@ -741,7 +741,7 @@ App.soTay = function (ctx) {
       // Máy chủ chưa có suaCau (trước 1.21.0): đếm câu chưa làm đúng lại mà đề đã đóng — đúng những câu Luyện tập cho sửa
       const sc = d.suaCau, chua = d.items.filter((x) => x.mau === 'do'), n = chua.filter((x) => x.congBo).length;
       if (sc && (sc.san || sc.tuongTu)) o.dataset.suacau = '1'; else delete o.dataset.suacau; // có câu làm được → bấm là vào làm luôn
-      so.textContent = sc ? (sc.san ? `${sc.san} câu làm được ngay` : sc.tuongTu ? 'Luyện câu tương tự' : sc.mai ? 'Hôm nay sửa xong rồi' : sc.cho ? `${sc.cho} câu chờ đề đóng` : 'Chưa có câu sai') : n ? `${n} câu làm được ngay` : chua.length ? `${chua.length} câu chờ đề đóng` : 'Chưa có câu sai';
+      so.textContent = sc ? (sc.san ? `${sc.san} câu làm được ngay` : sc.tuongTu ? 'Luyện câu tương tự' : sc.cho ? `${sc.cho} câu chờ đề đóng` : sc.mai ? 'Hôm nay sửa xong rồi' : 'Chưa có câu sai') : n ? `${n} câu làm được ngay` : chua.length ? `${chua.length} câu chờ đề đóng` : 'Chưa có câu sai';
     };
     // Vẽ ngay bản lưu; bản lưu quá 10 phút thì hỏi lại (sang ngày mới, đề vừa đóng → số câu làm được đổi)
     try {

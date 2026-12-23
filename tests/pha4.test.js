@@ -299,7 +299,7 @@ t('TC-4.7 NHANH: bài đủ câu → 7–1–2, 600 s; bài thiếu → bổ sun
   const lone = m2.cay.find((x) => /Bài 14/.test(x.bai));
   const s3 = ok(w2.g.call('practiceStart', { token: w2.sTok, kieu: 'NHANH', bai: [lone.bai] }));
   assert(s3.questions.length < 10);
-  assert(s3.thongBao.some((x) => /Phần II/.test(x) && /chỉ có 0 câu/.test(x)), s3.thongBao.join(' | '));
+  assert(s3.thongBao.some((x) => /Phần II/.test(x) && /Chương này chưa có câu Phần II/.test(x)), s3.thongBao.join(' | '));
   // CaiDat LUYEN_NHANH
   K.setSetting(w.g, { LUYEN_NHANH: '3,1,1,5' });
   const s4 = ok(w.g.call('practiceStart', { token: w.sTok, kieu: 'NHANH', bai: [full.bai] }));

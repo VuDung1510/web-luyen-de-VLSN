@@ -453,7 +453,7 @@
       const FOC = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
       const focs = () => Array.from(ov.querySelectorAll(FOC)).filter((x) => !x.hidden && x.offsetParent !== null);
       const close = (v) => {
-        ov.remove(); document.removeEventListener('keydown', onKey); resolve(v);
+        ov.remove(); document.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', onDi); resolve(v);
         if (truoc && truoc.focus && document.contains(truoc)) { try { truoc.focus(); } catch (e) { /* bỏ qua */ } }
       };
       const onKey = (e) => {
@@ -466,7 +466,9 @@
           else if (!e.shiftKey && (i < 0 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
         }
       };
+      const onDi = () => close(null); // bấm Back hoặc sang màn khác: hộp không nằm đè lên màn mới
       document.addEventListener('keydown', onKey);
+      window.addEventListener('hashchange', onDi);
       const luc = Date.now();
       ov.addEventListener('click', (e) => {
         if (e.target === ov && !opts.sticky && Date.now() - luc > 500) close(null); // chạm hai lần vào nút mở hộp: lần thứ hai không đóng hộp

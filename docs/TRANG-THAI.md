@@ -5,12 +5,12 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 24/12/2026 (phiên rà soát toàn dự án)
+Cập nhật lần cuối: 24/12/2026 (Pha 20)
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Rà soát, dọn mã, tăng tốc tải trang + đề xuất dọn giao diện (`docs/bao-cao/ra-soat-2026-12.md`) | `claude/epic-davinci-zozcvu` | Phiên rà soát 23–24/12 | Dọn mã xong, đã đẩy, **chưa gộp main**. 14 đề xuất A1–C5 chờ thầy duyệt; chưa mục nào được làm. |
+| Pha 20: dọn giao diện học sinh + Sửa câu sai một nút (gói A, B thầy duyệt 24/12; `docs/spec/pha-20-don-giao-dien.md`, `docs/bao-cao/pha-20.md`); gồm cả phần dọn mã, tăng tốc tải trang trước đó | `claude/epic-davinci-zozcvu` | Phiên rà soát 23–24/12 | Làm, soát code, kiểm thử độc lập, khách hàng dùng thử: xong. **Chưa gộp main**, chờ thầy duyệt báo cáo. |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -24,13 +24,17 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 ## Chưa gộp vào main
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
+## Lưu ý khi làm giao diện
+- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=20`).
+
 ## Máy chủ Apps Script
+- Bản trong nhánh Pha 20: **1.21.0** (chưa dán; giao diện mới chạy được với 1.20.4). Dán sau khi gộp `main`, xem `docs/VIEC-GIAO-VIEN.md`.
 - Bản đang chạy thật: **1.20.4** (thầy dán và triển khai 23/12/2026, đợt B + C; trang quản trị đã ghi 1.20.4).
 - Đọc Sheet thật 23/12: Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
-- Duyệt đề xuất dọn giao diện: gói A (chỉ giao diện), B (sửa Code.gs), C (bớt phần trò chơi, chọn từng mục) — `docs/bao-cao/de-xuat-2026-12/index.html`.
-- Gộp nhánh dọn mã vào main khi thầy đồng ý.
+- Duyệt báo cáo Pha 20 (`docs/bao-cao/pha-20.md`) và cho gộp nhánh vào `main`; sau đó dán Code.gs 1.21.0.
+- Gói C (bớt phần trò chơi, chọn từng mục) — `docs/bao-cao/de-xuat-2026-12/index.html`: chưa duyệt, chưa làm.
 - Đưa thêm câu vào kho luyện tập (nút "Đưa cả … câu vào luyện tập", thử một bài trước); khai kỳ thi; điền `CongThuc`.
 - Cho phép hay không: xóa 629 ảnh `docs` không dùng, 20 nhánh cũ, 2 tài liệu bàn giao lỗi thời.
 - PR #6 (đổi tông màu): quyết gộp hay đóng.

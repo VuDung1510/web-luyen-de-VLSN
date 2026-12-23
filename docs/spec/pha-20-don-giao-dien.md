@@ -9,13 +9,13 @@ Ràng buộc chung: gói A chạy được với máy chủ đang dùng (1.20.4)
 ## A1. Trang chủ (`#/`), từ trên xuống
 1. "Chào {tên}" và viên 🔥 chuỗi ngày ở góc phải.
 2. Ô chính `#homeMain`, đúng một nút chính:
-   - đang làm dở bài → "Tiếp tục làm bài";
+   - đang làm dở bài → "Tiếp tục làm bài"; bài đã hết giờ mà chưa nộp → "Nộp bài và xem kết quả";
    - có đề mở em chưa làm → đề đó (đóng sớm nhất trước; không hạn xếp sau) với "Bắt đầu làm bài";
    - không còn đề chưa làm → "Làm đề nhanh" (luyện tập bật), không thì báo chưa có đề.
 3. Hai ô: Đề nhanh, Sửa câu sai (kèm số câu).
 4. Ô thông báo (lời nhắc của thầy, cổ vũ…), thẻ Nước rút nếu đang trong nước rút. Hôm trước thi, ngày thi và lúc tổng kết: thẻ Nước rút lên trên ô chính.
 5. Danh sách một dòng: Nhóm, nhân vật + nhiệm vụ (mở Thành tích), thử thách lớp, lỗi đang lặp lại, vinh danh.
-6. "Đề khác đang mở", rồi "Đề đã đóng": mỗi đề một hàng bấm được.
+6. "Đề khác đang mở", rồi "Đề đã đóng" (có lẫn đề chưa mở thì ghi "Đề khác"): mỗi đề một hàng bấm được.
 
 Không còn: bốn ô số, bảng "Bài làm gần đây", nút 💬 (lời chào của nhân vật chuyển vào trang Thành tích).
 
@@ -36,6 +36,8 @@ Không trang nào kéo ngang ở 360 px.
 Bài đã làm, Tiến bộ, Xếp hạng, Chuỗi ngày, Thử thách: chưa có gì thì có nút làm đề ngay trong ô.
 
 ## A6. Vào đề
+Còn một bài chưa nộp thì không mở được bài khác (đề thi, luyện tập, đề chung của nhóm): báo tên bài đó và cho quay lại. Trước đây mở là mất bài cũ.
+
 Nút Bắt đầu bấm được ngay. Lời nhắc từ Sổ tay vẫn hiện phía trên nút, không có ô tích; tải không được thì bỏ qua, không chặn.
 
 ## A7. Câu chữ

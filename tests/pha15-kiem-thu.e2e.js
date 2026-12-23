@@ -158,6 +158,7 @@ async function finish(browser) {
   check('G-KT2 biệt danh 20 ký tự rộng (WWW…) / nhiều dấu: 390 px không tràn ngang', await noOverflow(page));
   check('G-KT2 chữ trong dòng hạng không tràn khỏi ô', (await tranTrong(page, '#xhList li, #xhList .t, #xhList .n')).length === 0, (await tranTrong(page, '#xhList li, #xhList .t, #xhList .n')).join(','));
   await shot(page, 'kt15-01-bd-dai-html-390.jpg', true);
+  if (await page.$('#ldBdDlg')) await page.keyboard.press('Escape'); // hộp mời chọn biệt danh lần đầu: em đóng lại
   await go(page, 'bang-xep-hang/xp-tuan', '#xhPham');
   await page.click('[data-xhpham="truong"]');
   await page.waitForSelector('[data-xhpham="truong"].on');

@@ -1027,7 +1027,7 @@ function suggestExams_(st, r, details) {
     return {
       id: e.id, tieuDe: e.tieuDe, thoiGian: num_(e.thoiGian), soCau: qByExam[e.id].length, score: score, daLam: done.length,
       diemCaoNhat: best >= 0 ? best : null,
-      lyDo: names.length ? 'Có ' + names.map(function (t) { return topics[t] + ' câu ' + t; }).join(', ') : (done.length ? 'Luyện thêm' : 'Đề bạn chưa làm')
+      lyDo: names.length ? 'Có ' + names.map(function (t) { return topics[t] + ' câu ' + t; }).join(', ') : (done.length ? 'Luyện thêm' : 'Đề em chưa làm')
     };
   });
   var similar = out.filter(function (x) { return x.score > 0; });
@@ -1310,7 +1310,7 @@ function buildFeedback_(qs, graded, ctx) {
     else lines.push('[i] Bằng điểm lần làm trước (' + fmtNum_(last) + ').');
   } else if (ctx && ctx.prevAll && ctx.prevAll.length >= 2) {
     var a = round2_(avg_(ctx.prevAll));
-    lines.push(d10 >= a ? '[+] Cao hơn điểm trung bình các bài trước của bạn (' + fmtNum_(a) + ').' : '[i] Thấp hơn điểm trung bình các bài trước của bạn (' + fmtNum_(a) + ').');
+    lines.push(d10 >= a ? '[+] Cao hơn điểm trung bình các bài trước của em (' + fmtNum_(a) + ').' : '[i] Thấp hơn điểm trung bình các bài trước của em (' + fmtNum_(a) + ').');
   }
 
   if (ctx && ctx.goal != null) {
@@ -3560,6 +3560,7 @@ function apiPracticeStart_(req) {
         if (!lack[t]) return;
         var n0 = got[t].length;
         got[t] = got[t].concat(more[t]);
+        if (!got[t].length) { notes.push('Chương này chưa có câu ' + PART_NAME_[t] + '.'); return; }
         var msg = 'Bài này mới có ' + n0 + ' câu ' + PART_NAME_[t];
         if (more[t].length) msg += '; lấy thêm ' + more[t].length + ' câu cùng chương';
         if (got[t].length < want[t]) msg += (more[t].length ? '; cả chương' : ', cả chương cũng') + ' chỉ có ' + got[t].length + ' câu (cần ' + want[t] + ')';
@@ -4635,7 +4636,7 @@ function nbFixStart_(st, req, goal, moRong) {
   if (!qids.length && key === 'ON_NHANH' && top) return nbFixStart_(st, req, goal, true);
   if (!qids.length) throw new Error('Chưa đủ câu để ôn: câu sai của em thuộc đề chưa công bố lời giải, và mục Luyện tập chưa có câu cùng bài. Em làm một đề nhanh trước nhé.');
   var notes = [];
-  if (qids.length < mau.so) notes.push('Chỉ dựng được ' + qids.length + ' câu (' + nGoc + ' câu em từng sai, ' + (qids.length - nGoc) + ' câu tương tự): chưa đủ câu cùng bài.');
+  if (qids.length < mau.so) notes.push('Chỉ dựng được ' + qids.length + ' câu' + (qids.length > nGoc ? ' (' + nGoc + ' câu em từng sai, ' + (qids.length - nGoc) + ' câu tương tự)' : ' em từng sai') + ', chưa có thêm câu cùng bài.');
   return practiceIssue_(st, 'KHAC_PHUC', qids, goc, mau.phut, tieuDe, notes, goal);
 }
 

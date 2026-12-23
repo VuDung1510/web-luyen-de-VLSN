@@ -415,7 +415,7 @@
     const left = e.soLanLam ? Math.max(0, e.soLanLam - e.daLam) : null;
     const lam = e.canStart ? (e.daLam ? 'Làm lại' : 'Bắt đầu') : e.lastResultId ? 'Xem kết quả' : '';
     const phu = [`${e.soCau} câu`, `${e.thoiGian} phút`, e.open ? hanChu(e.ketThuc) : e.trangThaiText,
-      e.daLam ? (left == null ? 'đã làm ' + e.daLam + ' lần' : 'còn ' + left + '/' + e.soLanLam + ' lượt') : banKhac(e)].filter(Boolean).map(esc).join(' · ');
+      e.daLam ? (left == null || !e.open ? 'đã làm ' + e.daLam + ' lần' : 'còn ' + left + '/' + e.soLanLam + ' lượt') : banKhac(e)].filter(Boolean).map(esc).join(' · ');
     return hangHtml({
       cls: 'exam-row', href: !e.canStart && e.lastResultId ? '#/ket-qua/' + encodeURIComponent(e.lastResultId) : '#/lam-bai/' + encodeURIComponent(e.id),
       b: esc(e.tieuDe) + ' ' + ldPill(e.loaiDe), s: phu,
@@ -520,6 +520,7 @@
 
   function runExam(att) {
     leaveExamUi();
+    document.querySelectorAll('.toast').forEach((t) => t.remove()); // lời nhắc của màn trước không che câu hỏi
     document.getElementById('topbar').classList.add('hidden');
     document.getElementById('footer').classList.add('hidden');
     const qs = att.questions;
@@ -1226,7 +1227,7 @@
         <div class="gm-say" id="gmXpSay">${esc(cau)}${x.nhanVat ? ` <span class="muted small">— ${esc(NV.tenCap(h, x.capSau))}</span>` : ''}</div></div>` : ''}
       <div class="gm-sub" style="margin-top:8px"><span>Tổng ${xpInt(x.sau)} XP · cấp ${x.capSau}</span><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>
       ${!x.nhanVat ? '<div style="margin-top:8px"><a href="#/thanh-tich/chon">Chọn bạn đồng hành →</a></div>' : ''}
-      ${nvNextHtml(x) || (wrong && notebookAllowed() && !v.luyenTap ? '<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> <a href="#/so-tay">Mở Sổ tay</a> — sửa mỗi câu sai được +5 XP.</div>' : '')}`;
+      ${nvNextHtml(x) || (wrong && notebookAllowed() && !v.luyenTap ? '<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> <a href="#/so-tay">Mở Sổ tay</a> — ' + (v.reveal ? 'sửa mỗi câu sai được +5 XP.' : 'câu sai đã lưu ở đó, đề đóng là em sửa được.') + '</div>' : '')}`;
     if (x.nv || x.nhom || x.tt) { App.cacheDel('home'); homeInflight = null; }
     const goal = $app.querySelector('.goal-card');
     const after = goal || $app.querySelector('.card');
@@ -2941,7 +2942,8 @@
     const doi = cho ? ` ${cho} câu ${san ? 'khác ' : ''}đang chờ đề đóng mới làm lại được.` : '';
     if (san) return { so: san, mo: `Làm lại ${k} câu em từng sai${k < 5 && sc.tuongTu ? ' và vài câu tương tự' : ''}, khoảng 7 phút.${doi}`, nut: `Sửa ${k} câu`, body };
     if (sc.tuongTu) return { so: 0, mo: `Luyện 5 câu tương tự câu em từng sai, khoảng 7 phút.${doi}`, nut: 'Luyện câu tương tự', body };
-    if (sc.mai) return { so: 0, mo: `Hôm nay em sửa xong rồi. Mai làm lại ${+sc.mai} câu lần nữa là nhớ hẳn.${doi}`, nut: '', body: null };
+    if (sc.mai && cho) return { so: 0, mo: `${doi.trim()} Còn ${+sc.mai} câu em đã sửa đúng, mai làm lại lần nữa là nhớ hẳn.`, nut: '', body: null };
+    if (sc.mai) return { so: 0, mo: `Hôm nay em sửa xong rồi. Mai làm lại ${+sc.mai} câu lần nữa là nhớ hẳn.`, nut: '', body: null };
     return { so: 0, mo: cho ? `${doi.trim()} Em làm một đề nhanh trước nhé.` : 'Chưa có câu sai nào cần sửa. Em làm một đề nhanh trước nhé.', nut: '', body: null };
   }
   /** "Sửa câu sai" bấm từ trang chủ (chỉ khi máy chủ báo có câu làm được). */
@@ -3185,8 +3187,11 @@
   /** Lần đầu gặp chỗ dùng biệt danh (đề Thi đua/Luyện tập, bảng biệt danh, XP tuần): mời chọn một lần, bỏ qua được (Q3). */
   function ldBdMoi(v, done) {
     if (v.daChon || v.khoa || store.get(ldBdKey(), false)) return;
-    store.set(ldBdKey(), true);
     ldBdDlg(done, v);
+    // Ghi "đã mời" khi em đã chạm vào hộp, hoặc còn ở màn này sau 0,8 giây: tải lại hay sang màn khác lúc hộp vừa mở thì lần sau mời lại
+    const my = App.currentView(), k = ldBdKey(), nho = () => store.set(k, true), d = document.getElementById('ldBdDlg');
+    if (d) ['click', 'keydown'].forEach((t) => d.addEventListener(t, nho, { capture: true }));
+    setTimeout(() => { if (App.currentView() === my) nho(); }, 800);
   }
   function ldBdMoiXh(redraw) {
     if (store.get(ldBdKey(), false)) return;

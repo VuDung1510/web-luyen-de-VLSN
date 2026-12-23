@@ -154,6 +154,10 @@ async function mayMoi(browser) {
     await p.evaluate(() => { const k = Object.keys(localStorage).concat(Object.keys(sessionStorage)).find((x) => /^ld_c_.*_notebook$/.test(x)); const st = localStorage.getItem(k) ? localStorage : sessionStorage; const v = JSON.parse(st.getItem(k)); v.t -= 36e5; v.d.suaCau = { san: 0, cho: 0, mai: 3, tuongTu: false }; st.setItem(k, JSON.stringify(v)); location.hash = '#/bang-xep-hang'; });
     await p.waitForTimeout(200); await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('#homeSuaSo');
     check('TC-20.9 số câu lưu từ hôm trước được cập nhật lại', await p.waitForFunction(() => /làm được ngay/.test(document.getElementById('homeSuaSo').textContent), null, { timeout: 8000 }).then(() => true, () => false), await chu(p, '#homeSuaSo'));
+    await p.dblclick('#homeSua'); await p.waitForSelector('#ptGoalSkip');
+    await p.goBack(); await p.waitForTimeout(300);
+    check('Bấm Back khi hộp mục tiêu đang mở: hộp đóng theo, không đè lên màn khác', !(await p.$('.overlay')) && !p.gui.some((x) => x.action === 'practiceStart' && x.mau === 'SUA_CAU'));
+    await toi(p, B, '#/', '#homeSuaSo'); await p.waitForFunction(() => document.getElementById('homeSua').dataset.suacau);
     p.gui.length = 0;
     await p.dblclick('#homeSua');
     await p.waitForSelector('#ptGoalSkip'); await p.click('#ptGoalSkip'); await p.waitForSelector('.timer');
