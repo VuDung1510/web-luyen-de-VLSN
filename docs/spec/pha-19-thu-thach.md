@@ -1,6 +1,6 @@
 # Pha 19 — Thử thách tháng và thử thách lớp
 
-**Trạng thái: giáo viên duyệt 22/12/2026, chốt Q1–Q8 theo đề xuất** (trang mẫu `docs/spec/mau/pha-19.html`, 8 màn). Đã làm xong (Code.gs 1.20.3), chờ thầy duyệt báo cáo `docs/bao-cao/pha-19.md`.
+**Trạng thái: giáo viên duyệt 22/12/2026, chốt Q1–Q8 theo đề xuất** (trang mẫu `docs/spec/mau/pha-19.html`, 8 màn). Đã làm xong (Code.gs 1.20.4), thầy duyệt báo cáo `docs/bao-cao/pha-19.md` ngày 23/12/2026.
 
 Ảnh các màn: `docs/bao-cao/anh/pha-19/thiet-ke/s1.jpg` … `s8.jpg`.
 
@@ -122,7 +122,7 @@ Dán Code.gs bản cuối của đợt, chạy `setup`, triển khai Phiên bả
 - Lớp đạt xong, em góp chưa đủ thấy "góp thêm N để nhận +50 XP" tới ngày kết thúc.
 
 ### 11. Sửa sau soát code (Code.gs 1.20.1)
-0 lỗi nặng, 3 vừa, 6 nhẹ; đã sửa hết, trừ G-7 chờ thầy chọn cách đếm.
+0 lỗi nặng, 3 vừa, 6 nhẹ; đã sửa hết, trừ G-7 (thầy chốt 23/12: giữ cách đếm).
 - G-1: ghi trang `ThuThach` lỗi thì mốc tháng và phần góp vẫn được ghi đủ; lớp được chốt "đạt" ở lần mở web sau.
 - G-2: máy chủ bận lúc nhận thưởng thì trang chủ vẫn hiện tiến độ, lần mở sau nhận.
 - G-3: loại "câu sửa" cần cả **Sổ tay** và **Luyện tập**; mục nào tắt thì trang thầy khóa loại này và nói rõ.
@@ -132,6 +132,10 @@ Dán Code.gs bản cuối của đợt, chạy `setup`, triển khai Phiên bả
 - G-7: câu đi đỏ → vàng → xanh tính **2 lần** (cùng nguồn với mục tiêu nhóm, Pha 13). Hiện ghi rõ "mỗi lần lên màu tính 1".
 - G-8: thưởng lớp đặt 0 XP thì không hiện "+0 XP".
 - G-9: link sửa thử thách đã xong báo rõ; vùng chạm dòng trang chủ 44 px; ô lịch đọc được bằng trình đọc màn hình.
+
+## Thầy chốt sau báo cáo (23/12/2026)
+- Câu sửa chỉ góp cho lớp khi em dùng từ **1/3 thời gian** của đề khắc phục. Nhanh hơn thì vẫn được XP sửa câu, và trang kết quả ghi cần ở lại mấy phút. Lần lên màu đó không góp bù được; câu lên màu tiếp ở lần sau thì góp bình thường.
+- Một câu đi đỏ → vàng → xanh tính **2**, giống mục tiêu tuần của nhóm.
 
 ## Câu hỏi cho giáo viên
 1. **21 ngày tính thế nào?** Bảng tiến độ ghi "21 ngày liền mạch". **Đề xuất: đủ 21 ngày học trong tháng, không cần liền nhau.**

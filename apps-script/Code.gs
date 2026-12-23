@@ -21,7 +21,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.20.3';
+var APP_VERSION = '1.20.4';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut', 'thuThach'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -5428,6 +5428,7 @@ function xpForPractice_(st, p, graded, result, out, now, qs) {
     once: 'p_' + p.pid, hh: hhB, hhNb: hhNb, hhQuen: quen,
     nvThem: p.tt && !xpSerious_(graded.items, result.thoiGianGiay, p.dur) ? [{ ma: 'THI_THU_NOP', nguon: result.id, tt: str_(p.tt) }] : null,
     nrTT: out.thiThu && out.thiThu.lanDau && !xpSerious_(graded.items, result.thoiGianGiay, p.dur) ? { up: !!out.thiThu.len } : null, // Pha 18: huy hiệu Về đích (soát G-4: bài nghiêm túc)
+    tcNhanh: +p.dur > 0 && result.thoiGianGiay * 3 < +p.dur ? Math.ceil(+p.dur / 180) : 0, // Pha 19 (thầy chốt 23/12): dưới 1/3 thời gian thì câu sửa không góp cho lớp; số = phút cần ở lại
     hoc: hocLuyen === '', // Pha 12: nghiêm túc (kể cả hết lượt XP, chạm trần); đúng < 1/3 thì cần ≥ 80% câu và ≥ 1/2 thời gian (thầy chốt 10/12)
     filter: function (list) {
       var fresh = xpNbFresh_(st);
@@ -10730,12 +10731,13 @@ function tcView_(t, x, s, now) {
 function tcDem_(st, s, passed, opts, chRes, now, dup) {
   if (!tcOn_()) return null;
   var ngayMoi = !!(chRes && chRes.moi);
+  var sua = (passed || []).filter(function (e) { return e.ma === 'KHAC_PHUC'; }).length;
   var them = {
-    SUA: (passed || []).filter(function (e) { return e.ma === 'KHAC_PHUC'; }).length,
+    SUA: opts.tcNhanh ? 0 : sua,
     BAI: opts.hoc && !dup && (passed || []).some(function (e) { return e.ma === 'NOP' || e.ma === 'LUYEN'; }) ? 1 : 0,
     NGAY: ngayMoi ? 1 : 0
   };
-  if (!them.SUA && !them.BAI && !them.NGAY) return null;
+  if (!sua && !them.BAI && !them.NGAY) return null;
   var out = { doi: false, thuong: [], view: null }, view = {}, today = dayOf_(now), th = today.slice(0, 7);
   if (ngayMoi) {
     // tháng trước: thầy hạ mục tiêu sau ngày học cuối của em thì bù ở đây (chỉ tháng em đã có mốc; lichHoc giữ 42 ngày)
@@ -10748,6 +10750,7 @@ function tcDem_(st, s, passed, opts, chRes, now, dup) {
   // phần lớp lỗi (Sheets bận, dòng bị xóa tay) không kéo theo mốc tháng; lớp chưa kịp chốt DAT thì trang chủ chốt sau
   try { tcDs_().filter(function (t) { return t.lop === lop && tcSong_(t, today); }).forEach(function (t) {
     var n = them[t.loai];
+    if (!n && t.loai === 'SUA' && sua && t.tt === 'MO') view.nhanh = { so: sua, phut: opts.tcNhanh };
     if (!n) return;
     var g = s.tt.gop[t.id] || [], w = Math.min(4, Math.floor(nvDaysBetween_(t.tu, today) / 7));
     while (g.length <= w) g.push(0);
@@ -10759,7 +10762,7 @@ function tcDem_(st, s, passed, opts, chRes, now, dup) {
     view.lop = tcView_(t, x, s, now); view.lop.them = n; view.lop.datMoi = datMoi ? 1 : 0; view.lop.nhan = nhan;
   }); } catch (eL) { console.error('thử thách lớp: ' + (eL && eL.message)); }
   if (s.ttDoi) { tcGon_(s.tt); out.doi = true; }
-  if (view.thang || view.lop) out.view = view;
+  if (view.thang || view.lop || view.nhanh) out.view = view;
   return out;
 }
 

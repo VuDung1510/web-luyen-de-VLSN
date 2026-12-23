@@ -1976,6 +1976,7 @@
     const why = [];
     if (x.ngayKhong && App.has('chuoi')) why.push(`Bài này chưa tính ngày học 🔥 và XP làm đề: cần làm ít nhất ${xpInt(x.ngayKhong.cau)} câu và ở lại từ ${xpInt(x.ngayKhong.phut)} phút.`);
     else if (x.lyDo === 'IT_CAU' || x.lyDo === 'IT_GIO') why.push('Làm ít nhất nửa số câu và dùng 1/3 thời gian để nhận XP.');
+    if (x.tt && x.tt.nhanh && tcOn()) why.push(`${xpInt(x.tt.nhanh.so)} câu em vừa sửa chưa góp cho thử thách của lớp: cần ở lại từ ${xpInt(x.tt.nhanh.phut)} phút.`);
     if (x.lyDo === 'IT_DUNG') why.push(`Đúng từ ${xpInt(x.canDung)} câu trở lên mới nhận ${v.luyenTap ? '+10 XP luyện tập' : '+20 XP nộp đề'}.`);
     if (x.lyDo === 'HET_LUOT_DE') why.push('Em đã nhận XP ở 2 lượt đầu của đề này.');
     if (x.chuoiKhong && App.has('chuoi')) why.push(`Bài này chưa tính ngày học 🔥: đúng dưới 1/3 thì cần làm ít nhất ${xpInt(x.chuoiKhong.cau)} câu và ở lại ${xpInt(x.chuoiKhong.phut)} phút.`);
@@ -2275,7 +2276,7 @@
     const tag = het ? 'đã kết thúc' : dat ? '✓ đã đạt' : t.con ? `còn ${xpInt(t.con)} ngày` : 'ngày cuối';
     const nut = het || (dat && (t.daNhan || !tcConHan(t))) ? '' : t.loai === 'SUA' ? (notebookAllowed() ? ['#/so-tay', 'Sửa câu trong Sổ tay'] : '') : practiceAllowed() ? ['#/luyen-tap', 'Vào luyện tập'] : ['#/', 'Xem đề đang mở'];
     const phan = het ? '' : t.daNhan ? (t.xp ? `<p class="small" style="margin:8px 0 0">✓ Em đã nhận <b>+${xpInt(t.xp)} XP</b>.</p>` : '')
-      : dat && !tcConHan(t) ? '' : `<p class="muted small" style="margin:8px 0 0">${!dat && t.loai === 'SUA' ? 'Câu đỏ làm lại đúng thì lên vàng, đúng lần nữa thì lên xanh; mỗi lần lên màu tính 1. ' : ''}${!dat && t.loai === 'BAI' ? 'Bài nghiêm túc: làm từ nửa số câu, dùng từ 1/3 thời gian, đúng từ 1/3 số câu. ' : ''}${dat || !t.xp ? '' : `Góp từ ${xpInt(t.toiThieu)} ${TC_DVN[t.loai]} thì được +${xpInt(t.xp)} XP khi lớp đạt mốc. `}${tcNhan(t) ? `Em cần thêm <b>${xpInt(tcNhan(t))}</b>${dat ? ` ${TC_DVN[t.loai]} trước hết ngày ${tdDm(t.han)} để nhận +${xpInt(t.xp)} XP` : ''}.` : t.xp ? 'Em đã đủ.' : ''}${t.cuaEm >= t.toiDa ? ` Lớp tính tối đa ${xpInt(t.toiDa)} cho mỗi bạn, em đã góp đủ mức này. Giờ nhờ các bạn khác nhé.` : ''}</p>`;
+      : dat && !tcConHan(t) ? '' : `<p class="muted small" style="margin:8px 0 0">${!dat && t.loai === 'SUA' ? 'Câu đỏ làm lại đúng thì lên vàng, đúng lần nữa thì lên xanh; mỗi lần lên màu tính 1. Đề khắc phục cần dùng từ 1/3 thời gian. ' : ''}${!dat && t.loai === 'BAI' ? 'Bài nghiêm túc: làm từ nửa số câu, dùng từ 1/3 thời gian, đúng từ 1/3 số câu. ' : ''}${dat || !t.xp ? '' : `Góp từ ${xpInt(t.toiThieu)} ${TC_DVN[t.loai]} thì được +${xpInt(t.xp)} XP khi lớp đạt mốc. `}${tcNhan(t) ? `Em cần thêm <b>${xpInt(tcNhan(t))}</b>${dat ? ` ${TC_DVN[t.loai]} trước hết ngày ${tdDm(t.han)} để nhận +${xpInt(t.xp)} XP` : ''}.` : t.xp ? 'Em đã đủ.' : ''}${t.cuaEm >= t.toiDa ? ` Lớp tính tối đa ${xpInt(t.toiDa)} cho mỗi bạn, em đã góp đủ mức này. Giờ nhờ các bạn khác nhé.` : ''}</p>`;
     return `<div class="card" id="tcLop"><div class="gm-hd-sec"><h3>🎯 Thử thách lớp ${esc(t.lop)}</h3><span class="gm-hd-tag${dat ? ' hieu' : ''}">${tag}</span></div>
       <div class="small">${TC_VIEC[t.loai](xpInt(t.muc))}, ${tdDm(t.tu)} → ${tdDm(t.den)}</div>
       <div style="margin-top:8px"><span class="gm-tc-so">${xpInt(t.tong)}</span> <span class="muted">/ ${xpInt(t.muc)} ${TC_DVN[t.loai]}</span></div>

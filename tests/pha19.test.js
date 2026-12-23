@@ -90,10 +90,10 @@ const ngays = (th, n) => Array.from({ length: n }, (_, i) => th + '-' + String(i
 
 console.log('Pha 19 — Thử thách tháng và thử thách lớp (máy chủ):');
 
-t('Cấu hình: 1.20.3, features "thuThach", trang ThuThach, cột cuối ThanhTich, 3 cài đặt sửa được và kiểm tra giá trị', () => {
+t('Cấu hình: 1.20.4, features "thuThach", trang ThuThach, cột cuối ThanhTich, 3 cài đặt sửa được và kiểm tra giá trị', () => {
   const w = world();
   const p = ok(w.g.call('publicConfig'));
-  assert.ok(p.features.includes('thuThach')); eq(p.version, '1.20.3'); eq(p.thuThach, true);
+  assert.ok(p.features.includes('thuThach')); eq(p.version, '1.20.4'); eq(p.thuThach, true);
   eq(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Thử thách (JSON)');
   same(w.g._sheets.ThuThach._data()[0], ['Mã', 'Lớp', 'Loại', 'Mốc', 'Từ ngày', 'Đến ngày', 'Sĩ số lúc mở', 'Lời hứa của thầy', 'Trạng thái', 'Đạt lúc', 'Mở lúc']);
   assert.match(err(w.gv('adminSaveSettings', { settings: { THU_THACH_NGAY: '40' } })), /3 đến 31/);
@@ -344,6 +344,19 @@ t('Khách hàng: "Ôn trước giờ kiểm tra" — loại lỗi đứng đầu
   const s = ok(w.call('practiceStart', { kieu: 'KHAC_PHUC', mau: 'ON_NHANH' })); eq(s.questions.length, 2);
   w.g.nbRedoQid_ = () => null; assert.match(err(w.call('practiceStart', { kieu: 'KHAC_PHUC', mau: 'ON_NHANH' })), /Em làm một đề nhanh/);
   w.g.nbRedoQid_ = cu; w.g.nbSimilar_ = cs;
+});
+
+t('Thầy chốt 23/12: đề khắc phục dưới 1/3 thời gian → vẫn có XP sửa câu, không góp cho lớp và nói rõ cần mấy phút; đúng 1/3 thì góp; không có thử thách câu sửa thì không nhắc', () => {
+  const chay = (loai, giay) => {
+    const w = world({ em: 2 }), id = w.mo({ loai, muc: 20 }); w.lam(w.a, { fn: (m, i) => (i < 3 ? w.sai(m) : w.dung(m)) }); w.den('2027-03-02');
+    const s = ok(w.call('practiceStart', { kieu: 'KHAC_PHUC', mau: 'ON_NHANH' })), p = payload(s.attemptToken), ans = {}; eq(p.dur, 420);
+    p.qids.forEach((m, i) => { ans[i + 1] = w.dung(m); }); w.g._tua(giay * 1e3);
+    const x = ok(w.call('submitExam', { attemptToken: s.attemptToken, answers: ans })).xp, k = x.cong.find((c) => c.ma === 'KHAC_PHUC'); assert.ok(k.xp > 0);
+    return { tt: x.tt || {}, so: k.so, gop: ((w.js().gop || {})[id] || []).reduce((a, b) => a + b, 0) };
+  };
+  const a = chay('SUA', 60); same(a.tt.nhanh, { so: a.so, phut: 3 }); eq(a.tt.lop, undefined); eq(a.gop, 0);
+  const b = chay('SUA', 141); eq(b.tt.nhanh, undefined); eq(b.tt.lop.them, b.so); eq(b.gop, b.so);
+  eq(chay('NGAY', 60).tt.nhanh, undefined);
 });
 
 t('Dữ liệu hỏng: ô Thử thách, dòng ThuThach bị sửa tay → trang chủ, nộp bài, trang thầy không vỡ', () => {

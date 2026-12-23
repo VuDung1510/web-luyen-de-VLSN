@@ -1809,7 +1809,7 @@
   }
   /* ================= THỬ THÁCH (Pha 19) — docs/spec/pha-19-thu-thach.md §7, mẫu docs/spec/mau/pha-19.html màn 6–8 ================= */
   const TC_DV = { SUA: 'câu sửa', BAI: 'bài nghiêm túc', NGAY: 'ngày học' };
-  const TC_LOAI = [['SUA', 'Sửa câu trong Sổ tay', 'Câu từng sai, làm lại đúng và lên màu (mỗi lần lên màu tính 1). Giúp lên điểm nhất.'],
+  const TC_LOAI = [['SUA', 'Sửa câu trong Sổ tay', 'Câu từng sai, làm lại đúng và lên màu (mỗi lần lên màu tính 1), đề khắc phục dùng từ 1/3 thời gian. Giúp lên điểm nhất.'],
     ['BAI', 'Làm bài nghiêm túc', 'Đề thầy giao hoặc đề luyện, đúng từ 1/3 số câu.'], ['NGAY', 'Ngày học', 'Mỗi em mỗi ngày có ít nhất một bài làm nghiêm túc.']];
   const tcVn = (d) => (d ? d.slice(8) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''), tcDm = (d) => (d ? d.slice(8) + '/' + d.slice(5, 7) : '');
   const tcIso = (v) => { const m = String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };

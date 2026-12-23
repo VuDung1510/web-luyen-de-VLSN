@@ -13,7 +13,7 @@ Mục tiêu khớp:
 - **Thử thách tháng** máy tự mở: mốc 7 / 14 / 21 ngày học, +20 / +30 / +50 XP và tem tháng. Tháng có nhiều ngày nghỉ thì mục tiêu tự giảm.
 - **Thử thách lớp** thầy mở ở **Học sinh → Thử thách**: chọn lớp, việc, ngày kết thúc; máy gợi ý mốc; ghi lời hứa nếu muốn. Lớp đạt thì em góp đủ phần được +50 XP.
 - **Học sinh** chỉ thấy tổng của lớp, số bạn đã góp và phần của mình. Chỉ thầy thấy từng em.
-- **Cần Code.gs 1.20.3**, dán ở **đợt C**. Trước đó web chạy như cũ.
+- **Cần Code.gs 1.20.4**, dán ở **đợt C**. Trước đó web chạy như cũ.
 
 | Bước | Kết luận | Tình trạng |
 |---|---|---|
@@ -63,3 +63,6 @@ Mục tiêu khớp:
 
 ## Việc giáo viên cần làm (đợt C)
 - Dán `apps-script/Code.gs` bản cuối của đợt C, chạy `setup`, triển khai Phiên bản mới (chi tiết ở `docs/VIEC-GIAO-VIEN.md`). Muốn dùng thử thách lớp thì vào Học sinh → Thử thách để mở.
+
+## Thầy duyệt 23/12/2026
+Duyệt báo cáo và 2 câu hỏi theo đề xuất. Đã làm ở Code.gs **1.20.4** (bản cuối đợt C): câu sửa chỉ góp cho lớp khi dùng từ 1/3 thời gian của đề; một câu lên màu hai lần vẫn tính 2.
