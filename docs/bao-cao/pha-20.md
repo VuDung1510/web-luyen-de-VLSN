@@ -75,3 +75,6 @@ Máy tính 1280×800: [trang chủ](anh/pha-20/khach-hang/04-may-tinh-trang-chu.
 ## Việc giáo viên cần làm
 - Duyệt báo cáo và cho gộp nhánh vào `main` (giao diện mới lên trang thật ngay sau khi gộp).
 - Sau đó dán Code.gs 1.21.0 theo `docs/VIEC-GIAO-VIEN.md`; không cần chạy `setup`.
+
+## Thầy duyệt 24/12/2026
+Duyệt Pha 20 và cho gộp vào `main`. Bốn câu hỏi ở trên chưa có trả lời riêng nên chưa làm.

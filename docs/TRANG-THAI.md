@@ -10,11 +10,12 @@ Cập nhật lần cuối: 24/12/2026 (Pha 20)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 20: dọn giao diện học sinh + Sửa câu sai một nút (gói A, B thầy duyệt 24/12; `docs/spec/pha-20-don-giao-dien.md`, `docs/bao-cao/pha-20.md`); gồm cả phần dọn mã, tăng tốc tải trang trước đó | `claude/epic-davinci-zozcvu` | Phiên rà soát 23–24/12 | Làm, soát code, kiểm thử độc lập, khách hàng dùng thử: xong. **Chưa gộp main**, chờ thầy duyệt báo cáo. |
+| (không có việc đang dở) | | | |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
 ## Đã gộp vào main gần đây
+- PR #15 (24/12): Pha 20 dọn giao diện học sinh + Sửa câu sai một nút (gói A, B), dọn mã, tăng tốc tải trang; Code.gs 1.21.0 (chưa dán).
 - PR #14 (23/12): nút đưa mọi câu đang lọc vào luyện tập (chỉ giao diện) + tài liệu trạng thái.
 - PR #13 (23/12): game hóa Pha 14–19, Code.gs 1.20.4 (gồm cả đợt B và C).
 - PR #12 (16/12): đồng bộ giữa các phiên (hook đầu phiên, file này).
@@ -28,12 +29,13 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=20`).
 
 ## Máy chủ Apps Script
-- Bản trong nhánh Pha 20: **1.21.0** (chưa dán; giao diện mới chạy được với 1.20.4). Dán sau khi gộp `main`, xem `docs/VIEC-GIAO-VIEN.md`.
+- Bản trong `main`: **1.21.0** (chưa dán; giao diện mới chạy được với 1.20.4). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
 - Bản đang chạy thật: **1.20.4** (thầy dán và triển khai 23/12/2026, đợt B + C; trang quản trị đã ghi 1.20.4).
 - Đọc Sheet thật 23/12: Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
-- Duyệt báo cáo Pha 20 (`docs/bao-cao/pha-20.md`) và cho gộp nhánh vào `main`; sau đó dán Code.gs 1.21.0.
+- Dán Code.gs 1.21.0 (`docs/VIEC-GIAO-VIEN.md`).
+- Trả lời 4 câu hỏi cuối `docs/bao-cao/pha-20.md` (mục tiêu điểm ở nút Sửa câu sai, trang kết quả, trang Nhóm, chuỗi ngày khi sai hết): chưa làm mục nào.
 - Gói C (bớt phần trò chơi, chọn từng mục) — `docs/bao-cao/de-xuat-2026-12/index.html`: chưa duyệt, chưa làm.
 - Đưa thêm câu vào kho luyện tập (nút "Đưa cả … câu vào luyện tập", thử một bài trước); khai kỳ thi; điền `CongThuc`.
 - Cho phép hay không: xóa 629 ảnh `docs` không dùng, 20 nhánh cũ, 2 tài liệu bàn giao lỗi thời.
