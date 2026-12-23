@@ -1071,7 +1071,8 @@
         if (my !== seq || !here() || !document.getElementById('bkList')) return;
         const pages = Math.max(1, Math.ceil(r.tong / r.size));
         const inCart = new Set(cartGet().items.map((x) => x.maKho));
-        box.innerHTML = `<div class="muted small" style="margin:4px 0 8px">${r.tong} câu phù hợp</div>
+        box.innerHTML = `<div class="row" style="margin:4px 0 8px"><span class="muted small">${r.tong} câu phù hợp</span><span class="spacer"></span>
+            ${App.has('practice') && !f.caLoi && r.tong ? `<button class="btn btn-sm" id="bkAllPractice" title="Đưa mọi câu của bộ lọc này vào luyện tập cho học sinh, không cần qua giỏ">Đưa cả ${r.tong} câu vào luyện tập</button>` : ''}</div>
           ${r.items.length ? r.items.map((x) => `<div class="bank-item ${x.loi ? 'bank-bad' : ''}" data-ma="${esc(x.maKho)}">
             <div class="bank-item-head">${x.phan && PART_SHORT[x.phan] ? `<span class="badge badge-primary">${PART_SHORT[x.phan]} · ${App.TYPES[x.loai]}</span>` : ''}
               ${x.loi ? `<span class="badge badge-exam" data-loi="${esc(x.loi)}">Bị loại: ${esc(x.lyDo || x.loi)}</span>` : ''}
@@ -1086,6 +1087,8 @@
             : '<div class="card empty">Không có câu phù hợp bộ lọc.</div>'}
           ${pages > 1 ? `<div class="row pager" style="justify-content:center;margin:12px 0"><button class="btn btn-sm" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>← Trước</button>
             <span class="small">Trang ${page}/${pages}</span><button class="btn btn-sm" data-page="${page + 1}" ${page >= pages ? 'disabled' : ''}>Sau →</button></div>` : ''}`;
+        const all = document.getElementById('bkAllPractice');
+        if (all) all.onclick = (e) => withBusy(e.currentTarget, () => practiceFromFilter(Object.assign({}, f, { caLoi: false }), r.tong));
         math(box);
       } catch (e) { if (my === seq && here() && document.getElementById('bkList')) box.innerHTML = errorBox(e); }
     };
@@ -1241,6 +1244,90 @@
     }
   }
 
+  /**
+   * Đưa mọi câu của bộ lọc Ngân hàng vào luyện tập (không qua giỏ). Câu đã có thì bỏ qua, câu thầy đã tắt vẫn tắt.
+   * Ghi theo đợt nhỏ: dừng hay lỗi giữa chừng thì các đợt trước đã lưu, bấm lại là làm tiếp phần còn thiếu.
+   */
+  const POOL_MAX = 3000, PF_LO = 100; // POOL_MAX: cùng giới hạn với máy chủ (Code.gs)
+  async function practiceFromFilter(filter, tong) {
+    const view = App.currentView(), here = () => App.viewIs(view);
+    const baoQua = (n, them) => modal(`<h2>Nhiều câu quá</h2><p id="pfOver">Bộ lọc có <b>${n}</b> câu ${them}. Danh sách luyện tập chứa tối đa ${POOL_MAX} câu đang bật.</p>
+      <p>Thầy lọc hẹp lại (một chương, một bài, một mức độ) rồi bấm lại.</p><div class="modal-actions"><button class="btn btn-primary" data-close="">Đóng</button></div>`);
+    if (tong > POOL_MAX) { await baoQua(tong, ''); return; }
+    // đọc hết các trang, mỗi lượt 3 trang
+    const docHet = async (action, flt) => {
+      const r1 = await api(action, { filter: flt, page: 1, size: 100 });
+      const items = r1.items.slice(), so = Math.ceil(r1.tong / 100);
+      for (let p = 2; p <= so && here(); p += 3) {
+        const rs = await Promise.all([p, p + 1, p + 2].filter((x) => x <= so).map((x) => api(action, { filter: flt, page: x, size: 100 })));
+        rs.forEach((r) => items.push(...r.items));
+      }
+      return { items, dau: r1 };
+    };
+    let moi, tat = 0, co = 0;
+    try {
+      const [kho, pool] = await Promise.all([docHet('adminBankList', filter), docHet('adminPracticeList', { lop: filter.lop, chuong: filter.chuong, bai: filter.bai })]);
+      if (!here()) return;
+      const daCo = new Map(pool.items.map((x) => [x.maKho, x.bat]));
+      const thay = new Set();
+      moi = kho.items.filter((x) => {
+        if (x.loi || thay.has(x.maKho)) return false;
+        thay.add(x.maKho);
+        if (!daCo.has(x.maKho)) return true;
+        if (daCo.get(x.maKho)) co++; else tat++;
+        return false;
+      });
+      if (moi.length + pool.dau.dem.bat > POOL_MAX) { await baoQua(moi.length, `chưa có trong luyện tập, mà đang bật sẵn ${pool.dau.dem.bat} câu`); return; }
+    } catch (err) { if (here()) toast(err.message, 'err'); return; }
+    const n = { 1: 0, 2: 0, 3: 0 };
+    moi.forEach((x) => { n[x.phan]++; });
+    const cu = `${co ? `<li>${co} câu đã có trong luyện tập: bỏ qua</li>` : ''}${tat ? `<li>${tat} câu thầy đã tắt: vẫn để tắt</li>` : ''}`;
+    if (!moi.length) {
+      await modal(`<h2>Không có câu mới</h2><p id="pfNone">Mọi câu của bộ lọc này đã nằm trong danh sách luyện tập.</p>${cu ? `<ul>${cu}</ul>` : ''}<div class="modal-actions"><a class="btn" href="#/ngan-hang/pool" data-close="">Xem pool luyện tập</a><button class="btn btn-primary" data-close="">Đóng</button></div>`);
+      return;
+    }
+    const go = await modal(`<h2>Đưa ${moi.length} câu vào luyện tập?</h2>
+      <ul id="pfInfo"><li><b>${moi.length} câu mới</b> (P1 ${n[1]} · P2 ${n[2]} · P3 ${n[3]})</li>${cu}</ul>
+      <p>Học sinh đúng khối lớp sẽ luyện được các câu này. Câu đang nằm trong đề thi chưa đóng hoặc không công bố lời giải thì tạm ẩn. Câu thầy muốn để dành cho đề kiểm tra thì tắt ở tab Pool luyện tập.</p>
+      ${moi.length > PF_LO ? '<p class="muted small">Nhiều câu có hình thì mất vài phút. Thầy để mở trang này cho tới khi xong.</p>' : ''}
+      <div class="modal-actions"><button class="btn" data-close="">Hủy</button><button class="btn btn-primary" data-close="go" id="pfGo">Đưa vào luyện tập</button></div>`);
+    if (go !== 'go' || !here()) return;
+    let dung = false, closeProg = null, them = 0, loi = '';
+    const canhBao = [], dangThi = [];
+    modal(`<h2>Đang đưa câu vào luyện tập…</h2><p id="pfProg">Đã xong 0/${moi.length} câu</p><div class="progress" style="margin-top:8px"><i id="pfBar" style="width:2%"></i></div>
+      <div class="modal-actions"><button class="btn" id="pfStop">Dừng</button></div>`,
+      { sticky: true, onOpen(m, close) { closeProg = close; document.getElementById('pfStop').onclick = (e) => { dung = true; e.target.disabled = true; e.target.textContent = 'Đang dừng…'; }; } });
+    let xong = 0;
+    try {
+      for (let i = 0; i < moi.length && !dung && here(); i += PF_LO) {
+        const lo = moi.slice(i, i + PF_LO).map((x) => x.maKho);
+        let cursor, r = null;
+        for (let lan = 0; lan < 200 && !dung; lan++) {
+          r = await api('adminPracticeSync', { maKho: lo, mode: 'them', cursor });
+          if (r.tiepTuc == null) break;
+          cursor = r.tiepTuc;
+          const el = document.getElementById('pfProg');
+          if (el) el.textContent = `Đã xong ${xong}/${moi.length} câu · đang chép hình ${r.tienDo.xong}/${r.tienDo.tong}`;
+        }
+        if (!r || r.tiepTuc != null) break; // dừng khi đang chép hình: đợt này chưa ghi câu nào
+        them += r.them; xong += lo.length;
+        canhBao.push(...(r.canhBao || [])); dangThi.push(...(r.dangThi || []));
+        const el = document.getElementById('pfProg'), bar = document.getElementById('pfBar');
+        if (el) el.textContent = `Đã xong ${xong}/${moi.length} câu`;
+        if (bar) bar.style.width = Math.max(2, Math.round(xong / moi.length * 100)) + '%';
+      }
+    } catch (err) { loi = err.message; }
+    if (closeProg) closeProg();
+    if (!here()) return;
+    const con = moi.length - xong, cb = [...new Set(canhBao)];
+    await modal(`<h2>${con ? 'Mới đưa được một phần' : 'Đã đưa câu vào luyện tập'}</h2>
+      <p id="pfDone">Thêm mới <b>${them}</b> câu.${con ? ` Còn <b>${con}</b> câu chưa đưa; bấm lại nút này là làm tiếp phần còn lại.` : ''}</p>
+      ${loi ? `<div class="notice warn">${esc(loi)}</div>` : ''}
+      ${dangThi.length ? `<p class="muted small">${dangThi.length} câu đang nằm trong đề thi: học sinh thấy sau khi đề đóng và công bố lời giải.</p>` : ''}
+      ${cb.slice(0, 20).map((x) => `<div class="notice warn small">${esc(x)}</div>`).join('')}${cb.length > 20 ? `<p class="muted small">… và ${cb.length - 20} lưu ý khác.</p>` : ''}
+      <div class="modal-actions"><a class="btn" href="#/ngan-hang/pool" data-close="">Xem pool luyện tập</a><button class="btn btn-primary" data-close="">Đóng</button></div>`, { wide: true });
+  }
+
   async function viewPool() {
     $app.onclick = null;
     const view = App.currentView();
@@ -1267,7 +1354,7 @@
       const chs = [...new Set(r.cay.map((x) => x.chuong))];
       box.innerHTML = `${r.choLuyenTap ? '' : '<div class="notice warn" id="poolOff" style="margin-bottom:10px">Mục Luyện tập đang <b>tắt</b> với học sinh. Bật ở <a href="#/cai-dat">Cài đặt</a> → "Mục Luyện tập cho học sinh".</div>'}
         <div class="muted small" style="margin-bottom:10px">Pool có <b>${r.dem.tong}</b> câu · đang bật ${r.dem.bat} · <span class="badge badge-exam">đang thi</span> ${r.dem.dangThi} (câu trong đề chưa đóng: học sinh chưa thấy cho tới khi đề đóng và công bố lời giải).
-          Thêm câu: tab Kho câu hỏi → chọn câu vào giỏ → "Đưa vào luyện tập".</div>
+          Thêm câu: tab Kho câu hỏi → lọc theo chương, bài → "Đưa cả … câu vào luyện tập" (hoặc chọn từng câu vào giỏ).</div>
         <div class="card"><div class="row pool-filters">
           <select id="plLop"><option value="">Mọi lớp</option>${r.lop.map((l) => `<option value="${l}" ${String(l) === String(f.lop) ? 'selected' : ''}>Lớp ${l}</option>`).join('')}</select>
           <select id="plCh"><option value="">Mọi chương</option>${chs.map((c) => `<option ${f.chuong[0] === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>

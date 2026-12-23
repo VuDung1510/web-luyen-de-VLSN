@@ -10,7 +10,7 @@ Cập nhật lần cuối: 23/12/2026 (phiên Pha 15–19)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| (không có việc đang làm) | — | — | Pha 14–19 đã vào `main`; thầy đã dán Code.gs 1.20.4 (23/12). |
+| Nút "Đưa cả … câu vào luyện tập" ở Ngân hàng (chỉ giao diện, không đổi Code.gs) + tài liệu trạng thái | `claude/epic-davinci-zozcvu` | phiên Pha 15–19 | Xong, đã mở PR vào `main`, chờ thầy gộp. |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
