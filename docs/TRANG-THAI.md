@@ -10,11 +10,12 @@ Cập nhật lần cuối: 23/12/2026 (phiên Pha 15–19)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Nút "Đưa cả … câu vào luyện tập" ở Ngân hàng (chỉ giao diện, không đổi Code.gs) + tài liệu trạng thái | `claude/epic-davinci-zozcvu` | phiên Pha 15–19 | Xong, đã mở PR vào `main`, chờ thầy gộp. |
+| (không có việc đang làm) | — | — | Chờ thầy thử nút "Đưa cả … câu vào luyện tập" trên kho thật (thử một bài trước). |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
 ## Đã gộp vào main gần đây
+- PR #14 (23/12): nút đưa mọi câu đang lọc vào luyện tập (chỉ giao diện) + tài liệu trạng thái.
 - PR #13 (23/12): game hóa Pha 14–19, Code.gs 1.20.4 (gồm cả đợt B và C).
 - PR #12 (16/12): đồng bộ giữa các phiên (hook đầu phiên, file này).
 - PR #11 (16/12): đồng bộ sau khi dán Code.gs 1.14.3.
