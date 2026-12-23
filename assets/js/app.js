@@ -1,6 +1,7 @@
 /* Trang học sinh */
 (function () {
   'use strict';
+  if (!App.soTay && App.taiLaiBanMoi()) return; // trang cũ còn nhớ trong máy, thiếu so-tay.js
   const { api, esc, fmtNum, fmtClock, rich, math, toast, modal, confirmBox, loadingHtml, withBusy, store, cached } = App;
   App.tokenKey = 'ld_token';
   const $app = document.getElementById('app');
@@ -107,6 +108,7 @@
     b.setAttribute('aria-expanded', String(!!open));
   }
   document.addEventListener('click', (e) => { if (!e.target.closest('#userBox')) userMenu(false); });
+  document.addEventListener('focusin', (e) => { if (!e.target.closest('#userBox')) userMenu(false); });
   document.addEventListener('keydown', (e) => {
     const m = document.getElementById('userMenu');
     if (e.key === 'Escape' && m && !m.classList.contains('hidden')) { userMenu(false); document.getElementById('btnUser').focus(); }
@@ -292,7 +294,6 @@
   function loadHome() {
     if (homeInflight) return homeInflight;
     const uid = user && user.id;
-    const tok = App.cacheToken();
     const mine = () => user && user.id === uid;
     const p = (async () => {
       if (App.canTry('bootstrap')) {
@@ -419,11 +420,13 @@
   async function viewExamIntro(examId) {
     const pending = store.get(ATTEMPT_KEY, null);
     if (pending && pending.exam.id === examId && pending.studentId === user.id && pending.endAt + 5 * 3600000 > Date.now()) return runExam(pending); // hết giờ → runExam tự nộp
+    const my = App.currentView();
     $app.innerHTML = loadingHtml();
     try {
       // Cần biết máy chủ có tính năng "goal" chưa trước khi vẽ ô mục tiêu. Lời nhắc từ Sổ tay lấy cùng lúc (Pha 20, A6): lỗi hoặc
       // chậm quá 4 giây thì bỏ qua, không khóa nút Bắt đầu và không đẩy nút xuống dưới tay em.
       const [exams, , nhac] = await Promise.all([api('listExams'), store.get('ld_pub', null) ? null : refreshPub(), Promise.race([nbNhacHtml(), App.sleep(4000)]).catch(() => '')]);
+      if (App.currentView() !== my) return; // em đã sang màn khác trong lúc chờ
       const e = exams.find((x) => x.id === examId);
       if (!e) throw new Error('Không tìm thấy đề.');
       const luot = e.soLanLam ? `lượt ${Math.min(e.daLam + 1, e.soLanLam)}/${e.soLanLam}` : e.daLam ? `em đã làm ${e.daLam} lần` : '';
@@ -485,7 +488,7 @@
           runExam(att);
         } catch (err) { toast(err.message, 'err'); }
       });
-    } catch (e) { $app.innerHTML = errorBox(e); }
+    } catch (e) { if (App.currentView() === my) $app.innerHTML = errorBox(e); }
   }
 
   function goalBoxHtml(e) {
@@ -2078,7 +2081,6 @@
   }
   /** #/hoi-dap/<id>: trang câu hỏi (màn 6) + soạn lời giảng (màn 7). */
   async function viewHoiDap(id, v) {
-    setNav('achieve');
     const my = App.currentView();
     const back = '<a class="gm-hh-back" href="#/nhom">‹ Nhóm</a>';
     if (!v) {
@@ -2221,7 +2223,6 @@
   }
   /** #/phong/<id>: so sánh sau đề chung (màn 3) — chỉ số đếm, không tên, không điểm của bạn. */
   async function viewPhong(id) {
-    setNav('achieve');
     const my = App.currentView(), back = '<a class="gm-hh-back" href="#/nhom">‹ Nhóm</a>';
     $app.innerHTML = `${back}<h1>Đề chung của nhóm</h1>${loadingHtml()}`;
     let v;
@@ -2816,7 +2817,7 @@
     truoc: r.giuDiem ? '<span class="diem">—</span>' : `<span class="diem ${App.scoreClass(r.diem)}">${fmtNum(r.diem)}</span>`,
     b: esc(r.tieuDe), s: [r.giuDiem ? 'Chưa tính điểm' : `Đúng ${r.soCauDung}/${r.tongCau} câu`, kqNgay(r.nopLuc), r.luyenTap ? 'luyện tập' : ''].filter(Boolean).map(esc).join(' · ')
   });
-  const kqSo = (n, tb, max) => `<div class="stats ba-o"><div class="stat"><b>${n}</b><span>Bài đã làm</span></div><div class="stat"><b>${tb == null ? '—' : fmtNum(tb)}</b><span>Trung bình</span></div><div class="stat"><b>${max == null ? '—' : fmtNum(max)}</b><span>Cao nhất</span></div></div>`;
+  const kqSo = (n, tb, max) => `<div class="stats ba-o"><div class="stat"><b>${n}</b><span>Đề đã làm</span></div><div class="stat"><b>${tb == null ? '—' : fmtNum(tb)}</b><span>Trung bình</span></div><div class="stat"><b>${max == null ? '—' : fmtNum(max)}</b><span>Cao nhất</span></div></div>`;
   const KQ_TRANG = 30;
 
   function viewHistory() {
@@ -2834,7 +2835,7 @@
         + `<div class="ds" id="kqDs">${ds.slice(0, hien).map(kqRow).join('')}</div>`
         + (ds.length > hien ? `<button type="button" class="btn btn-block" id="kqThem" style="margin-top:12px">Xem thêm ${ds.length - hien} bài</button>` : '');
       const them = document.getElementById('kqThem');
-      if (them) them.onclick = () => { hien = ds.length; draw(d); };
+      if (them) them.onclick = () => { const cu = hien; hien = ds.length; draw(d); const moi = document.querySelectorAll('#kqDs .kq-row')[cu]; if (moi) moi.focus({ preventScroll: true }); };
       yeuFill();
     };
     return cached('ketqua', load, draw, { skeleton: () => { $app.innerHTML = kqHead('lam') + App.skeletonHtml('table'); } }).catch((e) => { $app.innerHTML = kqHead('lam') + errorBox(e); });
@@ -2934,7 +2935,9 @@
     const b = e.target.closest('[data-suacau]');
     if (!b) return;
     e.preventDefault();
-    startPractice(b, { kieu: 'KHAC_PHUC', mau: 'SUA_CAU' });
+    if (b.getAttribute('aria-busy')) return; // thẻ <a> không khóa được bằng disabled: chặn chạm hai lần
+    b.setAttribute('aria-busy', 'true');
+    startPractice(b, { kieu: 'KHAC_PHUC', mau: 'SUA_CAU' }).finally(() => b.removeAttribute('aria-busy'));
   });
 
   function renderPractice(m, arg) {
@@ -2949,6 +2952,7 @@
     const n = m.nhanh;
     const total = m.cay.reduce((s, x) => s + sum(x.dem), 0);
     const sua = suaCauView(m.suaCau, m.soCauSai);
+    const cu = document.getElementById('ptBuilder'), moSan = cu ? cu.open : arg === 'tu-tao'; // dữ liệu mới về thì giữ khối em đang mở
     let h = '<h1>Luyện tập</h1><p class="muted" style="margin-top:-6px">Nộp là có lời giải ngay. Không tính xếp hạng.</p>';
     if (busy) h += `<div class="notice warn" style="margin-bottom:16px"><b>Em đang làm dở "${esc(pending.exam.tieuDe)}".</b> <a href="${resumeHref(pending)}">Tiếp tục làm bài →</a></div>`;
     if (!total && !sua.nut) {
@@ -2964,7 +2968,7 @@
         <select id="ptQuickBai" aria-label="Chọn bài cho đề nhanh">${chOrder.map((c) => `<optgroup label="${esc(c)}">${byCh[c].map(opt).join('')}</optgroup>`).join('')}</select>
         <button class="btn${sua.nut ? '' : ' btn-primary'}" id="ptQuick" ${busy ? 'disabled' : ''}>Làm đề nhanh</button></div>`;
       const chk = (cls, val, label, on, extra) => `<label class="chk"><input type="checkbox" class="${cls}" value="${esc(val)}" ${extra || ''} ${on ? 'checked' : ''}> ${label}</label>`;
-      h += `<details class="card tu-tao" id="ptBuilder"${arg === 'tu-tao' ? ' open' : ''}><summary><span class="g"><b>✍️ Tự tạo đề</b><small>Tự chọn bài, số câu và thời gian</small></span><span class="mt" aria-hidden="true">›</span></summary>
+      h += `<details class="card tu-tao" id="ptBuilder"${moSan ? ' open' : ''}><summary><span class="g"><b>✍️ Tự tạo đề</b><small>Tự chọn bài, số câu và thời gian</small></span><span class="mt" aria-hidden="true">›</span></summary>
       <div class="bank-tree practice-tree" id="ptTree">${chOrder.map((c, ci) => {
         const bais = byCh[c];
         const all = bais.every((x) => sel.has(x.bai));

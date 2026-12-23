@@ -62,6 +62,7 @@ Trình duyệt ──► GitHub Pages (index.html, admin.html, assets/) ──�
   - Vào trang quản trị bằng email Google của mình, được ghi trong `CaiDat` → `EMAIL_GIAO_VIEN`.
   - **Chỉ giáo viên triển khai Apps Script.** Ai sửa `Code.gs` thì tăng `APP_VERSION` và ghi việc cần làm vào `docs/VIEC-GIAO-VIEN.md`.
 - **Kiểm thử:** một lệnh chạy hết: `node tests/chay-tat-ca.js` (`--nhanh` chỉ chạy phần máy chủ). Không cần mạng tới Google, vì `tests/gas-shim.js` giả lập Apps Script. Trước khi đẩy code, chạy `node tests/scan-secrets.js`.
+- **Phát hành giao diện:** đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (`tests/pha20.test.js` kiểm các số phải bằng nhau), để máy học sinh không ghép mã cũ đã nhớ với trang mới.
 - **Bảo mật:** repo công khai, nên không ghi mật khẩu, PIN, email, id file Drive thật hay nội dung kho/đề thật vào repo.
 
 ## 5. Tài liệu liên quan

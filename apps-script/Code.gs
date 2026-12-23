@@ -4189,7 +4189,7 @@ function nbCompute_(st) {
   if (cache) {
     var gens = ['DeThi', 'CauHoi', 'LuyenTap'].map(function (n) { return readGen_(cache, n); }); // Pha 7b: SoTay theo nbVer_ của từng học sinh
     var ver = nbVer_(st.id);
-    if (ver && gens.every(Boolean)) ck = 'nb_' + st.id + '_' + ver + '_' + gens.join('_');
+    if (ver && gens.every(Boolean)) ck = 'nb2_' + st.id + '_' + ver + '_' + gens.join('_');
     MEMO_['__nbck_' + st.id] = ck;
     if (ck) {
       try {
@@ -4472,7 +4472,7 @@ function nbPatchCache_(st, fn) {
   var gens = ['DeThi', 'CauHoi', 'LuyenTap'].map(function (n) { return readGen_(cache, n); });
   var ver = nbVer_(st.id);
   if (!ver || !gens.every(Boolean)) return;
-  var ck = 'nb_' + st.id + '_' + ver + '_' + gens.join('_');
+  var ck = 'nb2_' + st.id + '_' + ver + '_' + gens.join('_');
   try {
     var nb = parseJson_(cacheGetChunked_(cache, ck), null);
     if (!nb || !Array.isArray(nb.items)) return;

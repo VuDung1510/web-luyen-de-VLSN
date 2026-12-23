@@ -114,7 +114,7 @@ App.soTay = function (ctx) {
       ${sua ? `<div class="nb-fixbar" id="nbSua">${sua.nut ? `<button class="btn btn-primary" data-nbstart="${d.suaCau ? 'SUA_CAU' : 'ON_NHANH'}">🔧 ${esc(sua.nut)}</button>` : `<a class="btn btn-primary" href="${quickHref}">⚡ Làm đề nhanh</a>`}${sua.mo ? `<div class="muted small">${esc(sua.mo)}</div>` : ''}</div>` : ''}</div>`;
     if (!d.items.length) {
       $app.innerHTML = h + `<div class="card empty" id="nbEmpty">Em chưa có câu sai nào. Sau mỗi bài làm, các câu sai sẽ tự vào sổ tay để em xem lại.
-        <div class="row" style="margin-top:10px;justify-content:center;gap:8px">${practiceAllowed() ? '<a class="btn btn-primary" href="${quickHref}">Làm đề nhanh</a>' : ''}<a class="btn" href="#/">← Trang chủ</a></div></div>`;
+        <div class="row" style="margin-top:10px;justify-content:center;gap:8px">${practiceAllowed() ? `<a class="btn btn-primary" href="${quickHref}">Làm đề nhanh</a>` : ''}<a class="btn" href="#/">← Trang chủ</a></div></div>`;
       return;
     }
     const srcs = [];
@@ -732,16 +732,21 @@ App.soTay = function (ctx) {
   async function nbHomeBanner() {
     const el = document.getElementById('nbBanner');
     if (!el) return;
-    try {
-      const d = await nbFetch();
+    const ve = (d) => {
       if (!d || !el.isConnected) return;
       const lap = d.tongHop.saiNgoo.filter((s) => s.lapLai);
       el.innerHTML = lap.length ? hangHtml({ cls: 'nb-banner', href: '#/so-tay', truoc: hangIc('📒'), b: `${lap.length} lỗi đang lặp lại`, s: lap.map((s) => esc(s.ten)).join(', ') }) : '';
       const o = document.getElementById('homeSua'), so = document.getElementById('homeSuaSo');
       if (!o || !so) return;
       const sc = d.suaCau, n = d.tongHop.chuaKhacPhuc;
-      if (sc && (sc.san || sc.tuongTu)) o.dataset.suacau = '1'; // có câu làm được → bấm là vào làm luôn
+      if (sc && (sc.san || sc.tuongTu)) o.dataset.suacau = '1'; else delete o.dataset.suacau; // có câu làm được → bấm là vào làm luôn
       so.textContent = sc ? (sc.san ? `${sc.san} câu làm được ngay` : sc.tuongTu ? 'Luyện câu tương tự' : sc.mai ? 'Hôm nay sửa xong rồi' : sc.cho ? `${sc.cho} câu chờ đề đóng` : 'Chưa có câu sai') : n ? `${n} câu đang chờ` : 'Chưa có câu sai';
+    };
+    // Vẽ ngay bản lưu; bản lưu quá 10 phút thì hỏi lại (sang ngày mới, đề vừa đóng → số câu làm được đổi)
+    try {
+      const luu = App.cacheGet('notebook');
+      ve(await nbFetch());
+      if (luu && luu.d && !(Date.now() - luu.t < 10 * 60000)) ve(await nbFetch(true));
     } catch (e) { /* không chặn trang chủ */ }
   }
 

@@ -489,6 +489,14 @@
 
   const loadingHtml = (t) => `<div class="loading"><div class="spinner"></div><div>${esc(t || 'Đang tải…')}</div></div>`;
 
+  /** Vừa phát hành bản mới mà trình duyệt còn nhớ trang HTML cũ (thiếu file mới): tải lại một lần. Trả true nếu đang tải lại. */
+  function taiLaiBanMoi() {
+    try {
+      if (sessionStorage.getItem('ld_tailai')) return false;
+      sessionStorage.setItem('ld_tailai', '1'); location.reload(); return true;
+    } catch (e) { return false; }
+  }
+
   async function withBusy(btn, fn) {
     const old = btn ? btn.innerHTML : '';
     if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:3px"></span> Đang xử lý…'; }
@@ -555,7 +563,7 @@
         const cls = k === it.dapAn ? 'right' : (k === it.answer ? 'wrong' : '');
         return `<button class="opt ${cls}" disabled><span class="key">${k}</span><span>${rich(it[k])}</span></button>`;
       }).join('') + '</div>';
-      if (!it.answer) body += '<div class="muted small" style="margin-top:6px">Bạn chưa chọn đáp án.</div>';
+      if (!it.answer) body += '<div class="muted small" style="margin-top:6px">Chưa chọn đáp án.</div>';
     } else if (it.loai === 'DS') {
       const ans = String(it.answer || '____').split('');
       const key = String(it.dapAn || '').split('');
@@ -567,7 +575,7 @@
           return `<button class="${cls}" disabled>${v === 'D' ? 'Đ' : 'S'}</button>`;
         };
         return `<div class="tf-row"><div class="tf-text"><b>${'abcd'[i]})</b> ${rich(it[k])}</div><div class="tf-btns">${btn('D')}${btn('S')}</div></div>`;
-      }).join('') + '</div><div class="muted small">Đáp án đúng: <b>' + key.map((x) => (x === 'D' ? 'Đ' : 'S')).join(' ') + '</b> · Bạn đúng ' + (it.nCorrect || 0) + '/4 ý.</div>';
+      }).join('') + '</div><div class="muted small">Đáp án đúng: <b>' + key.map((x) => (x === 'D' ? 'Đ' : 'S')).join(' ') + '</b> · Đúng ' + (it.nCorrect || 0) + '/4 ý.</div>';
     } else {
       body += `<div>Trả lời: <b>${esc(it.answer || '(bỏ trống)')}</b> · Đáp án: <b>${esc(String(it.dapAn || '').split('|').join(' hoặc '))}</b></div>`;
     }
@@ -591,7 +599,7 @@
     const nWrong = (v.items || []).filter((it) => itemStatus(it) !== 'ok').length;
     if (g.dat) {
       const next = Math.min(10, Math.ceil((v.diem + 0.5) * 2) / 2);
-      const msg = g.chenh >= 1.5 ? `Bạn đã vượt xa mục tiêu! Lần sau hãy thử thách bản thân với mục tiêu <b>${fmtNum(next)}</b> điểm.`
+      const msg = g.chenh >= 1.5 ? `Em đã vượt xa mục tiêu! Lần sau hãy thử thách bản thân với mục tiêu <b>${fmtNum(next)}</b> điểm.`
         : v.diem >= 10 ? 'Điểm tuyệt đối — xuất sắc! Thử sức với đề khó hơn nhé.'
         : `Giữ vững phong độ này nhé! Lần sau có thể đặt mục tiêu <b>${fmtNum(next)}</b> điểm.`;
       return `<div class="card goal-card goal-ok"><div class="goal-head"><span class="goal-ic">🎉</span><div>
@@ -599,11 +607,11 @@
         <p style="margin:10px 0 0">${msg}</p></div>`;
     }
     const gap = -g.chenh;
-    const cheer = gap <= 0.5 ? 'Chỉ thiếu một chút nữa thôi! Đúng thêm 1–2 câu là bạn chạm mục tiêu rồi.'
-      : gap <= 1.5 ? 'Bạn đang ở rất gần mục tiêu. Xem lại các câu sai, lấp chỗ còn hổng là lần sau sẽ đạt.'
-      : gap <= 3 ? 'Đừng nản! Mục tiêu vẫn trong tầm tay — luyện thêm vài đề cùng chủ đề sẽ giúp bạn tiến bộ rõ rệt.'
+    const cheer = gap <= 0.5 ? 'Chỉ thiếu một chút nữa thôi! Đúng thêm 1–2 câu là em chạm mục tiêu rồi.'
+      : gap <= 1.5 ? 'Em đang ở rất gần mục tiêu. Xem lại các câu sai, lấp chỗ còn hổng là lần sau sẽ đạt.'
+      : gap <= 3 ? 'Đừng nản! Mục tiêu vẫn trong tầm tay — luyện thêm vài đề cùng chủ đề sẽ giúp em tiến bộ rõ rệt.'
       : 'Không sao cả, mỗi lần làm bài là một lần học thêm. Hãy ôn lại phần cơ bản rồi chinh phục dần — có thể đặt mục tiêu vừa sức hơn để tiến từng bước.';
-    const prog = g.lanTruoc != null && v.diem > g.lanTruoc ? `<p style="margin:8px 0 0">📈 Bạn đã tiến bộ <b>+${fmtNum(v.diem - g.lanTruoc)}</b> điểm so với lần làm trước — đang đi đúng hướng!</p>` : '';
+    const prog = g.lanTruoc != null && v.diem > g.lanTruoc ? `<p style="margin:8px 0 0">📈 Em đã tiến bộ <b>+${fmtNum(v.diem - g.lanTruoc)}</b> điểm so với lần làm trước — đang đi đúng hướng!</p>` : '';
     let plan = '';
     if (!opts.showName && v.luyenTap) {
       // bài luyện tập (Pha 4): không gợi ý đề thi; mời luyện tiếp
@@ -617,7 +625,7 @@
       if (g.lamLai) steps.push(`<a class="btn btn-sm" href="#/lam-bai/${encodeURIComponent(v.examId)}">🔁 Làm lại đề này</a>`);
       const sug = (g.goiY || []).map((x) => `<a class="sug" href="#/lam-bai/${encodeURIComponent(x.id)}">
           <b>${esc(x.tieuDe)}</b><span class="small">${esc(x.lyDo)}</span>
-          <span class="muted small">${x.soCau} câu · ${x.thoiGian} phút${x.diemCaoNhat != null ? ' · bạn từng đạt ' + fmtNum(x.diemCaoNhat) : ''}</span></a>`).join('');
+          <span class="muted small">${x.soCau} câu · ${x.thoiGian} phút${x.diemCaoNhat != null ? ' · em từng đạt ' + fmtNum(x.diemCaoNhat) : ''}</span></a>`).join('');
       plan = `<h3 style="margin-top:16px">Kế hoạch để đạt mục tiêu</h3>
         ${steps.length ? `<div class="row">${steps.join('')}</div>` : ''}
         ${sug ? `<div class="small muted" style="margin:12px 0 6px">Đề luyện tập có nội dung tương tự:</div><div class="sug-list">${sug}</div>`
@@ -663,7 +671,7 @@
       };
       review = `<div class="fb-sec"><h3>Câu cần xem lại ${bad.length ? `<span class="muted small">(${bad.length} câu — bấm để xem lời giải)</span>` : ''}</h3>
         ${bad.length ? `<div class="chips">${['wrong', 'part', 'blank'].map((s) => bad.filter((it) => itemStatus(it) === s).map(chip).join('')).join('')}</div>`
-          : '<div class="notice">🎉 Bạn làm đúng tất cả các câu!</div>'}</div>`;
+          : '<div class="notice">🎉 Đúng tất cả các câu!</div>'}</div>`;
     }
 
     // 3) Nhận xét: gom theo nhóm, bỏ các dòng đã thể hiện ở trên
@@ -749,7 +757,7 @@
       if (v.tronPA) h += '<div class="notice small" id="tronPANote" style="margin-bottom:12px">Đề này trộn thứ tự phương án A–D khi làm bài. Phần xem lại hiện theo thứ tự của đề gốc.</div>';
       h += v.items.map(questionReviewHtml).join('');
     } else {
-      h += `<h2>Chi tiết bài làm</h2><div class="notice">${esc(v.revealNote)}</div>${v.tronPA ? '<div class="notice small" id="tronPANote" style="margin-top:8px">Đề này trộn thứ tự phương án A–D khi làm bài. Cột "Bạn trả lời" ghi theo thứ tự của đề gốc.</div>' : ''}<div class="table-wrap section-gap"><table><thead><tr><th>Câu</th><th>Dạng</th><th>Chủ đề</th><th>Bạn trả lời${v.tronPA ? ' (theo đề gốc)' : ''}</th></tr></thead><tbody>` +
+      h += `<h2>Chi tiết bài làm</h2><div class="notice">${esc(v.revealNote)}</div>${v.tronPA ? '<div class="notice small" id="tronPANote" style="margin-top:8px">Đề này trộn thứ tự phương án A–D khi làm bài. Cột "Trả lời" ghi theo thứ tự của đề gốc.</div>' : ''}<div class="table-wrap section-gap"><table><thead><tr><th>Câu</th><th>Dạng</th><th>Chủ đề</th><th>Trả lời${v.tronPA ? ' (theo đề gốc)' : ''}</th></tr></thead><tbody>` +
         v.items.map((it) => `<tr><td>${it.stt}</td><td>${TYPES[it.loai] || ''}</td><td>${esc(it.chuDe || '')}</td><td>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '—')}</td></tr>`).join('') +
         '</tbody></table></div>';
     }
@@ -853,7 +861,7 @@
 
   const App = {
     CFG, store, api, has, leaveText, canTry, savePub, pubFresh, cached, cacheGet, cacheSet, cacheDel, cacheToken, clearCache, setCacheScope, newView, currentView, viewIs, skeletonHtml,
-    esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, mathReady, toast, modal, confirmBox, loadingHtml, withBusy,
+    esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, mathReady, toast, modal, confirmBox, loadingHtml, withBusy, taiLaiBanMoi,
     renderGoogleButton, resultHtml, feedbackHtml, barsHtml, questionReviewHtml, chart, cssVar, downloadCsv, scoreClass, gradeName,
     LEVELS, TYPES, PARTS, PRACTICE_KIEU, tokenKey: 'ld_token',
     setAuthErrorHandler(fn) { onAuthError = fn; }

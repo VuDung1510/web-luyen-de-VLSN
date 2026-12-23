@@ -150,11 +150,15 @@ async function mayMoi(browser) {
     await toi(p, B, '#/', '#homeSuaSo');
     await p.waitForFunction(() => document.getElementById('homeSua').dataset.suacau, null, { timeout: 8000 }).catch(() => {});
     check('TC-20.9 trang chủ ghi số câu sửa được ngay', /^\d+ câu làm được ngay$/.test(await chu(p, '#homeSuaSo')), await chu(p, '#homeSuaSo'));
+    // bản lưu cũ hơn 10 phút: trang chủ hỏi lại máy chủ, không giữ con số cũ
+    await p.evaluate(() => { const k = Object.keys(localStorage).concat(Object.keys(sessionStorage)).find((x) => /^ld_c_.*_notebook$/.test(x)); const st = localStorage.getItem(k) ? localStorage : sessionStorage; const v = JSON.parse(st.getItem(k)); v.t -= 36e5; v.d.suaCau = { san: 0, cho: 0, mai: 3, tuongTu: false }; st.setItem(k, JSON.stringify(v)); location.hash = '#/bang-xep-hang'; });
+    await p.waitForTimeout(200); await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('#homeSuaSo');
+    check('TC-20.9 số câu lưu từ hôm trước được cập nhật lại', await p.waitForFunction(() => /làm được ngay/.test(document.getElementById('homeSuaSo').textContent), null, { timeout: 8000 }).then(() => true, () => false), await chu(p, '#homeSuaSo'));
     p.gui.length = 0;
-    await p.click('#homeSua');
+    await p.dblclick('#homeSua');
     await p.waitForSelector('#ptGoalSkip'); await p.click('#ptGoalSkip'); await p.waitForSelector('.timer');
     const g1 = p.gui.find((x) => x.action === 'practiceStart') || {};
-    check('TC-20.9 bấm Sửa câu sai ở trang chủ là vào làm luôn: 5 câu, 7 phút', g1.kieu === 'KHAC_PHUC' && g1.mau === 'SUA_CAU' && (await p.$$('.q')).length === 5 && /^(7:00|07:00|0?6:5\d)$/.test(await chu(p, '#timer')), JSON.stringify([g1.kieu, g1.mau, await chu(p, '#timer')]));
+    check('TC-20.9 bấm Sửa câu sai ở trang chủ là vào làm luôn: 5 câu, 7 phút', g1.kieu === 'KHAC_PHUC' && g1.mau === 'SUA_CAU' && p.gui.filter((x) => x.action === 'practiceStart').length === 1 && (await p.$$('.q')).length === 5 && /^(7:00|07:00|0?6:5\d)$/.test(await chu(p, '#timer')), JSON.stringify([g1.kieu, g1.mau, await chu(p, '#timer')]));
     await p.click('#btnSubmit'); await p.click('[data-close="ok"]'); await p.waitForSelector('.score-ring');
 
     // ---------- TC-20.5: Kết quả ----------
@@ -184,14 +188,21 @@ async function mayMoi(browser) {
     // ---------- TC-20.6: em chưa làm gì ----------
     const q = await trang(browser, 390, 844);
     await vao(q, B, M);
-    for (const h of ['#/lich-su', '#/thong-ke', '#/thanh-tich/chuoi', '#/thanh-tich/thu-thach']) {
+    for (const h of ['#/lich-su', '#/thong-ke', '#/thanh-tich/chuoi', '#/thanh-tich/thu-thach', '#/so-tay']) {
       await toi(q, B, h);
-      const nutLam = await q.$('main a[data-lamde]');
+      const nutLam = await q.$('main a[data-lamde], #nbEmpty a.btn-primary');
       const href = nutLam && await nutLam.getAttribute('href');
       if (nutLam) await nutLam.click();
       const den = nutLam && await q.waitForSelector('#btnStart, #ptQuick', { timeout: 8000 }).catch(() => null);
       check(`TC-20.6 ${h} chưa có gì: có nút, bấm tới chỗ làm đề`, !!den, String(href));
     }
+    // rời màn vào đề khi còn đang tải: không được vẽ đè lên trang chủ
+    await toi(q, B, '#/', '#homeMain');
+    await q.route(/\/exec$/, async (r) => { if (/listExams/.test(r.request().postData() || '')) await new Promise((x) => setTimeout(x, 900)); r.continue().catch(() => {}); });
+    await q.click('#homeMain .btn-primary'); await q.waitForSelector('main .loading');
+    await q.evaluate(() => { location.hash = '#/'; }); await q.waitForSelector('#homeMain'); await q.waitForTimeout(1500);
+    check('Rời màn vào đề lúc đang tải: trang chủ giữ nguyên', !!(await q.$('#homeMain')) && !(await q.$('#btnStart')));
+    await q.unroute(/\/exec$/);
     await toi(q, B, '#/luyen-tap', '#ptSuaCard');
     check('TC-20.9 chưa có câu sai: không có nút Sửa, có lời chỉ sang đề nhanh', !(await q.$('#ptSua')) && /đề nhanh/.test(await chu(q, '#ptSuaMo')), await chu(q, '#ptSuaMo'));
 

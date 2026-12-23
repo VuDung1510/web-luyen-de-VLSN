@@ -1,6 +1,7 @@
 /* Trang quản trị giáo viên */
 (function () {
   'use strict';
+  if (!App.nganHang && App.taiLaiBanMoi()) return; // trang cũ còn nhớ trong máy, thiếu admin-ngan-hang.js
   const { esc, fmtNum, rich, math, toast, modal, confirmBox, loadingHtml, withBusy, store, cached } = App;
   App.tokenKey = 'ld_admin_token';
   // Mọi lần ghi thành công đều làm dữ liệu đệm của trang quản trị cũ đi → xóa để không hiện lại bản cũ

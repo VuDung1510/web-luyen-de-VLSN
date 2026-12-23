@@ -138,6 +138,14 @@ t('TC-20.9c kho nhỏ, kho rỗng vẫn chạy', () => {
   const sp = w.g.bankSplit_({ v: 3, id: 'x', g: '', docLuc: '', d: {}, r: [], x: [] });
   assert.deepStrictEqual(sp.khoi.length, 0); assert.ok(w.g.bankJoin_(JSON.parse(sp.dau), 'x', () => null));
 });
+t('index.html và admin.html: mọi file assets có cùng số bản ?v=', () => {
+  const fs = require('fs'), path = require('path'), v = new Set();
+  ['index.html', 'admin.html'].forEach((f) => {
+    const m = fs.readFileSync(path.join(__dirname, '..', f), 'utf8').match(/"assets\/(js|css)\/[^"]+"/g); assert.ok(m.length >= 7);
+    m.forEach((x) => { const k = x.match(/\?v=(\d+)"$/); assert.ok(k, f + ': ' + x + ' thiếu ?v='); v.add(k[1]); });
+  });
+  assert.strictEqual(v.size, 1, 'số bản lệch: ' + [...v].join(', '));
+});
 t('Cấu hình: có tính năng suaCau, đúng phiên bản', () => {
   const p = ok(world().g.call('publicConfig')); assert.strictEqual(p.version, APP_VERSION); assert.ok(p.features.includes('suaCau'));
 });
