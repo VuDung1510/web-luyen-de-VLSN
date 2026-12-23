@@ -10,7 +10,7 @@ Cập nhật lần cuối: 23/12/2026 (phiên Pha 15–19)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 14–19 xong, chờ gộp `main` | `claude/epic-davinci-zozcvu` | phiên Pha 15–19 | Không còn việc code; chờ thầy bảo mở PR. Code.gs **1.20.4** là bản cuối đợt C (gồm cả đợt B). |
+| Pha 14–19 xong, chờ gộp `main` | `claude/epic-davinci-zozcvu` | phiên Pha 15–19 | Không còn việc code; đã mở PR #13 vào `main`, chờ thầy gộp. Code.gs **1.20.4** là bản cuối đợt C (gồm cả đợt B). |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -27,5 +27,5 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Bản đang chạy thật: **1.14.3** (thầy dán 15/12/2026, đợt A). Bản kế tiếp dán ở đợt B.
 
 ## Chờ thầy
-- Gộp nhánh `claude/epic-davinci-zozcvu` (Pha 14–19) vào `main` (em mở PR khi thầy bảo), rồi dán thẳng Code.gs 1.20.4 (gồm cả đợt B và C).
+- Gộp nhánh `claude/epic-davinci-zozcvu` (Pha 14–19) vào `main` (PR #13 đang mở), rồi dán thẳng Code.gs 1.20.4 (gồm cả đợt B và C).
 - PR #6 (đổi tông màu): quyết gộp hay đóng.
