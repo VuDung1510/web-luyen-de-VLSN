@@ -257,13 +257,19 @@ t('TC-12.9b đề luyện nghiêm túc là ngày học; đúng < 1/3 cần ≥ 8
     return ok(w.call('submitExam', { attemptToken: s.attemptToken, answers: ans }));
   };
   // bấm bừa: đủ nửa số câu + 1/3 thời gian nhưng đúng < 1/3 và chỉ 4/10 phút → chưa tính, có lý do, không câu khen
-  const bua = run((m) => (right(m) === 'A' ? 'B' : 'A'));
+  const sai = (m) => (right(m) === 'A' ? 'B' : 'A'), dung1 = (m, i) => (i ? sai(m) : right(m));
+  const bua = run(dung1);
   assert.strictEqual(bua.xp.lyDo, 'IT_DUNG');
   assert.strictEqual(bua.xp.chuoi, undefined, 'bấm bừa không giữ chuỗi');
   assert.deepStrictEqual(J(bua.xp.chuoiKhong), { cau: 4, phut: 5 });
   assert.ok(!bua.xp.tinhHuong && !(bua.xp.thoai && bua.xp.thoai.LUYEN_XONG), 'không câu khen');
   // làm thật nhưng sai nhiều: đủ câu, ở lại 6/10 phút → tính ngày học (soát N-1)
-  const bad = run((m) => (right(m) === 'A' ? 'B' : 'A'), 6);
+  // sai hết: đủ câu, đủ giờ vẫn chưa tính, ghi rõ cần gì (thầy chốt 24/12/2026)
+  const het = run(sai, 6);
+  assert.strictEqual(het.xp.chuoi, undefined);
+  assert.deepStrictEqual(J(het.xp.chuoiSai), { cau: 4, phut: 5 });
+  assert.strictEqual(het.xp.chuoiKhong, undefined);
+  const bad = run(dung1, 6);
   assert.strictEqual(bad.xp.lyDo, 'IT_DUNG');
   assert.strictEqual(bad.xp.chuoi.so, 1);
   assert.strictEqual(bad.xp.chuoiKhong, undefined);

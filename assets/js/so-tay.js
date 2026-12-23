@@ -777,7 +777,7 @@ App.soTay = function (ctx) {
     if (wrongs.length) { try { r = await api('notebookResult', { resultId: v.id }); } catch (e) { if (!kp.length) return; } }
     if (App.currentView() !== my || (!r.items.length && !kp.length)) return;
     const seenKey = 'ld_nbwhy_' + v.id;
-    const st = { open: !r.daPhanLoai && !store.get(seenKey, false), pick: {} };
+    const st = { open: !r.daPhanLoai && !store.get(seenKey, false), pick: {}, i: 0 };
     if (st.open) store.set(seenKey, true);
     r.items.forEach((x) => { st.pick[x.key] = x.loi.nguon === 'HS' || (x.loi.nguon === 'MAY' && !x.loi.canHoi) ? x.loi.ma : ''; });
     const snippet = (stt) => {
@@ -788,6 +788,22 @@ App.soTay = function (ctx) {
     const card = document.createElement('div');
     card.className = 'card nb-result no-print';
     card.id = 'nbResult';
+    const daChon = () => r.items.filter((x) => st.pick[x.key]).length;
+    const nutLuu = (chinh) => `<button class="btn${chinh ? ' btn-primary' : ''}" data-why="save" id="nbWhySave">Lưu ${daChon()} câu đã chọn</button>`;
+    // Hỏi từng câu một: chạm một lý do là sang câu kế; hết câu mới tới nút Lưu (dừng giữa chừng vẫn lưu được)
+    const cauHtml = (x, n) => {
+      const it = (v.items || []).find((q) => q.stt === x.stt) || {};
+      return `<div class="nb-why-dau"><h3 class="nb-why-h" id="nbWhyH" tabindex="-1">Em sai vì sao? <span class="muted small">${st.i + 1}/${n}</span></h3><button type="button" class="linklike nb-why-xem" data-why="skip">Để sau</button></div>
+          <div class="nb-why"><div class="nb-why-item" data-key="${esc(x.key)}"><div class="small"><b>Câu ${x.stt}.</b> ${esc(snippet(x.stt))}${x.lapLai ? '<span class="nb-rep">Lỗi lặp lại</span>' : ''}${v.reveal && !it.an && !it.go ? ` <button type="button" class="linklike nb-why-xem" data-jump="${x.stt}">Xem lời giải</button>` : ''}</div>
+            <div class="nb-chips">${NB_PICK.map((ma) => {
+              const on = st.pick[x.key] === ma, ask = !st.pick[x.key] && x.loi.nguon === 'MAY' && x.loi.canHoi && x.loi.ma === ma;
+              return `<button class="nb-chip${on ? ' on' : ''}${ask ? ' ask' : ''}" data-whyma="${ma}" aria-pressed="${on}"${ask ? ' title="Máy đoán"' : ''}><i class="nb-sw" style="background:${NB_LOAI[ma].mau}"></i>${esc(NB_LOAI[ma].ten)}</button>`;
+            }).join('')}</div>${!st.pick[x.key] && x.loi.nguon === 'MAY' && x.loi.canHoi ? '<div class="muted small">Dấu ? là máy đoán.</div>' : ''}</div></div>
+          <div class="row nb-why-nut">${st.i ? '<button class="btn" data-why="truoc">← Câu trước</button>' : ''}<button class="btn" data-why="sau">${st.pick[x.key] ? 'Câu tiếp →' : 'Bỏ qua câu này'}</button>${daChon() ? nutLuu(false) : ''}</div>`;
+    };
+    const hetHtml = (n) => `<h3 class="nb-why-h" id="nbWhyH" tabindex="-1">Em đã chọn lý do cho ${daChon()}/${n} câu</h3>
+          <div class="row nb-why-nut"><button class="btn" data-why="truoc">← Câu trước</button>${daChon() ? nutLuu(true) : '<button class="btn" data-why="skip">Để sau</button>'}</div>`;
+    const sang = (i) => { st.i = Math.max(0, Math.min(r.items.length, i)); draw(); const f = card.querySelector('#nbWhyH'); if (f) f.focus({ preventScroll: true }); };
     const draw = () => {
       const lap = r.items.filter((x) => x.lapLai);
       const MAU = { do: 'đỏ', vang: 'vàng', xanh: 'xanh' };
@@ -795,15 +811,7 @@ App.soTay = function (ctx) {
         ${kp.length ? `<div class="nb-kp"><b>Câu đã sai trước đây vừa đổi màu:</b>${kp.map((x) => `<div><i class="nb-dot ${x.truoc}"></i> → <i class="nb-dot ${x.sau}"></i> Câu ${esc(x.stt)} · ${esc(x.luyenTap ? 'Luyện tập: ' + x.tieuDe : x.tieuDe)}: ${MAU[x.truoc] || '—'} → <b>${MAU[x.sau]}</b>${x.sau === 'xanh' ? ' (đã khắc phục)' : ''}</div>`).join('')}</div>` : ''}
         ${r.items.length ? `<div>Bài này có <b>${r.items.length}</b> câu sai${r.daPhanLoai ? ', em đã phân loại đủ' : ''}.</div>` : '<div>Bài này không có câu sai.</div>'}
         ${lap.length ? `<div class="nb-lap">${lap.map((x) => `Câu ${x.stt}: <b>${esc(NB_LOAI[x.loi.ma].ten)}</b>: lỗi này em đã mắc ${x.soCauLoai || 'nhiều'} lần.`).join('<br>')}</div>` : ''}`;
-      if (st.open) {
-        h += `<h3 style="margin-top:14px">Em sai vì sao?</h3><p class="muted small" style="margin-top:-4px">Chọn lý do cho từng câu để sổ tay nhắc đúng lỗi của em. Có thể bỏ qua và chọn sau trong Sổ tay. Dấu ? là máy đoán.</p>
-          <div class="nb-why">${r.items.map((x) => `<div class="nb-why-item" data-key="${esc(x.key)}"><div class="small"><b>Câu ${x.stt}.</b> ${esc(snippet(x.stt))}${x.lapLai ? '<span class="nb-rep">Lỗi lặp lại</span>' : ''}</div>
-            <div class="nb-chips">${NB_PICK.map((ma) => {
-              const on = st.pick[x.key] === ma, ask = !st.pick[x.key] && x.loi.nguon === 'MAY' && x.loi.canHoi && x.loi.ma === ma;
-              return `<button class="nb-chip${on ? ' on' : ''}${ask ? ' ask' : ''}" data-whyma="${ma}" aria-pressed="${on}"><i class="nb-sw" style="background:${NB_LOAI[ma].mau}"></i>${esc(NB_LOAI[ma].ten)}</button>`;
-            }).join('')}</div></div>`).join('')}</div>
-          <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-why="skip">Bỏ qua</button><button class="btn btn-primary" data-why="save" id="nbWhySave">Lưu</button></div>`;
-      }
+      if (st.open) h += st.i < r.items.length ? cauHtml(r.items[st.i], r.items.length) : hetHtml(r.items.length);
       card.innerHTML = h;
     };
     draw();
@@ -814,13 +822,16 @@ App.soTay = function (ctx) {
       const chip = e.target.closest('[data-whyma]');
       if (chip) {
         const key = chip.closest('[data-key]').dataset.key;
-        st.pick[key] = st.pick[key] === chip.dataset.whyma ? '' : chip.dataset.whyma;
-        draw();
+        const bo = st.pick[key] === chip.dataset.whyma;
+        st.pick[key] = bo ? '' : chip.dataset.whyma;
+        if (bo) draw(); else sang(st.i + 1); // chạm lại lý do đang chọn = bỏ chọn, ở nguyên câu này
         return;
       }
       const b = e.target.closest('[data-why]');
       if (!b) return;
-      if (b.dataset.why === 'open') { st.open = true; draw(); return; }
+      if (b.dataset.why === 'open') { st.open = true; sang(0); return; }
+      if (b.dataset.why === 'truoc') return sang(st.i - 1);
+      if (b.dataset.why === 'sau') return sang(st.i + 1);
       if (b.dataset.why === 'skip') { st.open = false; draw(); return; }
       await withBusy(b, async () => {
         const items = r.items.filter((x) => st.pick[x.key] && !(x.loi.nguon === 'HS' && x.loi.ma === st.pick[x.key]))

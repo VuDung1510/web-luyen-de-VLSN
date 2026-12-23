@@ -21,9 +21,9 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.21.0';
+var APP_VERSION = '1.22.0';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
-var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut', 'thuThach', 'suaCau'];
+var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut', 'thuThach', 'suaCau', 'chuoiDung'];
 var TZ = 'Asia/Ho_Chi_Minh';
 
 var SCHEMA = {
@@ -5396,9 +5396,18 @@ function xpDuDung_(items) {
   var n = items.length, c = items.filter(function (g) { return g.correct; }).length;
   return n > 0 && c * XP_TI_LE_DUNG >= n;
 }
-/** Pha 12: bài luyện có tính ngày học không. '' = tính; 'IT_DUNG_BUA' = nghiêm túc nhưng đúng < 1/3 và làm < 80% câu hoặc < 1/2 thời gian. */
+/** Đúng ít nhất 1 câu? Bài sai hết (đề thi hay bài luyện) không tính ngày học (thầy chốt 24/12/2026). */
+function chuoiCoDung_(items) {
+  return items.some(function (g) { return g.correct; });
+}
+/** Lời báo "chưa tính ngày học vì sai hết" — chỉ khi hôm nay em chưa có ngày học. luyen: bài luyện còn cần đủ câu, đủ phút. */
+function chuoiSaiHet_(st, now, luyen) {
+  try { return chuoiParse_(xpRowOf_(st.id)).lich[dayOf_(now)] === 'h' ? null : luyen || {}; } catch (e) { return null; }
+}
+/** Pha 12: bài luyện có tính ngày học không. '' = tính; 'SAI_HET' = không đúng câu nào; 'IT_DUNG_BUA' = nghiêm túc nhưng đúng < 1/3 và làm < 80% câu hoặc < 1/2 thời gian. */
 function chuoiHocLuyen_(items, usedSec, durSec) {
   if (xpSerious_(items, usedSec, durSec)) return 'KHONG_NGHIEM_TUC';
+  if (!chuoiCoDung_(items)) return 'SAI_HET';
   if (xpDuDung_(items)) return '';
   var n = items.length, done = items.filter(function (g) { return g.answered; }).length;
   if (done < n * CHUOI_BUA_CAU - 1e-9) return 'IT_DUNG_BUA';
@@ -5426,7 +5435,8 @@ function xpForExam_(st, e, a, graded, result, prev, now, qs) {
   var cungDe = prev.filter(function (r) { return r.examId === e.id; });
   var lanTruoc = cungDe.length;
   if (!lyDo && lanTruoc >= XP_LUOT_DE) lyDo = 'HET_LUOT_DE';
-  var hoc = lyDo === '' || lyDo === 'HET_LUOT_DE'; // Pha 12: lượt 3 trở đi vẫn là ngày học
+  var hocDu = lyDo === '' || lyDo === 'HET_LUOT_DE'; // Pha 12: lượt 3 trở đi vẫn là ngày học
+  var hoc = hocDu && chuoiCoDung_(graded.items);
   var evs = [];
   var goal = a.goal == null ? null : num_(a.goal);
   var san = xpGoalFloor_(prev);
@@ -5453,6 +5463,7 @@ function xpForExam_(st, e, a, graded, result, prev, now, qs) {
   if (lyDo) out.lyDo = lyDo;
   else if (itDung) { out.lyDo = 'IT_DUNG'; out.canDung = xpCanDung_(graded.items); }
   if (mtThap) out.mucTieuSan = san;
+  if (hocDu && !hoc) out.chuoiSai = chuoiSaiHet_(st, now);
   // TIEN_BO: điểm cao hơn bài thi trước của em (đặc tả §3; soát Pha 10 G-6)
   var truocDo = prev.length ? num_(prev[prev.length - 1].diem) : null;
   // mục tiêu thấp hơn mức Q2 thì không dùng câu "đạt mục tiêu" (khách hàng Pha 10: mèo nói "XP về túi" mà không có +15)
@@ -5509,7 +5520,9 @@ function xpForPractice_(st, p, graded, result, out, now, qs) {
   if (!res) return null;
   if (lyDo) res.lyDo = lyDo;
   if (lyDo === 'IT_DUNG') res.canDung = xpCanDung_(graded.items);
-  if (hocLuyen === 'IT_DUNG_BUA') res.chuoiKhong = { cau: Math.ceil(graded.items.length * CHUOI_BUA_CAU - 1e-9), phut: Math.ceil((+p.dur || 0) * CHUOI_BUA_GIO / 60) };
+  var bua = { cau: Math.ceil(graded.items.length * CHUOI_BUA_CAU - 1e-9), phut: Math.ceil((+p.dur || 0) * CHUOI_BUA_GIO / 60) };
+  if (hocLuyen === 'IT_DUNG_BUA') res.chuoiKhong = bua;
+  if (hocLuyen === 'SAI_HET') res.chuoiSai = chuoiSaiHet_(st, now, bua);
   // khách hàng Pha 19: làm vội mà hôm nay chưa có ngày học thì nói rõ cần gì (hôm nay đã có ngày học thì thôi)
   if (hocLuyen === 'KHONG_NGHIEM_TUC') {
     try {
@@ -5877,6 +5890,7 @@ function xpView_(res) {
   if (res.canDung != null) v.canDung = res.canDung;
   if (res.ngayKhong) v.ngayKhong = res.ngayKhong; // Pha 19
   if (res.chuoiKhong) v.chuoiKhong = res.chuoiKhong; // Pha 12: vì sao bài này chưa tính ngày học
+  if (res.chuoiSai) v.chuoiSai = res.chuoiSai; // sai hết thì chưa tính ngày học
   var th = res.chamTran && !res.cong.length ? 'CHAM_TRAN' : res.tinhHuong;
   if (th) { v.tinhHuong = th; v.thoai[th] = xpPick_(xpLines_(h, th), 1)[0] || ''; }
   if (v.capSau > v.capTruoc) v.thoai.LEN_CAP = xpPick_(xpLines_(h, 'LEN_CAP'), 1)[0] || '';
