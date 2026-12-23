@@ -24,9 +24,9 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Máy chủ Apps Script
-- Thầy đã dán **1.20.4** và chạy `setup` 23/12/2026; `kiemTraSauTrienKhai` phần thầy gửi đều ✅ (chưa thấy các dòng cuối). Chờ thầy xác nhận đã triển khai Phiên bản mới (trang quản trị → Cài đặt ghi 1.20.4); trước đó web dùng 1.14.3.
+- Bản đang chạy thật: **1.20.4** (thầy dán và triển khai 23/12/2026, đợt B + C; trang quản trị đã ghi 1.20.4).
 - Dữ liệu thật lúc đó: kho luyện tập mới có 10 câu, chưa khai kỳ thi.
 
 ## Chờ thầy
-- Xác nhận trang quản trị ghi 1.20.4; đưa thêm câu vào kho luyện tập; khai kỳ thi; bật Luyện tập và Thành tích khi muốn mở cho học sinh.
+- Đưa thêm câu vào kho luyện tập; khai kỳ thi; bật Luyện tập và Thành tích khi muốn mở cho học sinh.
 - PR #6 (đổi tông màu): quyết gộp hay đóng.
