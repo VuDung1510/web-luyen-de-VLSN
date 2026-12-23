@@ -135,6 +135,47 @@ async function mayMoi(browser) {
     check('TC-20.12 bản in: đủ 28 câu, phần nhận xét mở sẵn', (await cauHien(p)) === 28 && await p.$eval('#rvThem', (d) => d.open));
     await p.emulateMedia({ media: 'screen' }); await p.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     check('TC-20.12 in xong thu lại như cũ', (await cauHien(p)) === 0 && await p.$eval('#rvThem', (d) => !d.open));
+    // in sau khi đã bấm nút lời giải (đang lọc câu chưa đúng)
+    await p.click('[data-showwrong]'); await p.emulateMedia({ media: 'print' });
+    check('TC-20.12 bấm lời giải rồi in: bản in vẫn đủ 28 câu', (await cauHien(p)) === 28, (await cauHien(p)) + ' câu');
+    await p.emulateMedia({ media: 'screen' });
+    check('TC-20.12 trên màn hình vẫn đang lọc 18 câu', (await cauHien(p)) === 18);
+    await p.click('[data-jump="15"]'); await p.waitForTimeout(700);
+    check('TC-20.12 "Câu 15" giữ bộ lọc', (await cauHien(p)) === 18);
+    // khung Sổ tay về muộn, em đã bấm xem lời giải trước đó: chỗ đang đọc không bị đẩy lệch
+    for (const [cho, neo] of [[250, ''], [2000, ''], [2000, 'none']]) {
+      const rm = await nop(B, A, de, 9);
+      const cham = async (route) => {
+        if (/"notebookResult"/.test(route.request().postData() || '')) await new Promise((k) => setTimeout(k, cho + 1000));
+        await route.continue();
+      };
+      await p.route('**/exec', cham);
+      await moKq(p, B, rm);
+      if (neo) await p.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+      await p.click('[data-showwrong]');
+      await p.waitForSelector('#nbResult');
+      await p.waitForTimeout(900);
+      await p.unroute('**/exec', cham);
+      const top = await p.$eval('#rvDetail', (e) => Math.round(e.getBoundingClientRect().top));
+      check(`TC-20.12 khung Sổ tay về muộn ${cho} ms${neo ? ', máy không tự giữ chỗ' : ''}: phần lời giải vẫn ở đầu màn`, top > -20 && top < 120, top + ' px');
+      await p.reload(); await p.waitForTimeout(300);
+    }
+    // lý do máy chọn sẵn: chạm để đồng ý thì sang câu kế, không bị bỏ chọn
+    const tk = (await api(B, 'loginPin', { studentId: A.id, pin: A.pin })).token;
+    const s2 = await api(B, 'startExam', { token: tk, examId: de });
+    await fetch(B + '/__tua?ms=600000');
+    const bl = baiLam(18);
+    bl[18] = '';
+    for (let i = 18; i < 22; i++) bl[i + 1] = 'DSDS';
+    for (let i = 22; i < 28; i++) bl[i + 1] = String(i);
+    const r1 = await api(B, 'submitExam', { token: tk, attemptToken: s2.attemptToken, answers: bl });
+    await moKq(p, B, r1);
+    const san = await p.$('#nbResult [data-whyma][aria-pressed="true"]');
+    check('TC-20.12 một câu bỏ trống: máy chọn sẵn, chưa có nút Lưu khi em chưa chạm', !!san && !(await p.$('#nbWhySave')), await chu(p, '#nbResult'));
+    if (san) await san.click();
+    check('TC-20.12 chạm lý do máy chọn sẵn = đồng ý', /1\/1 câu/.test(await chu(p, '#nbWhyH')) && /Lưu 1 câu/.test(await chu(p, '#nbWhySave')), await chu(p, '#nbResult'));
+    await p.click('#nbWhySave'); await p.waitForSelector('#nbResult [data-why="open"]');
+    check('TC-20.12 lưu xong trọng tâm về nút "Phân loại lỗi"', await p.evaluate(() => document.activeElement && document.activeElement.dataset.why === 'open'));
     // đề chưa cho xem đáp án
     const kin = await taoDe({ tieuDe: 'Đề kiểm tra kín', hienLoiGiai: 'KHONG' });
     const rk = await nop(B, A, kin, 9);
@@ -161,7 +202,7 @@ async function mayMoi(browser) {
     await toi(p, B, '#/nhom', '#nhIntro');
     await p.click('#nhTaoBtn'); await p.waitForSelector('#nhTaoCard');
     const ten6 = await p.$$eval('[data-nhten]', (b) => b.map((x) => x.dataset.nhten));
-    check('TC-20.13 tạo nhóm: 6 tên gợi ý, chọn sẵn một, nút tạo trọn trong màn', ten6.length === 6 && new Set(ten6).size === 6 && !(await p.isDisabled('#nhTaoOk')) && await p.$eval('#nhTaoOk', (b) => b.getBoundingClientRect().bottom + window.scrollY <= 844 + 200));
+    check('TC-20.13 tạo nhóm: 6 tên gợi ý, chọn sẵn một, nút tạo trọn trong màn', ten6.length === 6 && new Set(ten6).size === 6 && !(await p.isDisabled('#nhTaoOk')) && await p.$eval('#nhTaoOk', (b) => b.getBoundingClientRect().bottom <= 844));
     await shot(p, '06-tao-nhom');
     await p.click('#nhTenKhac');
     check('TC-20.13 "Xem tên khác" mở đủ danh sách, giữ tên đang chọn', (await p.$$('[data-nhten]')).length > 6 && (await p.$$eval('[data-nhten].on', (b) => b.map((x) => x.dataset.nhten))).join() === ten6[0] && !(await p.$('#nhTenKhac')));
@@ -201,7 +242,7 @@ async function may1204(browser) {
     await toi(p, B, '#/nhom', '#nhIntro'); await p.click('#nhTaoBtn'); await p.waitForSelector('#nhTaoCard');
     check('[1.20.4] tạo nhóm: 6 tên gợi ý', (await p.$$('[data-nhten]')).length === 6);
     await p.click('#nhTaoOk'); await p.waitForSelector('#nhMaCard');
-    check('[1.20.4] tạo nhóm chạy được', /ngay|Nhóm/.test(await chu(p, 'main')));
+    check('[1.20.4] tạo nhóm chạy được, có mã mời', /^[A-Z0-9]{5,8}$/.test(await chu(p, '#nhMa')), await chu(p, '#nhMa'));
   } finally { srv.proc.kill(); }
 }
 

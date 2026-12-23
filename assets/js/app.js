@@ -1203,7 +1203,7 @@
     const label = (c) => c.ma === 'DUNG' ? `${c.so} câu đúng` : c.ma === 'KHAC_PHUC' ? `Khắc phục ${c.so} câu trong Sổ tay`
       : c.ma === 'GHI_CHU' ? `Ghi chú ${c.so} câu sai` : c.ma === 'NV_DU' ? '★ Xong hết nhiệm vụ hôm nay' : c.ma === 'THANG_MOC' ? `🗓️ Mốc ${((x.tt && x.tt.thang && x.tt.thang.moi) || []).map(xpInt).join(', ') || 'tháng trước:'} ngày học trong tháng`.replace('tháng trước: ngày học trong tháng', 'ngày học của tháng trước') : (XP_TEN[c.ma] || c.ma);
     const why = [];
-    if (x.ngayKhong && App.has('chuoi')) why.push(`Bài này chưa tính ngày học 🔥 và XP làm đề: cần làm ít nhất ${xpInt(x.ngayKhong.cau)} câu và ở lại từ ${xpInt(x.ngayKhong.phut)} phút.`);
+    if (x.ngayKhong && App.has('chuoi')) why.push(`Bài này chưa tính ngày học 🔥 và XP làm đề: cần làm ít nhất ${xpInt(x.ngayKhong.cau)} câu${App.has('chuoiDung') ? ', đúng ít nhất 1 câu' : ''} và ở lại từ ${xpInt(x.ngayKhong.phut)} phút.`);
     else if (x.lyDo === 'IT_CAU' || x.lyDo === 'IT_GIO') why.push('Làm ít nhất nửa số câu và dùng 1/3 thời gian để nhận XP.');
     if (x.tt && x.tt.nhanh && tcOn()) why.push(`${xpInt(x.tt.nhanh.so)} câu em vừa sửa chưa góp cho thử thách của lớp: cần ở lại từ ${xpInt(x.tt.nhanh.phut)} phút.`);
     if (x.lyDo === 'IT_DUNG') why.push(`Đúng từ ${xpInt(x.canDung)} câu trở lên mới nhận ${v.luyenTap ? '+10 XP luyện tập' : '+20 XP nộp đề'}.`);
@@ -2451,9 +2451,10 @@
     if (z) math(z);
     const tim = (sel) => [zP, z].map((k) => k && k.querySelector(sel)).find(Boolean), timHet = (sel) => [zP, z].reduce((ds, k) => ds.concat(k ? [...k.querySelectorAll(sel)] : []), []);
     const redo = (pv) => { if (pv) v.phongView = pv; App.cacheDel('home'); homeInflight = null; hdNhomZone(my, x, v); };
+    const xongHen = (pv) => { redo(pv); const c = document.getElementById('phCard'); if (!c) return; const f = c.querySelector('.btn:not([disabled])'); if (f) f.focus({ preventScroll: true }); c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
     const henBtn = tim('#phHenBtn'), csBtn = tim('#hdChungBtn'), all = tim('#hdAll');
-    if (henBtn) henBtn.onclick = () => phHenDlg(henBtn, v, 'BAI', (pv) => { redo(pv); const f = document.querySelector('#phCard .btn'); if (f) f.focus(); });
-    if (csBtn) csBtn.onclick = () => phHenDlg(csBtn, v, 'CHUNG_SAI', (pv) => { redo(pv); const f = document.querySelector('#phCard .btn'); if (f) f.focus(); });
+    if (henBtn) henBtn.onclick = () => phHenDlg(henBtn, v, 'BAI', xongHen);
+    if (csBtn) csBtn.onclick = () => phHenDlg(csBtn, v, 'CHUNG_SAI', xongHen);
     if (all) all.onclick = () => { z.dataset.all = '1'; hdNhomZone(my, x, v); const f = z.querySelector('#hdList li a'); if (f) f.focus(); };
     timHet('[data-phnhan]').forEach((b) => { b.onclick = () => withBusy(b, async () => { try { redo(await api('phongNhanLoi', { id: b.dataset.phnhan })); toast('Đã nhận lời. Đúng giờ vào làm nhé!', 'ok'); } catch (e) { toast(e.message, 'err'); } }); });
     timHet('[data-phhuy]').forEach((b) => {

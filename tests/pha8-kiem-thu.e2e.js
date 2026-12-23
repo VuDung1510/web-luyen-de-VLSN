@@ -161,6 +161,7 @@ async function runNew(browser) {
     const nLinks = await page.$$eval('#rvDetail .q', (qs) => qs.filter((q) => /Báo lỗi câu này/.test(q.textContent)).length);
     const nQ = await page.$$eval('#rvDetail .q', (qs) => qs.length);
     verdict('TC-8.11', nLinks === nQ && nQ === 3, `trang kết quả đề có đáp án: ${nLinks}/${nQ} câu có "Báo lỗi câu này"`);
+    await page.click('#rvDetail [data-rvfilter="all"]'); // Pha 20 mục D: chi tiết từng câu đang thu, bấm mới mở
     await page.click('#rv-1 >> text=Báo lỗi câu này');
     await page.waitForSelector('#rpSend');
     const reasons = await page.$$eval('[name="rpLyDo"]', (els) => els.map((e) => e.value));
@@ -201,6 +202,7 @@ async function runNew(browser) {
     const { ctx, page } = await newPage(browser, vp, scheme, errs, 'hs-' + tag);
     await studentLogin(page, B);
     await doExamUI(page, B, eBL, true);
+    const moHet = await page.$('#rvDetail.gon [data-rvfilter="all"]'); if (moHet) await moHet.click();
     const links = await page.$$('#rvDetail .q >> text=Báo lỗi câu này');
     await links[links.length - 1].click();
     await page.waitForSelector('#rpSend');

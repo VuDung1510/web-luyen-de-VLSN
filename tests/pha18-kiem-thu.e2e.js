@@ -154,9 +154,9 @@ async function ketThuc(browser) {
     check('G-6 nộp 6/28 câu: nhãn "Chưa tính", giải thích và lối làm lại', /Chưa tính/.test(await txt(A, '#nrRes')) && /chưa tới nửa số câu/.test(await txt(A, '#nrChuaTinh')) && !!(await A.$('#nrRes a[href="#/nuoc-rut/thi-thu"]')));
     const an = await A.$$eval('.q-hidden', (x) => x.map((e) => e.textContent)); check('G-6 cả 28 câu ẩn đáp án, có câu giải thích; không hiện đáp án / lời giải', an.length === 28 && !(await A.$('.opt.right, .solution, .key-mark')), String(an.length));
     check('G-6 trang kết quả "Chưa tính" không tràn ngang', await khongTran(A)); await shot(A, 'g6-chua-tinh.jpg');
-    const tag = await A.$$eval('.review-tag.ok', (x) => x.length); await A.$eval('.q-hidden', (x) => x.scrollIntoView({ block: 'center' })); await shot(A, 'g6-lo-dung-sai.jpg');
+    const tag = await A.$$eval('.review-tag.ok', (x) => x.length); await A.click('#rvDetail [data-rvfilter="all"]'); await A.$eval('.q-hidden', (x) => x.scrollIntoView({ block: 'center' })); await shot(A, 'g6-lo-dung-sai.jpg');
     checkLoi('KT-1', 'G-6 bài "Chưa tính" không cho biết câu nào đúng, câu nào sai', tag === 0, `hiện "✓ Đúng" ở ${tag} câu (dò được đáp án bằng cách nộp vội nhiều lượt)`);
-    await A.reload(); await A.waitForSelector('.q-hidden'); await A.waitForTimeout(500); check('G-6 tải lại trang kết quả: vẫn ẩn', (await A.$$('.q-hidden')).length === 28);
+    await A.reload(); await A.waitForSelector('.q-hidden', { state: 'attached' }); await A.waitForTimeout(500); check('G-6 tải lại trang kết quả: vẫn ẩn', (await A.$$('.q-hidden')).length === 28);
     checkLoi('KT-7', 'G-6 tải lại (hoặc mở lại) trang kết quả thi thử: vẫn còn thẻ "Chưa tính" và lối làm lại', !!(await A.$('#nrRes')), 'thẻ kết quả thi thử biến mất'); await shot(A, 'g6-tai-lai-mat-the.jpg');
     await toi(A, '#/nuoc-rut', '#nrTT'); check('G-6 trang Nước rút vẫn ghi "chưa làm", chưa có điểm hiện tại', /chưa làm/.test(await txt(A, '#nrTT')) && /Em chưa làm đề thi thử nào/.test(await txt(A, '#nrTT')));
 

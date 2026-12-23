@@ -603,7 +603,7 @@
   }
 
   /** Số câu chưa đúng xem được lời giải ở trang kết quả; 0 thì trang không có nút "Xem lời giải…". */
-  const nutLoiGiai = (v) => (v.reveal && !v.giuDiem ? (v.items || []).filter((it) => itemStatus(it) !== 'ok').length : 0);
+  const nutLoiGiai = (v) => (v.reveal && !v.giuDiem ? (v.items || []).filter((it) => itemStatus(it) !== 'ok' && !it.an && !it.go).length : 0);
 
   /* ---------- khung "Mục tiêu" ---------- */
   function goalHtml(v, opts) {
@@ -704,6 +704,25 @@
       ${review}${cols}${tipHtml}</div>`;
   }
 
+  let dangCuon = null; // { el, t }: chỗ em vừa bấm để cuộn tới, giuCho dùng khi trang chèn thêm khung giữa lúc cuộn
+  function cuonToi(el) {
+    dangCuon = { el, t: Date.now() };
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  /** Chèn thêm khung vào giữa trang (chen) mà không đẩy lệch chỗ em đang đọc; moc = phần tử đứng ngay trước chỗ chèn. */
+  function giuCho(moc, chen) {
+    const goc = document.documentElement, sau = moc.nextElementSibling;
+    const cuon = dangCuon && dangCuon.el.isConnected && Date.now() - dangCuon.t < 1500 ? dangCuon.el : null;
+    const qua = moc.getBoundingClientRect().bottom < 0, cu = sau ? sau.getBoundingClientRect().top : 0;
+    if (!cuon && !(qua && sau)) return chen();
+    goc.style.overflowAnchor = 'none'; // tự bù một lần, trình duyệt khỏi bù thêm lần nữa
+    chen();
+    const toi = () => cuon.scrollIntoView({ behavior: 'instant', block: 'start' });
+    if (cuon) { toi(); requestAnimationFrame(() => requestAnimationFrame(toi)); } // lần hai: phần cuộn mượt đang dở còn trôi thêm vài khung hình
+    else window.scrollBy({ top: sau.getBoundingClientRect().top - cu, behavior: 'instant' });
+    setTimeout(() => { goc.style.overflowAnchor = ''; }, 300);
+  }
+
   // Bấm chip "Câu x" → cuộn tới câu đó; lọc "Chỉ câu sai"
   document.addEventListener('click', (e) => {
     const j = e.target.closest('[data-jump]');
@@ -711,11 +730,11 @@
       const el = document.getElementById('rv-' + j.dataset.jump);
       // trang của học sinh đang thu gọn: chỉ mở các câu chưa đúng (câu cần tới nằm trong đó); còn lại mở tất cả
       const gon = !!document.querySelector('#rvDetail.gon'), sai = document.querySelector('[data-rvfilter="wrong"]');
-      const an = !el || el.classList.contains('hidden');
+      const an = !el || !el.offsetParent;
       const f = gon && sai && el && el.dataset.status !== 'ok' ? sai : gon || an ? document.querySelector('[data-rvfilter="all"]') : null;
       if (f) f.click();
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        cuonToi(el);
         el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
       }
       return;
@@ -724,16 +743,17 @@
       const w = document.querySelector('[data-rvfilter="wrong"]');
       if (w) w.click();
       const d = document.getElementById('rvDetail');
-      if (d) { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); const h = d.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+      if (d) { cuonToi(d); const h = d.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
       return;
     }
     const r = e.target.closest('[data-rvfilter]');
     if (r) {
       const only = r.dataset.rvfilter === 'wrong';
       const d = document.getElementById('rvDetail');
-      if (d) d.classList.remove('gon');
+      const hs = d && d.dataset.hs === '1'; // trang của học sinh: chỉ ẩn trên màn hình, bản in vẫn đủ câu
+      if (d) { d.classList.remove('gon'); d.classList.toggle('loc-sai', hs && only); }
       r.parentElement.querySelectorAll('button').forEach((b) => { b.classList.toggle('active', b === r); b.setAttribute('aria-pressed', String(b === r)); });
-      document.querySelectorAll('#rvDetail .q[data-status]').forEach((q) => q.classList.toggle('hidden', only && q.dataset.status === 'ok'));
+      document.querySelectorAll('#rvDetail .q[data-status]').forEach((q) => q.classList.toggle('hidden', !hs && only && q.dataset.status === 'ok'));
     }
   });
 
@@ -777,7 +797,7 @@
       <div class="card"><h3>Theo chủ đề</h3>${barsHtml(b.byTopic)}</div>
       <div class="card"><h3>Theo mức độ & dạng câu</h3>${barsHtml(b.byLevel)}<div style="height:14px"></div>${barsHtml(b.byType)}</div></div>`;
     if (!giu) h += goalHtml(v, opts) + (gon ? reviewSummaryHtml(v, true, theo) : reviewSummaryHtml(v) + theo);
-    h += `<div class="section-gap${gon && v.reveal ? ' gon' : ''}" id="rvDetail">`;
+    h += `<div class="section-gap${gon && v.reveal ? ' gon' : ''}"${gon ? ' data-hs="1"' : ''} id="rvDetail">`;
     if (v.reveal) {
       const nWrong = giu ? 0 : v.items.filter((it) => itemStatus(it) !== 'ok').length;
       h += `<div class="card-title"><h2>Chi tiết bài làm</h2>${nWrong || gon ? `<div class="seg no-print" role="group" aria-label="${gon ? 'Mở câu để xem' : 'Lọc câu'}">
@@ -891,7 +911,7 @@
   const App = {
     CFG, store, api, has, leaveText, canTry, savePub, pubFresh, cached, cacheGet, cacheSet, cacheDel, cacheToken, clearCache, setCacheScope, newView, currentView, viewIs, skeletonHtml,
     esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, mathReady, toast, modal, confirmBox, loadingHtml, withBusy, taiLaiBanMoi, docGio,
-    renderGoogleButton, resultHtml, nutLoiGiai, feedbackHtml, barsHtml, questionReviewHtml, chart, cssVar, downloadCsv, scoreClass, gradeName,
+    renderGoogleButton, resultHtml, nutLoiGiai, giuCho, feedbackHtml, barsHtml, questionReviewHtml, chart, cssVar, downloadCsv, scoreClass, gradeName,
     LEVELS, TYPES, PARTS, PRACTICE_KIEU, tokenKey: 'ld_token',
     setAuthErrorHandler(fn) { onAuthError = fn; }
   };

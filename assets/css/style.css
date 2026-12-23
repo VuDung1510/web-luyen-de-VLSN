@@ -111,7 +111,7 @@ h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1.05rem; }
 .footer-slogan { font-size: .78rem; letter-spacing: .02em; }
 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
-.card + .card, .card + #phZone, #phZone + .card, .card + #hdZone, .card + #nhForm { margin-top: 16px; }
+.card + .card, .card + #phZone, #phZone + .card, .card + #hdZone, #hdZone + .card, .card + #nhForm { margin-top: 16px; }
 .card-title { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
 .card-title h2, .card-title h3 { margin: 0; }
 .grid { display: grid; gap: 16px; }
@@ -267,7 +267,7 @@ tr.me td { background: var(--primary-soft); font-weight: 600; }
 .kq-gap > summary::after { content: '▾'; margin-left: auto; }
 .kq-gap[open] > summary::after { content: '▴'; }
 .kq-gap .card { box-shadow: none; }
-@media screen { #rvDetail.gon > .q, #rvDetail.gon > #tronPANote { display: none; } }
+@media screen { #rvDetail.gon > .q, #rvDetail.gon > #tronPANote, #rvDetail.loc-sai > .q[data-status="ok"] { display: none; } }
 #rvDetail.gon .seg button { color: var(--primary); min-height: 44px; }
 .fb-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .fb-list li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }

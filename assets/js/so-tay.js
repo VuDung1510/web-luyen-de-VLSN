@@ -777,7 +777,7 @@ App.soTay = function (ctx) {
     if (wrongs.length) { try { r = await api('notebookResult', { resultId: v.id }); } catch (e) { if (!kp.length) return; } }
     if (App.currentView() !== my || (!r.items.length && !kp.length)) return;
     const seenKey = 'ld_nbwhy_' + v.id;
-    const st = { open: !r.daPhanLoai && !store.get(seenKey, false), pick: {}, i: 0 };
+    const st = { open: !r.daPhanLoai && !store.get(seenKey, false), pick: {}, tay: {}, i: 0, luu: false }; // tay: lý do em tự chọn hoặc đồng ý với máy
     if (st.open) store.set(seenKey, true);
     r.items.forEach((x) => { st.pick[x.key] = x.loi.nguon === 'HS' || (x.loi.nguon === 'MAY' && !x.loi.canHoi) ? x.loi.ma : ''; });
     const snippet = (stt) => {
@@ -788,8 +788,9 @@ App.soTay = function (ctx) {
     const card = document.createElement('div');
     card.className = 'card nb-result no-print';
     card.id = 'nbResult';
-    const daChon = () => r.items.filter((x) => st.pick[x.key]).length;
-    const nutLuu = (chinh) => `<button class="btn${chinh ? ' btn-primary' : ''}" data-why="save" id="nbWhySave">Lưu ${daChon()} câu đã chọn</button>`;
+    const cuaEm = (x) => !!st.pick[x.key] && (st.tay[x.key] || x.loi.nguon === 'HS');
+    const canLuu = () => r.items.filter((x) => cuaEm(x) && !(x.loi.nguon === 'HS' && x.loi.ma === st.pick[x.key]));
+    const nutLuu = (chinh) => `<button class="btn${chinh ? ' btn-primary' : ''}" data-why="save" id="nbWhySave">Lưu ${canLuu().length} câu đã chọn</button>`;
     // Hỏi từng câu một: chạm một lý do là sang câu kế; hết câu mới tới nút Lưu (dừng giữa chừng vẫn lưu được)
     const cauHtml = (x, n) => {
       const it = (v.items || []).find((q) => q.stt === x.stt) || {};
@@ -799,10 +800,10 @@ App.soTay = function (ctx) {
               const on = st.pick[x.key] === ma, ask = !st.pick[x.key] && x.loi.nguon === 'MAY' && x.loi.canHoi && x.loi.ma === ma;
               return `<button class="nb-chip${on ? ' on' : ''}${ask ? ' ask' : ''}" data-whyma="${ma}" aria-pressed="${on}"${ask ? ' title="Máy đoán"' : ''}><i class="nb-sw" style="background:${NB_LOAI[ma].mau}"></i>${esc(NB_LOAI[ma].ten)}</button>`;
             }).join('')}</div>${!st.pick[x.key] && x.loi.nguon === 'MAY' && x.loi.canHoi ? '<div class="muted small">Dấu ? là máy đoán.</div>' : ''}</div></div>
-          <div class="row nb-why-nut">${st.i ? '<button class="btn" data-why="truoc">← Câu trước</button>' : ''}<button class="btn" data-why="sau">${st.pick[x.key] ? 'Câu tiếp →' : 'Bỏ qua câu này'}</button>${daChon() ? nutLuu(false) : ''}</div>`;
+          <div class="row nb-why-nut">${st.i ? '<button class="btn" data-why="truoc">← Câu trước</button>' : ''}<button class="btn" data-why="sau">${st.pick[x.key] ? 'Câu tiếp →' : 'Bỏ qua câu này'}</button>${canLuu().length ? nutLuu(false) : ''}</div>`;
     };
-    const hetHtml = (n) => `<h3 class="nb-why-h" id="nbWhyH" tabindex="-1">Em đã chọn lý do cho ${daChon()}/${n} câu</h3>
-          <div class="row nb-why-nut"><button class="btn" data-why="truoc">← Câu trước</button>${daChon() ? nutLuu(true) : '<button class="btn" data-why="skip">Để sau</button>'}</div>`;
+    const hetHtml = (n) => `<h3 class="nb-why-h" id="nbWhyH" tabindex="-1">Em đã chọn lý do cho ${r.items.filter(cuaEm).length}/${n} câu</h3>
+          <div class="row nb-why-nut"><button class="btn" data-why="truoc">← Câu trước</button>${canLuu().length ? nutLuu(true) : '<button class="btn" data-why="skip">Để sau</button>'}</div>`;
     const sang = (i) => { st.i = Math.max(0, Math.min(r.items.length, i)); draw(); const f = card.querySelector('#nbWhyH'); if (f) f.focus({ preventScroll: true }); };
     const draw = () => {
       const lap = r.items.filter((x) => x.lapLai);
@@ -817,35 +818,37 @@ App.soTay = function (ctx) {
     draw();
     // Pha 10: ô Sổ tay nằm sau ô XP (nếu có), còn không thì ngay sau ô điểm như cũ
     const first = document.getElementById('gmXp') || $app.querySelector('.card');
-    if (first && first.parentNode) first.parentNode.insertBefore(card, first.nextSibling); else $app.prepend(card);
+    if (first && first.parentNode) App.giuCho(first, () => first.parentNode.insertBefore(card, first.nextSibling)); else $app.prepend(card);
+    const dong = () => { st.open = false; draw(); const f = card.querySelector('[data-why="open"]'); if (f) f.focus({ preventScroll: true }); };
     card.onclick = async (e) => {
+      if (st.luu) return; // đang lưu: không nhận thêm lựa chọn, kẻo báo "Đã lưu" mà thiếu
       const chip = e.target.closest('[data-whyma]');
       if (chip) {
-        const key = chip.closest('[data-key]').dataset.key;
-        const bo = st.pick[key] === chip.dataset.whyma;
-        st.pick[key] = bo ? '' : chip.dataset.whyma;
-        if (bo) draw(); else sang(st.i + 1); // chạm lại lý do đang chọn = bỏ chọn, ở nguyên câu này
+        const x = r.items[st.i];
+        const bo = st.pick[x.key] === chip.dataset.whyma && cuaEm(x); // chạm lý do máy chọn sẵn = đồng ý
+        st.pick[x.key] = bo ? '' : chip.dataset.whyma; st.tay[x.key] = !bo;
+        if (bo) draw(); else sang(st.i + 1); // chạm lại lý do em đang chọn = bỏ chọn, ở nguyên câu này
         return;
       }
       const b = e.target.closest('[data-why]');
       if (!b) return;
-      if (b.dataset.why === 'open') { st.open = true; sang(0); return; }
+      if (b.dataset.why === 'open') { st.open = true; sang(Math.max(0, r.items.findIndex((x) => !cuaEm(x)))); return; }
       if (b.dataset.why === 'truoc') return sang(st.i - 1);
-      if (b.dataset.why === 'sau') return sang(st.i + 1);
-      if (b.dataset.why === 'skip') { st.open = false; draw(); return; }
+      if (b.dataset.why === 'sau') { const x = r.items[st.i]; if (st.pick[x.key]) st.tay[x.key] = true; return sang(st.i + 1); }
+      if (b.dataset.why === 'skip') return dong();
+      st.luu = true;
       await withBusy(b, async () => {
-        const items = r.items.filter((x) => st.pick[x.key] && !(x.loi.nguon === 'HS' && x.loi.ma === st.pick[x.key]))
-          .map((x) => ({ key: x.key, ma: st.pick[x.key], y: st.pick[x.key] === x.loi.ma ? x.loi.y || '' : '' }));
+        const items = canLuu().map((x) => ({ key: x.key, ma: st.pick[x.key], y: st.pick[x.key] === x.loi.ma ? x.loi.y || '' : '' }));
         try {
           if (items.length) xpNoteToast(await api('notebookTag', { items }));
           App.cacheDel('notebook');
           items.forEach((it) => { const x = r.items.find((y) => y.key === it.key); if (x) x.loi = { ma: it.ma, nguon: 'HS', canHoi: false }; });
           r.daPhanLoai = r.items.every((x) => x.loi.nguon === 'HS');
-          st.open = false;
-          draw();
+          dong();
           toast(items.length ? 'Đã lưu vào sổ tay' : 'Không có thay đổi', 'ok');
         } catch (err) { toast(err.message, 'err'); }
       });
+      st.luu = false;
     };
   }
 

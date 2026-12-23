@@ -88,7 +88,7 @@ async function soat(p, ma, goc, ten, anh, opt) {
 }
 /** Làm đề khắc phục trong Sổ tay trên giao diện, đúng hết; trả số câu đỏ/vàng máy ghi "lên màu". */
 async function suaTrenUi(p) {
-  await toi(p, '#/so-tay', '[data-nbstart="SUA_CAU"]'); await p.click('[data-nbstart="SUA_CAU"]'); await p.click('.modal button:has-text("Bỏ qua")'); await p.waitForSelector('.timer', { timeout: 15000 });
+  await toi(p, '#/so-tay', '[data-nbstart="SUA_CAU"]'); await p.click('[data-nbstart="SUA_CAU"]'); await p.waitForSelector('.timer', { timeout: 15000 });
   const q = await p.evaluate(() => Object.values(localStorage).map((v) => { try { return JSON.parse(v); } catch (e) { return null; } }).find((v) => v && v.attemptToken).attemptToken).then(qidsCua), dap = await hook('nrdap?ma=' + enc(q.join(','))), o = await p.$$('.q');
   for (let i = 0; i < o.length; i++) { const d = dap[q[i]]; if (d.loai === 'TN') await (await o[i].$(`[data-opt="${d.dap}"]`)).click(); else if (d.loai === 'DS') for (let k = 0; k < 4; k++) await (await o[i].$(`[data-tf="${k}:${d.dap[k]}"]`)).click(); else await (await o[i].$('[data-short]')).fill(d.dap); }
   await hook('tua?ms=240000'); await p.click('#btnSubmit'); await p.click('[data-close="ok"]'); await p.waitForSelector('#gmXp', { timeout: 20000 }); await p.waitForTimeout(500);

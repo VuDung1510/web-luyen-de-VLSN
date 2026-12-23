@@ -111,6 +111,7 @@ const cards = (p) => p.$$eval('#rvBody .rv-card', (els) => els.length);
   await st.waitForTimeout(300);
   const nLinks = await st.$$eval('[data-report]', (e) => e.length);
   check(nLinks > 0, `trang xem đáp án có liên kết "Báo lỗi câu này" (${nLinks} câu)`);
+  await st.click('#rvDetail [data-rvfilter="all"]'); // Pha 20 mục D: chi tiết từng câu đang thu
   await st.click('#rv-1 [data-report]');
   await st.waitForSelector('#rpSend');
   await st.check('input[name=rpLyDo][value="DAP_AN"]');

@@ -481,6 +481,12 @@ async function runNew(browser) {
       verdict('TC-7.16', !inModal && !inPage, 'luyện tập (có lỗi đỏ): không hiện hộp "Điều cần nhớ", vào bài ngay');
       await p4.click('#btnSubmit'); await p4.click('[data-close="ok"]'); await p4.waitForSelector('.score-ring', { timeout: 15000 }); await p4.waitForTimeout(1000);
       const n = await visibleWhy(p4);
+      // Pha 20 mục D: khung hỏi từng câu, sang tới câu Phần II rồi mới xem dấu "?"
+      for (let i = 0; i < 12 && dsStt != null; i++) {
+        const dau = await p4.$eval('#nbResult .nb-why-item', (e) => e.textContent.trim()).catch(() => '');
+        if (!dau || dau.startsWith('Câu ' + dsStt + '.')) break;
+        await p4.click('#nbResult [data-why="sau"]');
+      }
       const ask = await p4.evaluate(() => [...document.querySelectorAll('#nbResult .nb-chip')].filter((b) => /\?/.test(getComputedStyle(b, '::after').content) || /\?/.test(getComputedStyle(b, '::before').content) || /\?/.test(b.textContent) || b.classList.contains('ask')).length);
       verdict('TC-7.9', n > 0, `trang kết quả luyện tập cũng có thẻ "Em sai vì sao?" (${n} câu)`);
       if (dsStt != null) verdict('TC-7.9', ask >= 1, `câu Phần II sai đúng 1 ý (máy đoán chưa chắc): chip có dấu "?" — ${ask} chip`);

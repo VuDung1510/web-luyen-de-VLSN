@@ -172,8 +172,7 @@ async function runNew(browser) {
     const wrongTxt = await page.$eval('#ptSuaCard h2', (e) => e.textContent);
     const nWrong = +(/\((\d+)\)/.exec(wrongTxt) || [])[1];
     check('Có câu đã sai sau bài luyện', nWrong > 0, wrongTxt);
-    await page.click('#ptSua');
-    await page.click('#ptGoalSkip');
+    await page.click('#ptSua'); // Pha 20 mục D: vào làm ngay, không hỏi mục tiêu
     await page.waitForSelector('.timer');
     const nq2 = await page.$$eval('.q', (e) => e.length);
     check('Sửa câu sai: đề 5 câu', nq2 === 5, nq2 + ' câu, đang sai ' + nWrong);
