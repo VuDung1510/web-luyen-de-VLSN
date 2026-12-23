@@ -1,7 +1,7 @@
 # Tổng quan dự án — Web luyện đề VLSN
 
 Bản tóm tắt cho **người cộng tác mới** (và Claude của họ). Đọc file này sau `CLAUDE.md`; chi tiết nằm ở các tài liệu liệt kê ở mục 5.
-Cập nhật: 23/12/2026. Trạng thái: đã xong Pha 0–19, trang thật đang chạy, máy chủ Code.gs **1.20.4** (dán 23/12/2026; gồm Pha 8 Soát câu, Pha 9 Phòng thi và game hóa Pha 10–13). Đang làm: Pha 14 (Huy hiệu) — thiết kế + đặc tả chờ giáo viên duyệt. Game hóa dán Code.gs theo đợt: A (xong, sau Pha 13), B (sau Pha 17), C (sau Pha 19).
+Cập nhật: 23/12/2026. Trạng thái: đã xong Pha 0–19, trang thật đang chạy, máy chủ Code.gs **1.20.4** (dán 23/12/2026; gồm Pha 8 Soát câu, Pha 9 Phòng thi và game hóa Pha 10–19, cả ba đợt A, B, C). Tiến độ hiện tại xem `docs/TRANG-THAI.md`.
 
 ## 1. Dự án là gì
 
