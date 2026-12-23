@@ -1,6 +1,6 @@
 # Pha 14 — Huy hiệu công khai và ẩn
 
-**Trạng thái: Chờ giáo viên duyệt** (thiết kế `docs/spec/mau/pha-14.html` 10 màn + đặc tả này; Q1–Q8 ở cuối). Soạn 15/12/2026.
+**Trạng thái: Giáo viên đã duyệt 15/12/2026, chốt Q1–Q8 theo đề xuất; xong 16/12/2026 (Code.gs 1.15.3), thầy chốt thêm 4 câu sau báo cáo pha — xem `docs/bao-cao/pha-14.md` mục "Duyệt 16/12"** (thiết kế `docs/spec/mau/pha-14.html` 10 màn + đặc tả này; Q1–Q8 ở cuối). Soạn 15/12/2026.
 Nguồn: QUYET-DINH mục 4 "Game hóa" (huy hiệu công khai và ẩn) và "bổ sung 2 (2)" (huy hiệu là vật trang trí, không ảnh hưởng điểm thật, nên làm càng nhiều càng tốt); bảng tiến độ: "chia thành bộ sưu tập; phần lớn gắn với tiến bộ thật: hết lỗi Sai ngoo một chủ đề, vượt mục tiêu, Phần III đúng hết". Tham khảo 99 huy hiệu của web thói quen (5 loại: dễ, mốc, khó, tình cờ, hài).
 
 ## Tóm tắt cho giáo viên
@@ -302,6 +302,15 @@ Chương mẫu (SGK Kết nối tri thức; thật sự lấy từ cột Chươn
 - **Máy chủ cũ** (không có `huyHieu` trong `FEATURES`): không có thẻ Huy hiệu, không chấm đỏ, không dòng 🏅. Mọi thứ khác như Pha 13.
 - Trang cũ (chưa tải lại) với máy chủ mới: các trường mới bị bỏ qua.
 - Sheet thiếu cột `huyHieu` hoặc trang `HuyHieu` thì vẫn chạy; lần ghi đầu tự thêm cột (như Pha 10–13); `setup` tạo trang tính.
+
+### 8b. Ghi chú khi làm (15/12/2026)
+- **Tỉ lệ chương** = trung bình tỉ lệ điểm từng câu (%) của 60 câu gần nhất trong chương (câu Đúng/Sai 4 ý được tính phần điểm, không chỉ đúng/sai cả câu).
+- **Tên chương** lấy từ cột Chương của câu hỏi; câu không có Chương thì chỉ dùng Chủ đề khi Chủ đề **trùng tên một chương có trong ngân hàng câu** (1.15.3, sau góp ý khách hàng: đề cũ không có cột Chương vẫn lên chương). "Khác" / trống thì không tính chương.
+- Chương chỉ đếm bài làm nghiêm túc; bộ đếm câu bỏ qua lượt đề thứ 3 trở đi (như XP).
+- **Tính lại một lần** (Q2): chạy ở lần xét đầu tiên (nộp bài hoặc mở thẻ Huy hiệu); huy hiệu mở ở bước này vào khung "có sẵn", không vào danh sách "mới" và không báo ở trang kết quả. Bộ đếm không dựng lại được từ bài cũ (nhiệm vụ, cổ vũ, lửa nhóm…) giữ nguyên.
+- Sổ tay: lưu phân loại / ghi chú chỉ ghi Sheet khi mở huy hiệu mới.
+- `% bạn cùng lớp` đệm 10 phút, nên huy hiệu vừa mở có thể chưa có số %.
+- Giao diện: địa chỉ `#/thanh-tich/huy-hieu`, màn con `/de`, `/so`, `/chuong`, `/an`… và `/trung` (chọn huy hiệu trưng).
 
 ### 9. Việc giáo viên cần làm (đợt B, ghi vào `docs/VIEC-GIAO-VIEN.md`)
 Dán Code.gs bản cuối đợt B → Triển khai Phiên bản mới → chạy `setup` (thêm trang `HuyHieu`, cột `huyHieu`) → `kiemTraSauTrienKhai`. Nếu muốn, đọc lại tên và mô tả huy hiệu trong trang `HuyHieu`.

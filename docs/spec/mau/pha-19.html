@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu Pha 19 — Thử thách tháng và thử thách lớp</title>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+<style>
+/* Mẫu Pha 19. Đổi màn bằng #s1 … #s8. Thành phần mới có tiền tố .gm-tc-*. Tên học sinh, số liệu là ví dụ. */
+.gm-card{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:0 0 14px;text-decoration:none;color:inherit}
+.gm-ava{width:56px;height:56px;flex:none}
+.gm-ava img{width:100%;height:100%;display:block}
+.gm-main{flex:1;min-width:0}
+.gm-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-top b{font-size:.95rem}
+.gm-bar{height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.gm-bar i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.gm-sub{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.gm-sub em{font-style:normal;color:var(--primary);font-weight:700}
+.gm-xp{border-left:6px solid var(--primary)}
+.gm-xp h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+.gm-xp h3 span{font-size:1.5rem;color:var(--primary)}
+.gm-rows{margin:0;padding:0;list-style:none;font-size:.88rem}
+.gm-rows li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.gm-rows li b{color:var(--primary);white-space:nowrap}
+.gm-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.gm-tabs span{padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:.85rem;white-space:nowrap}
+.gm-tabs span.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.gm-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.gm-tbl td,.gm-tbl th{padding:7px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.gm-tbl td.n,.gm-tbl th.n{text-align:right;white-space:nowrap}
+.gm-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-tog{width:46px;height:26px;border-radius:999px;background:var(--primary);position:relative;flex:none}
+.gm-tog::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--surface)}
+.gm-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px;z-index:50}
+
+
+/* ===== Pha 12 (chép gọn để mẫu tự đứng) ===== */
+.gm-st-pill{display:inline-flex;align-items:center;gap:3px;font-size:.8rem;font-weight:800;white-space:nowrap;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--accent);border:1px solid var(--border)}
+.gm-st-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-left:6px solid var(--accent)}
+.gm-st-note .f{font-size:1.5rem;line-height:1.1}
+.gm-st-note p{margin:2px 0 0;font-size:.88rem}
+.gm-st-note .x{margin-left:auto;color:var(--muted);font-size:1.1rem;line-height:1}
+.gm-st-line{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem}
+.gm-st-line .f{font-size:1.6rem;line-height:1}
+.gm-st-line b{color:var(--accent)}
+.gm-st-big{width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--surface-2);border:3px solid var(--accent)}
+.gm-st-big b{display:block;font-size:2rem;line-height:1;color:var(--accent)}
+.gm-st-big span{font-size:.7rem;color:var(--muted)}
+.gm-st-hero{display:flex;gap:14px;align-items:center}
+/* ===== Pha 13: nhóm học (tiền tố .gm-nh-*) ===== */
+.gm-nh-note{border-left-color:var(--primary)}
+.gm-nh-line{display:block;font-size:.8rem;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+.gm-nh-line b{color:var(--text)}
+.gm-nh-code{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-top:10px}
+.gm-nh-code b{font-size:1.4rem;letter-spacing:.18em;font-family:ui-monospace,monospace}
+.gm-nh-mem{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;padding:0;list-style:none}
+.gm-nh-mem li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.gm-nh-mem .ava{width:40px;height:40px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden}
+.gm-nh-mem .ava img{width:100%;height:100%;display:block}
+.gm-nh-mem .who{flex:1;min-width:64px}
+.gm-nh-mem .who b{display:block}
+.gm-nh-mem .who span{font-size:.78rem;color:var(--muted)}
+.gm-nh-ok{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.gm-nh-ok.co{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-ok.chua{background:var(--surface-2);color:var(--muted)}
+.gm-nh-cv{min-height:36px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font:inherit;font-size:.8rem;white-space:nowrap}
+.gm-nh-bar{height:12px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.gm-nh-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.gm-nh-gop{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gm-nh-gop span{font-size:.76rem;padding:2px 8px;border-radius:8px;background:var(--surface-2)}
+.gm-nh-feed{margin:4px 0 0;padding:0;list-style:none;font-size:.85rem}
+.gm-nh-feed li{padding:6px 0;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between;gap:8px}
+.gm-nh-feed li span{color:var(--muted);font-size:.76rem;white-space:nowrap}
+.gm-nh-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.gm-nh-names span{padding:8px;border-radius:10px;border:1px solid var(--border);text-align:center;font-size:.85rem}
+.gm-nh-names span.on{border:2px solid var(--primary);font-weight:700}
+.gm-nh-cvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.gm-nh-cvs span{padding:12px 8px;border-radius:12px;border:1px solid var(--border);text-align:center;font-size:.92rem}
+.gm-nh-grp{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0}
+.gm-nh-grp .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-nh-chip{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;padding:3px 8px;border-radius:999px;background:var(--surface-2);margin:4px 4px 0 0}
+.gm-nh-seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.gm-nh-seg span{padding:6px 14px;font-size:.85rem}
+.gm-nh-seg span.on{background:var(--primary);color:var(--primary-ink)}
+.gm-nh-opt{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:14px}
+
+/* ===== Pha 15: loại đề, biệt danh, xếp hạng (tiền tố .gm-ld-*) ===== */
+.gm-ld-loai{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);white-space:nowrap}
+.gm-ld-loai.kt{color:var(--primary);border-color:var(--primary)}
+.gm-ld-loai.td{color:var(--accent);border-color:var(--accent)}
+.gm-ld-loai.lt{color:var(--muted)}
+.gm-ld-pick{display:grid;gap:8px;margin:8px 0}
+.gm-ld-pick label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
+.gm-ld-pick label.on{border:2px solid var(--primary);background:var(--primary-soft)}
+.gm-ld-pick input{width:auto;min-height:0;margin-top:4px}
+.gm-ld-pick small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.gm-ld-note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.88rem;margin:10px 0}
+.gm-ld-note .f{font-size:1.4rem;line-height:1.1}
+.gm-ld-seg{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:0 0 10px}
+.gm-ld-seg span{flex:1;text-align:center;padding:9px 6px;font-size:.88rem;min-height:44px;display:flex;align-items:center;justify-content:center}
+.gm-ld-seg span.on{background:var(--primary);color:var(--primary-ink);font-weight:700}
+.gm-ld-rank{margin:0;padding:0;list-style:none}
+.gm-ld-rank li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--border)}
+.gm-ld-rank li.me{background:var(--primary-soft);border-radius:10px;font-weight:700}
+.gm-ld-rank .h{width:32px;text-align:center;font-weight:800}
+.gm-ld-rank .ava{width:34px;height:34px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden}
+.gm-ld-rank .ava img{width:100%;height:100%;display:block}
+.gm-ld-rank .t{flex:1;min-width:0}
+.gm-ld-rank .t span{display:block;font-size:.76rem;color:var(--muted);font-weight:400}
+.gm-ld-rank .n{font-weight:800;white-space:nowrap}
+.gm-ld-gap{text-align:center;color:var(--muted);font-size:.8rem;padding:4px 0}
+.gm-ld-goi{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.gm-ld-goi span{padding:8px 12px;border-radius:999px;border:1px solid var(--border);font-size:.88rem}
+.gm-ld-goi span.on{border:2px solid var(--primary);font-weight:700}
+.gm-ld-opt{border:1px dashed var(--border);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:.88rem}
+/* ===== Pha 16: học cùng nhau (tiền tố .gm-hd-*) ===== */
+.gm-hd-sec{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.gm-hd-sec h3{margin:0;font-size:1.02rem}
+.gm-hd-list{margin:0;padding:0;list-style:none}
+.gm-hd-list li{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--border)}
+.gm-hd-list li:last-child{border-bottom:0}
+.gm-hd-list .f{font-size:1.3rem;line-height:1.2;flex:none}
+.gm-hd-list .t{flex:1;min-width:0}
+.gm-hd-list .t b{display:block;font-size:.92rem}
+.gm-hd-list .t span{display:block;font-size:.8rem;color:var(--muted)}
+.gm-hd-list .r{font-size:.78rem;white-space:nowrap;color:var(--muted);text-align:right}
+.gm-hd-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-left:4px;vertical-align:1px}
+.gm-hd-tag{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);white-space:nowrap}
+.gm-hd-tag.hieu{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
+.gm-hd-tag.chua{color:var(--warn);border-color:var(--warn)}
+.gm-hd-n{font-weight:800;color:var(--accent);white-space:nowrap}
+.gm-hd-phong{border-left:6px solid var(--accent)}
+.gm-hd-phong .g{font-size:1.6rem;font-weight:800;color:var(--accent);line-height:1}
+.gm-hd-cau{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.9rem;margin:8px 0}
+.gm-hd-cau .pa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin-top:6px}
+.gm-hd-msg{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.gm-hd-msg .ava{width:36px;height:36px;flex:none;border-radius:50%;background:var(--surface-2);overflow:hidden;display:grid;place-items:center;font-weight:800}
+.gm-hd-msg .ava img{width:100%;height:100%;display:block}
+.gm-hd-msg .b{flex:1;min-width:0}
+.gm-hd-msg .who{font-size:.8rem;color:var(--muted)}
+.gm-hd-msg .who b{color:var(--text);font-size:.88rem}
+.gm-hd-msg p{margin:4px 0;font-size:.92rem}
+.gm-hd-msg.thay .who b{color:var(--primary)}
+.gm-hd-msg.duoc{background:var(--primary-soft);border-radius:12px;padding:10px;border:0;margin:6px 0}
+.gm-hd-img{display:block;width:100%;max-width:360px;border-radius:10px;border:1px solid var(--border);margin:6px 0}
+.gm-hd-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gm-hd-acts .btn{min-height:40px}
+.gm-hd-flag{margin-left:auto;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.gm-hd-ta{width:100%;min-height:96px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--text)}
+.gm-hd-prev{border:1px dashed var(--border);border-radius:10px;padding:8px 10px;font-size:.9rem;margin:6px 0}
+.gm-hd-prev small{display:block;color:var(--muted);font-size:.74rem;margin-bottom:2px}
+.gm-hd-ph{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:8px;margin:6px 0}
+.gm-hd-ph img,.gm-hd-ph svg{width:72px;height:54px;border-radius:6px;flex:none}
+.gm-hd-ss{width:100%;border-collapse:collapse;font-size:.86rem}
+.gm-hd-ss td,.gm-hd-ss th{padding:8px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.gm-hd-ss tr.nhieu td{background:var(--surface-2)}
+.gm-hd-ss .ok{color:var(--primary);font-weight:800}
+.gm-hd-ss .sai{color:var(--warn);font-weight:800}
+.gm-hd-bar{display:inline-block;width:64px;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;vertical-align:middle;margin-right:6px}
+.gm-hd-bar i{display:block;height:100%;background:var(--primary)}
+.gm-hd-time{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.gm-hd-time span{padding:8px 12px;border-radius:999px;border:1px solid var(--border);font-size:.86rem;min-height:40px;display:flex;align-items:center}
+.gm-hd-time span.on{border:2px solid var(--primary);font-weight:700}
+.gm-hd-lock{opacity:.6}
+.gm-hd-hide{border:1px dashed var(--warn);border-radius:10px;padding:8px 10px;color:var(--muted);font-size:.86rem;margin:6px 0}
+/* ===== Pha 17: thưởng điểm thi cao (tiền tố .gm-td-*) ===== */
+:root{--td-vang:#d4a017;--td-vang-2:#f7d774;--td-ink:#1b1f2a}
+.gm-td-ava{position:relative;display:inline-block;flex:none;border-radius:50%;background:var(--surface-2)}
+.gm-td-ava img{width:100%;height:100%;display:block;border-radius:50%}
+.gm-td-ava.vang{box-shadow:0 0 0 3px var(--td-vang),0 0 0 5px var(--td-vang-2),0 0 12px 3px rgba(212,160,23,.55)}
+.gm-td-ava.vang::after{content:"⛰️";position:absolute;right:-6px;bottom:-4px;font-size:.8em;line-height:1;background:var(--td-vang);border-radius:999px;padding:2px 3px;border:2px solid var(--surface)}
+.gm-td-nen{display:inline-block;padding:1px 9px;border-radius:999px;color:var(--td-ink)!important;font-weight:700}
+.nen-binhMinh{background:linear-gradient(90deg,#ffd6a5,#ffadad)}
+.nen-daiDuong{background:linear-gradient(90deg,#a0e7ff,#9bb8ff)}
+.nen-rungThong{background:linear-gradient(90deg,#b9f6ca,#a7e3a1)}
+.nen-hoangHon{background:linear-gradient(90deg,#ffc3a0,#ffafcc)}
+.nen-cucQuang{background:linear-gradient(90deg,#b5ffd9,#c3b5ff)}
+.nen-dungNham{background:linear-gradient(90deg,#ffb38a,#ffd36e)}
+.nen-thienHa{background:linear-gradient(90deg,#d7c4ff,#a5c8ff)}
+.nen-cauVong{background:linear-gradient(90deg,#ffadad,#fdffb6,#caffbf,#9bf6ff,#bdb2ff)}
+.gm-td-vd{border-left:6px solid var(--td-vang)}
+.gm-td-vd .gm-hd-sec h3{display:flex;gap:6px;align-items:center}
+.gm-td-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin:8px 0 4px}
+.gm-td-grid .p{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;font-size:.82rem;min-width:0}
+.gm-td-grid .p b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-td-grid .p span{color:var(--muted);font-size:.74rem}
+.gm-td-grid .p.toi b{color:var(--primary)}
+.gm-td-ly{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--td-vang);color:var(--text)}
+.gm-td-pop{background:var(--surface);border-radius:20px;padding:22px 18px;max-width:380px;width:100%;text-align:center;border:2px solid var(--td-vang)}
+.gm-td-pop h2{margin:14px 0 6px}
+.gm-td-pop p{margin:4px 0;font-size:.92rem}
+.gm-td-line{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin-top:8px;font-size:.9rem}
+.gm-td-line .f{font-size:1.4rem;line-height:1.1}
+.gm-td-line .t{flex:1;min-width:0}
+.gm-td-line .t small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.gm-td-line.bp{border:1px solid var(--primary)}
+.gm-td-line.dinh{border:1px solid var(--td-vang)}
+.gm-td-nens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.gm-td-nens label{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;font-size:.85rem;min-height:44px}
+.gm-td-nens label.on{border:2px solid var(--primary)}
+.gm-td-nens label.khoa{opacity:.55}
+.gm-td-nens input{width:auto;min-height:0;margin:0}
+.gm-td-sw{width:28px;height:18px;border-radius:6px;flex:none}
+.gm-td-list{margin:0;padding:0;list-style:none}
+.gm-td-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.gm-td-list .who{flex:1;min-width:0}
+.gm-td-list .who b{display:block}
+.gm-td-list .who span{font-size:.78rem;color:var(--muted)}
+.gm-td-de{font-size:.8rem;color:var(--muted);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.03em}
+/* ===== Pha 18: nước rút (tiền tố .gm-nr-*) ===== */
+:root{--nr-do:#d93636;--nr-vang:#e8a317}
+.gm-nr{border-left:6px solid var(--accent)}
+.gm-nr-top{display:flex;align-items:center;gap:12px}
+.gm-nr-dem{width:74px;height:74px;flex:none;border-radius:16px;background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.gm-nr-dem b{font-size:1.9rem}
+.gm-nr-dem span{font-size:.7rem;margin-top:3px}
+.gm-nr-top h3{margin:0;font-size:1.02rem}
+.gm-nr-top .muted{font-size:.8rem}
+.gm-nr-ch{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--surface-2);margin:10px 0 6px;font-size:.9rem}
+.gm-nr-ch b{flex:1;min-width:0}
+.gm-nr-dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.gm-nr-dot.do{background:var(--nr-do)}.gm-nr-dot.vang{background:var(--nr-vang)}.gm-nr-dot.xanh{background:var(--primary)}
+.gm-nr-nv{margin:0;padding:0;list-style:none}
+.gm-nr-nv li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border);font-size:.9rem;min-height:44px}
+.gm-nr-nv li:last-child{border-bottom:0}
+.gm-nr-nv .ck{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);flex:none;display:grid;place-items:center;font-size:.8rem}
+.gm-nr-nv li.xong .ck{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.gm-nr-nv li.xong span{color:var(--muted);text-decoration:line-through}
+.gm-nr-nv .t{flex:1;min-width:0}
+.gm-nr-nv .t small{display:block;color:var(--muted);font-size:.76rem}
+.gm-nr-nv .x{font-weight:700;color:var(--primary);white-space:nowrap;font-size:.82rem}
+.gm-nr-map{margin:0;padding:0;list-style:none}
+.gm-nr-map li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.gm-nr-map .t{flex:1;min-width:0}
+.gm-nr-map .t b{display:block;font-size:.92rem}
+.gm-nr-map .t span{font-size:.76rem;color:var(--muted)}
+.gm-nr-bar{width:90px;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;flex:none}
+.gm-nr-bar i{display:block;height:100%}
+.gm-nr-pc{width:52px;text-align:right;font-weight:800;white-space:nowrap}
+.gm-nr-up{color:var(--primary);font-size:.78rem}.gm-nr-dn{color:var(--bad);font-size:.78rem}
+.gm-nr-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin:6px 0}
+.gm-nr-week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.gm-nr-week div{border:1px solid var(--border);border-radius:10px;padding:6px 4px;text-align:center;font-size:.74rem;min-height:66px}
+.gm-nr-week div b{display:block;font-size:.78rem;margin-bottom:4px}
+.gm-nr-week div.nay{border:2px solid var(--accent);background:var(--surface-2)}
+.gm-nr-week div.tt{border-color:var(--primary)}
+.gm-nr-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.gm-nr-parts div{border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center}
+.gm-nr-parts b{display:block;font-size:1.3rem;color:var(--primary)}
+.gm-nr-parts span{font-size:.74rem;color:var(--muted)}
+.gm-nr-cols{display:flex;align-items:flex-end;gap:10px;height:170px;padding:10px 4px 0;border-bottom:1px solid var(--border);position:relative}
+.gm-nr-cols .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:.76rem}
+.gm-nr-cols .c i{display:block;width:70%;max-width:44px;border-radius:8px 8px 0 0;background:var(--primary)}
+.gm-nr-cols .c.moi i{background:var(--accent)}
+.gm-nr-cols .c b{font-size:.82rem}
+.gm-nr-cols .tb{position:absolute;left:0;right:0;border-top:2px dashed var(--accent)}
+.gm-nr-cols .tb span{position:absolute;right:0;top:-18px;font-size:.72rem;color:var(--accent);font-weight:700;background:var(--surface);padding:0 4px}
+.gm-nr-xl{font-size:.76rem;color:var(--muted);display:flex;gap:10px;justify-content:space-around;margin-top:4px}
+.gm-nr-big{text-align:center;padding:22px 14px}
+.gm-nr-big .e{font-size:3rem;line-height:1}
+.gm-nr-big h2{margin:10px 0 4px}
+/* ===== Pha 19: thử thách (tiền tố .gm-tc-*) ===== */
+.gm-tc-lich{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}
+.gm-tc-lich span{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-size:.78rem;background:var(--surface-2);color:var(--muted)}
+.gm-tc-lich span.h{background:var(--primary);color:var(--primary-ink);font-weight:700}
+.gm-tc-lich span.nay{outline:2px solid var(--accent);outline-offset:1px}
+.gm-tc-lich b{font-size:.72rem;text-align:center;color:var(--muted)}
+.gm-tc-moc{position:relative;height:12px;background:var(--surface-2);border-radius:999px;margin:14px 0 6px}
+.gm-tc-moc i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.gm-tc-xl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:.78rem;color:var(--muted);text-align:right}
+.gm-tc-xl b{display:block;color:var(--text);font-size:.86rem}
+.gm-tc-xl .co b{color:var(--primary)}
+.gm-tc-so{font-size:2rem;font-weight:800;color:var(--accent);line-height:1.1}
+.gm-tc-hua{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.9rem;margin-top:10px}
+.gm-tc-tem{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.gm-tc-tem span{width:74px;height:74px;border-radius:50%;border:3px dashed var(--primary);color:var(--primary);display:grid;place-items:center;text-align:center;font-weight:800;font-size:.82rem;line-height:1.25}
+.gm-tc-tem span.chua{border-color:var(--border);color:var(--muted);font-weight:400}
+.gm-tc-pop{background:var(--surface);border-radius:20px;padding:24px 18px;max-width:380px;width:100%;text-align:center}
+.gm-tc-pop .e{font-size:3rem;line-height:1}
+.gm-tc-form label{display:block;font-weight:700;font-size:.88rem;margin:12px 0 4px}
+.gm-tc-form input,.gm-tc-form select{width:100%}
+.gm-tc-form .gm-ld-pick label{margin:0;font-weight:600}
+.gm-tc-form .gm-ld-pick small{font-weight:400}
+.gm-tc-form .gm-ld-pick input{width:auto;flex:none}
+/* Thanh chọn màn của trang mẫu (không thuộc sản phẩm) */
+.gm-st-demo{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:6px;background:var(--surface);border-top:1px solid var(--border);z-index:60;font-size:.78rem}
+.gm-st-demo a{padding:4px 9px;border-radius:999px;border:1px solid var(--border);text-decoration:none;color:var(--text)}
+.gm-st-demo a.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+body{padding-bottom:48px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+ <a class="brand" href="#"><img class="brand-logo" src="../../../assets/img/logo-vlsn.png" alt=""><span>Luyện đề Vật lý</span></a>
+ <nav class="nav" id="nav"></nav>
+ <div class="spacer"></div>
+ <div class="row" id="user"></div>
+</div></header>
+<main class="container" id="app"></main>
+<footer class="footer"><div class="footer-brand">HỆ THỐNG GIÁO DỤC VẬT LÝ SIÊU NHẨM</div><div class="footer-slogan">VẬT LÝ SIÊU NHẨM - ĐỊNH HƯỚNG TRUYỀN CẢM HỨNG</div></footer>
+<div class="gm-st-demo" id="demo"></div>
+<script>
+{
+const A='pha-10/';
+const img=(k,n)=>`<img src="${A}${k}${n}.png" alt="">`;
+const navS=(on,t)=>{document.getElementById('nav').innerHTML=(t?['Tổng quan','Đề thi','Học sinh','Kết quả','Cài đặt']:['Trang chủ','Luyện tập','Sổ tay','Lịch sử','Xếp hạng','Thành tích']).map(x=>`<a class="${x===on?'active':''}">${x}</a>`).join('');document.getElementById('user').innerHTML=t?'<b>Giáo viên</b>':'<b>Minh</b><span class="muted small">· 12A1</span>'};
+const gmCard=`<a class="card gm-card"><div class="gm-ava">${img('star',5)}</div><div class="gm-main"><div class="gm-top"><b>Cấp 5 · Ngôi sao</b><span class="gm-st-pill">🔥 12 ngày</span></div><div class="gm-bar"><i style="width:73%"></i></div><div class="gm-sub"><span>1.980 / 2.190 XP</span><em>Hôm nay +45 XP</em></div></div></a>`;
+const stats=`<div class="stats"><div class="stat"><b>31</b><span>Bài đã làm</span></div><div class="stat"><b>6,9</b><span>Điểm trung bình</span></div><div class="stat"><b>8,75</b><span>Điểm cao nhất</span></div><div class="stat"><b>2</b><span>Đề đang mở</span></div></div>`;
+const dot=m=>`<span class="gm-nr-dot ${m}" aria-hidden="true"></span>`;
+const MAU={do:'var(--nr-do)',vang:'var(--nr-vang)',xanh:'var(--primary)'};
+
+const line=t=>`<a class="gm-nh-line" style="text-decoration:none">${t}</a>`;
+const home=l=>gmCard.replace('<a class="card gm-card">','<div class="card gm-card">').replace('</div></div></a>',`</div>${l}</div></div>`);
+const lich=(co,nay)=>`<div class="gm-tc-lich">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<b>${x}</b>`).join('')}${'<i></i>'.repeat(4)}${Array.from({length:31},(_,i)=>`<span class="${co.includes(i+1)?'h':''}${i+1===nay?' nay':''}">${i+1}</span>`).join('')}</div>`;
+const HOC=[2,3,4,6,7,8,10,11,13,14,15,17,18];
+const bar=(p,c)=>`<div class="gm-nh-bar"><i style="width:${p}%${c?';background:'+c:''}"></i></div>`;
+const lopCard=(o)=>`<div class="card"><div class="gm-hd-sec"><h3>🎯 Thử thách lớp 12A1</h3><span class="gm-hd-tag">${o.tag}</span></div>
+ <div class="small">Cùng sửa <b>200 câu</b> trong Sổ tay, 01/01 → 31/01</div>
+ <div style="margin-top:8px"><span class="gm-tc-so">${o.so}</span> <span class="muted">/ 200 câu</span></div>${bar(Math.min(100,o.so/2))}
+ <div class="gm-sub"><span>${o.ban}/31 bạn đã góp</span><em>Em góp ${o.em} câu</em></div>${o.them||''}</div>`;
+const NAMES={s1:'1 Trang chủ',s2:'2 Trang Thử thách',s3:'3 Trang kết quả',s4:'4 Lớp đạt mốc',s5:'5 Hết hạn chưa đạt',s6:'6 GV: danh sách',s7:'7 GV: mở thử thách',s8:'8 GV: chi tiết'};
+const tabs=on=>`<div class="gm-tabs">${['Danh sách','Nhóm học','Cần nhắc','Nước rút','Thử thách'].map(x=>`<span class="${x===on?'on':''}">${x}</span>`).join('')}</div>`;
+const S={
+ s1(){navS('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>${home(line('🎯 Lớp 12A1: <b>137/200</b> câu sửa · em góp 6'))}
+  <div class="card"><div class="gm-hd-sec"><h3>📋 Nhiệm vụ hôm nay</h3><span class="gm-hd-tag">1/3</span></div><ul class="gm-nr-nv"><li class="xong"><i class="ck">✓</i><div class="t"><span>Làm một đề thầy giao</span></div><b class="x">+10</b></li><li><i class="ck"></i><div class="t"><span>Sửa 3 câu đỏ trong Sổ tay</span><small>Góp luôn cho thử thách của lớp</small></div><b class="x">+10</b></li><li><i class="ck"></i><div class="t"><span>Ghi chú lỗi cho 3 câu sai</span></div><b class="x">+10</b></li></ul></div>${stats}
+  <div class="gm-ld-opt">Không thêm thẻ mới (M5): thử thách lớp là một dòng trong thẻ nhân vật. Lớp không có thử thách thì không có dòng này.</div>`},
+ s2(){navS('Thành tích');return `<h1>🎯 Thử thách</h1>
+  <div class="card"><div class="gm-hd-sec"><h3>🗓️ Tháng 1/2027</h3><span class="gm-hd-tag">13/21 ngày học</span></div>${lich(HOC,18)}
+  <div class="gm-tc-moc"><i style="width:${13/21*100}%"></i></div><div class="gm-tc-xl"><span class="co"><b>✓ 7 ngày</b>+20 XP</span><span><b>14 ngày</b>+30 XP</span><span><b>21 ngày</b>+50 XP, tem</span></div>
+  <p class="small" style="margin:10px 0 0">Còn <b>1 ngày học</b> nữa là tới mốc 14. Không cần học liền nhau. Ngày học là ngày có ít nhất một bài làm nghiêm túc.</p></div>
+  ${lopCard({tag:'còn 13 ngày',so:137,ban:22,em:6,them:'<div class="gm-tc-hua"><span>🤝</span><div><b>Lời hứa của thầy:</b> đạt mốc thì thầy chữa một đề do cả lớp chọn.</div></div><p class="muted small" style="margin:8px 0 0">Góp từ 4 câu thì được +50 XP khi lớp đạt mốc. Em đã đủ.</p><a class="btn btn-primary btn-block" style="margin-top:10px">Sửa câu trong Sổ tay</a>'})}
+  <div class="card"><h3>Tem tháng</h3><div class="gm-tc-tem"><span>Tem<br>11/2026</span><span>Tem<br>12/2026</span><span class="chua">01/2027<br>13/21</span></div></div>`},
+ s3(){navS('Lịch sử');return `<h1>Kết quả</h1><div class="card"><div class="gm-hd-sec"><h3>📓 Đề khắc phục từ Sổ tay</h3><span class="gm-hd-tag">Luyện tập</span></div><div class="row" style="gap:18px"><div><div class="muted small">Điểm</div><b style="font-size:1.8rem;color:var(--primary)">8,0</b></div><div><div class="muted small">Câu lên màu</div><b style="font-size:1.8rem">2</b></div></div></div>
+  <div class="card gm-xp"><h3>Phần thưởng <span>+50 XP</span></h3><ul class="gm-rows"><li>Xong đề luyện tập<b>+10</b></li><li>Sửa 2 câu trong Sổ tay<b>+10</b></li><li>Mốc 14 ngày học trong tháng<b>+30</b></li></ul>
+  <div class="gm-td-line bp"><span class="f">🗓️</span><div class="t"><b>14/21 ngày học trong tháng 1</b><small>Còn 7 ngày học nữa là có tem tháng.</small></div></div>
+  <div class="gm-td-line"><span class="f">🎯</span><div class="t"><b>Em góp 2 câu cho lớp: 139/200</b><small>Cả lớp còn 61 câu, tới 31/01.</small></div></div></div>`},
+ s4(){navS('Trang chủ');return `<h1>Xin chào, Minh 👋</h1>${home(line('🎯 Lớp 12A1 <b>đã đạt</b> 200 câu sửa!'))}${stats}
+  <div class="gm-dim"><div class="gm-tc-pop"><div class="e">🎉</div><h2>Lớp 12A1 đạt mốc!</h2><p>28 bạn cùng sửa được <b>200 câu</b> trong Sổ tay, sớm 4 ngày.</p><p>Em góp <b>9 câu</b> · <b style="color:var(--primary)">+50 XP</b></p><div class="gm-tc-hua" style="text-align:left"><span>🤝</span><div><b>Lời hứa của thầy:</b> thầy chữa một đề do cả lớp chọn.</div></div><p><span class="gm-td-ly">🏅 Huy hiệu mới: Một phần của lớp</span></p><a class="btn btn-primary btn-block" style="margin-top:12px">Tuyệt vời</a></div></div>`},
+ s5(){navS('Thành tích');return `<h1>🎯 Thử thách</h1>${lopCard({tag:'đã kết thúc',so:174,ban:25,em:9,them:'<div class="gm-tc-hua"><span>💪</span><div><b>Lớp đã đi được 87% đường.</b> 174 câu từng sai, giờ các em đã làm đúng. Lần sau mình đi nốt.</div></div>'})}
+  <div class="card"><div class="gm-hd-sec"><h3>🗓️ Tháng 2/2027</h3><span class="gm-hd-tag">3/14 ngày học</span></div><div class="gm-tc-moc"><i style="width:21%"></i></div><div class="gm-tc-xl"><span><b>5 ngày</b>+20 XP</span><span><b>10 ngày</b>+30 XP</span><span><b>14 ngày</b>+50 XP, tem</span></div><p class="small" style="margin:10px 0 0">Tháng này có 10 ngày nghỉ Tết nên mục tiêu là <b>14 ngày</b>.</p></div>`},
+ s6(){navS('Học sinh',1);return `<h1>Học sinh</h1>${tabs('Thử thách')}
+  <div class="card"><div class="gm-hd-sec"><h3>Đang mở</h3><a class="btn btn-sm btn-primary">+ Mở thử thách</a></div><table class="gm-tbl"><thead><tr><th>Lớp</th><th>Mục tiêu</th><th class="n">Tiến độ</th></tr></thead><tbody>
+  <tr><td><b>12A1</b></td><td>200 câu sửa<div class="muted small">tới 31/01 · 22/31 em đã góp</div></td><td class="n"><b>137</b> (69%)</td></tr><tr><td><b>12A2</b></td><td>180 bài nghiêm túc<div class="muted small">tới 25/01 · 30/34 em đã góp</div></td><td class="n"><b>151</b> (84%)</td></tr></tbody></table></div>
+  <div class="card"><h3>Đã xong</h3><table class="gm-tbl"><tbody><tr><td><b>12A1</b></td><td>250 ngày học · tháng 12</td><td class="n" style="color:var(--primary)">✓ Đạt 27/12</td></tr><tr><td><b>11A3</b></td><td>150 câu sửa · tháng 12</td><td class="n">87%</td></tr></tbody></table></div>
+  <div class="card"><h3>Thử thách tháng 1 (máy tự mở)</h3><table class="gm-tbl"><thead><tr><th>Lớp</th><th class="n">Từ 7 ngày</th><th class="n">Từ 14 ngày</th><th class="n">Đủ 21</th></tr></thead><tbody><tr><td>12A1</td><td class="n">24/31</td><td class="n">11</td><td class="n">0</td></tr><tr><td>12A2</td><td class="n">29/34</td><td class="n">17</td><td class="n">1</td></tr></tbody></table></div>`},
+ s7(){navS('Học sinh',1);return `<h1>Mở thử thách lớp</h1><div class="card gm-tc-form"><label>Lớp</label><select><option>12A1 (31 em)</option></select><label>Cả lớp cùng</label><div class="gm-ld-pick"><label class="on"><input type="radio" checked><span>Sửa câu trong Sổ tay<small>Câu từng sai, làm lại đúng và lên màu. Giúp lên điểm nhất.</small></span></label><label><input type="radio"><span>Làm bài nghiêm túc<small>Đề thầy giao hoặc đề luyện, đúng từ 1/3 số câu.</small></span></label><label><input type="radio"><span>Ngày học<small>Mỗi em mỗi ngày có ít nhất một bài làm nghiêm túc.</small></span></label></div>
+  <label>Từ hôm nay tới</label><input value="31/01/2027"><label>Mốc</label><input value="200"><div class="muted small" style="margin-top:4px">Gợi ý: <b>200 câu</b>, khoảng 6–7 câu mỗi em. Một em tính tối đa 26 câu; góp từ 4 câu thì được thưởng.</div>
+  <label>Lời hứa của thầy (không bắt buộc)</label><input value="Thầy chữa một đề do cả lớp chọn"><div class="muted small" style="margin-top:4px">Học sinh thấy ngay từ đầu. Bỏ trống thì chỉ có +50 XP.</div><a class="btn btn-primary btn-block" style="margin-top:14px">Mở thử thách</a></div>`},
+ s8(){navS('Học sinh',1);const R=[['Trần Thu Hà','26','tối đa','16'],['Đỗ Gia Bảo','11','','14'],['Nguyễn Minh','6','','13'],['Phạm Ngọc Lan','2','chưa đủ 4','8'],['Lê Quang Huy','0','chưa góp','3']];return `<h1>12A1 · 200 câu sửa</h1><div class="muted small">01/01 → 31/01 · còn 13 ngày</div>
+  <div class="card"><div class="stats"><div class="stat"><b>137</b><span>/ 200 câu</span></div><div class="stat"><b>22/31</b><span>em đã góp</span></div><div class="stat"><b>18</b><span>em đủ phần thưởng</span></div></div>
+  <div class="gm-nr-cols" style="height:120px;margin-top:12px">${[['T1',31],['T2',58],['T3',48]].map(t=>`<div class="c"><b>${t[1]}</b><i style="height:${t[1]*1.3}px"></i></div>`).join('')}</div><div class="gm-nr-xl"><span>Tuần 1</span><span>Tuần 2</span><span>Tuần 3</span></div>
+  <p class="small">Theo nhịp này lớp đạt khoảng <b>26/01</b>.</p><div class="row" style="gap:8px"><a class="btn btn-sm">Sửa mốc, ngày</a><a class="btn btn-sm">Kết thúc sớm</a></div></div>
+  <div class="card"><table class="gm-tbl"><thead><tr><th>Học sinh</th><th class="n">Đã góp</th><th class="n">Ngày học tháng 1</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}${r[2]?`<div class="muted small">${r[2]}</div>`:''}</td><td class="n">${r[1]}</td><td class="n">${r[3]}</td></tr>`).join('')}</tbody></table><div class="muted small" style="margin-top:8px">Chỉ thầy thấy bảng này. Học sinh chỉ thấy tổng của lớp và phần của mình.</div></div>`}
+};
+const go=()=>{const h=(location.hash||'#s1').slice(1);document.documentElement.removeAttribute('data-theme');document.getElementById('app').innerHTML=(S[h]||S.s1)();
+ document.getElementById('demo').innerHTML=Object.keys(NAMES).map(k=>`<a href="#${k}" class="${k===(S[h]?h:'s1')?'on':''}">${NAMES[k]}</a>`).join('')};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>

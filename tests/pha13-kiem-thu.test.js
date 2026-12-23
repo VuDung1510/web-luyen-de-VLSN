@@ -802,7 +802,7 @@ t('H1 RIÊNG TƯ: mọi response của em A (nhomCuaEm, nhomVao, nhomMucTieu, nh
   });
   const v = out[2][1];
   const vb = v.ban.find((x) => x.id === b.id);
-  assert.deepStrictEqual(Object.keys(vb).sort(), ['cap', 'daCoVu', 'gop', 'homNay', 'id', 'nhanVat', 'ten', 'toi']);
+  assert.deepStrictEqual(Object.keys(vb).sort(), ['cap', 'daCoVu', 'gop', 'homNay', 'id', 'nhanVat', 'ten', 'toi', 'trung']); // Pha 14
   assert.strictEqual(vb.ten, 'Hoa');
   assert.ok(Number.isInteger(vb.cap) && vb.cap >= 1 && vb.cap < 100, 'cấp là số cấp, không phải XP');
   // B nhìn A: cũng không thấy câu A làm sai

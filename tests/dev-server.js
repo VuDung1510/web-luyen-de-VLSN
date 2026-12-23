@@ -171,6 +171,58 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(r));
   }
+  // Pha 14: /__hh?sid=HS0002&co=de1,d8,CH:Dao động:dong&moi=d8&trung=de1&tl=1&tlDs=de1&ch={json}&dem={json}
+  // đặt sẵn huy hiệu của một em (ngày mở = hôm nay; id~N = N ngày trước). tl=0: chưa tính lại từ bài cũ (khung "có sẵn"); xoa=1: xóa hết trước.
+  if (!COMPAT && /^\/__hh\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    const sid = q.get('sid'), now = g.Date.now(), today = g.dayOf_(now);
+    const row = g.xpRowOf_(sid, true), s = g.xpState_(row, now), h = s.hh;
+    if (q.get('xoa') === '1') { h.co = {}; h.moi = []; h.trung = []; h.tlDs = []; h.dem = {}; h.ch = {}; } // như máy chủ trước 1.15.0
+    const ids = (k) => String(q.get(k) || '').split(',').map((x) => x.trim()).filter(Boolean);
+    ids('co').forEach((x) => { const m = x.match(/^(.*)~(\d+)$/); h.co[m ? m[1] : x] = m ? g.nvAddDays_(today, -m[2]) : today; });
+    if (q.has('moi')) h.moi = ids('moi').map((x) => x.replace(/~\d+$/, ''));
+    if (q.has('trung')) h.trung = ids('trung');
+    if (q.has('tlDs')) { h.tlDs = ids('tlDs'); h.tlXem = ''; }
+    if (q.get('tl') === '0') { h.tl = ''; h.tlXem = ''; } else if (!h.tl) h.tl = today;
+    if (q.has('ch')) h.ch = JSON.parse(q.get('ch'));
+    if (q.has('dem')) Object.assign(h.dem, JSON.parse(q.get('dem')));
+    s.hhDoi = true;
+    g.xpSave_(sid, row, s, now); g.__MEMO();
+    try { const st = g.findStudent_(sid); g.scriptCache_().remove('hhtl_' + String(st.lop).replace(/[^\w]/g, '_')); } catch (e) { /* bỏ qua */ }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end('{"ok":true}');
+  }
+  // Pha 16: /__p16?m=de → tạo đề Luyện tập (hiện lời giải ngay) 6 câu TN tự soạn, trả { id, dap };
+  //   (&loai=KIEM_TRA&ket=31/12/2099 21:00 cho đề Kiểm tra còn mở); /__p16?m=now → giờ của máy chủ giả;
+  //   /__p16?m=lam&sid=HS0002&de=ID&sai=1,2 → em đó làm đề (sai các câu stt trong "sai"); /__p16?m=dong&de=ID → thầy đóng đề.
+  //   Pha 17: m=de&n=20&tg=30 (số câu, phút); m=lam&...&phut=11 (tua đồng hồ trước khi nộp).
+  if (!COMPAT && /^\/__p16\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    const tok = g.call('loginAdminPassword', { password: adminPw }).data.token;
+    const DAP = ['A', 'B', 'C', 'D', 'A', 'B'];
+    let r;
+    if (q.get('m') === 'de') {
+      const soCau = Math.max(1, Math.min(60, +q.get('n') || 6)); // Pha 17: &n=20 cho đề Kiểm tra từ 20 câu
+      const qs = Array.from({ length: soCau }, (x, i) => DAP[i % DAP.length]).map((d, i) => ({ loai: 'TN', phan: 1, noiDung: 'Câu thử ' + (i + 1) + ': con lắc lò xo có $k = ' + (40 + i) + '\\,\\text{N/m}$, tìm chu kì.', A: 'Đáp số A' + (i + 1), B: 'Đáp số B' + (i + 1), C: 'Đáp số C' + (i + 1), D: 'Đáp số D' + (i + 1), dapAn: d, loiGiai: 'Lời giải thử: $T = 2\\pi\\sqrt{m/k}$.' }));
+      r = g.call('adminSaveExam', { token: tok, exam: { tieuDe: q.get('ten') || 'Ôn tập Dao động cơ', trangThai: 'MO', thoiGian: +q.get('tg') || 30, hienLoiGiai: 'NGAY', loaiDe: q.get('loai') || 'LUYEN_TAP', ketThuc: q.get('ket') || '', soLanLam: 5 }, questions: qs });
+    } else if (q.get('m') === 'now') {
+      r = { now: g.Date.now() };
+    } else if (q.get('m') === 'dong') {
+      const e = g.call('adminGetExam', { token: tok, examId: q.get('de') }).data;
+      r = g.call('adminSaveExam', { token: tok, exam: Object.assign({}, e.exam, { trangThai: 'DONG' }), questions: e.questions });
+    } else {
+      const sid = q.get('sid'), sai = String(q.get('sai') || '').split(',').filter(Boolean).map(Number);
+      const st = g.call('loginPin', { studentId: sid, pin: g.pinOf_(g.findStudent_(sid)) }).data.token;
+      const s = g.call('startExam', { token: st, examId: q.get('de'), mucTieu: '' }).data;
+      const ans = {};
+      if (+q.get('phut')) g._tua(+q.get('phut') * 60000); // Pha 17: ở lại đủ lâu để bài được tính nghiêm túc
+      s.questions.forEach((x) => { const d = DAP[(x.stt - 1) % DAP.length]; ans[x.stt] = sai.includes(x.stt) ? (d === 'A' ? 'B' : 'A') : d; });
+      r = g.call('submitExam', { token: st, attemptToken: s.attemptToken, answers: ans });
+    }
+    g.__MEMO();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify(r));
+  }
   if (!COMPAT && /^\/__nh\?/.test(req.url)) {
     const q = new URL(req.url, 'http://x').searchParams;
     const tok = g.call('loginAdminPassword', { password: adminPw }).data.token;
@@ -178,6 +230,55 @@ const server = http.createServer((req, res) => {
     g.__MEMO();
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(r));
+  }
+  // Pha 18: ghi thẳng bộ đếm chương (bản đồ chương nước rút) của một em: /__nr?sid=HS0001&ch=Vật lí nhiệt:40:20,Khí lí tưởng:75:30
+  if (!COMPAT && /^\/__nr\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    const sid = q.get('sid'), now = g.Date.now();
+    const row = g.xpRowOf_(sid, true), hh = g.hhParse_(row && row.huyHieu);
+    hh.tl = g.dayOf_(now);
+    String(q.get('ch') || '').split(',').filter(Boolean).forEach((x) => { const [k, pct, n] = x.split(':'); hh.ch[k] = { d: 0, n: +n, vd: 0, g: Array(+n).fill(+pct), l: '12' }; });
+    g.withLock_(() => g.hhGhi_(sid, g.xpRowOf_(sid, true), hh));
+    g.__MEMO();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end('{"ok":true}');
+  }
+  // Pha 18: /__nrdap?ma=a,b → đáp án đúng của câu luyện tập (e2e làm đề thi thử trên giao diện);
+  // /__nrtt?sid=HS0002&sai=5&phut=40 → em làm đề thi thử tuần này qua máy chủ, sai 5 câu đầu.
+  if (!COMPAT && /^\/__nr(dap|tt)\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams;
+    const dung = (x) => (x.loai === 'DS' ? String(x.dapAn).split('') : String(x.dapAn));
+    const sai = (x) => (x.loai === 'DS' ? String(x.dapAn).split('').map((c) => (c === 'D' ? 'S' : 'D')) : x.loai === 'TN' ? (x.dapAn === 'A' ? 'B' : 'A') : '99999');
+    let out;
+    if (req.url.startsWith('/__nrdap')) {
+      const m = g.practiceQuestions_(String(q.get('ma') || '').split(',').filter(Boolean));
+      out = {}; Object.keys(m).forEach((k) => { out[k] = { loai: m[k].loai, dap: dung(m[k]) }; });
+    } else {
+      const h = hsMau.find((x) => x.id === q.get('sid'));
+      const tok = g.call('loginPin', { studentId: h.id, pin: h.pin }).data.token;
+      const st = g.call('thiThuStart', { token: tok });
+      if (!st.ok) out = st;
+      else {
+        const qids = JSON.parse(Buffer.from(st.data.attemptToken.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')).qids;
+        const m = g.practiceQuestions_(qids), ans = {}, n = +q.get('sai') || 0;
+        qids.forEach((k, i) => { ans[i + 1] = i < n ? sai(m[k]) : dung(m[k]); });
+        g._tua((+q.get('phut') || 40) * 60e3);
+        out = g.call('submitExam', { token: tok, attemptToken: st.data.attemptToken, answers: ans });
+      }
+      g.__MEMO();
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify(out));
+  }
+  // Pha 19: /__tc?sid=HS0002&gop=3,5 đặt phần góp (theo tuần) của em vào thử thách mới nhất của lớp em; trả trạng thái thử thách lưu trên ThanhTich.
+  if (!COMPAT && /^\/__tc\?/.test(req.url)) {
+    const q = new URL(req.url, 'http://x').searchParams, sid = q.get('sid'), now = g.Date.now();
+    const lop = g.findStudent_(sid).lop, t = g.tcDs_(true).find((x) => x.lop === lop);
+    const row = g.xpRowOf_(sid, true), s = g.xpState_(row, now);
+    if (t && q.has('gop')) { s.tt.gop[t.id] = q.get('gop').split(',').map(Number); s.ttDoi = true; g.xpSave_(sid, row, s, now); }
+    g.__MEMO();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify(s.tt));
   }
   if (!COMPAT && /^\/__(tua|xp|set|ch)\?/.test(req.url)) {
     const q = new URL(req.url, 'http://x').searchParams;

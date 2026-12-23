@@ -166,7 +166,8 @@ function createContext(opts = {}) {
     const id = newId('F');
     const f = {
       id, name, folderId, blob: blobObj || null, copyOf: null,
-      getId: () => id, getName: () => name, getBlob: () => f.blob,
+      getId: () => id, getName: () => name, getBlob: () => f.blob, trashed: false,
+      setTrashed: (v) => { f.trashed = !!v; return f; }, isTrashed: () => f.trashed,
       setSharing: () => { env.stats.setSharing[id] = (env.stats.setSharing[id] || 0) + 1; return f; },
       makeCopy: (n, folder) => {
         env.stats.makeCopy++;
@@ -203,7 +204,7 @@ function createContext(opts = {}) {
       .replace('HH', p(t.getUTCHours())).replace('mm', p(t.getUTCMinutes())).replace('ss', p(t.getUTCSeconds()));
   };
   const blob = (bytes, mime, name) => ({
-    getBytes: () => bytes, getDataAsString: () => Buffer.from(bytes).toString('utf8'), mime, name
+    getBytes: () => bytes, getContentType: () => mime, getDataAsString: () => Buffer.from(bytes).toString('utf8'), mime, name
   });
   const ctx = {
     console,
@@ -223,6 +224,7 @@ function createContext(opts = {}) {
       base64EncodeWebSafe: (b) => Buffer.from(typeof b === 'string' ? Buffer.from(b, 'utf8') : b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_'),
       base64DecodeWebSafe: (s) => [...Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64')],
       base64Decode: (s) => [...Buffer.from(s, 'base64')],
+      base64Encode: (b) => Buffer.from(typeof b === 'string' ? Buffer.from(b, 'utf8') : b).toString('base64'),
       newBlob: (data, mime, name) => blob(typeof data === 'string' ? [...Buffer.from(data, 'utf8')] : data, mime, name),
       sleep: () => {}
     },

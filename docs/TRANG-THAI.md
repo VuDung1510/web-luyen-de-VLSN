@@ -5,27 +5,27 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 16/12/2026
+Cập nhật lần cuối: 23/12/2026 (phiên Pha 15–19)
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 15 — Loại đề và biệt danh | `claude/epic-davinci-zozcvu` | phiên Pha 15 | Xong thiết kế 9 màn + đặc tả, **chờ thầy duyệt Q1–Q8** (`docs/spec/pha-15-loai-de-biet-danh.md`) |
-| Đồng bộ giữa các phiên (hook đầu phiên, file này) | `claude/dong-bo-phien` | phiên đồng bộ | PR vào `main`, chờ thầy gộp |
+| Pha 14–19 xong, chờ gộp `main` | `claude/epic-davinci-zozcvu` | phiên Pha 15–19 | Không còn việc code; đã mở PR #13 vào `main`, chờ thầy gộp. Code.gs **1.20.4** là bản cuối đợt C (gồm cả đợt B). |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
 ## Đã gộp vào main gần đây
+- PR #12 (16/12): đồng bộ giữa các phiên (hook đầu phiên, file này).
 - PR #11 (16/12): đồng bộ sau khi dán Code.gs 1.14.3.
 - PR #10, #9, #8 (15/12): TC-5.8; Pha 10–13 game hóa; menu ☰.
 
 ## Chưa gộp vào main
-- `claude/epic-davinci-zozcvu`: Pha 14 Huy hiệu (xong, Code.gs 1.15.3) + Pha 15 (đang thiết kế). Code.gs 1.15.x dán ở **đợt B** (sau Pha 17).
+- `claude/epic-davinci-zozcvu`: Pha 14 Huy hiệu (xong, Code.gs 1.15.3) + Pha 15 (xong, Code.gs 1.16.3; đã gộp `main` sau PR #12) + Pha 16 (xong, thầy duyệt 20/12; Code.gs 1.17.3) + Pha 17 (xong, thầy duyệt 22/12; Code.gs 1.18.3) + Pha 18 Nước rút (xong, thầy duyệt 22/12; Code.gs 1.19.5) + Pha 19 (xong, thầy duyệt 23/12; 1.20.4). Đợt B: bản cuối 1.18.3; đợt C: bản cuối của Pha 19.
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Máy chủ Apps Script
 - Bản đang chạy thật: **1.14.3** (thầy dán 15/12/2026, đợt A). Bản kế tiếp dán ở đợt B.
 
 ## Chờ thầy
-- Duyệt thiết kế + đặc tả Pha 15 (Q1–Q8).
-- Gộp PR đồng bộ giữa các phiên (`claude/dong-bo-phien`).
+- Gộp nhánh `claude/epic-davinci-zozcvu` (Pha 14–19) vào `main` (PR #13 đang mở), rồi dán thẳng Code.gs 1.20.4 (gồm cả đợt B và C).
+- PR #6 (đổi tông màu): quyết gộp hay đóng.

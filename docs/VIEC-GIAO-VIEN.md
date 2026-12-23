@@ -1,5 +1,33 @@
 # Việc giáo viên cần làm
 
+## Đợt C (Pha 18–19): dán Code.gs bản cuối của đợt MỘT LẦN, sau khi xong Pha 19 và đã gộp vào `main` — CHƯA ĐẾN LÚC
+
+Pha 18 Nước rút trước kỳ thi đặt số **1.19.5**; Pha 19 Thử thách tháng, thử thách lớp đặt số **1.20.4**; thầy chỉ dán **bản cuối của đợt**. Bản đợt C đã gồm cả đợt B: nếu thầy chưa dán 1.18.3 thì dán thẳng bản đợt C. Trước khi dán, web chạy như cũ (không có thẻ Nước rút, không có mục Thử thách).
+
+- ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
+  - (Pha 18) có thêm 2 trang tính `KyThi` (kỳ thi thầy khai) và `ThiThu` (đề thi thử hằng tuần máy ghép, mỗi tuần mỗi khối một dòng) — tổng cộng 24 trang tính của web (tính cả trang Pha 19 bên dưới); trang `ThanhTich` có thêm cột cuối "Nước rút (JSON)" (máy tự ghi); trang `CaiDat` có thêm `CHO_NUOC_RUT` (CO), `NUOC_RUT_SO_NGAY` (30), `THI_THU_SO_PHUT` (50), `THI_THU_CHUONG` (trống = mọi chương của khối trong kho luyện tập); 6 huy hiệu bộ "Về đích" được thêm vào trang `HuyHieu`.
+  - (Pha 19) có thêm trang tính `ThuThach` (thử thách lớp thầy mở; máy ghi, thầy mở và sửa ở trang quản trị, không sửa tay); trang `ThanhTich` có thêm cột cuối "Thử thách (JSON)"; trang `CaiDat` có thêm `CHO_THU_THACH` (CO), `THU_THACH_NGAY` (21), `THU_THACH_XP_LOP` (50); 3 huy hiệu bộ "Thử thách" được thêm vào trang `HuyHieu`.
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
+- ☐ (Pha 18) Trang quản trị → **Cài đặt** → khung **Kỳ thi**: khai kỳ thi tốt nghiệp (tên, ngày thi, khối 12) và các kỳ khác nếu muốn; đọc cảnh báo kho thiếu câu (Phần nào chưa đủ cho các đề thi thử). Cần bật **Luyện tập** để học sinh làm đề thi thử.
+- ☐ (Pha 18) Mỗi tuần trong nước rút: trang quản trị → **Học sinh** → **Nước rút** để xem lớp đã làm đề thi thử chưa, điểm trung bình theo tuần, chương yếu, em cần nhắc. Muốn bỏ một câu của đề thi thử tuần: bấm **Xem đề** trước khi có em làm.
+- ☐ (Pha 19) Thử thách tháng máy tự mở, thầy không phải làm gì. Muốn cả lớp có mục tiêu chung: trang quản trị → **Học sinh** → **Thử thách** → **+ Mở thử thách** (chọn lớp, loại, ngày kết thúc; máy gợi ý mốc; ghi lời hứa nếu muốn). Chỉ hứa điều thầy làm được, vì học sinh thấy lời hứa ngay từ đầu.
+
+## Đợt B (game hóa Pha 14–17): dán Code.gs bản cuối của đợt MỘT LẦN, sau khi xong Pha 17 và đã gộp vào `main` — CHƯA ĐẾN LÚC
+
+Pha 14 Huy hiệu đặt số **1.15.3** (1.15.0 + sửa sau soát code, kiểm thử, khách hàng); Pha 15 Loại đề + biệt danh đặt số **1.16.0** (sửa sau soát code, kiểm thử, khách hàng, thầy chốt: **1.16.3**); Pha 16 Học cùng nhau đặt số **1.17.0** (sửa sau soát code, kiểm thử, khách hàng: **1.17.2**; thầy duyệt 20/12: **1.17.3**); Pha 17 Thưởng điểm thi cao đặt số **1.18.0** (sửa sau soát code, kiểm thử: 1.18.1; sau góp ý khách hàng: 1.18.2; thầy duyệt 22/12: **1.18.3**); thầy chỉ dán **bản cuối của đợt**. Trước khi dán, web vẫn chạy như Pha 13: thẻ Huy hiệu, chấm đỏ và dòng 🏅 tự ẩn; bảng xếp hạng giữ kiểu cũ (chưa có loại đề, biệt danh, XP tuần).
+
+- ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
+  - có thêm trang tính `HuyHieu` (87 huy hiệu cố định + 3 dòng mẫu cho huy hiệu Chương) — tổng cộng 21 trang tính của web (tính cả 2 trang Pha 16 và 1 trang Pha 17 bên dưới);
+  - trang `ThanhTich` có thêm cột cuối "Huy hiệu (JSON)" — máy tự ghi, thầy không sửa tay;
+  - trang `CaiDat` có thêm `CHO_HUY_HIEU` (CO) và `HH_NGAY_TET` (06/02/2027, ngày mùng 1 Tết — sửa mỗi năm);
+  - (Pha 15) trang `DeThi` có thêm 2 cột cuối "Loại đề" (ô trống = Kiểm tra, đề cũ giữ nguyên) và "Thầy đóng lúc" (máy tự ghi khi thầy bấm Đóng đề, xóa khi mở lại; thầy không cần sửa); trang `HocSinh` có thêm 3 cột cuối "Biệt danh", "Ngày đổi biệt danh", "Khóa biệt danh" (máy tự ghi; sửa / khóa ở trang quản trị → Học sinh); trang `CaiDat` có thêm `CHO_XH_XP_TUAN` (CO, bảng XP tuần) và `BIET_DANH_TU_CAM` (trống; thầy ghi thêm từ cấm, cách nhau dấu phẩy).
+  - (Pha 16) có thêm 2 trang tính `HoiDap` (câu hỏi, lời giảng trong nhóm; máy ghi, thầy xem và xử lý ở trang quản trị) và `NhomPhong` (lời hẹn phòng học chung); trang `ThanhTich` có thêm cột cuối "Xem hỏi đáp lúc"; trang `CaiDat` có thêm `CHO_HOI_DAP` (CO), `CHO_PHONG_HOC` (CO), `HOI_DAP_XP` (10, XP cho lời giảng được bạn bấm "Hiểu rồi"), `HOI_DAP_XP_NGAY` (30, trần XP giảng mỗi ngày), `HOI_DAP_TU_CAM` (trống; thầy ghi thêm từ cấm, cách nhau dấu phẩy).
+  - (Pha 16) lần đầu học sinh gửi ảnh, Apps Script xin thêm quyền **Google Drive** (tạo thư mục "Luyện đề — Ảnh hỏi đáp nhóm" trong Drive của thầy). Thầy chấp nhận quyền khi chạy `setup` hoặc khi Apps Script hỏi. Ảnh **không chia sẻ công khai**: web tải ảnh qua máy chủ, chỉ bạn cùng nhóm và thầy xem được; ảnh giữ tới khi thầy xóa.
+  - (Pha 17) có thêm trang tính `ThuongDiem` (máy ghi Đỉnh / Bứt phá; thầy bỏ thưởng ở trang quản trị → Kết quả, không sửa tay); trang `ThanhTich` có thêm cột cuối "Nền tên (JSON)"; trang `CaiDat` có thêm `CHO_THUONG_DIEM_CAO` (CO), `DINH_DIEM` (8.5), `DINH_TOP` (3), `BUT_PHA_DIEM` (1). Đề Kiểm tra có bảng mở trước lúc chạy `setup` không xét Đỉnh. Không cần thư mục Drive mới.
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
+- ☐ (Nếu muốn) mở trang tính `HuyHieu`, đọc tên và cách mở; sửa tên, biểu tượng, hoặc ghi KHONG ở cột "Bật" để tắt một huy hiệu. Muốn đổi điều kiện mở thì báo để sửa code.
+- ☐ (Pha 16) Khi các em bắt đầu hỏi đáp: thỉnh thoảng mở trang quản trị → **Học sinh** → **Nhóm học** → tab **Hỏi đáp**, mục **Cần xem** (lời bị bạn báo cáo, đã tự ẩn) và **Chưa ai giảng** (câu chờ quá 24 giờ). Muốn tắt: **Cài đặt** → `CHO_HOI_DAP` / `CHO_PHONG_HOC` = KHONG.
+
 ## Đợt A (game hóa Pha 10–13): dán Code.gs 1.11.0 trở lên MỘT LẦN, sau khi xong Pha 13 và đã gộp vào `main` — ĐÃ DÁN 15/12/2026 (Code.gs 1.14.3)
 
 Giáo viên đã dán Code.gs **1.14.3** ngày 15/12/2026: `kiemTraSauTrienKhai` báo "TẤT CẢ ĐỀU ỔN" — đủ 17 trang tính, 27 dòng cài đặt, đọc được kho (13 164 hàng) và thư mục hình, tính năng `xp, nhiemVu, chuoi, nhom` (và `review, reportQ, shuffleOptions, leaveCount, takenCount` của Pha 8 + 9). Các bước còn ☐ bên dưới là việc dùng hằng ngày, thầy làm khi cần.

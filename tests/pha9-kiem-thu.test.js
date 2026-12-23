@@ -354,7 +354,7 @@ console.log('TC-9.9 — lưu tùy chọn trộn phương án');
   const w = world();
   const colIdx = () => w.g._sheets.DeThi._data()[0].indexOf('Trộn phương án');
   const cell = (id) => w.g._sheets.DeThi._data().find((r) => r[0] === id)[colIdx()];
-  t('TC-9.9', 'DeThi có cột cuối "Trộn phương án"', () => { const h = w.g._sheets.DeThi._data()[0]; assert.strictEqual(h[h.length - 1], 'Trộn phương án'); return 'cột ' + (colIdx() + 1); });
+  t('TC-9.9', 'DeThi có cột "Trộn phương án" (cuối, trước "Loại đề", "Thầy đóng lúc" của Pha 15)', () => { const h = w.g._sheets.DeThi._data()[0]; assert.strictEqual(h[h.length - 3], 'Trộn phương án'); assert.strictEqual(h[h.length - 2], 'Loại đề'); assert.strictEqual(h[h.length - 1], 'Thầy đóng lúc'); return 'cột ' + (colIdx() + 1); });
   let id;
   t('TC-9.9', 'lưu bật → ô CO, adminGetExam tronPA=true', () => {
     id = saveExam(w, { tieuDe: 'Đề lưu 9.9', tronPA: true });

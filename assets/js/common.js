@@ -22,9 +22,12 @@
     notebook: 'notebook', notebookItem: 'notebook',
     adminReviewList: 'review', adminReviewMark: 'review', reportQuestion: 'reportQ',
     xpMe: 'xp', xpChon: 'xp', adminXpLop: 'xp', nvDoi: 'nhiemVu',
+    bietDanhCuaEm: 'loaiDe', bietDanhLuu: 'loaiDe', xepHangXpTuan: 'loaiDe', adminBietDanhSua: 'loaiDe', // Pha 15
     nhacDaXem: 'chuoi', adminCanNhac: 'chuoi', adminNhac: 'chuoi', adminHocSinhChuoi: 'chuoi',
     nhomCuaEm: 'nhom', nhomTao: 'nhom', nhomVao: 'nhom', nhomRoi: 'nhom', nhomDoiMa: 'nhom', nhomMucTieu: 'nhom', nhomCoVu: 'nhom', coVuDaXem: 'nhom',
-    adminNhomList: 'nhom', adminNhomLuu: 'nhom', adminNhomXoa: 'nhom', adminNhomXep: 'nhom', adminNhomDoiMa: 'nhom'
+    adminNhomList: 'nhom', adminNhomLuu: 'nhom', adminNhomXoa: 'nhom', adminNhomXep: 'nhom', adminNhomDoiMa: 'nhom',
+    // Pha 16: học cùng nhau
+    hoiDapNhom: 'hoiDap', hoiDapSoan: 'hoiDap', hoiDapXem: 'hoiDap', hoiDapHoi: 'hoiDap', hoiDapGiang: 'hoiDap', hoiDapHieu: 'hoiDap', hoiDapChuaHieu: 'hoiDap', hoiDapTheoDoi: 'hoiDap', hoiDapDong: 'hoiDap', hoiDapBaoCao: 'hoiDap', hoiDapAnh: 'hoiDap', hoiDapDaXem: 'hoiDap', phongHen: 'hoiDap', phongNhanLoi: 'hoiDap', phongHuy: 'hoiDap', phongBatDau: 'hoiDap', phongSoSanh: 'hoiDap', adminHoiDapList: 'hoiDap', adminHoiDapXem: 'hoiDap', adminHoiDapGiang: 'hoiDap', adminHoiDapAn: 'hoiDap'
   };
   function savePub(p) { store.set(PUB_KEY, p); store.set(PUB_TIME_KEY, Date.now()); }
   function pubFresh() { return !!store.get(PUB_KEY, null) && Date.now() - (+store.get(PUB_TIME_KEY, 0) || 0) < PUB_MAX_AGE; }
@@ -412,7 +415,8 @@
           { left: '$', right: '$', display: false },
           { left: '\\(', right: '\\)', display: false }
         ],
-        throwOnError: false
+        throwOnError: false,
+        maxSize: 10, maxExpand: 200 // Pha 16 (G-16): chữ học sinh qua KaTeX, chặn \rule khổng lồ
       });
     } catch (e) { /* bỏ qua lỗi công thức */ }
   }
@@ -435,8 +439,23 @@
       ov.className = 'overlay';
       ov.innerHTML = `<div class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div>`;
       document.body.appendChild(ov);
-      const close = (v) => { ov.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
-      const onKey = (e) => { if (e.key === 'Escape' && !opts.sticky) close(null); };
+      const truoc = document.activeElement; // Pha 16 (K-6): giữ focus trong hộp, đóng thì trả focus về nút đã mở
+      const FOC = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+      const focs = () => Array.from(ov.querySelectorAll(FOC)).filter((x) => !x.hidden && x.offsetParent !== null);
+      const close = (v) => {
+        ov.remove(); document.removeEventListener('keydown', onKey); resolve(v);
+        if (truoc && truoc.focus && document.contains(truoc)) { try { truoc.focus(); } catch (e) { /* bỏ qua */ } }
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape' && !opts.sticky) { close(null); return; }
+        if (e.key === 'Tab') {
+          const f = focs();
+          if (!f.length) { e.preventDefault(); return; }
+          const i = f.indexOf(document.activeElement);
+          if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+          else if (!e.shiftKey && (i < 0 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+        }
+      };
       document.addEventListener('keydown', onKey);
       ov.addEventListener('click', (e) => {
         if (e.target === ov && !opts.sticky) close(null);
@@ -445,6 +464,10 @@
       });
       if (opts.onOpen) opts.onOpen(ov.querySelector('.modal'), close);
       math(ov);
+      if (!ov.contains(document.activeElement)) {
+        const md = ov.querySelector('.modal'), f = md.querySelector('[autofocus]') || focs()[0];
+        if (f) f.focus(); else { md.tabIndex = -1; md.focus(); }
+      }
     });
   }
 
@@ -507,7 +530,7 @@
     const head = `<div class="q-head"><span><span class="q-num">Câu ${it.stt}</span>
       <span class="badge">${TYPES[it.loai] || it.loai}</span> ${it.chuDe ? `<span class="badge">${esc(it.chuDe)}</span>` : ''}
       ${it.mucDo ? `<span class="badge">${LEVELS[it.mucDo] || esc(it.mucDo)}</span>` : ''}</span>
-      <span class="review-tag ${it.correct ? 'ok' : 'no'}">${it.correct ? '✓ Đúng' : (it.score > 0 ? '◐ Đúng một phần' : '✗ Sai')} · ${fmtNum(it.score)}/${fmtNum(it.max)}</span></div>`;
+      ${it.score == null ? '' : `<span class="review-tag ${it.correct ? 'ok' : 'no'}">${it.correct ? '✓ Đúng' : (it.score > 0 ? '◐ Đúng một phần' : '✗ Sai')} · ${fmtNum(it.score)}/${fmtNum(it.max)}</span>`}</div>`;
     let body = `<div class="q-body">${rich(it.noiDung)}</div>${it.hinhAnh ? `<img class="q-img" src="${esc(it.hinhAnh)}" alt="Hình câu ${it.stt}" loading="lazy">` : ''}`;
     if (it.go) {
       // bài luyện tập: câu đã bị xóa khỏi pool / đề nguồn đã sửa (Pha 4)
@@ -688,29 +711,29 @@
 
   function resultHtml(v, opts) {
     opts = opts || {};
+    const giu = !!v.giuDiem; // Pha 18: bài thi thử chưa tính, còn làm lại được → không hiện điểm, câu đúng / sai
     const p = Math.round((v.diem || 0) * 10);
-    const ring = v.diem >= 8 ? 'var(--good)' : v.diem < 5 ? 'var(--bad)' : 'var(--primary)';
+    const ring = giu ? 'var(--border)' : v.diem >= 8 ? 'var(--good)' : v.diem < 5 ? 'var(--bad)' : 'var(--primary)';
     let h = `<div class="card"><div class="score-hero">
-      <div class="score-ring" style="--p:${p};--ring:${ring}"><div><div><b>${fmtNum(v.diem)}</b><br><span>/ 10 điểm</span></div></div></div>
+      <div class="score-ring" style="--p:${p};--ring:${ring}"><div><div><b>${giu ? '—' : fmtNum(v.diem)}</b><br><span>${giu ? 'chưa tính' : '/ 10 điểm'}</span></div></div></div>
       <div style="flex:1;min-width:220px">
         <h1 style="margin-bottom:4px">${esc(v.tieuDe)}</h1>
         ${opts.showName ? `<div><b>${esc(v.hoTen)}</b> — Lớp ${esc(v.lop)}</div>` : ''}
         ${v.luyenTap ? `<div class="small"><span class="badge badge-primary" id="practiceBadge">Luyện tập${PRACTICE_KIEU[v.kieu] ? ' · ' + PRACTICE_KIEU[v.kieu] : ''}</span> <span class="muted">không tính vào bảng xếp hạng</span></div>` : ''}
-        <div class="row" style="margin:6px 0"><span class="badge ${scoreClass(v.diem)}">${gradeName(v.diem)}</span>
-          <span class="badge">Đúng ${v.soCauDung}/${v.tongCau} câu</span><span class="badge">${fmtNum(v.diemGoc)}/${fmtNum(v.diemToiDa)} điểm gốc</span></div>
+        ${giu ? '' : `<div class="row" style="margin:6px 0"><span class="badge ${scoreClass(v.diem)}">${gradeName(v.diem)}</span>
+          <span class="badge">Đúng ${v.soCauDung}/${v.tongCau} câu</span><span class="badge">${fmtNum(v.diemGoc)}/${fmtNum(v.diemToiDa)} điểm gốc</span></div>`}
         <div class="muted small">Thời gian làm: ${esc(v.thoiGianLam)} · Nộp lúc ${esc(v.nopLuc)}${v.ghiChu ? ' · <b>' + esc(v.ghiChu) + '</b>' : ''}</div>
         ${v.roiTrang != null ? `<div class="small" id="leaveInfo">${v.roiTrang > 0 ? `<span class="badge badge-bad">${esc(leaveText(v))}</span>` : '<span class="muted">Không rời trang làm bài lần nào</span>'}</div>` : ''}
         ${opts.actions || ''}
       </div></div></div>`;
-    h += goalHtml(v, opts);
-    h += reviewSummaryHtml(v);
+    if (!giu) h += goalHtml(v, opts) + reviewSummaryHtml(v);
     const b = v.breakdown || {};
-    h += `<div class="grid grid-2 section-gap">
+    if (!giu) h += `<div class="grid grid-2 section-gap">
       <div class="card"><h3>Theo chủ đề</h3>${barsHtml(b.byTopic)}</div>
       <div class="card"><h3>Theo mức độ & dạng câu</h3>${barsHtml(b.byLevel)}<div style="height:14px"></div>${barsHtml(b.byType)}</div></div>`;
     h += '<div class="section-gap" id="rvDetail">';
     if (v.reveal) {
-      const nWrong = v.items.filter((it) => itemStatus(it) !== 'ok').length;
+      const nWrong = giu ? 0 : v.items.filter((it) => itemStatus(it) !== 'ok').length;
       h += `<div class="card-title"><h2>Chi tiết bài làm</h2>${nWrong ? `<div class="seg no-print" role="group" aria-label="Lọc câu">
         <button class="active" data-rvfilter="all">Tất cả (${v.items.length})</button><button data-rvfilter="wrong">Chỉ câu sai (${nWrong})</button></div>` : ''}</div>`;
       if (v.tronPA) h += '<div class="notice small" id="tronPANote" style="margin-bottom:12px">Đề này trộn thứ tự phương án A–D khi làm bài. Phần xem lại hiện theo thứ tự của đề gốc.</div>';

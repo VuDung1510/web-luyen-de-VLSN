@@ -122,7 +122,7 @@ async function routeCdn(page) {
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(SHOTS, '06-thong-ke.png'), fullPage: true });
   await page.goto(BASE + '/#/bang-xep-hang');
-  await page.waitForSelector('table');
+  await page.waitForSelector('table, #xhList, #xhCho'); // Pha 15: bảng xếp hạng dạng danh sách
   await page.screenshot({ path: path.join(SHOTS, '07-xep-hang.png'), fullPage: true });
 
   // ---------- GIÁO VIÊN (màn hình máy tính) ----------
