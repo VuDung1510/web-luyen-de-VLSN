@@ -4,7 +4,7 @@
 
 Pha 18 Nước rút trước kỳ thi đặt số **1.19.5**; Pha 19 Thử thách tháng, thử thách lớp đặt số **1.20.4**; thầy chỉ dán **bản cuối của đợt**. Bản đợt C đã gồm cả đợt B: nếu thầy chưa dán 1.18.3 thì dán thẳng bản đợt C. Trước khi dán, web chạy như cũ (không có thẻ Nước rút, không có mục Thử thách).
 
-- ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
+- ☑ (23/12/2026, bản 1.20.4) Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
   - (Pha 18) có thêm 2 trang tính `KyThi` (kỳ thi thầy khai) và `ThiThu` (đề thi thử hằng tuần máy ghép, mỗi tuần mỗi khối một dòng) — tổng cộng 24 trang tính của web (tính cả trang Pha 19 bên dưới); trang `ThanhTich` có thêm cột cuối "Nước rút (JSON)" (máy tự ghi); trang `CaiDat` có thêm `CHO_NUOC_RUT` (CO), `NUOC_RUT_SO_NGAY` (30), `THI_THU_SO_PHUT` (50), `THI_THU_CHUONG` (trống = mọi chương của khối trong kho luyện tập); 6 huy hiệu bộ "Về đích" được thêm vào trang `HuyHieu`.
   - (Pha 19) có thêm trang tính `ThuThach` (thử thách lớp thầy mở; máy ghi, thầy mở và sửa ở trang quản trị, không sửa tay); trang `ThanhTich` có thêm cột cuối "Thử thách (JSON)"; trang `CaiDat` có thêm `CHO_THU_THACH` (CO), `THU_THACH_NGAY` (21), `THU_THACH_XP_LOP` (50); 3 huy hiệu bộ "Thử thách" được thêm vào trang `HuyHieu`.
 - ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.

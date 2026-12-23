@@ -10,7 +10,7 @@ Cập nhật lần cuối: 23/12/2026 (phiên Pha 15–19)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| (không có việc đang làm) | — | — | Pha 14–19 đã vào `main`; chờ thầy dán Code.gs 1.20.4. |
+| (không có việc đang làm) | — | — | Pha 14–19 đã vào `main`; thầy đã dán Code.gs 1.20.4 (23/12). |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -24,8 +24,9 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Máy chủ Apps Script
-- Bản đang chạy thật: **1.14.3** (thầy dán 15/12/2026, đợt A). Bản kế tiếp: **1.20.4** (đợt B + C, đã ở `main`).
+- Thầy đã dán **1.20.4** và chạy `setup` 23/12/2026; `kiemTraSauTrienKhai` phần thầy gửi đều ✅ (chưa thấy các dòng cuối). Chờ thầy xác nhận đã triển khai Phiên bản mới (trang quản trị → Cài đặt ghi 1.20.4); trước đó web dùng 1.14.3.
+- Dữ liệu thật lúc đó: kho luyện tập mới có 10 câu, chưa khai kỳ thi.
 
 ## Chờ thầy
-- Dán thẳng Code.gs 1.20.4 từ `main`, chạy `setup`, triển khai Phiên bản mới, chạy `kiemTraSauTrienKhai` (docs/VIEC-GIAO-VIEN.md), báo lại kết quả.
+- Xác nhận trang quản trị ghi 1.20.4; đưa thêm câu vào kho luyện tập; khai kỳ thi; bật Luyện tập và Thành tích khi muốn mở cho học sinh.
 - PR #6 (đổi tông màu): quyết gộp hay đóng.
