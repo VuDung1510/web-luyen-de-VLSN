@@ -1,18 +1,18 @@
 # Việc giáo viên cần làm
 
-## Đợt C (Pha 18–19): dán Code.gs bản cuối của đợt MỘT LẦN, sau khi xong Pha 19 và đã gộp vào `main` — CHƯA ĐẾN LÚC
+## Đợt C (Pha 18–19, gồm cả đợt B): dán Code.gs **1.20.4** MỘT LẦN — ĐÃ ĐẾN LÚC (PR #13 đã gộp 23/12/2026)
 
 Pha 18 Nước rút trước kỳ thi đặt số **1.19.5**; Pha 19 Thử thách tháng, thử thách lớp đặt số **1.20.4**; thầy chỉ dán **bản cuối của đợt**. Bản đợt C đã gồm cả đợt B: nếu thầy chưa dán 1.18.3 thì dán thẳng bản đợt C. Trước khi dán, web chạy như cũ (không có thẻ Nước rút, không có mục Thử thách).
 
-- ☐ Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
+- ☑ (23/12/2026, bản 1.20.4) Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
   - (Pha 18) có thêm 2 trang tính `KyThi` (kỳ thi thầy khai) và `ThiThu` (đề thi thử hằng tuần máy ghép, mỗi tuần mỗi khối một dòng) — tổng cộng 24 trang tính của web (tính cả trang Pha 19 bên dưới); trang `ThanhTich` có thêm cột cuối "Nước rút (JSON)" (máy tự ghi); trang `CaiDat` có thêm `CHO_NUOC_RUT` (CO), `NUOC_RUT_SO_NGAY` (30), `THI_THU_SO_PHUT` (50), `THI_THU_CHUONG` (trống = mọi chương của khối trong kho luyện tập); 6 huy hiệu bộ "Về đích" được thêm vào trang `HuyHieu`.
   - (Pha 19) có thêm trang tính `ThuThach` (thử thách lớp thầy mở; máy ghi, thầy mở và sửa ở trang quản trị, không sửa tay); trang `ThanhTich` có thêm cột cuối "Thử thách (JSON)"; trang `CaiDat` có thêm `CHO_THU_THACH` (CO), `THU_THACH_NGAY` (21), `THU_THACH_XP_LOP` (50); 3 huy hiệu bộ "Thử thách" được thêm vào trang `HuyHieu`.
-- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
+- ☑ (23/12/2026) **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
 - ☐ (Pha 18) Trang quản trị → **Cài đặt** → khung **Kỳ thi**: khai kỳ thi tốt nghiệp (tên, ngày thi, khối 12) và các kỳ khác nếu muốn; đọc cảnh báo kho thiếu câu (Phần nào chưa đủ cho các đề thi thử). Cần bật **Luyện tập** để học sinh làm đề thi thử.
 - ☐ (Pha 18) Mỗi tuần trong nước rút: trang quản trị → **Học sinh** → **Nước rút** để xem lớp đã làm đề thi thử chưa, điểm trung bình theo tuần, chương yếu, em cần nhắc. Muốn bỏ một câu của đề thi thử tuần: bấm **Xem đề** trước khi có em làm.
 - ☐ (Pha 19) Thử thách tháng máy tự mở, thầy không phải làm gì. Muốn cả lớp có mục tiêu chung: trang quản trị → **Học sinh** → **Thử thách** → **+ Mở thử thách** (chọn lớp, loại, ngày kết thúc; máy gợi ý mốc; ghi lời hứa nếu muốn). Chỉ hứa điều thầy làm được, vì học sinh thấy lời hứa ngay từ đầu.
 
-## Đợt B (game hóa Pha 14–17): dán Code.gs bản cuối của đợt MỘT LẦN, sau khi xong Pha 17 và đã gộp vào `main` — CHƯA ĐẾN LÚC
+## Đợt B (game hóa Pha 14–17): dán Code.gs bản cuối của đợt MỘT LẦN, — KHÔNG CẦN DÁN RIÊNG, đã nằm trong bản 1.20.4 ở trên (đọc để biết có gì mới)
 
 Pha 14 Huy hiệu đặt số **1.15.3** (1.15.0 + sửa sau soát code, kiểm thử, khách hàng); Pha 15 Loại đề + biệt danh đặt số **1.16.0** (sửa sau soát code, kiểm thử, khách hàng, thầy chốt: **1.16.3**); Pha 16 Học cùng nhau đặt số **1.17.0** (sửa sau soát code, kiểm thử, khách hàng: **1.17.2**; thầy duyệt 20/12: **1.17.3**); Pha 17 Thưởng điểm thi cao đặt số **1.18.0** (sửa sau soát code, kiểm thử: 1.18.1; sau góp ý khách hàng: 1.18.2; thầy duyệt 22/12: **1.18.3**); thầy chỉ dán **bản cuối của đợt**. Trước khi dán, web vẫn chạy như Pha 13: thẻ Huy hiệu, chấm đỏ và dòng 🏅 tự ẩn; bảng xếp hạng giữ kiểu cũ (chưa có loại đề, biệt danh, XP tuần).
 
