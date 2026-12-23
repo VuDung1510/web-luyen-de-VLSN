@@ -242,7 +242,8 @@
     const line = (w) => `<div class="skeleton sk-line" style="width:${w}"></div>`;
     const stats = (n) => `<div class="stats">${'<div class="stat skeleton sk-stat"></div>'.repeat(n)}</div>`;
     let h = `<div class="sk-wrap" aria-busy="true" aria-label="Đang tải">${line('40%').replace('sk-line', 'sk-line sk-title')}`;
-    if (kind === 'cards') h += stats(4) + line('25%') + `<div class="grid grid-3">${'<div class="card skeleton sk-card"></div>'.repeat(3)}</div>`;
+    if (kind === 'home') h += `<div class="card skeleton sk-card"></div>${line('100%')}<div class="card skeleton sk-card"></div>`;
+    else if (kind === 'cards') h += stats(4) + line('25%') + `<div class="grid grid-3">${'<div class="card skeleton sk-card"></div>'.repeat(3)}</div>`;
     else if (kind === 'stats') h += stats(3) + '<div class="card skeleton sk-card"></div><div class="card skeleton sk-chart"></div>';
     else h += `<div class="table-wrap sk-table">${Array.from({ length: 6 }, () => `<div class="sk-row">${line('100%')}</div>`).join('')}</div>`;
     return h + '</div>';
@@ -405,8 +406,17 @@
     return [L.trim()]; // không tách được: cả dòng vào ô đầu, không làm mất chữ
   }
 
+  // KaTeX tải sau mã của web: khung nào cần vẽ công thức trước lúc đó thì chờ ở đây, KaTeX tới thì vẽ bù.
+  const mathCho = new Set();
+  function mathReady() {
+    const ds = Array.from(mathCho);
+    mathCho.clear();
+    ds.forEach((el) => { if (el.isConnected) math(el); });
+  }
+
   function math(el) {
-    if (!el || !window.renderMathInElement) return;
+    if (!el) return;
+    if (!window.renderMathInElement) { mathCho.add(el); return; }
     try {
       window.renderMathInElement(el, {
         delimiters: [
@@ -443,7 +453,7 @@
       const FOC = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
       const focs = () => Array.from(ov.querySelectorAll(FOC)).filter((x) => !x.hidden && x.offsetParent !== null);
       const close = (v) => {
-        ov.remove(); document.removeEventListener('keydown', onKey); resolve(v);
+        ov.remove(); document.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', onDi); resolve(v);
         if (truoc && truoc.focus && document.contains(truoc)) { try { truoc.focus(); } catch (e) { /* bỏ qua */ } }
       };
       const onKey = (e) => {
@@ -456,9 +466,12 @@
           else if (!e.shiftKey && (i < 0 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
         }
       };
+      const onDi = () => close(null); // bấm Back hoặc sang màn khác: hộp không nằm đè lên màn mới
       document.addEventListener('keydown', onKey);
+      window.addEventListener('hashchange', onDi);
+      const luc = Date.now();
       ov.addEventListener('click', (e) => {
-        if (e.target === ov && !opts.sticky) close(null);
+        if (e.target === ov && !opts.sticky && Date.now() - luc > 500) close(null); // chạm hai lần vào nút mở hộp: lần thứ hai không đóng hộp
         const b = e.target.closest('[data-close]');
         if (b) close(b.getAttribute('data-close'));
       });
@@ -478,6 +491,22 @@
   }
 
   const loadingHtml = (t) => `<div class="loading"><div class="spinner"></div><div>${esc(t || 'Đang tải…')}</div></div>`;
+
+  /** Giờ trong Sheet → Date: dạng ISO, hoặc "dd/MM/yyyy HH:mm" thầy gõ tay (giờ Việt Nam, như parseDate_ của máy chủ). Không đọc được → null. */
+  function docGio(v) {
+    if (!v) return null;
+    const m = String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    const d = m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1], (+m[4] || 0) - 7, +m[5] || 0, +m[6] || 0)) : new Date(v);
+    return isNaN(d) ? null : d;
+  }
+
+  /** Vừa phát hành bản mới mà trình duyệt còn nhớ trang HTML cũ (thiếu file mới): tải lại một lần. Trả true nếu đang tải lại. */
+  function taiLaiBanMoi() {
+    try {
+      if (sessionStorage.getItem('ld_tailai')) return false;
+      sessionStorage.setItem('ld_tailai', '1'); location.reload(); return true;
+    } catch (e) { return false; }
+  }
 
   async function withBusy(btn, fn) {
     const old = btn ? btn.innerHTML : '';
@@ -534,18 +563,18 @@
     let body = `<div class="q-body">${rich(it.noiDung)}</div>${it.hinhAnh ? `<img class="q-img" src="${esc(it.hinhAnh)}" alt="Hình câu ${it.stt}" loading="lazy">` : ''}`;
     if (it.go) {
       // bài luyện tập: câu đã bị xóa khỏi pool / đề nguồn đã sửa (Pha 4)
-      body = `<div class="notice warn q-gone">Câu đã bị gỡ khỏi ngân hàng.</div><div class="muted small" style="margin-top:6px">Bạn trả lời: <b>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '(bỏ trống)')}</b></div>`;
+      body = `<div class="notice warn q-gone">Câu đã bị gỡ khỏi ngân hàng.</div><div class="muted small" style="margin-top:6px">Trả lời: <b>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '(bỏ trống)')}</b></div>`;
     } else if (it.an) {
       // câu đang nằm trong đề thi chưa kết thúc: không có đáp án / lời giải (Pha 4, R-2)
       if (it.loai !== 'TL') body += '<div>' + ['A', 'B', 'C', 'D'].map((k, i) => `<div class="small"><b>${it.loai === 'DS' ? 'abcd'[i] + ')' : k + '.'}</b> ${rich(it[k])}</div>`).join('') + '</div>';
-      body += `<div class="small" style="margin-top:6px">Bạn trả lời: <b>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '(bỏ trống)')}</b></div>
+      body += `<div class="small" style="margin-top:6px">Trả lời: <b>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '(bỏ trống)')}</b></div>
         <div class="notice q-hidden" style="margin-top:6px">${esc(it.anNote || 'Đáp án và lời giải sẽ hiện khi đề thi chứa câu này kết thúc.')}</div>`;
     } else if (it.loai === 'TN') {
       body += '<div class="opts">' + ['A', 'B', 'C', 'D'].map((k) => {
         const cls = k === it.dapAn ? 'right' : (k === it.answer ? 'wrong' : '');
         return `<button class="opt ${cls}" disabled><span class="key">${k}</span><span>${rich(it[k])}</span></button>`;
       }).join('') + '</div>';
-      if (!it.answer) body += '<div class="muted small" style="margin-top:6px">Bạn chưa chọn đáp án.</div>';
+      if (!it.answer) body += '<div class="muted small" style="margin-top:6px">Chưa chọn đáp án.</div>';
     } else if (it.loai === 'DS') {
       const ans = String(it.answer || '____').split('');
       const key = String(it.dapAn || '').split('');
@@ -557,9 +586,9 @@
           return `<button class="${cls}" disabled>${v === 'D' ? 'Đ' : 'S'}</button>`;
         };
         return `<div class="tf-row"><div class="tf-text"><b>${'abcd'[i]})</b> ${rich(it[k])}</div><div class="tf-btns">${btn('D')}${btn('S')}</div></div>`;
-      }).join('') + '</div><div class="muted small">Đáp án đúng: <b>' + key.map((x) => (x === 'D' ? 'Đ' : 'S')).join(' ') + '</b> · Bạn đúng ' + (it.nCorrect || 0) + '/4 ý.</div>';
+      }).join('') + '</div><div class="muted small">Đáp án đúng: <b>' + key.map((x) => (x === 'D' ? 'Đ' : 'S')).join(' ') + '</b> · Đúng ' + (it.nCorrect || 0) + '/4 ý.</div>';
     } else {
-      body += `<div>Bạn trả lời: <b>${esc(it.answer || '(bỏ trống)')}</b> · Đáp án: <b>${esc(String(it.dapAn || '').split('|').join(' hoặc '))}</b></div>`;
+      body += `<div>Trả lời: <b>${esc(it.answer || '(bỏ trống)')}</b> · Đáp án: <b>${esc(String(it.dapAn || '').split('|').join(' hoặc '))}</b></div>`;
     }
     if (it.loiGiai) body += `<div class="solution"><b>Lời giải:</b> ${rich(it.loiGiai)}</div>`;
     return `<div class="q" id="rv-${it.stt}" data-status="${itemStatus(it)}">${head}${body}</div>`;
@@ -581,7 +610,7 @@
     const nWrong = (v.items || []).filter((it) => itemStatus(it) !== 'ok').length;
     if (g.dat) {
       const next = Math.min(10, Math.ceil((v.diem + 0.5) * 2) / 2);
-      const msg = g.chenh >= 1.5 ? `Bạn đã vượt xa mục tiêu! Lần sau hãy thử thách bản thân với mục tiêu <b>${fmtNum(next)}</b> điểm.`
+      const msg = g.chenh >= 1.5 ? `Em đã vượt xa mục tiêu! Lần sau hãy thử thách bản thân với mục tiêu <b>${fmtNum(next)}</b> điểm.`
         : v.diem >= 10 ? 'Điểm tuyệt đối — xuất sắc! Thử sức với đề khó hơn nhé.'
         : `Giữ vững phong độ này nhé! Lần sau có thể đặt mục tiêu <b>${fmtNum(next)}</b> điểm.`;
       return `<div class="card goal-card goal-ok"><div class="goal-head"><span class="goal-ic">🎉</span><div>
@@ -589,11 +618,11 @@
         <p style="margin:10px 0 0">${msg}</p></div>`;
     }
     const gap = -g.chenh;
-    const cheer = gap <= 0.5 ? 'Chỉ thiếu một chút nữa thôi! Đúng thêm 1–2 câu là bạn chạm mục tiêu rồi.'
-      : gap <= 1.5 ? 'Bạn đang ở rất gần mục tiêu. Xem lại các câu sai, lấp chỗ còn hổng là lần sau sẽ đạt.'
-      : gap <= 3 ? 'Đừng nản! Mục tiêu vẫn trong tầm tay — luyện thêm vài đề cùng chủ đề sẽ giúp bạn tiến bộ rõ rệt.'
+    const cheer = gap <= 0.5 ? 'Chỉ thiếu một chút nữa thôi! Đúng thêm 1–2 câu là em chạm mục tiêu rồi.'
+      : gap <= 1.5 ? 'Em đang ở rất gần mục tiêu. Xem lại các câu sai, lấp chỗ còn hổng là lần sau sẽ đạt.'
+      : gap <= 3 ? 'Đừng nản! Mục tiêu vẫn trong tầm tay — luyện thêm vài đề cùng chủ đề sẽ giúp em tiến bộ rõ rệt.'
       : 'Không sao cả, mỗi lần làm bài là một lần học thêm. Hãy ôn lại phần cơ bản rồi chinh phục dần — có thể đặt mục tiêu vừa sức hơn để tiến từng bước.';
-    const prog = g.lanTruoc != null && v.diem > g.lanTruoc ? `<p style="margin:8px 0 0">📈 Bạn đã tiến bộ <b>+${fmtNum(v.diem - g.lanTruoc)}</b> điểm so với lần làm trước — đang đi đúng hướng!</p>` : '';
+    const prog = g.lanTruoc != null && v.diem > g.lanTruoc ? `<p style="margin:8px 0 0">📈 Em đã tiến bộ <b>+${fmtNum(v.diem - g.lanTruoc)}</b> điểm so với lần làm trước — đang đi đúng hướng!</p>` : '';
     let plan = '';
     if (!opts.showName && v.luyenTap) {
       // bài luyện tập (Pha 4): không gợi ý đề thi; mời luyện tiếp
@@ -607,7 +636,7 @@
       if (g.lamLai) steps.push(`<a class="btn btn-sm" href="#/lam-bai/${encodeURIComponent(v.examId)}">🔁 Làm lại đề này</a>`);
       const sug = (g.goiY || []).map((x) => `<a class="sug" href="#/lam-bai/${encodeURIComponent(x.id)}">
           <b>${esc(x.tieuDe)}</b><span class="small">${esc(x.lyDo)}</span>
-          <span class="muted small">${x.soCau} câu · ${x.thoiGian} phút${x.diemCaoNhat != null ? ' · bạn từng đạt ' + fmtNum(x.diemCaoNhat) : ''}</span></a>`).join('');
+          <span class="muted small">${x.soCau} câu · ${x.thoiGian} phút${x.diemCaoNhat != null ? ' · em từng đạt ' + fmtNum(x.diemCaoNhat) : ''}</span></a>`).join('');
       plan = `<h3 style="margin-top:16px">Kế hoạch để đạt mục tiêu</h3>
         ${steps.length ? `<div class="row">${steps.join('')}</div>` : ''}
         ${sug ? `<div class="small muted" style="margin:12px 0 6px">Đề luyện tập có nội dung tương tự:</div><div class="sug-list">${sug}</div>`
@@ -653,7 +682,7 @@
       };
       review = `<div class="fb-sec"><h3>Câu cần xem lại ${bad.length ? `<span class="muted small">(${bad.length} câu — bấm để xem lời giải)</span>` : ''}</h3>
         ${bad.length ? `<div class="chips">${['wrong', 'part', 'blank'].map((s) => bad.filter((it) => itemStatus(it) === s).map(chip).join('')).join('')}</div>`
-          : '<div class="notice">🎉 Bạn làm đúng tất cả các câu!</div>'}</div>`;
+          : '<div class="notice">🎉 Đúng tất cả các câu!</div>'}</div>`;
     }
 
     // 3) Nhận xét: gom theo nhóm, bỏ các dòng đã thể hiện ở trên
@@ -721,7 +750,7 @@
         ${opts.showName ? `<div><b>${esc(v.hoTen)}</b> — Lớp ${esc(v.lop)}</div>` : ''}
         ${v.luyenTap ? `<div class="small"><span class="badge badge-primary" id="practiceBadge">Luyện tập${PRACTICE_KIEU[v.kieu] ? ' · ' + PRACTICE_KIEU[v.kieu] : ''}</span> <span class="muted">không tính vào bảng xếp hạng</span></div>` : ''}
         ${giu ? '' : `<div class="row" style="margin:6px 0"><span class="badge ${scoreClass(v.diem)}">${gradeName(v.diem)}</span>
-          <span class="badge">Đúng ${v.soCauDung}/${v.tongCau} câu</span><span class="badge">${fmtNum(v.diemGoc)}/${fmtNum(v.diemToiDa)} điểm gốc</span></div>`}
+          <span class="badge">Đúng ${v.soCauDung}/${v.tongCau} câu</span>${opts.showName ? `<span class="badge">${fmtNum(v.diemGoc)}/${fmtNum(v.diemToiDa)} điểm gốc</span>` : ''}</div>`}
         <div class="muted small">Thời gian làm: ${esc(v.thoiGianLam)} · Nộp lúc ${esc(v.nopLuc)}${v.ghiChu ? ' · <b>' + esc(v.ghiChu) + '</b>' : ''}</div>
         ${v.roiTrang != null ? `<div class="small" id="leaveInfo">${v.roiTrang > 0 ? `<span class="badge badge-bad">${esc(leaveText(v))}</span>` : '<span class="muted">Không rời trang làm bài lần nào</span>'}</div>` : ''}
         ${opts.actions || ''}
@@ -739,7 +768,7 @@
       if (v.tronPA) h += '<div class="notice small" id="tronPANote" style="margin-bottom:12px">Đề này trộn thứ tự phương án A–D khi làm bài. Phần xem lại hiện theo thứ tự của đề gốc.</div>';
       h += v.items.map(questionReviewHtml).join('');
     } else {
-      h += `<h2>Chi tiết bài làm</h2><div class="notice">${esc(v.revealNote)}</div>${v.tronPA ? '<div class="notice small" id="tronPANote" style="margin-top:8px">Đề này trộn thứ tự phương án A–D khi làm bài. Cột "Bạn trả lời" ghi theo thứ tự của đề gốc.</div>' : ''}<div class="table-wrap section-gap"><table><thead><tr><th>Câu</th><th>Dạng</th><th>Chủ đề</th><th>Bạn trả lời${v.tronPA ? ' (theo đề gốc)' : ''}</th></tr></thead><tbody>` +
+      h += `<h2>Chi tiết bài làm</h2><div class="notice">${esc(v.revealNote)}</div>${v.tronPA ? '<div class="notice small" id="tronPANote" style="margin-top:8px">Đề này trộn thứ tự phương án A–D khi làm bài. Cột "Trả lời" ghi theo thứ tự của đề gốc.</div>' : ''}<div class="table-wrap section-gap"><table><thead><tr><th>Câu</th><th>Dạng</th><th>Chủ đề</th><th>Trả lời${v.tronPA ? ' (theo đề gốc)' : ''}</th></tr></thead><tbody>` +
         v.items.map((it) => `<tr><td>${it.stt}</td><td>${TYPES[it.loai] || ''}</td><td>${esc(it.chuDe || '')}</td><td>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '—')}</td></tr>`).join('') +
         '</tbody></table></div>';
     }
@@ -747,9 +776,24 @@
   }
 
   /* ---------- biểu đồ ---------- */
+  const CHART_URL = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
   const charts = {};
+  let chartTai = null;
+  function loadChart() {
+    if (!chartTai) {
+      chartTai = new Promise((xong, loi) => {
+        const s = document.createElement('script');
+        s.src = CHART_URL;
+        s.onload = xong;
+        s.onerror = () => { chartTai = null; s.remove(); loi(new Error('Không tải được Chart.js')); };
+        document.head.appendChild(s);
+      });
+    }
+    return chartTai;
+  }
   function chart(id, config) {
-    if (!window.Chart) return;
+    // chỉ trang có biểu đồ mới tải Chart.js; không tải được thì trang vẫn dùng bình thường, chỉ thiếu biểu đồ
+    if (!window.Chart) { loadChart().then(() => { if (window.Chart) chart(id, config); }).catch(() => {}); return; }
     if (charts[id]) charts[id].destroy();
     const el = document.getElementById(id);
     if (!el) return;
@@ -779,7 +823,7 @@
   /* ---------- thanh trên cùng: menu một hàng, thiếu chỗ thì thu vào nút ☰ ----------
    * Điện thoại (≤ 640 px): menu luôn nằm trong nút ☰ (CSS). Máy tính: đo thật (theo phông và mức phóng to) — thiếu chỗ
    * thì ẩn chữ cạnh logo (.nav-compact), vẫn thiếu thì thu menu vào nút ☰ (.nav-collapse). Bỏ lớp, đo, gắn lại trong
-   * cùng một lượt nên không nháy hình. Nút ☰ hiện tên mục đang mở. */
+   * cùng một lượt nên không nháy hình. Nút ☰ hiện tên mục đang mở (trang quản trị), hoặc chữ cố định data-nhan (trang học sinh: "Menu" — Pha 20, A2). */
   function setupTopbar() {
     if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return; // chạy ngoài trình duyệt (kiểm thử Node)
     const bar = document.querySelector('.topbar-in'), nav = document.getElementById('nav');
@@ -804,7 +848,7 @@
     const label = () => {
       if (!txt) return;
       const a = nav.querySelector('a.active');
-      const t = a ? a.textContent.replace(/\s+/g, ' ').trim() : 'Mục';
+      const t = btn && btn.dataset.nhan ? btn.dataset.nhan : a ? a.textContent.replace(/\s+/g, ' ').trim() : 'Mục';
       if (txt.textContent !== t) txt.textContent = t;
     };
     if (btn) {
@@ -828,7 +872,7 @@
 
   const App = {
     CFG, store, api, has, leaveText, canTry, savePub, pubFresh, cached, cacheGet, cacheSet, cacheDel, cacheToken, clearCache, setCacheScope, newView, currentView, viewIs, skeletonHtml,
-    esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, toast, modal, confirmBox, loadingHtml, withBusy,
+    esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, mathReady, toast, modal, confirmBox, loadingHtml, withBusy, taiLaiBanMoi, docGio,
     renderGoogleButton, resultHtml, feedbackHtml, barsHtml, questionReviewHtml, chart, cssVar, downloadCsv, scoreClass, gradeName,
     LEVELS, TYPES, PARTS, PRACTICE_KIEU, tokenKey: 'ld_token',
     setAuthErrorHandler(fn) { onAuthError = fn; }

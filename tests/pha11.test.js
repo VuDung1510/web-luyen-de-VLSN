@@ -169,11 +169,12 @@ t('TC-11.2 không có đề mở, Sổ tay có bài sai nhiều nhất → DE_NH
   const w = withBank(world());
   wrongs(w);
   const nb = ok(w.call('notebook'));
-  const ch = nb.tongHop.hongKT.chuong[0];
-  const top = ch.bai.slice().sort((a, b) => b.so - a.so)[0].bai;
+  // đề luyện rút ngẫu nhiên nên có lúc nhiều chương (hoặc nhiều bài) bằng số câu sai: bài đứng đầu của chương nặng nhất nào cũng đúng
+  const dau = (a) => a.filter((x) => x.so === Math.max(...a.map((y) => y.so)));
+  const top = [].concat(...dau(nb.tongHop.hongKT.chuong).map((c) => dau(c.bai).map((x) => x.bai)));
   const nv = nvOf(w);
   assert.strictEqual(nv.ds[0].ma, 'DE_NHANH');
-  assert.strictEqual(nv.ds[0].goi.bai, top);
+  assert.ok(top.includes(nv.ds[0].goi.bai), nv.ds[0].goi.bai + ' không nằm trong ' + top.join(' | '));
   assert.match(nv.ds[0].vs, /Bài em còn nhiều câu đỏ\/vàng nhất trong Sổ tay \(\d+ câu\)/);
   const w2 = withBank(world());
   w2.set({ BAT_SO_TAY: 'KHONG' });
@@ -289,6 +290,8 @@ t('TC-11.9 xong nhiệm vụ cuối → NV và NV_DU (+15), du = 1, câu NV_XONG
   assert.deepStrictEqual(mas(nv), ['DE_NHANH', 'SUA_CAU', 'GHI_CHU']);
   quick(w, nv.ds[0].goi.bai);
   w.submitFix(w.fix(), (q) => w.right(q));
+  // đề nhanh rút ngẫu nhiên có lúc trùng câu vừa sai (câu đã lên màu trước) → đề khắc phục đầu mới được 2/3 câu: làm thêm một đề
+  for (let k = 0; k < 2 && !taskOf(nvOf(w), 'SUA_CAU').xong; k++) w.submitFix(w.fix(), (q) => w.right(q));
   const keys = ok(w.call('notebook')).items.filter((x) => x.loi.nguon !== 'HS').map((x) => x.key).slice(0, 3);
   ok(w.call('notebookTag', { items: keys.map((k) => ({ key: k, ma: 'CONG_THUC' })) }));
   ok(w.call('notebookNote', { key: keys[0], text: 'Nhầm công thức chu kỳ con lắc' }));
@@ -462,6 +465,7 @@ t('Soát N-2: xong đủ hôm qua, hôm nay chưa mở web → "Ngày đủ NV" 
   w.exam(eid);
   const wk = w.g.xpWeek_(w.g.Date.now());
   nextDay(w);
+  w.tTok = ok(w.g.call('loginAdminPassword', { password: pwOf(w.g) })).token; // phiên quản trị 1 ngày: chạy sát sau nửa đêm thì nextDay tua quá 24 giờ
   const me = () => ok(w.g.call('adminXpLop', { token: w.tTok, lop: '12A1' })).hocSinh.find((x) => x.id === 'HS0001');
   if (w.g.xpWeek_(w.g.Date.now()) === wk) assert.strictEqual(me().nvTuan, 1);
   else assert.strictEqual(me().nvTuan, 0, 'sang tuần mới');

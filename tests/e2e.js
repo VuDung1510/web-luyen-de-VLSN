@@ -3,6 +3,7 @@
 // SERVER_COMPAT=1.0.0 (chạy cùng dev-server SERVER_COMPAT=1.0.0): bỏ qua bước mục tiêu điểm và Đổi PIN,
 // đồng thời khẳng định hai mục này bị ẩn (00-quy-trinh §5).
 const { chromium } = require('playwright');
+const { moTaiKhoan } = require('./nav-helper');
 const path = require('path');
 const fs = require('fs');
 
@@ -56,7 +57,7 @@ async function routeCdn(page) {
   await page.waitForSelector('.toast.err');
   await page.fill('#pin', '0101');
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
   await page.screenshot({ path: path.join(SHOTS, '02-trang-chu.png'), fullPage: true });
 
   if (COMPAT && (await page.$('#btnPin'))) errors.push('Máy chủ 1.0.0: nút Đổi PIN phải bị ẩn');
@@ -109,7 +110,7 @@ async function routeCdn(page) {
   if (COMPAT) {
     if (await page.$('#btnPin')) errors.push('Máy chủ 1.0.0: nút Đổi PIN phải bị ẩn');
   } else {
-    await page.click('#btnPin');
+    await moTaiKhoan(page); await page.click('#btnPin');
     await page.fill('#pOld', '0101');
     await page.fill('#pNew', '2580');
     await page.fill('#pNew2', '2580');
@@ -207,13 +208,13 @@ PHẦN I
   await page.goto(BASE + '/');
   await page.waitForSelector('text=Kiểm tra 15 phút');
   // Đăng nhập lại bằng PIN mới (máy chủ 1.0.0: PIN cũ)
-  await page.click('#btnLogout');
+  await moTaiKhoan(page); await page.click('#btnLogout');
   await page.click('[data-close="ok"]');
   await page.waitForSelector('#selStudent option[value="HS0001"]', { state: 'attached' });
   await page.selectOption('#selStudent', 'HS0001');
   await page.fill('#pin', COMPAT ? '0101' : '2580');
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 
   // Không tràn ngang trên điện thoại
   for (const h of ['#/', '#/thong-ke', '#/bang-xep-hang', '#/lich-su']) {

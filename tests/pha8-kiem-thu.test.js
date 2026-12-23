@@ -323,9 +323,9 @@ t('TC-8.4 (chia lô) GHI_CHU trên kho 13 000 hàng, Sheet chậm: chạy nhiề
   rows[12000][C('Lời giải')] = 'Ở cuối kho: [CẦN GV KIỂM TRA].';
   const w = world({ rows });
   refresh(w);
-  // giả lập Sheet thật chậm: mỗi lần đọc một vùng của trang kho tốn 20 giây (đồng hồ giả) → máy chủ phải chia lượt
+  // giả lập Sheet thật chậm: mỗi lần đọc một vùng của trang kho tốn 30 giây (đồng hồ giả; Pha 20: chỉ mục đã nhớ tạm được nên mức 20 giây xong trong một lượt) → máy chủ phải chia lượt
   const ks = khoSheet(w); const gr = ks.getRange;
-  ks.getRange = (...a) => { const rg = gr(...a); const gv = rg.getValues; rg.getValues = () => { w.g._clock.advance(20000); return gv(); }; return rg; };
+  ks.getRange = (...a) => { const rg = gr(...a); const gv = rg.getValues; rg.getValues = () => { w.g._clock.advance(30000); return gv(); }; return rg; };
   let cursor; let n = 0; let maxMs = 0; let d;
   for (;;) {
     const c0 = w.g._clock.offset(); const t0 = Date.now();
@@ -334,7 +334,7 @@ t('TC-8.4 (chia lô) GHI_CHU trên kho 13 000 hàng, Sheet chậm: chạy nhiề
     n++;
     if (d.tiepTuc == null || d.tiepTuc === '' || d.tiepTuc === false) break; cursor = d.tiepTuc; if (n > 300) throw new Error('không dừng');
   }
-  info(`${n} lượt gọi (mỗi lần đọc vùng kho = 20 s giả), lượt lâu nhất ${(maxMs / 1000).toFixed(0)} s, ${d.tong} câu; tìm thấy câu ở hàng 12 000: ${has(d.items, rows[12000][0]).length ? 'có' : 'không'}`);
+  info(`${n} lượt gọi (mỗi lần đọc vùng kho = 30 s giả), lượt lâu nhất ${(maxMs / 1000).toFixed(0)} s, ${d.tong} câu; tìm thấy câu ở hàng 12 000: ${has(d.items, rows[12000][0]).length ? 'có' : 'không'}`);
   assert(n >= 2, 'không chia lượt');
   assert(maxMs < 6 * 60000, 'một lượt vượt 6 phút');
   assert(has(d.items, rows[12000][0]).length === 1, 'thiếu câu ở cuối kho');

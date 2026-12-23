@@ -5,6 +5,7 @@
 // Kiểm: TC-3.12 (thư viện chỉ tải khi mở tab), TC-3.1/3.5/3.6/3.7 trên giao diện, TC-3.3 (mốc ⟦…⟧ tô vàng),
 //   TC-3.8 (.xlsx, .csv), TC-3.10 (file lỗi), TC-3.11 (tải docx → lưu đề → học sinh làm được), thư viện lỗi → thông báo.
 const { chromium } = require('playwright');
+const { moDe } = require('./nav-helper');
 const path = require('path');
 const fs = require('fs');
 
@@ -304,11 +305,7 @@ function bmp(w, h) {
   await st.fill('#pin', '0101');
   await st.click('#btnLogin');
   await st.waitForSelector('text=' + title);
-  await st.evaluate((t) => {
-    let el = [...document.querySelectorAll('#app *')].find((e) => e.children.length === 0 && e.textContent.trim() === t);
-    while (el && !el.querySelector('a,button')) el = el.parentElement;
-    [...el.querySelectorAll('a,button')].find((b) => /Bắt đầu làm bài/.test(b.textContent)).click();
-  }, title);
+  await moDe(st, title);
   await st.waitForSelector('#btnStart');
   if (await st.$('[data-goal="8"]')) await st.click('[data-goal="8"]');
   await st.click('#btnStart');

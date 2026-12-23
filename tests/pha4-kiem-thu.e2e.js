@@ -157,16 +157,16 @@ async function runNew(browser) {
     await studentLogin(st, B, '12A1', 'HS0001', '0101');
     verdict('Mục Luyện tập (máy chủ mới)', await navHasPractice(st), 'thanh điều hướng có "Luyện tập"');
     await st.click('a[href="#/luyen-tap"]');
-    await st.waitForSelector('#ptTree');
+    await st.waitForSelector('#ptBuilder');
     await st.waitForTimeout(LAT + 300);
     const t0 = await mainText(st);
-    const nLuyen = +(/(\d+)\s*Câu có thể luyện/.exec(t0) || [])[1];
-    verdict('Trang Luyện tập', /Tự tạo đề/.test(t0) && /Luyện câu đã sai \(0\)/.test(t0) && /Đề nhanh 10 phút/.test(t0) && nLuyen === 44,
-      `3 thẻ có mặt; "Câu có thể luyện" = ${nLuyen} (pool 47 trừ 3 câu lớp 11 → 44 cho HS 12A1)`);
+    const nLuyen = await st.$$eval('#ptTree summary .muted', (e) => e.reduce((s, x) => s + (+(/\d+/.exec(x.textContent) || [0])[0]), 0));
+    verdict('Trang Luyện tập', /Tự tạo đề/.test(t0) && /Sửa câu sai/.test(t0) && !(await st.$('#ptSua')) && /Đề nhanh 10 phút/.test(t0) && nLuyen === 44,
+      `3 khối có mặt, chưa có câu sai thì không có nút Sửa; tổng câu trong cây chọn bài = ${nLuyen} (pool 47 trừ 3 câu lớp 11 → 44 cho HS 12A1)`);
     await shot(st, '01-trang-luyen-tap');
 
     // ---- Tự tạo đề: chọn 1 bài ----
-    await st.evaluate(() => document.querySelectorAll('#ptTree details').forEach((d) => { d.open = true; }));
+    await st.evaluate(() => document.querySelectorAll('#ptBuilder, #ptTree details').forEach((d) => { d.open = true; }));
     await st.check('input.pt-bai[value="Bài 9. Định luật Boyle"]');
     await st.fill('#ptTN', '6'); await st.fill('#ptDS', '2'); await st.fill('#ptTL', '2'); await st.fill('#ptPhut', '15');
     await st.waitForTimeout(200);
@@ -211,22 +211,19 @@ async function runNew(browser) {
     await shot(st, '05-ket-qua-loi-giai');
 
     // ---- Luyện câu đã sai ----
-    await st.click('a[href="#/luyen-tap"]'); await st.waitForSelector('#ptWrong'); await st.waitForTimeout(LAT + 400);
-    const wrongLbl = await st.$eval('.practice-cards', (e) => (/Luyện câu đã sai \((\d+)\)/.exec(e.textContent) || [])[1]);
-    await startPracticeVia(st, '#ptWrong');
+    await st.click('a[href="#/luyen-tap"]'); await st.waitForSelector('#ptSuaCard'); await st.waitForTimeout(LAT + 400);
+    const wrongLbl = await st.$eval('#ptSuaCard h2', (e) => (/Sửa câu sai \((\d+)\)/.exec(e.textContent) || [0, 0])[1]);
+    await startPracticeVia(st, '#ptSua');
     const sW = lastStart(log);
-    const wrongSet = sW.questions.map((q) => q.noiDung);
-    const expWrong = s1.questions.filter((q) => { const el = q; void el; return true; });
-    void expWrong;
-    verdict('CAU_SAI (giao diện)', +wrongLbl === 3 && sW.questions.length === 3 && (await st.$$('.q')).length === 3,
-      `thẻ "Luyện câu đã sai (${wrongLbl})"; đề câu sai ${sW.questions.length} câu (đã sai 2 P1 + 1 P2)`);
+    const coGoc = sW.questions.filter((q) => s1.questions.some((x) => x.noiDung === q.noiDung)).length;
+    verdict('Sửa câu sai (giao diện)', +wrongLbl === 3 && sW.questions.length === 5 && coGoc >= 3 && (await st.$$('.q')).length === 5,
+      `khối "Sửa câu sai (${wrongLbl})"; đề ${sW.questions.length} câu, ${coGoc} câu có trong bài vừa sai (đã sai 2 P1 + 1 P2, còn lại là câu tương tự)`);
     await shot(st, '06-luyen-cau-sai');
     await fillExam(st, sW.questions, () => true);
     const scoreW = await submit(st);
-    await st.click('a[href="#/luyen-tap"]'); await st.waitForSelector('#ptWrong'); await st.waitForTimeout(LAT + 400);
-    const wrongLbl2 = await st.$eval('.practice-cards', (e) => (/Luyện câu đã sai \((\d+)\)/.exec(e.textContent) || [])[1]);
-    verdict('CAU_SAI (giao diện)', scoreW === '10' && +wrongLbl2 === 0, `làm đúng cả 3 → ${scoreW} điểm; thẻ còn "(${wrongLbl2})"`);
-    void wrongSet;
+    await st.click('a[href="#/luyen-tap"]'); await st.waitForSelector('#ptSuaCard'); await st.waitForTimeout(LAT + 400);
+    const wrongLbl2 = await st.$eval('#ptSuaCard h2', (e) => (/Sửa câu sai \((\d+)\)/.exec(e.textContent) || [0, 0])[1]);
+    verdict('Sửa câu sai (giao diện)', scoreW === '10' && +wrongLbl2 === 0, `làm đúng cả 5 → ${scoreW} điểm; thẻ còn "(${wrongLbl2})"`);
 
     // ---- Đề nhanh ----
     await st.selectOption('#ptQuickBai', 'Bài 9. Định luật Boyle');
@@ -252,14 +249,14 @@ async function runNew(browser) {
     const sTok = (await api(B, 'loginPin', { studentId: 'HS0001', pin: '0101' })).token;
     const sx = await api(B, 'startExam', { token: sTok, examId: 'DEMAU' });
     await api(B, 'submitExam', { token: sTok, attemptToken: sx.attemptToken, answers: { 1: 'C' } });
-    await navClick(st, 'a[href="#/lich-su"]'); await st.waitForSelector('#histSeg'); await st.waitForTimeout(LAT + 600);
-    const hThi = await mainText(st);
-    await st.click('#histSeg [data-h="luyen"]'); await st.waitForTimeout(LAT + 600);
-    const hLuyen = await mainText(st);
+    await navClick(st, 'a[href="#/lich-su"]'); await st.waitForSelector('#kqDs .kq-row:not([data-luyen])'); await st.waitForTimeout(LAT + 600);
+    const chuHang = (sel) => st.$$eval(sel, (e) => e.map((x) => x.innerText).join('\n'));
+    const hThi = await chuHang('#kqDs .kq-row:not([data-luyen])');
+    const hLuyen = await chuHang('#kqDs .kq-row[data-luyen]');
     await shot(st, '08-lich-su-luyen-tap');
-    const nLuyenRows = (hLuyen.match(/Tự tạo đề|Luyện câu đã sai|Đề nhanh/g) || []).length;
-    verdict('Lịch sử lọc', /Đề mẫu/.test(hThi) && !/Đề nhanh|Tự tạo đề —/.test(hThi) && /Đề nhanh/.test(hLuyen) && !/Đề mẫu — Vật lý 12/.test(hLuyen) && nLuyenRows >= 4,
-      `"Đề thi": có Đề mẫu, không có bài luyện; "Luyện tập": ${nLuyenRows} mục bài luyện, không có đề thi`);
+    const nLuyenRows = (hLuyen.match(/· luyện tập/g) || []).length;
+    verdict('Kết quả gộp đề thi và bài luyện', /Đề mẫu/.test(hThi) && !/Đề nhanh|Tự tạo đề —/.test(hThi) && /Đề nhanh/.test(hLuyen) && !/Đề mẫu — Vật lý 12/.test(hLuyen) && nLuyenRows >= 4,
+      `hàng đề thi: có Đề mẫu; hàng luyện tập: ${nLuyenRows} bài, đều ghi "luyện tập"`);
     // Bảng xếp hạng không có bài luyện
     await st.click('a[href="#/bang-xep-hang"]'); await st.waitForTimeout(LAT + 900);
     const lbTxt = await mainText(st);
@@ -269,7 +266,7 @@ async function runNew(browser) {
     const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     const mp = await mctx.newPage(); watchErrors(mp, errors, 'hs-mobile'); await routeCdn(mp);
     await studentLogin(mp, B, '12A1', 'HS0001', '0101');
-    await mp.goto(B + '/#/luyen-tap'); await mp.waitForSelector('#ptTree'); await mp.waitForTimeout(LAT + 400);
+    await mp.goto(B + '/#/luyen-tap'); await mp.waitForSelector('#ptBuilder'); await mp.click('#ptBuilder > summary'); await mp.waitForTimeout(LAT + 400);
     const over = await mp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     await shot(mp, '09-luyen-tap-dien-thoai');
     verdict('Điện thoại 390×844', !over, 'trang Luyện tập không tràn ngang: ' + !over);
@@ -378,7 +375,7 @@ async function runOff(browser) {
     const direct = await mainText(st);
     const hasBuilder = !!(await st.$('#ptTree'));
     const calls = log.filter((e) => /practice/.test(e.action)).map((e) => e.action + ':' + (JSON.parse(e.body).ok ? 'ok' : JSON.parse(e.body).error));
-    verdict('TC-4.10 (giao diện)', !nav && !/Vào luyện/.test(home) && !hasBuilder, `CHO_LUYEN_TAP=KHONG: điều hướng có Luyện tập: ${nav}; thẻ trên trang chủ: ${/Vào luyện/.test(home)}; mở thẳng #/luyen-tap → "${direct.slice(0, 120)}" (có cây chọn bài: ${hasBuilder}); lời gọi luyện tập: ${calls.join(', ') || 'không'}`);
+    verdict('TC-4.10 (giao diện)', !nav && !/Đề nhanh|Tự tạo đề|Sửa câu sai/.test(home) && !hasBuilder, `CHO_LUYEN_TAP=KHONG: điều hướng có Luyện tập: ${nav}; thẻ trên trang chủ: ${/Đề nhanh|Tự tạo đề|Sửa câu sai/.test(home)}; mở thẳng #/luyen-tap → "${direct.slice(0, 120)}" (có cây chọn bài: ${hasBuilder}); lời gọi luyện tập: ${calls.join(', ') || 'không'}`);
     await shot(st, '14-tat-luyen-tap-mo-thang');
     // các trang khác
     const pages = ['#/', '#/lich-su', '#/thong-ke', '#/bang-xep-hang'];
@@ -386,15 +383,14 @@ async function runOff(browser) {
     for (const h of pages) { const e0 = errors.length; await st.goto(B + '/' + h); await st.waitForTimeout(LAT + 700); res.push(h + ':' + (errors.length === e0 && (await mainText(st)).length > 20 ? 'ok' : 'LỖI')); }
     verdict('TC-4.10 (giao diện)', res.every((x) => /ok$/.test(x)), `các trang khác: ${res.join(' ')}`);
     await st.goto(B + '/#/lich-su'); await st.waitForTimeout(LAT + 800);
-    const histSegOff = !!(await st.$('#histSeg [data-h="luyen"]'));
+    const histSegOff = !!(await st.$('#kqDs [data-luyen]'));
     let oldOk = false; let oldTxt = '';
-    if (await st.$('#histSeg [data-h="luyen"]')) {
-      await st.click('#histSeg [data-h="luyen"]'); await st.waitForTimeout(LAT + 700);
+    if (histSegOff) {
       await shot(st, '19-tat-luyen-tap-lich-su');
       const link = await st.$(`a[href="#/ket-qua/${pr.id}"]`);
       if (link) { await link.click(); await st.waitForSelector('.score-ring'); await st.waitForTimeout(LAT + 500); oldTxt = await mainText(st); oldOk = (oldTxt.match(/Lời giải mẫu/g) || []).length === 5; }
     }
-    verdict('V2 tắt luyện tập vẫn xem bài cũ (giao diện)', histSegOff && oldOk, `Lịch sử có bộ lọc Đề thi/Luyện tập: ${histSegOff}; mở bài luyện cũ ${pr.id} từ Lịch sử → ${(oldTxt.match(/Lời giải mẫu/g) || []).length}/5 lời giải`);
+    verdict('V2 tắt luyện tập vẫn xem bài cũ (giao diện)', histSegOff && oldOk, `Kết quả còn bài luyện: ${histSegOff}; mở bài luyện cũ ${pr.id} từ Kết quả → ${(oldTxt.match(/Lời giải mẫu/g) || []).length}/5 lời giải`);
     const ad = await ctx.newPage(); watchErrors(ad, errors, 'admin-off'); await routeCdn(ad);
     await adminLogin(ad, B, srv.pw);
     await navClick(ad, 'a[data-nav="bank"]'); await ad.waitForTimeout(LAT + 900);
@@ -430,12 +426,10 @@ async function runCompat(browser) {
     await shot(st, '16-may-chu-1.0.0-trang-chu');
     await st.goto(B + '/#/luyen-tap'); await st.waitForTimeout(LAT + 900);
     const hasBuilder = !!(await st.$('#ptTree'));
-    verdict('TC-4.10 / 1.0.0', !nav && !/Vào luyện/.test(home) && !hasBuilder, `máy chủ 1.0.0: điều hướng có Luyện tập ${nav}; thẻ trang chủ ${/Vào luyện/.test(home)}; #/luyen-tap có cây chọn bài ${hasBuilder}`);
+    verdict('TC-4.10 / 1.0.0', !nav && !/Đề nhanh|Tự tạo đề|Sửa câu sai/.test(home) && !hasBuilder, `máy chủ 1.0.0: điều hướng có Luyện tập ${nav}; thẻ trang chủ ${/Đề nhanh|Tự tạo đề|Sửa câu sai/.test(home)}; #/luyen-tap có cây chọn bài ${hasBuilder}`);
     const res = [];
     for (const h of ['#/', '#/lich-su', '#/thong-ke', '#/bang-xep-hang']) { const e0 = errors.length; const t0 = toasts.length; await st.goto(B + '/' + h); await st.waitForTimeout(LAT + 800); res.push(h + ':' + (errors.length === e0 && toasts.length === t0 && (await mainText(st)).length > 20 ? 'ok' : 'LỖI')); }
-    const histSeg = await st.$('#histSeg');
-    let histNote = 'không có bộ lọc';
-    if (histSeg) { const t0 = toasts.length; const b = await st.$('#histSeg [data-h="luyen"]'); if (b) { await b.click(); await st.waitForTimeout(LAT + 700); } histNote = `có bộ lọc; bấm "Luyện tập": toast đỏ ${toasts.length - t0}`; }
+    const histNote = (await st.$('[data-luyen], [data-kq-luyen]')) ? 'CÓ bài luyện' : 'không có bài luyện';
     // làm đề mẫu bình thường
     await st.goto(B + '/#/lam-bai/DEMAU'); await st.waitForSelector('#btnStart', { timeout: 10000 });
     if (await st.$('[data-goal="8"]')) await st.click('[data-goal="8"]');

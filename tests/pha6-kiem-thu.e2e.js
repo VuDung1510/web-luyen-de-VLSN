@@ -3,6 +3,7 @@
 //   NODE_PATH=$(npm root -g) LIBS_DIR=... node tests/pha6-kiem-thu.e2e.js
 // Biến môi trường: PORT_NEW (8790), PORT_OLD (8791), LATENCY_MS (150), SHOTS (docs/bao-cao/anh/pha-6; ảnh kt-*.png)
 const { chromium } = require('playwright');
+const { moTaiKhoan } = require('./nav-helper');
 const { APP_VERSION: CUR_VERSION } = require('./version');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -61,6 +62,9 @@ function watchErrors(page, tag) {
 const settle = (p) => p.waitForLoadState('networkidle').catch(() => {}).then(() => p.waitForTimeout(LAT + 400));
 const mainText = (p) => p.$eval('main', (e) => e.innerText).catch(() => '');
 const hasButton = (p, re) => p.evaluate((src) => { const r = new RegExp(src); return [...document.querySelectorAll('button, a, label, .tab, [role=tab]')].some((e) => e.offsetParent !== null && r.test(e.textContent.trim())); }, re.source);
+
+// Pha 20: nút Đổi PIN nằm trong khung mở từ nút tên
+const coDoiPin = async (p) => { await moTaiKhoan(p); const r = await hasButton(p, /Đổi PIN/); await p.keyboard.press('Escape'); return r; };
 
 async function adminLogin(page, base, pw) {
   await page.goto(base + '/admin.html');
@@ -154,7 +158,7 @@ async function runNew(browser) {
     await routeCdn(st); watchErrors(st, 'hs');
     await studentLogin(st, srv.base, '12A1', 'Học Sinh Mẫu', '0101');
     ok('A6 đăng nhập học sinh mẫu (12A1, Học Sinh Mẫu, PIN 0101)', true);
-    ok('A6 nút "Đổi PIN" hiện (máy chủ mới)', await hasButton(st, /Đổi PIN/));
+    ok('A6 nút "Đổi PIN" hiện (máy chủ mới)', await coDoiPin(st));
     const navPr = () => st.evaluate(() => [...document.querySelectorAll('a[href="#/luyen-tap"]')].some((a) => a.offsetParent !== null));
     ok('Luyện tập đang tắt: học sinh chưa thấy mục Luyện tập', !(await navPr()));
     await shot(st, '02-hoc-sinh-mau-trang-chu');
@@ -276,9 +280,9 @@ async function runOld(browser) {
     ok(`A0 "bấm \"${a0Btn}\"" là nút đăng nhập thật`, a0Btn === loginLabel, `nút thật: "${loginLabel}"`);
     await studentLogin(st, srv.base, '12A1', 'Học Sinh Mẫu', '0101');
     const navs = await st.$$eval('a[href^="#/"]', (as) => as.filter((a) => a.offsetParent !== null).map((a) => a.textContent.trim()));
-    const need = ['Lịch sử', 'Thống kê', 'Xếp hạng', 'Trang chủ'];
-    ok('A0 các tab "Lịch sử, Thống kê, Xếp hạng, Trang chủ" có trên trang học sinh (máy chủ 1.0.0)', need.every((n) => navs.some((x) => x.includes(n))), navs.join(' | '));
-    ok('A7 máy chủ cũ: học sinh đăng nhập được, nút Đổi PIN bị ẩn', !(await hasButton(st, /Đổi PIN/)));
+    const need = ['Trang chủ', 'Kết quả']; // Pha 20: Lịch sử, Thống kê, Xếp hạng là 3 tab trong Kết quả
+    ok('A0 các mục "Trang chủ, Kết quả" có trên trang học sinh (máy chủ 1.0.0)', need.every((n) => navs.some((x) => x.includes(n))), navs.join(' | '));
+    ok('A7 máy chủ cũ: học sinh đăng nhập được, nút Đổi PIN bị ẩn', !(await coDoiPin(st)));
     ok('Không có lỗi JS trên trang (1.0.0)', errors.length === before, errors.slice(before, before + 5).join(' | '));
     await ctx.close();
   } finally { srv.proc.kill(); }
@@ -297,7 +301,7 @@ async function runSwitch(browser) {
   await routeCdn(ad);
   try {
     await studentLogin(st, srv.base, '12A1', 'Học Sinh Mẫu', '0101');
-    const before = await hasButton(st, /Đổi PIN/);
+    const before = await coDoiPin(st);
     await adminLogin(ad, srv.base, srv.pw);
     await ad.goto(srv.base + '/admin.html#/ngan-hang'); await settle(ad);
     const adBefore = /Cần cập nhật máy chủ/i.test(await mainText(ad));
@@ -316,7 +320,7 @@ async function runSwitch(browser) {
       // dev-server mới có khóa ký phiên khác (Apps Script thật giữ Script Properties nên phiên cũ vẫn dùng được) → đăng nhập lại nếu cần
       if (await st.$('#selClass:visible')) { relog++; await studentLogin(st, srv.base, '12A1', 'Học Sinh Mẫu', '0101'); }
       await st.waitForSelector('#nav:not(.hidden) a[href="#/lich-su"]', { state: 'attached', timeout: 15000 }); await settle(st); await st.waitForTimeout(1500);
-      seen.push(await hasButton(st, /Đổi PIN/));
+      seen.push(await coDoiPin(st));
       if (seen[seen.length - 1]) break;
     }
     const dump = await st.evaluate(() => { const o = {}; for (const k of Object.keys(localStorage)) if (/pub|unsup|feat|cap/i.test(k)) o['L:' + k] = localStorage.getItem(k).slice(0, 200); for (const k of Object.keys(sessionStorage)) o['S:' + k] = sessionStorage.getItem(k).slice(0, 200); return o; });
@@ -329,14 +333,14 @@ async function runSwitch(browser) {
         await st.evaluate((a) => localStorage.setItem('ld_pub_t', String(Date.now() - a)), age);
         await st.reload(); await settle(st); await st.waitForTimeout(1500);
         if (await st.$('#selClass:visible')) await studentLogin(st, srv.base, '12A1', 'Học Sinh Mẫu', '0101');
-        const v = await hasButton(st, /Đổi PIN/);
+        const v = await coDoiPin(st);
         console.log(`     ld_pub_t lùi ${lab}: Đổi PIN = ${v}`);
         if (v) break;
       }
       const p2 = await ctx.newPage(); await routeCdn(p2);
       await p2.goto(srv.base + '/'); await settle(p2); await p2.waitForTimeout(1500);
       if (await p2.$('#selClass:visible')) await studentLogin(p2, srv.base, '12A1', 'Học Sinh Mẫu', '0101');
-      console.log('     mở THẺ MỚI (sessionStorage mới): Đổi PIN = ' + (await hasButton(p2, /Đổi PIN/)));
+      console.log('     mở THẺ MỚI (sessionStorage mới): Đổi PIN = ' + (await coDoiPin(p2)));
       await p2.close();
     }
     ok('A6 máy chủ 1.0.0 → 1.5.0: "Đổi PIN" hiện sau đúng 1 lần F5', !before && seen[0] === true, `trước: ${before}; sau F5 lần 1..: ${seen.join(', ')}; phải đăng nhập lại ${relog} lần (do dev-server, xem chú thích)`);

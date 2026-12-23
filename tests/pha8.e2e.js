@@ -58,7 +58,7 @@ async function loginStudent(p) {
   await p.selectOption('#selStudent', 'HS0001');
   await p.fill('#pin', '0101');
   await p.click('#btnLogin');
-  await p.waitForSelector('text=Đề đang mở');
+  await p.waitForSelector('#homeMain');
 }
 const cards = (p) => p.$$eval('#rvBody .rv-card', (els) => els.length);
 

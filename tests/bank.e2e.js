@@ -5,7 +5,7 @@
 // Luồng máy chủ mới: lọc → ma trận 18–4–6 → Tạo đề → trình soạn → Lưu (mở đề) → học sinh làm → kết quả;
 // lấy đề gốc có cảnh báo thiếu; [BẢNG] hiển thị thành bảng 2 cột, 5 hàng; câu có hình.
 const { chromium } = require('playwright');
-const { navClick } = require('./nav-helper');
+const { navClick, moDe } = require('./nav-helper');
 const path = require('path');
 const fs = require('fs');
 
@@ -185,11 +185,7 @@ function check(cond, msg) { if (!cond) throw new Error('KHÔNG ĐẠT: ' + msg);
   await st.fill('#pin', '0101');
   await st.click('#btnLogin');
   await st.waitForSelector('text=Đề ma trận từ kho (e2e)');
-  await st.evaluate(() => {
-    let el = [...document.querySelectorAll('#app *')].find((e) => e.children.length === 0 && /Đề ma trận từ kho \(e2e\)/.test(e.textContent));
-    while (el && !el.querySelector('a,button')) el = el.parentElement;
-    [...el.querySelectorAll('a,button')].find((b) => /Bắt đầu làm bài/.test(b.textContent)).click();
-  });
+  await moDe(st, 'Đề ma trận từ kho (e2e)');
   await st.waitForSelector('#btnStart');
   if (await st.$('[data-goal="8"]')) await st.click('[data-goal="8"]');
   await st.click('#btnStart');

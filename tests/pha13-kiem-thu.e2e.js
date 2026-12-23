@@ -39,14 +39,14 @@ async function login(page, sid, pin, lop) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
   await page.waitForTimeout(300);
 }
 async function freshHome(page) {
   await page.evaluate(() => { localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); App.clearCache(); });
   await page.goto(BASE + '/#/');
   await page.reload();
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
   await page.waitForTimeout(500);
 }
 async function tabNhom(page) {
@@ -58,8 +58,8 @@ async function tabNhom(page) {
 }
 async function doExam(page) {
   await page.goto(BASE + '/#/');
-  await page.waitForSelector('.exam-card a.btn-primary');
-  await page.click('.exam-card a.btn-primary');
+  await page.waitForSelector('a[href^="#/lam-bai/"]');
+  await page.click('a[href^="#/lam-bai/"]');
   await page.waitForSelector('#btnStart');
   if (await page.$('[data-goal]')) await page.click('[data-goal]');
   await page.click('#btnStart');
@@ -105,7 +105,7 @@ function finish(browser) {
       check(`cũ ${vp}: trang chủ không có ô nhóm/cổ vũ`, !(await p.$('.gm-nh-note')) && !(await p.$('#stNote.gm-nh-note')));
       await p.goto(BASE + '/#/thanh-tich');
       await p.waitForTimeout(1200);
-      check(`cũ ${vp}: Thành tích không có tab Nhóm`, !(await p.$('a[href="#/thanh-tich/nhom"]')));
+      check(`cũ ${vp}: Thành tích không có tab Nhóm`, !(await p.$('#navGroup:not(.hidden)')));
       await p.goto(BASE + '/#/thanh-tich/nhom');
       await p.waitForTimeout(1200);
       check(`cũ ${vp}: gõ thẳng #/thanh-tich/nhom không mở thẻ Nhóm, không lỗi`, !(await p.$('#nhCard, #nhIntro')));
@@ -252,7 +252,7 @@ function finish(browser) {
   const nt = note ? await note.innerText() : '';
   check('trang chủ A: một ô cổ vũ gộp tên 3 bạn', !!note && [B, C, D].every((X) => nt.includes(ten(X))) && (await pM.$$('#stNote')).length === 1, nt);
   check('trang chủ A: ô cổ vũ không có họ tên đầy đủ', [B, C, D].every((X) => !nt.includes(X.hoTen)));
-  const btnB = await pM.$eval('.exam-card a.btn-primary', (b) => b.getBoundingClientRect().bottom);
+  const btnB = await pM.$eval('a[href^="#/lam-bai/"]', (b) => b.getBoundingClientRect().bottom);
   check('trang chủ A (có ô cổ vũ): nút làm bài trong một lần cuộn (≤ 2 × 844 px)', btnB <= 1688, String(Math.round(btnB)));
   await shot(pM, '07-mb-trang-chu-co-vu-gop-ten.jpg');
   await pM.click('#stNote [data-stx="covu"]');
@@ -311,7 +311,7 @@ function finish(browser) {
   await freshHome(pB);
   check('CHO_NHOM tắt: trang chủ B không có ô cổ vũ', !(await pB.$('.gm-nh-note')));
   await pB.goto(BASE + '/#/thanh-tich'); await pB.waitForSelector('.gm-hero');
-  check('CHO_NHOM tắt: không có tab Nhóm', !(await pB.$('a[href="#/thanh-tich/nhom"]')));
+  check('CHO_NHOM tắt: không có tab Nhóm', !(await pB.$('#navGroup:not(.hidden)')));
   await doExam(pB);
   check('CHO_NHOM tắt: trang kết quả không có dòng nhóm', !(await pB.$('#nhRes')));
   await hook('set?k=CHO_NHOM&v=CO');

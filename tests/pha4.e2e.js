@@ -76,7 +76,7 @@ async function studentLogin(page, base) {
   await page.selectOption('#selStudent', 'HS0001');
   await page.fill('#pin', '0101');
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function adminLogin(page, base, pw) {
   await page.goto(base + '/admin.html');
@@ -131,9 +131,10 @@ async function runNew(browser) {
     await page.waitForSelector('#ptBuilder');
     await settle(page);
     await shot(page, '01-luyen-tap-dien-thoai', { fullPage: true });
-    const cards = await page.$$eval('.practice-cards .card h3', (e) => e.map((x) => x.textContent.trim()));
-    check('3 thẻ: Tự tạo đề · Luyện câu đã sai (n) · Đề nhanh 10 phút', cards.length === 3 && /Tự tạo đề/.test(cards[0]) && /Luyện câu đã sai \(0\)/.test(cards[1]) && /Đề nhanh 10 phút/.test(cards[2]), cards.join(' | '));
-    check('Luyện câu đã sai bị khóa khi chưa có câu sai', await page.$eval('#ptWrong', (b) => b.disabled));
+    const cards = await page.$$eval('#ptSuaCard h2, #ptNhanhCard h2, #ptBuilder > summary b', (e) => e.map((x) => x.textContent.trim()));
+    check('3 khối: Sửa câu sai · Đề nhanh 10 phút · Tự tạo đề', cards.length === 3 && /Sửa câu sai$/.test(cards[0]) && /Đề nhanh 10 phút/.test(cards[1]) && /Tự tạo đề/.test(cards[2]), cards.join(' | '));
+    check('Chưa có câu sai: khối Sửa câu sai không có nút, chỉ dẫn sang đề nhanh', !(await page.$('#ptSua')) && /đề nhanh/.test(await page.$eval('#ptSuaMo', (e) => e.textContent)));
+    await page.click('#ptBuilder > summary');
     // Cây chương → bài: chọn cả "Chương II. Khí lí tưởng"
     const chIdx = await page.$$eval('.pt-ch', (els) => els.findIndex((e) => /Khí lí tưởng/.test(e.value)));
     await page.click(`.pt-ch[data-ci="${chIdx}"]`);
@@ -167,15 +168,15 @@ async function runNew(browser) {
 
     // Luyện câu đã sai
     await page.goto(B + '/#/luyen-tap');
-    await page.waitForSelector('#ptWrong:not([disabled])', { timeout: 10000 });
-    const wrongTxt = await page.$eval('.practice-cards .card:nth-child(2) h3', (e) => e.textContent);
+    await page.waitForSelector('#ptSua:not([disabled])', { timeout: 10000 });
+    const wrongTxt = await page.$eval('#ptSuaCard h2', (e) => e.textContent);
     const nWrong = +(/\((\d+)\)/.exec(wrongTxt) || [])[1];
     check('Có câu đã sai sau bài luyện', nWrong > 0, wrongTxt);
-    await page.click('#ptWrong');
+    await page.click('#ptSua');
     await page.click('#ptGoalSkip');
     await page.waitForSelector('.timer');
     const nq2 = await page.$$eval('.q', (e) => e.length);
-    check('Luyện câu đã sai: số câu = số câu sai (≤ 20)', nq2 === Math.min(20, nWrong), nq2 + '/' + nWrong);
+    check('Sửa câu sai: đề 5 câu', nq2 === 5, nq2 + ' câu, đang sai ' + nWrong);
     await answerAndSubmit(page);
 
     // Đề nhanh
@@ -195,14 +196,10 @@ async function runNew(browser) {
 
     // Lịch sử có bộ lọc
     await page.goto(B + '/#/lich-su');
-    await page.waitForSelector('#histSeg');
-    await page.click('#histSeg [data-h="luyen"]');
-    await page.waitForFunction(() => document.querySelectorAll('table tbody tr').length >= 3);
-    const nLuyen = await page.$$eval('table tbody tr', (e) => e.length);
+    await page.waitForFunction(() => document.querySelectorAll('#kqDs .kq-row[data-luyen]').length >= 3);
+    const nLuyen = await page.$$eval('#kqDs .kq-row[data-luyen]', (e) => e.length);
     await shot(page, '06-lich-su-luyen-tap-dien-thoai', { fullPage: true });
-    await page.click('#histSeg [data-h="thi"]');
-    await page.waitForSelector('text=Bạn chưa làm bài nào');
-    check('Lịch sử lọc Đề thi / Luyện tập', nLuyen === 3, `luyện tập ${nLuyen} bài, đề thi 0 bài`);
+    check('Kết quả: bài luyện nằm chung danh sách, ghi "luyện tập"; chưa có đề thi nên không có ô điểm trung bình', nLuyen === 3 && (await page.$$('#kqDs .kq-row')).length === 3 && /luyện tập/.test(await page.$eval('#kqDs', (e) => e.textContent)) && !(await page.$('.stats')), `luyện tập ${nLuyen} bài, đề thi 0 bài`);
     // Bảng xếp hạng không có bài luyện
     const lb = await api(B, 'leaderboard', { token: await page.evaluate(() => JSON.parse(localStorage.getItem('ld_token'))) });
     check('Bảng xếp hạng không tính bài luyện', lb.ok && lb.data.total === 0, 'total = ' + (lb.data && lb.data.total));
@@ -218,15 +215,14 @@ async function runNew(browser) {
     await studentLogin(p2, B);
     await p2.goto(B + '/#/luyen-tap');
     await p2.waitForSelector('#ptBuilder');
+    await p2.click('#ptBuilder > summary');
     await settle(p2);
     await shot(p2, '07-luyen-tap', { fullPage: true });
     await p2.$eval('#ptBuilder', (e) => e.scrollIntoView());
     await shot(p2, '08-cay-chon-bai');
     await p2.goto(B + '/#/lich-su');
-    await p2.waitForSelector('#histSeg');
-    await p2.click('#histSeg [data-h="luyen"]');
-    await p2.waitForSelector('table tbody tr');
-    await p2.click('table tbody tr:last-child a');
+    await p2.waitForSelector('#kqDs .kq-row[data-luyen]');
+    await p2.click('#kqDs .kq-row[data-luyen]:last-child');
     await p2.waitForSelector('#practiceBadge');
     await settle(p2);
     await shot(p2, '09-ket-qua-luyen', { fullPage: true });
@@ -290,7 +286,7 @@ async function runNew(browser) {
     check('CHO_LUYEN_TAP=KHONG: practiceMeta/practiceStart báo lỗi', !m.ok && !s.ok && /tắt luyện tập/.test(m.error), m.error);
     await p2.evaluate(() => { localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); });
     await p2.goto(B + '/#/');
-    await p2.waitForSelector('text=Đề đang mở');
+    await p2.waitForSelector('#homeMain');
     await settle(p2);
     const hidden = await p2.$eval('#navPractice', (e) => e.classList.contains('hidden'));
     check('CHO_LUYEN_TAP=KHONG: không có mục Luyện tập', hidden && !(await p2.$('#homePractice')));
@@ -299,10 +295,8 @@ async function runNew(browser) {
     check('CHO_LUYEN_TAP=KHONG: vào thẳng #/luyen-tap thấy thông báo tắt', true);
     // N-2: tắt luyện tập vẫn xem lại được bài luyện cũ
     await p2.goto(B + '/#/lich-su');
-    await p2.waitForSelector('#histSeg');
-    await p2.click('#histSeg [data-h="luyen"]');
-    await p2.waitForSelector('table tbody tr');
-    await p2.click('table tbody tr:first-child a');
+    await p2.waitForSelector('#kqDs .kq-row[data-luyen]');
+    await p2.click('#kqDs .kq-row[data-luyen]:first-child');
     await p2.waitForSelector('#practiceBadge');
     check('CHO_LUYEN_TAP=KHONG: Lịch sử vẫn xem lại được bài luyện cũ', !!(await p2.$('#rvDetail .solution')));
     await api(B, 'adminSaveSettings', { token: tTok, settings: { CHO_LUYEN_TAP: 'CO' } });
@@ -335,15 +329,15 @@ async function runCompat(browser) {
     await page.goto(B + '/#/lich-su');
     await page.waitForSelector('h1');
     await settle(page);
-    check('Lịch sử không có bộ lọc Luyện tập', !(await page.$('#histSeg')));
+    check('Kết quả không có bài luyện', !(await page.$('[data-luyen], [data-kq-luyen]')));
     await page.goto(B + '/#/luyen-tap');
     await page.waitForSelector('#practiceOff');
     check('#/luyen-tap: thông báo chưa mở, không lỗi đỏ', !(await page.$('.toast.err')));
     await shot(page, '13-may-chu-cu-dien-thoai', { fullPage: true });
     // Học sinh vẫn làm đề bình thường
     await page.goto(B + '/#/');
-    await page.waitForSelector('text=Bắt đầu làm bài');
-    await page.click('text=Bắt đầu làm bài');
+    await page.waitForSelector('#homeMain');
+    await page.click('#homeMain a[href^="#/lam-bai/"]');
     await page.click('#btnStart');
     await page.waitForSelector('.timer');
     await answerAndSubmit(page);

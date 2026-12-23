@@ -42,7 +42,7 @@ async function vao(p, h, goc) {
   await p.goto((goc || BASE) + '/'); await p.evaluate(() => localStorage.clear()); await p.reload();
   await p.waitForSelector(`#selClass option[value="${h.lop}"]`, { state: 'attached' }); await p.selectOption('#selClass', h.lop);
   await p.waitForSelector(`#selStudent option[value="${h.id}"]`, { state: 'attached' }); await p.selectOption('#selStudent', h.id);
-  await p.fill('#pin', h.pin); await p.click('#btnLogin'); await p.waitForSelector('text=Đề đang mở');
+  await p.fill('#pin', h.pin); await p.click('#btnLogin'); await p.waitForSelector('#homeMain');
 }
 async function toi(p, hash, sel, goc) {
   await p.evaluate(() => App.clearCache()); await p.goto((goc || BASE) + '/' + hash); await p.reload();
@@ -148,7 +148,7 @@ async function ketThuc(browser) {
     const t1 = await luot(A); await hook('tua?ms=120000'); await A.reload(); await A.waitForSelector('.timer', { timeout: 15000 }); await A.waitForTimeout(600); const t2 = await luot(A);
     check('G-5 tải lại giữa bài: vẫn lượt cũ, còn 6 câu đã chọn', t2 && t1.token === t2.token && (await A.$$('.q .opt.sel')).length === 6, String((await A.$$('.q .opt.sel')).length));
     check('G-5 phòng làm bài 390 px không tràn ngang', await khongTran(A));
-    await A.goto(BASE + '/#/'); await A.reload(); await A.waitForSelector('text=Bạn đang làm dở'); check('G-5 về trang chủ giữa bài: có lối "Tiếp tục làm bài"', true);
+    await A.goto(BASE + '/#/'); await A.reload(); await A.waitForSelector('#homeMain[data-loai="do-dang"]'); check('G-5 về trang chủ giữa bài: có lối "Tiếp tục làm bài"', true);
     await A.click('text=Tiếp tục làm bài'); await A.waitForSelector('.timer');
     await nopBai(A, 1);
     check('G-6 nộp 6/28 câu: nhãn "Chưa tính", giải thích và lối làm lại', /Chưa tính/.test(await txt(A, '#nrRes')) && /chưa tới nửa số câu/.test(await txt(A, '#nrChuaTinh')) && !!(await A.$('#nrRes a[href="#/nuoc-rut/thi-thu"]')));
@@ -195,7 +195,7 @@ async function ketThuc(browser) {
     await toi(A, '#/nuoc-rut/thi-thu', '#nrTTStart'); await A.click('#nrTTStart'); await A.waitForSelector('.timer'); await traLoi(A, 0, 28, 0);
     await T.goto(BASE + '/admin.html#/cai-dat'); await T.reload(); await T.waitForSelector('[data-kyxoa]'); await T.click('[data-kyxoa]'); await T.click('.overlay [data-close="ok"]'); await T.waitForTimeout(900);
     await nopBai(A, 20); check('G-11 thầy xóa kỳ lúc em đang làm: vẫn nộp được, có điểm và lời giải', /10/.test(await txt(A, '.score-ring')) && !(await A.$('.q-hidden')));
-    await toi(C, '#/', 'text=Đề đang mở'); check('G-11 trang chủ em C hết thẻ Nước rút', !(await C.$('#nrHome')));
+    await toi(C, '#/', '#homeMain'); check('G-11 trang chủ em C hết thẻ Nước rút', !(await C.$('#nrHome')));
     const nut = await C.$('[data-nvgo="THI_THU"]'); let bao = '';
     if (nut) { await shot(C, 'g11-nhiem-vu-ket.jpg'); await nut.click(); await C.waitForTimeout(1200); bao = await C.evaluate(() => (document.querySelector('.toast-wrap') || {}).innerText + ' | ' + document.querySelector('#app').innerText.slice(0, 120)); await shot(C, 'g11-nhiem-vu-ket-bam.jpg'); }
     checkLoi('KT-3', 'G-11 sau khi thầy xóa kỳ, nhiệm vụ của em C không còn việc "Đề thi thử" không làm được', !nut, 'bấm vào thì thấy: ' + bao.replace(/\s+/g, ' '));
@@ -205,12 +205,12 @@ async function ketThuc(browser) {
     await hook('tua?ms=86400000'); await vao(A, a); await toi(A, '#/', '#nrHome'); check('G-12 ngày thi: "Chúc em thi tốt!"', /Chúc em thi tốt/.test(await txt(A, '#nrHome'))); await shot(A, 'g12-ngay-thi.jpg');
     await hook('tua?ms=86400000'); await vao(A, a); await toi(A, '#/', '#nrHome'); check('G-12 hôm sau: "Em đã về đích!" kèm số đề', /Em đã về đích/.test(await txt(A, '#nrHome')) && /đề thi thử/.test(await txt(A, '#nrHome')), await txt(A, '#nrHome')); await shot(A, 'g12-tong-ket.jpg');
     await A.click('#nrHome a.btn'); await A.waitForSelector('#nrTienBo'); check('G-12 tổng kết: mở được Đường tiến bộ', true);
-    await hook('tua?ms=86400000'); await vao(A, a); await toi(A, '#/', 'text=Đề đang mở'); check('G-12 qua hai ngày: hết thẻ Nước rút', !(await A.$('#nrHome')));
+    await hook('tua?ms=86400000'); await vao(A, a); await toi(A, '#/', '#homeMain'); check('G-12 qua hai ngày: hết thẻ Nước rút', !(await A.$('#nrHome')));
 
     // G-13 máy chủ cũ
     if (process.env.COMPAT_PORT) {
       const G = 'http://localhost:' + process.env.COMPAT_PORT, O = await moTrang(browser); await vao(O, { id: 'HS0001', pin: '0101', lop: '12A1' }, G); // học sinh mẫu của setup
-      for (const h of ['#/nuoc-rut', '#/nuoc-rut/thi-thu', '#/nuoc-rut/tien-bo']) { await toi(O, h, 'text=Đề đang mở', G); check(`G-13 máy chủ 1.8.0, ${h}: về trang chủ, không gọi lệnh mới`, !(await O.$('#nrHome, #nrMap, #nrOff')) && !O.lenh.nuocRut); }
+      for (const h of ['#/nuoc-rut', '#/nuoc-rut/thi-thu', '#/nuoc-rut/tien-bo']) { await toi(O, h, '#homeMain', G); check(`G-13 máy chủ 1.8.0, ${h}: về trang chủ, không gọi lệnh mới`, !(await O.$('#nrHome, #nrMap, #nrOff')) && !O.lenh.nuocRut); }
     } else console.log('(bỏ qua G-13: chưa có COMPAT_PORT)');
   } catch (e) { errors.push('DỪNG GIỮA CHỪNG: ' + (e.stack || e)); }
   await ketThuc(browser);

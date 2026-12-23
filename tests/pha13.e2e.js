@@ -39,13 +39,13 @@ async function login(page, sid, pin, lop) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function freshHome(page) {
   await page.evaluate(() => { localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); App.clearCache(); });
   await page.goto(BASE + '/#/');
   await page.reload();
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
   await page.waitForTimeout(500);
 }
 async function tabNhom(page) {
@@ -64,9 +64,9 @@ async function adminLogin(pc) {
 }
 async function doExam(page, examId) {
   await page.goto(BASE + '/#/');
-  await page.waitForSelector('.exam-card a.btn-primary');
+  await page.waitForSelector('a[href^="#/lam-bai/"]');
   if (examId) await page.goto(BASE + '/#/lam-bai/' + encodeURIComponent(examId));
-  else await page.click('.exam-card a.btn-primary');
+  else await page.click('a[href^="#/lam-bai/"]');
   await page.waitForSelector('#btnStart');
   if (await page.$('[data-goal]')) await page.click('[data-goal]');
   await page.click('#btnStart');
@@ -108,7 +108,7 @@ function finish(browser) {
     await login(page, 'HS0001', '0101');
     await page.goto(BASE + '/#/thanh-tich/nhom');
     await page.waitForTimeout(1200);
-    check('TC-13.26 máy chủ cũ: không có tab Nhóm, #/thanh-tich/nhom không mở thẻ Nhóm', !(await page.$('#nhIntro, #nhCard')) && !(await page.$('.gm-tabs a[href="#/thanh-tich/nhom"]')));
+    check('TC-13.26 máy chủ cũ: không có tab Nhóm, #/thanh-tich/nhom không mở thẻ Nhóm', !(await page.$('#nhIntro, #nhCard')) && !(await page.$('.topbar #navGroup:not(.hidden)')));
     check('TC-13.26 trang chủ không có ô cổ vũ', !(await page.$('.gm-nh-note')));
     return finish(browser);
   }
@@ -126,7 +126,7 @@ function finish(browser) {
 
   // ---------- TC-13.21: tạo nhóm, mã mời, bạn vào bằng mã ----------
   await tabNhom(page);
-  check('TC-13.21 tab Nhóm có trong Thành tích', !!(await page.$('.gm-tabs a.on[href="#/thanh-tich/nhom"]')));
+  check('TC-13.21 menu có mục Nhóm, đang chọn', !!(await page.$('#navGroup.active:not(.hidden)')));
   check('TC-13.21 chưa có nhóm: giới thiệu + 2 nút', !!(await page.$('#nhTaoBtn')) && !!(await page.$('#nhVaoBtn')));
   await shot(page, '01-chua-co-nhom.png', true);
   await page.click('#nhTaoBtn');
@@ -243,7 +243,7 @@ function finish(browser) {
   await freshHome(page);
   const h1 = await page.$eval('#gmHome', (e) => e.getBoundingClientRect().height);
   check('TC-13.20 ô nhân vật không cao thêm khi có nhóm (Cách A)', Math.abs(h1 - h0) < 1, `${h0} → ${h1}`);
-  const btnBottom = await page.$eval('.exam-card a.btn-primary', (b) => b.getBoundingClientRect().bottom);
+  const btnBottom = await page.$eval('a[href^="#/lam-bai/"]', (b) => b.getBoundingClientRect().bottom);
   check('TC-13.20 có nhóm (không có ô thông báo): nút làm bài trong màn hình đầu (≤ 844 px)', btnBottom <= 844, String(Math.round(btnBottom)));
 
   // ---------- TC-13.24: trang kết quả ----------
@@ -339,7 +339,7 @@ function finish(browser) {
   await page.goto(BASE + '/#/thanh-tich');
   await page.reload();
   await page.waitForSelector('.gm-hero');
-  check('TC-13.11 CHO_NHOM tắt → không có tab Nhóm', !(await page.$('.gm-tabs a[href="#/thanh-tich/nhom"]')));
+  check('TC-13.11 CHO_NHOM tắt → không có tab Nhóm', !(await page.$('.topbar #navGroup:not(.hidden)')));
   await hook('set?k=CHO_NHOM&v=CO');
 
   return finish(browser);

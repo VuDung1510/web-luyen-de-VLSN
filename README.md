@@ -66,7 +66,7 @@ Danh sách từng bước có ô đánh dấu: [`docs/VIEC-GIAO-VIEN.md`](docs/V
 2. Mở **Tiện ích mở rộng → Apps Script**, mở file .gs đang có code (`Code.gs` hoặc `Mã.gs`), xóa hết nội dung cũ, dán **toàn bộ** `apps-script/Code.gs` mới, bấm 💾 **Lưu**.
 3. Chạy hàm **`setup`** một lần. Dữ liệu cũ giữ nguyên; `setup` chỉ **thêm** trang tính, cột và dòng cài đặt còn thiếu. Chạy lại nhiều lần cũng không trùng. Nếu Google hỏi quyền mới (đọc file khác, Drive): **Nâng cao → Đi tới … (không an toàn) → Cho phép**.
 4. **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai.** URL giữ nguyên, không sửa `config.js`. Quên chọn "Phiên bản mới" thì học sinh vẫn dùng máy chủ cũ.
-5. Chạy hàm **`kiemTraSauTrienKhai`** (chỉ gửi nhật ký của hàm này, không gửi nhật ký `setup`), rồi mở trang quản trị → **Cài đặt** → khung **Dữ liệu** (cuối trang): dòng "Phiên bản máy chủ" phải là số mới (hiện là **1.20.4**; máy chủ thật đang là 1.14.3). Trang đang mở từ trước: bấm F5 một lần là web nhận máy chủ mới.
+5. Chạy hàm **`kiemTraSauTrienKhai`** (chỉ gửi nhật ký của hàm này, không gửi nhật ký `setup`), rồi mở trang quản trị → **Cài đặt** → khung **Dữ liệu** (cuối trang): dòng "Phiên bản máy chủ" phải là số mới (bản trong kho mã là **1.21.0**; máy chủ thật đang chạy **1.20.4** từ 23/12/2026, chờ dán bản mới). Trang đang mở từ trước: bấm F5 một lần là web nhận máy chủ mới.
 6. Hỏng thì quay về: **Triển khai → Quản lý các bản triển khai → ✏ → Phiên bản:** chọn số phiên bản cũ → **Triển khai**. Giao diện web vẫn chạy được với máy chủ cũ (tự ẩn nút cần máy chủ mới).
 
 ### Bước 2. Nối trang web với máy chủ
@@ -266,7 +266,11 @@ assets/css/style.css  Giao diện (hỗ trợ điện thoại, chế độ tối
 assets/js/config.js   ← DÁN URL MÁY CHỦ VÀO ĐÂY
 assets/js/common.js   Hàm dùng chung (gọi máy chủ, hiển thị kết quả, công thức)
 assets/js/app.js      Logic trang học sinh
+assets/js/so-tay.js   Sổ tay của học sinh (app.js gọi)
+assets/js/exam-tools.js Giấy nháp, máy tính bỏ túi khi làm bài
+assets/js/nhan-vat.js Tên cấp và hình nhân vật đồng hành
 assets/js/admin.js    Logic trang quản trị
+assets/js/admin-ngan-hang.js Ngân hàng câu hỏi, pool luyện tập, soát câu (admin.js gọi)
 assets/js/importer.js Đọc đề dán từ Word / Excel
 assets/js/docx-reader.js Đọc file Word / Excel tải lên
 assets/img/logo-vlsn.png Logo (thay file này để đổi logo)
@@ -281,23 +285,14 @@ tests/                Kiểm thử (dành cho lập trình viên)
 Có thể chạy toàn bộ hệ thống trên máy mà không cần Google. Máy chủ giả lập chạy `Code.gs` bằng Node.
 
 ```bash
-node tests/backend.test.js     # kiểm thử máy chủ: chấm điểm, đăng nhập, phân quyền…
-node tests/importer.test.js    # kiểm thử bộ nhập đề
-node tests/dev-server.js       # chạy thử tại http://localhost:8787 (in ra mật khẩu quản trị)
-ADMIN_PW=<mật khẩu> node tests/e2e.js   # kiểm thử giao diện bằng Playwright (cổng: biến PORT, mặc định 8787)
-node tests/cache.test.js       # kiểm thử đệm máy chủ và ghi an toàn (Pha 1)
-node tests/common-cache.test.js   # kiểm thử bộ đệm trình duyệt (Pha 1)
-PORT=8787 ADMIN_PW=<mật khẩu> node tests/pha1-r1.e2e.js   # đổi tài khoản giữa lúc làm mới ngầm (Pha 1)
-node tests/bank.test.js        # ngân hàng câu hỏi: ánh xạ kho → câu hỏi, chỉ mục, ma trận, chép hình theo lô (Pha 2)
-PORT=8787 ADMIN_PW=<mật khẩu> node tests/bank.e2e.js      # tab Ngân hàng đầu-cuối (dev-server mới; hoặc SERVER_COMPAT=1.0.0)
-LIBS_DIR=<node_modules có jszip, xlsx, katex> node tests/docx.test.js   # đọc file Word/Excel (Pha 3)
-node tests/pha4.test.js        # luyện tập (Pha 4)
-node tests/pha5.test.js        # màu, tương phản (Pha 5)
-node tests/pha6.test.js        # phát hành: phiên bản, setup trên Sheet cũ, kiemTraSauTrienKhai (Pha 6)
-node tests/scan-secrets.js     # quét repo: mật khẩu, PIN, email, id file Drive (Pha 6)
+LIBS_DIR=<node_modules có jszip, xlsx, katex, chart.js> node tests/chay-tat-ca.js   # mọi kiểm thử, chạy song song, tự bật máy chủ giả
+node tests/chay-tat-ca.js --nhanh        # chỉ kiểm thử máy chủ và bộ nhập đề (*.test.js)
+node tests/chay-tat-ca.js pha12 bank     # chỉ các bộ có tên chứa "pha12" hoặc "bank"
+node tests/dev-server.js                 # chạy thử tại http://localhost:8787 (in ra mật khẩu quản trị)
+node tests/scan-secrets.js               # quét repo trước khi đẩy: mật khẩu, PIN, email, id file Drive
 ```
 
-Các e2e khác (`docx.e2e.js`, `pha4.e2e.js`, `pha5.e2e.js`, `pha*-kiem-thu.e2e.js`) chạy trên dev-server **khởi động mới**, cần `ADMIN_PW` và `LIBS_DIR`; xem dòng đầu mỗi file.
+`chay-tat-ca.js` ghi nhật ký và ảnh chụp vào thư mục tạm, không ghi vào repo; lỗi đã biết từ trước khai ở `BIET_TRUOC` trong file đó, kèm lý do. Muốn chạy riêng một bộ giao diện bằng tay: xem dòng đầu mỗi file `*.e2e.js`.
 
 Biến môi trường của `tests/dev-server.js`:
 - `SERVER_COMPAT=1.0.0` — nạp đúng máy chủ 1.0.0 (`tests/fixtures/Code-1.0.0.gs`) để thử giao diện với máy chủ cũ; chạy e2e kèm `SERVER_COMPAT=1.0.0` để bỏ qua các bước cần máy chủ mới.

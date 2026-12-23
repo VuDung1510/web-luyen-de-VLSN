@@ -136,21 +136,21 @@ t('TC-8.2 kho giả 13 000 hàng: adminReviewList nhóm TRUNG dưới 10 giây (
   console.log(`      (13 000 hàng, 10 % lỗi: lần đầu ${ms} ms, lần sau (đệm) ${Date.now() - t1} ms; ${r.tong} cặp)`);
 });
 
-t('TC-8.13 (khuyến nghị) kho giả 13 000 hàng, 72 % hàng chưa có đáp án như kho thật: chỉ mục v2 dưới 2 MB, vẫn được nhớ tạm', () => {
+t('TC-8.13 (khuyến nghị) kho giả 13 000 hàng, 72 % hàng chưa có đáp án như kho thật: mỗi khối chỉ mục v3 dưới 2 MB, vẫn được nhớ tạm', () => {
   const w = world({ rows: variedRows(13000, 0.72) });
   const packed = w.g.bankBuildIndex_();
-  assert.strictEqual(packed.v, 2);
+  assert.strictEqual(packed.v, 3);
   const sp = w.g.bankSplit_(packed);
-  const a = Buffer.byteLength(sp.chinh, 'utf8'), b = Buffer.byteLength(sp.phu, 'utf8');
-  assert.ok(a < 2000000 && b < 2000000, `chính ${a}, phụ ${b} byte`);
+  const kt = [sp.dau].concat(sp.khoi).map((x) => Buffer.byteLength(x, 'utf8'));
+  assert.ok(kt.every((x) => x < 2000000), 'khối (byte): ' + kt.join(', '));
   const meta = ok(w.call('adminBankMeta'));
   assert.ok(!meta.canhBao.some((c) => /quá lớn/.test(c)), 'chỉ mục vẫn được nhớ tạm');
   // lần sau đọc từ đệm: không mở kho
   w.g._resetStats();
   const r = w.list({ nhom: 'LOAI' });
   assert.strictEqual(w.g._stats.openById, 0, 'đọc chỉ mục từ đệm');
-  assert.ok(r.tong > 9000 && r.items[0].tom, 'câu lỗi có tóm tắt (từ bản phụ)');
-  console.log(`      (chỉ mục v2: chính ${a} byte = ${(a / 1048576).toFixed(2)} MB, phụ ${b} byte = ${(b / 1048576).toFixed(2)} MB; số đo trước/sau: node tests/measure-pha8.js)`);
+  assert.ok(r.tong > 9000 && r.items[0].tom, 'câu lỗi có tóm tắt (từ các khối)');
+  console.log(`      (chỉ mục v3: ${kt.length} khối, byte: ${kt.join(', ')}; số đo trước/sau: node tests/measure-pha8.js)`);
 });
 
 /** Thêm một bài nộp (KetQua hoặc KetQuaLuyenTap) với các câu cho trước. Mặc định mỗi bài một học sinh khác (vòng 2, R-5). */
@@ -393,7 +393,7 @@ t('TC-8.10 Sheet cũ chưa có SoatCau/BaoLoiCau và 2 dòng CaiDat: danh sách 
   ok(w.call('adminReviewMark', { ma: w.ma.khongRoDang, trangThai: 'DA_SOAT' }));
   assert.ok(w.g._sheets.SoatCau, 'lần ghi đầu tự tạo SoatCau');
   assert.deepStrictEqual([...w.g._sheets.SoatCau._data()[0]], [...w.g.SCHEMA.SoatCau.map((d) => d[1])]);
-  // chỉ mục v1 (bản 1.8.0) đang nằm trong đệm → bị bỏ qua, dựng lại v2
+  // chỉ mục v1 (bản 1.8.0) đang nằm trong đệm → bị bỏ qua, dựng lại v3
   const gen = w.g._cache.bankgen.v;
   const v1 = JSON.stringify({ v: 1, id: w.k.khoId, docLuc: 'x', d: { lop: [], chuong: [], bai: [], nguon: [] }, r: [] });
   w.g.cachePutChunked_(w.g.CacheService.getScriptCache(), 'bk_' + gen, v1, 600, 2000000);

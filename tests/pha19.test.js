@@ -90,10 +90,10 @@ const ngays = (th, n) => Array.from({ length: n }, (_, i) => th + '-' + String(i
 
 console.log('Pha 19 — Thử thách tháng và thử thách lớp (máy chủ):');
 
-t('Cấu hình: 1.20.4, features "thuThach", trang ThuThach, cột cuối ThanhTich, 3 cài đặt sửa được và kiểm tra giá trị', () => {
+t('Cấu hình: phiên bản hiện hành, features "thuThach", trang ThuThach, cột cuối ThanhTich, 3 cài đặt sửa được và kiểm tra giá trị', () => {
   const w = world();
   const p = ok(w.g.call('publicConfig'));
-  assert.ok(p.features.includes('thuThach')); eq(p.version, '1.20.4'); eq(p.thuThach, true);
+  assert.ok(p.features.includes('thuThach')); eq(p.version, require('./version').APP_VERSION); eq(p.thuThach, true);
   eq(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Thử thách (JSON)');
   same(w.g._sheets.ThuThach._data()[0], ['Mã', 'Lớp', 'Loại', 'Mốc', 'Từ ngày', 'Đến ngày', 'Sĩ số lúc mở', 'Lời hứa của thầy', 'Trạng thái', 'Đạt lúc', 'Mở lúc']);
   assert.match(err(w.gv('adminSaveSettings', { settings: { THU_THACH_NGAY: '40' } })), /3 đến 31/);

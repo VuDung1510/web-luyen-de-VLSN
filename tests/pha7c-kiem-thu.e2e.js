@@ -192,13 +192,13 @@ async function runNew(browser) {
     await studentLogin(page, srv.base);
     await page.goto(srv.base + '/#/so-tay'); await page.waitForSelector('#nbSplit .nb-item'); await page.waitForTimeout(500);
     const b1 = await nbStartBtns(page);
-    verdict('Nút (Sổ tay)', b1.includes('ON_NHANH') && b1.includes('MUOI_CAU') && b1.includes('MOT_LOI:SOT'), `đầu sổ tay và dòng lỗi: ${JSON.stringify(b1)}`);
+    verdict('Nút (Sổ tay)', b1.filter((x) => !/^MOT_LOI/.test(x)).join() === 'SUA_CAU' && b1.includes('MOT_LOI:SOT'), `đầu sổ tay và dòng lỗi: ${JSON.stringify(b1)}`);
     await shot(page, '01-so-tay-nut-khac-phuc-1280');
-    // ---- MUOI_CAU, làm đúng hết ----
-    const d1 = await startVia(page, '.nb-fixbar [data-nbstart="MUOI_CAU"]');
+    // ---- Sửa câu sai (Pha 20: một nút), làm đúng hết ----
+    const d1 = await startVia(page, '.nb-fixbar [data-nbstart="SUA_CAU"]');
     const nQ = await page.$$eval('.q', (x) => x.length);
     const leak = JSON.stringify(d1).match(/"(dapAn|loiGiai|maKho)"\s*:/);
-    verdict('TC-7.18', d1.questions && d1.questions.length === nQ && nQ >= 5 && +d1.durationSec === 900 && !leak, `bấm "Đề khắc phục" → vào bài ${nQ} câu, ${d1.durationSec} giây; phản hồi không có dapAn/loiGiai/maKho (${leak ? leak[1] : 'sạch'}); thông báo: "${d1.thongBao || ''}"`);
+    verdict('TC-7.18', d1.questions && d1.questions.length === nQ && nQ === 5 && +d1.durationSec === 420 && !leak, `bấm "Sửa câu sai" → vào bài ${nQ} câu, ${d1.durationSec} giây; phản hồi không có dapAn/loiGiai/maKho (${leak ? leak[1] : 'sạch'}); thông báo: "${d1.thongBao || ''}"`);
     await shot(page, '02-lam-de-khac-phuc-1280');
     await fill(page, d1.questions, () => true);
     const r1 = await submitUI(page);
@@ -228,11 +228,11 @@ async function runNew(browser) {
     console.log('      · thẻ kết quả bài bỏ trống: ' + txt2.slice(0, 300));
     await shot(page, '03b-ket-qua-ve-do-1280', { fullPage: true });
     // ---- trang Luyện tập ----
-    await page.goto(srv.base + '/#/luyen-tap'); await page.waitForSelector('#ptFix', { timeout: 10000 }); await page.waitForTimeout(400);
+    await page.goto(srv.base + '/#/luyen-tap'); await page.waitForSelector('#ptSua', { timeout: 10000 }); await page.waitForTimeout(400);
     const b2 = await nbStartBtns(page);
     await shot(page, '04-luyen-tap-de-khac-phuc-1280', { fullPage: true });
-    const d3 = await startVia(page, '#ptFix [data-nbstart="ON_NHANH"]');
-    verdict('Nút (Luyện tập)', b2.includes('ON_NHANH') && b2.includes('MUOI_CAU') && d3.questions && d3.questions.length === 5 && +d3.durationSec === 420, `trang Luyện tập có ${JSON.stringify(b2)}; "Ôn trước giờ kiểm tra" → ${d3.questions && d3.questions.length} câu, ${d3.durationSec} giây`);
+    const d3 = await startVia(page, '#ptSua');
+    verdict('Nút (Luyện tập)', b2.length === 0 && d3.questions && d3.questions.length === 5 && +d3.durationSec === 420, `trang Luyện tập có một nút Sửa câu sai → ${d3.questions && d3.questions.length} câu, ${d3.durationSec} giây`);
     await submitUI(page);
     verdict('Không tràn ngang', await noHScroll(page), '1280 sáng: trang kết quả khắc phục');
     // Vòng 2 (G-1): "Ôn phần hổng kiến thức" gồm câu chưa phân loại
@@ -250,13 +250,13 @@ async function runNew(browser) {
       const { ctx: c2, page: p2 } = await newPage(browser, vp, scheme, errs, tag);
       await studentLogin(p2, srv.base);
       await p2.goto(srv.base + '/#/so-tay'); await p2.waitForSelector('#nbSplit'); await p2.waitForTimeout(600);
-      const ok1 = (await nbStartBtns(p2)).length >= 3 && (await noHScroll(p2));
+      const ok1 = (await nbStartBtns(p2)).length >= 2 && (await noHScroll(p2));
       await shot(p2, '05-so-tay-' + tag);
-      await p2.goto(srv.base + '/#/luyen-tap'); await p2.waitForSelector('#ptFix'); await p2.waitForTimeout(400);
-      await p2.$eval('#ptFix', (e) => e.scrollIntoView());
+      await p2.goto(srv.base + '/#/luyen-tap'); await p2.waitForSelector('#ptSua'); await p2.waitForTimeout(400);
+      await p2.$eval('#ptSuaCard', (e) => e.scrollIntoView());
       await shot(p2, '06-luyen-tap-' + tag);
       const ok2 = await noHScroll(p2);
-      const d = await startVia(p2, '#ptFix [data-nbstart="MUOI_CAU"]');
+      const d = await startVia(p2, '#ptSua');
       await fill(p2, d.questions, (q) => q.stt % 2 === 0);
       await submitUI(p2);
       await shot(p2, '07-ket-qua-' + tag, { fullPage: true });
@@ -293,7 +293,7 @@ async function runCompat(browser, port, ver) {
     const { ctx, page } = await newPage(browser, [390, 844], 'light', errs, ver);
     await studentLogin(page, srv.base);
     await page.goto(srv.base + '/#/luyen-tap'); await page.waitForTimeout(1200);
-    const a = await nbStartBtns(page); const fix = !!(await page.$('#ptFix'));
+    const a = await nbStartBtns(page); const fix = !!(await page.$('[data-suacau]'));
     await page.goto(srv.base + '/#/so-tay'); await page.waitForTimeout(1000);
     const b = await nbStartBtns(page);
     await page.goto(srv.base + '/#/lich-su'); await page.waitForTimeout(800);

@@ -53,7 +53,7 @@ async function login(page, sid, pin, lop) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function go(page, hash, sel) {
   await page.evaluate(() => { App.clearCache(); localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); });
@@ -150,8 +150,8 @@ function finish(browser) {
   // ---------- học sinh ----------
   const page = await newPage(browser);
   await login(page, me.id, me.pin);
-  await go(page, '', '.exam-card');
-  const pills = await page.$$eval('.exam-card .gm-ld-loai', (x) => x.map((e) => e.innerText));
+  await go(page, '', '#homeMain');
+  const pills = await page.$$eval('#homeMain .gm-ld-loai, .exam-row .gm-ld-loai', (x) => x.map((e) => e.innerText));
   check('TC-15.21 thẻ đề có nhãn loại (Kiểm tra / Thi đua / Luyện tập)', pills.includes('🏆 Thi đua') && pills.includes('📋 Kiểm tra') && pills.includes('📝 Luyện tập'), pills.join(','));
   check('TC-15.21 trang chủ 390 px không tràn ngang', await noOverflow(page));
   await shot(page, 'p15-02-trang-chu.png');
@@ -160,7 +160,7 @@ function finish(browser) {
   await go(page, 'lam-bai/' + encodeURIComponent(td), '#ldNote');
   await page.waitForTimeout(1200);
   check('TC-15.22 đề Thi đua: dòng giải thích có biệt danh + link chọn', /Đề thi đua/.test(await txt(page, '#ldNote')) && /Tự chọn biệt danh khác/.test(await txt(page, '#ldNoteDoi')));
-  check('TC-15.22 trang giới thiệu không tự bật hộp biệt danh; dòng giải thích nằm trên phần lưu ý', !(await page.$('#ldBdDlg')) && (await page.evaluate(() => { const n = document.getElementById('ldNote'); const u = n && n.parentElement.querySelector('ul'); return !!u && !!(n.compareDocumentPosition(u) & Node.DOCUMENT_POSITION_FOLLOWING); })));
+  check('TC-15.22 trang giới thiệu không tự bật hộp biệt danh; nút Bắt đầu đứng trên dòng giải thích (Pha 20)', !(await page.$('#ldBdDlg')) && (await page.evaluate(() => document.getElementById('btnStart').getBoundingClientRect().top < document.getElementById('ldNote').getBoundingClientRect().top)));
   // lần đầu vào bảng xếp hạng biệt danh: hộp mời chọn
   await go(page, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
   await page.waitForSelector('#ldBdDlg', { timeout: 5000 }).catch(() => {});
@@ -190,7 +190,7 @@ function finish(browser) {
   check('TC-15.24 lưu biệt danh: dòng giải thích hiện tên mới', /Mèo Lượng Tử/.test(await txt(page, '#ldNote')));
   // đề kiểm tra: dòng giải thích có giờ đóng
   await go(page, 'lam-bai/' + encodeURIComponent(kt2), '#ldNote');
-  check('TC-15.22 đề Kiểm tra: tên thật + giờ hiện bảng + giờ đóng', /tên thật/.test(await txt(page, '#ldNote')) && /từ \d{2}:\d{2} \d{2}\/\d{2} \(đóng đề lúc \d{2}:\d{2} \d{2}\/\d{2}, chờ thêm \d+ phút/.test(await txt(page, '#ldNote')) && !(await page.$('#ldBdDlg')));
+  check('TC-15.22 đề Kiểm tra: tên thật + giờ mở bảng', /tên thật/.test(await txt(page, '#ldNote')) && /mở lúc \d{2}:\d{2} \d{2}\/\d{2}/.test(await txt(page, '#ldNote')) && !(await page.$('#ldBdDlg')));
 
   // ---------- xếp hạng ----------
   await go(page, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
@@ -327,13 +327,13 @@ function finish(browser) {
   await login(pcs, me.id, me.pin);
   await go(pcs, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
   await shot(pcs, 'p15-06p-xh-thi-dua-pc.png');
-  await go(pcs, '', '.exam-card');
+  await go(pcs, '', '#homeMain');
   await shot(pcs, 'p15-02p-trang-chu-pc.png');
 
   // ---------- máy chủ cũ giả ----------
   const old = await newPage(browser, 'mb', false, true);
   await login(old, me.id, me.pin);
-  await go(old, '', '.exam-card');
+  await go(old, '', '#homeMain');
   check('TC-15.32 máy chủ cũ: không nhãn loại đề', !(await old.$('.gm-ld-loai')));
   await go(old, 'lam-bai/' + encodeURIComponent(td), '#btnStart');
   await old.waitForTimeout(800);

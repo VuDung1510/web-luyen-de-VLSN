@@ -42,6 +42,7 @@ async function newPage(browser, vp, dark, oldAssets) {
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) pageErr.push('console: ' + m.text()); });
   page.on('dialog', (d) => { pageErr.push('dialog: ' + d.message()); d.dismiss(); });
   await page.route(/fonts\.(googleapis|gstatic)\.com|accounts\.google\.com|cdnjs\.cloudflare\.com/, (r) => r.fulfill({ status: 200, body: '' }));
+  if (oldAssets && oldAssets['index.html']) await page.route((u) => u.pathname === '/', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: oldAssets['index.html'] }));
   if (oldAssets) { // trang cũ (trước Pha 15 giao diện) còn mở trong máy em, máy chủ đã lên 1.16.0
     await page.route(/\/assets\/(js\/(app|common|admin)\.js|css\/style\.css)/, (r) => {
       const f = new URL(r.request().url()).pathname.slice(1);
@@ -60,7 +61,7 @@ async function login(page, sid, pin, lop) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain, .exam-card');
 }
 async function go(page, hash, sel, keepCache) {
   if (!keepCache) await page.evaluate(() => { App.clearCache(); localStorage.removeItem('ld_pub'); localStorage.removeItem('ld_pub_t'); });
@@ -157,6 +158,7 @@ async function finish(browser) {
   check('G-KT2 biệt danh 20 ký tự rộng (WWW…) / nhiều dấu: 390 px không tràn ngang', await noOverflow(page));
   check('G-KT2 chữ trong dòng hạng không tràn khỏi ô', (await tranTrong(page, '#xhList li, #xhList .t, #xhList .n')).length === 0, (await tranTrong(page, '#xhList li, #xhList .t, #xhList .n')).join(','));
   await shot(page, 'kt15-01-bd-dai-html-390.jpg', true);
+  if (await page.$('#ldBdDlg')) await page.keyboard.press('Escape'); // hộp mời chọn biệt danh lần đầu: em đóng lại
   await go(page, 'bang-xep-hang/xp-tuan', '#xhPham');
   await page.click('[data-xhpham="truong"]');
   await page.waitForSelector('[data-xhpham="truong"].on');
@@ -288,7 +290,7 @@ async function finish(browser) {
   // ======== G-KT11 Chế độ tối: nhãn loại, dòng của em ========
   const pd = await newPage(browser, 'mb', true);
   await login(pd, me.id, me.pin);
-  await go(pd, '', '.exam-card');
+  await go(pd, '', '#homeMain');
   const cr = [];
   for (const c of ['kt', 'td', 'lt']) { const sel = '.gm-ld-loai.' + c; if (await pd.$(sel)) cr.push(c + '=' + await tuongPhan(pd, sel)); }
   check('G-KT11 tối: nhãn loại đề đọc được (≥ 4,5)', cr.every((x) => +x.split('=')[1] >= 4.5), cr.join(' '));
@@ -335,7 +337,7 @@ async function finish(browser) {
   // ======== G-KT13 Trang cũ (trước Pha 15) còn mở, máy chủ 1.16.0 ========
   const rev = '2442829'; // máy chủ Pha 15, giao diện còn Pha 14
   const old = {};
-  ['assets/js/app.js', 'assets/js/common.js', 'assets/js/admin.js', 'assets/css/style.css'].forEach((f) => { old[f] = execSync(`git show ${rev}:${f}`, { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 26 }).toString(); });
+  ['assets/js/app.js', 'assets/js/common.js', 'assets/js/admin.js', 'assets/css/style.css', 'index.html'].forEach((f) => { old[f] = execSync(`git show ${rev}:${f}`, { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 26 }).toString(); });
   const KT2 = copy({ tieuDe: 'Kiểm tra còn mở (trang cũ)', loaiDe: 'KIEM_TRA', ketThuc: fmt(g.Date.now() + 3 * 24 * HOUR) });
   g.readTable_('CauHoi').forEach((q) => { (keyOf[String(q.examId)] = keyOf[String(q.examId)] || {})[String(q.stt)] = q; });
   lam(me.id, KT2, 0.6, 3); clearSrvCache();

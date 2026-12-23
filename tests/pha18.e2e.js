@@ -50,7 +50,7 @@ async function login(page, h) {
   await page.selectOption('#selStudent', h.id);
   await page.fill('#pin', h.pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function go(page, hash, sel) {
   await page.evaluate(() => App.clearCache());
@@ -128,7 +128,7 @@ function finish(browser) {
   if (COMPAT) {
     await login(A, { id: 'HS0001', pin: '0101', lop: '12A1' }); // học sinh mẫu của setup (như pha16.e2e.js)
     await A.goto(BASE + '/#/nuoc-rut'); await A.waitForTimeout(1200);
-    check('máy chủ cũ: #/nuoc-rut về trang chủ, không có thẻ Nước rút', !(await A.$('#nrHome, #nrMap')) && /Đề đang mở/.test(await A.textContent('#app')));
+    check('máy chủ cũ: #/nuoc-rut về trang chủ, không có thẻ Nước rút', !(await A.$('#nrHome, #nrMap')) && /Chào \S/.test(await A.textContent('#app')));
     return finish(browser);
   }
 

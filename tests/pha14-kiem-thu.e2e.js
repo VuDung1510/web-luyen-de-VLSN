@@ -40,7 +40,7 @@ async function login(page, sid, pin, lop) {
   await page.selectOption('#selStudent', sid);
   await page.fill('#pin', pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function go(page, hash, sel) {
   await page.evaluate(() => App.clearCache());
@@ -108,12 +108,11 @@ function finish(browser) {
   const page = await newPage(browser);
   await login(page, 'HS0001', '0101');
   await page.waitForTimeout(600);
-  check('M-1 trang chủ: chấm đỏ trên Thành tích khi có huy hiệu mới', !!(await page.$('#navAchieve .gm-hh-dot, #navToggle .gm-hh-dot')));
-  const btnTop = await page.$eval('.exam-card a.btn-primary', (b) => b.getBoundingClientRect().bottom).catch(() => 9999);
+  check('M-1 trang chủ: dòng nhân vật ghi "Huy hiệu mới"', /Huy hiệu mới/.test(await page.textContent('#gmHome')));
+  const btnTop = await page.$eval('a[href^="#/lam-bai/"]', (b) => b.getBoundingClientRect().bottom).catch(() => 9999);
   check('M-1 trang chủ: nút làm bài trong màn hình đầu', btnTop <= 844, String(btnTop));
-  // đi như học sinh: ☰ → Thành tích → thẻ Huy hiệu
-  if (await page.$('#navToggle:visible')) await page.click('#navToggle');
-  await page.click('#navAchieve');
+  // Thành tích (dòng nhân vật dẫn thẳng tới thẻ Huy hiệu khi có huy hiệu mới; ở đây mở thẻ Nhân vật để xem thanh thẻ)
+  await page.goto(BASE + '/#/thanh-tich');
   await page.waitForSelector('.gm-tabs');
   const tabHh = await page.$('.gm-tabs a[href="#/thanh-tich/huy-hieu"]');
   check('M-2 Thành tích có thẻ "Huy hiệu" (kèm chấm)', !!tabHh && !!(await tabHh.$('.gm-hh-dot')));
@@ -125,7 +124,7 @@ function finish(browser) {
   await page.waitForTimeout(300);
   const api = await page.evaluate(() => App.api('huyHieuCuaEm'));
   check('M-2 vòng số khớp máy chủ', (await page.textContent('#hhHero .gm-hh-ring')).includes(String(api.tong)));
-  check('M-2 mở thẻ → chấm đỏ mất', !(await page.$('#navAchieve .gm-hh-dot')) && !(await page.$('#navToggle .gm-hh-dot')));
+  check('M-2 mở thẻ → chấm đỏ mất', !(await page.$('.gm-tabs .gm-hh-dot')));
   check('M-2 không tràn ngang', await noOverflow(page));
   const nho = await nhoHon44(page, '#app a[href], #app button');
   const nhoMoi = nho.filter((x) => !['Nhân vật', 'Nhiệm vụ', 'Chuỗi ngày', 'Nhóm', 'Huy hiệu'].includes(x.t));
@@ -234,14 +233,13 @@ function finish(browser) {
   await hook(`hh?sid=${F.id}&xoa=1`);
   await login(pf, F.id, F.pin);
   await pf.goto(BASE + '/#/');
-  await pf.waitForSelector('.exam-card a.btn-primary');
+  await pf.waitForSelector('a[href^="#/lam-bai/"]');
   const de2 = await hook('de2');
   const de2Id = de2 && de2.data && de2.data.id;
   await pf.goto(BASE + '/#/lam-bai/' + enc(de2Id));
   await pf.waitForSelector('#btnStart');
   if (await pf.$('[data-goal]')) await pf.click('[data-goal]');
   await pf.waitForTimeout(600);
-  if (await pf.$('#nbReadOk')) await pf.check('#nbReadOk');
   await pf.click('#btnStart');
   await pf.waitForSelector('.timer');
   const dap = (await hook('dap'))[de2Id] || {};
@@ -267,7 +265,7 @@ function finish(browser) {
     await link.click();
     await pf.waitForSelector('#hhHero', { timeout: 15000 });
     await pf.waitForTimeout(300);
-    check('M-7 bấm "Xem bộ sưu tập" → mở thẻ, chấm đỏ mất', !(await pf.$('#navAchieve .gm-hh-dot')) && !(await pf.$('#navToggle .gm-hh-dot')));
+    check('M-7 bấm "Xem bộ sưu tập" → mở thẻ, chấm đỏ mất', !(await pf.$('.gm-tabs .gm-hh-dot')));
     check('M-8 em chưa có bài cũ: không có khung "có sẵn"', !(await pf.$('#hhCoSanDlg')));
   }
   if (de2Id) await hook('de2?xoa=' + enc(de2Id));

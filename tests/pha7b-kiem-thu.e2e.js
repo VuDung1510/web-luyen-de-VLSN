@@ -188,20 +188,16 @@ async function runNew(browser) {
     const { ctx, page } = await newPage(browser, [1280, 800], 'light', errs, '1280');
     await studentLogin(page, srv.base);
     // TC-7.17
-    const ban = await page.evaluate(() => { const b = document.querySelector('.nb-banner'); return b && b.offsetParent !== null ? b.textContent.replace(/\s+/g, ' ').trim() : null; });
-    verdict('TC-7.17', !!ban && /lặp lại/i.test(ban) && /sổ tay/i.test(ban), `trang chủ có lỗi đỏ → dải nhắc: "${ban}"`);
+    const ban = await page.evaluate(() => { const b = document.querySelector('.nb-banner'); return b && b.offsetParent !== null ? b.textContent.replace(/\s+/g, ' ').trim() + ' → ' + b.getAttribute('href') : null; });
+    verdict('TC-7.17', !!ban && /lặp lại/i.test(ban) && /#\/so-tay$/.test(ban), `trang chủ có lỗi đỏ → dải nhắc: "${ban}"`);
     await shot(page, '01-trang-chu-dai-nhac-1280');
     // TC-7.16 đề thi
     await page.goto(srv.base + '/#/lam-bai/' + S.C); await page.waitForSelector('#btnStart'); await page.waitForTimeout(600);
-    const box = await page.evaluate(() => { const b = document.querySelector('#nbRemind .nb-remind'); return b ? { lines: b.querySelectorAll('li').length, txt: b.textContent.replace(/\s+/g, ' ').trim().slice(0, 160), afterGoal: !!document.querySelector('.goal-box') && (document.querySelector('.goal-box').compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) > 0 } : null; });
+    const box = await page.evaluate(() => { const b = document.querySelector('#nbRemind .nb-remind'); return b ? { lines: b.querySelectorAll('li').length, txt: b.textContent.replace(/\s+/g, ' ').trim().slice(0, 160) } : null; });
     await page.click('[data-goal="8"]');
     const dis1 = await page.$eval('#btnStart', (b) => b.disabled);
-    await page.click('#btnStart', { force: true }).catch(() => {}); await page.waitForTimeout(300);
-    const started1 = !!(await page.$('.timer'));
     await shot(page, '02-dieu-can-nho-1280');
-    await page.check('#nbReadOk');
-    const dis2 = await page.$eval('#btnStart', (b) => b.disabled);
-    verdict('TC-7.16', box && box.lines >= 1 && box.lines <= 3 && box.afterGoal && dis1 && !started1 && !dis2, `đề thi khi có lỗi đỏ: hộp "Điều cần nhớ" (${box && box.lines} dòng, sau hộp mục tiêu) — Bắt đầu khóa (bấm không vào bài) tới khi tick "Em đã đọc": ${dis1} → ${dis2}; "${box && box.txt}"`);
+    verdict('TC-7.16', box && box.lines >= 1 && box.lines <= 3 && !dis1 && !(await page.$('#nbReadOk')), `đề thi khi có lỗi đỏ: hộp "Nhớ khi làm bài" (${box && box.lines} dòng); Pha 20: chỉ nhắc, không khóa nút Bắt đầu (khóa=${dis1}); "${box && box.txt}"`);
     await page.click('#btnStart'); await page.waitForSelector('.timer');
     await answerExamC(page);
     // TC-7.9
@@ -455,7 +451,7 @@ async function runNew(browser) {
       const ban2 = await p3.evaluate(() => { const b = document.querySelector('.nb-banner'); return !!(b && b.offsetParent !== null); });
       verdict('TC-7.17', !ban2, 'học sinh chưa có lỗi đỏ → không có dải nhắc');
       await p3.goto(srv.base + '/#/lam-bai/' + S.E); await p3.waitForSelector('#btnStart'); await p3.waitForTimeout(600);
-      const box2 = !!(await p3.$('#nbRemind .nb-remind, #nbReadOk'));
+      const box2 = !!(await p3.$('#nbRemind .nb-remind'));
       await p3.click('[data-goal="8"]');
       const dis = await p3.$eval('#btnStart', (b) => b.disabled);
       verdict('TC-7.16', !box2 && !dis, 'sổ tay không có lỗi đỏ/vàng → không hiện hộp "Điều cần nhớ", nút Bắt đầu bấm được');
@@ -467,7 +463,7 @@ async function runNew(browser) {
       await studentLogin(p4, srv.base);
       await p4.goto(srv.base + '/#/luyen-tap'); await p4.waitForSelector('#ptQuick', { timeout: 15000 }); await p4.waitForTimeout(500);
       await p4.selectOption('#ptQuickBai', 'Bài 9. Định luật Boyle'); await p4.click('#ptQuick'); await p4.waitForSelector('.modal', { timeout: 10000 }); await p4.waitForTimeout(200);
-      const inModal = !!(await p4.$('.modal #nbReadOk, .modal .nb-remind'));
+      const inModal = !!(await p4.$('.modal .nb-remind'));
       const startResp = p4.waitForResponse(async (r) => r.url().includes('/exec') && /practiceStart/.test(r.request().postData() || ''));
       await p4.click('#ptGoalSkip'); await p4.waitForSelector('#btnSubmit', { timeout: 15000 }); await p4.waitForTimeout(400);
       // Phần II: đúng 3 ý, sai 1 ý → máy đoán SOT "cần hỏi" (bài luyện có lời giải ngay)
@@ -478,7 +474,7 @@ async function runNew(browser) {
         const sd = JSON.parse(await (await startResp).text()).data;
         for (const q of sd.questions) { const r = byNd.get(q.noiDung); if (q.loai === 'DS' && r) { const k = dsKey(r); k[3] = k[3] === 'D' ? 'S' : 'D'; const el = await p4.$(`.q[data-stt="${q.stt}"]`); for (let j = 0; j < 4; j++) await (await el.$(`[data-tf="${j}:${k[j]}"]`)).click(); dsStt = q.stt; break; } }
       } catch (e) { console.log('      · không điền được Phần II: ' + e.message); }
-      const inPage = !!(await p4.$('#nbReadOk, .nb-remind'));
+      const inPage = !!(await p4.$('.nb-remind'));
       verdict('TC-7.16', !inModal && !inPage, 'luyện tập (có lỗi đỏ): không hiện hộp "Điều cần nhớ", vào bài ngay');
       await p4.click('#btnSubmit'); await p4.click('[data-close="ok"]'); await p4.waitForSelector('.score-ring', { timeout: 15000 }); await p4.waitForTimeout(1000);
       const n = await visibleWhy(p4);
@@ -495,7 +491,7 @@ async function runNew(browser) {
       await studentLogin(p5, srv.base);
       const ban3 = await p5.evaluate(() => !!document.querySelector('.nb-banner'));
       await p5.goto(srv.base + '/#/lam-bai/' + S.E); await p5.waitForSelector('#btnStart'); await p5.waitForTimeout(600);
-      const box3 = !!(await p5.$('#nbReadOk'));
+      const box3 = !!(await p5.$('.nb-remind'));
       await p5.goto(srv.base + resUrl.slice(resUrl.indexOf('#'))); await p5.waitForSelector('.score-ring'); await p5.waitForTimeout(900);
       const card = !!(await p5.$('#nbResult'));
       verdict('TC-7.7', !ban3 && !box3 && !card, `BAT_SO_TAY=KHONG: không dải nhắc (${ban3}), không hộp "Điều cần nhớ" (${box3}), không thẻ Sổ tay ở trang kết quả (${card})`);
@@ -523,7 +519,7 @@ async function runCompat(browser, port, ver) {
     await studentLogin(page, srv.base);
     const ban = await page.evaluate(() => !!document.querySelector('.nb-banner'));
     await page.goto(srv.base + '/#/lam-bai/' + C); await page.waitForSelector('#btnStart'); await page.waitForTimeout(500);
-    const box = !!(await page.$('#nbReadOk, .nb-remind'));
+    const box = !!(await page.$('.nb-remind'));
     const goal = await page.$('[data-goal="8"]'); if (goal) await goal.click();
     const dis = await page.$eval('#btnStart', (b) => b.disabled);
     await page.click('#btnStart'); await page.waitForSelector('.timer');

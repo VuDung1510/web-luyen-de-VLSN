@@ -50,7 +50,7 @@ async function login(page, h) {
   await page.selectOption('#selStudent', h.id);
   await page.fill('#pin', h.pin);
   await page.click('#btnLogin');
-  await page.waitForSelector('text=Đề đang mở');
+  await page.waitForSelector('#homeMain');
 }
 async function go(page, hash, sel) {
   await page.evaluate(() => App.clearCache());
@@ -193,8 +193,8 @@ const den = (d) => hook('tua?ms=' + (Date.parse(d + 'T00:00:00Z') - Date.now() -
   await hook(`tc?sid=${B.id}&gop=${gB}`); await hook(`tc?sid=${C.id}&gop=${gC}`);
   await go(A, '#/', '#tcHome');
   const line = (await A.textContent('#tcHome')).replace(/\s+/g, ' ');
-  check('Trang chủ: một dòng "Lớp 12A1: 9/10 bài nghiêm túc · em góp 0"', new RegExp(`Lớp 12A1: ${gB + gC}/10 bài nghiêm túc · em góp 0`).test(line), line);
-  check('Trang chủ: dòng thử thách nằm trong thẻ nhân vật, còn thẻ Nước rút', !!(await A.$('#gmHome #tcHome')) && !!(await A.$('#nrHome')));
+  check('Trang chủ: một hàng "Thử thách lớp 12A1 9/10 bài nghiêm túc · em góp 0"', new RegExp(`Thử thách lớp 12A1\\s*${gB + gC}/10 bài nghiêm túc · em góp 0`).test(line), line);
+  check('Trang chủ: hàng thử thách nằm trong danh sách, còn thẻ Nước rút', !!(await A.$('#homeDs #tcHome')) && !!(await A.$('#nrHome')));
   check('Trang chủ: vùng chạm dòng thử thách ≥ 32px, không tràn ngang', (await A.$eval('#tcHome', (e) => e.getBoundingClientRect().height)) >= 32 && await noOverflow(A));
   check('Lớp chưa đạt: không có khung chúc mừng', !(await A.$('#tcPop')));
   await shot(A, 's1-trang-chu.png');
@@ -225,7 +225,7 @@ const den = (d) => hook('tua?ms=' + (Date.parse(d + 'T00:00:00Z') - Date.now() -
   await A.click('.modal [data-close="ok"]');
   await go(A, '#/', '#tcHome');
   await A.waitForTimeout(300);
-  check('Khung chúc mừng chỉ hiện một lần; dòng trang chủ ghi "đã đạt"', !(await A.$('#tcPop')) && /đã đạt/.test(await A.textContent('#tcHome')), await A.textContent('#tcHome'));
+  check('Khung chúc mừng chỉ hiện một lần; dòng trang chủ ghi "đã đạt"', !(await A.$('#tcPop')) && /đã đạt/i.test(await A.textContent('#tcHome')), await A.textContent('#tcHome'));
   await go(A, '#/thanh-tich/thu-thach', '#tcLop');
   check('Trang Thử thách sau khi đạt: "đã nhận +50 XP", mốc 7 có dấu ✓', /Em đã nhận \+50 XP/.test(await A.textContent('#tcLop')) && /✓ 7 ngày/.test(await A.textContent('#tcThang')));
 
