@@ -525,6 +525,7 @@ t('TC-12.18 bootstrap có lời nhắc chưa xem; nhacDaXem → hết; em khác 
   assert.strictEqual(ok(w.call('xpMe')).nhac, null);
   // lời nhắc cũ hơn 7 ngày không hiện
   w.next();
+  w.tTok = ok(g.call('loginAdminPassword', { password: pwOf(g) })).token; // phiên quản trị 1 ngày: chạy sát sau nửa đêm thì w.next() tua quá 24 giờ
   ok(g.call('adminNhac', { token: w.tTok, ids: ['HS0001'], noiDung: 'Lời nhắc cũ', kenh: 'WEB' }));
   assert.strictEqual(ok(w.call('xpMe')).nhac.noiDung, 'Lời nhắc cũ');
   g._tua(8 * DAY); clearCache(g);

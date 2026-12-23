@@ -248,6 +248,7 @@ tr.me td { background: var(--primary-soft); font-weight: 600; }
 @media (max-width: 599px) {
   .tool-lbl { display: none; }
   .exam-bar-in { gap: 6px; padding: 8px 10px; }
+  .exam-bar .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 0; } /* chỗ hẹp: thanh tiến độ thành vạch dưới thanh làm bài (nút ✎ từng che mất số câu) */
   .tool-panel { left: 6px !important; right: 6px !important; bottom: 6px !important; top: auto !important; width: auto; max-height: 72vh; }
   .tool-head { cursor: default; }
   .draft-canvas { height: 46vh; }
@@ -702,7 +703,6 @@ textarea.todo { background: #fff3b0; border-color: #e0b100; }
 .gm-say { position: relative; background: var(--surface-2); border-radius: 12px; padding: 8px 12px; font-size: .85rem; }
 .gm-chao { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 14px; }
 .gm-chao .gm-say { flex: 1; }
-.gm-x { border: 0; background: none; color: var(--muted); font-size: 1.1rem; line-height: 1; padding: 6px 8px; cursor: pointer; }
 .gm-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 720px) { .gm-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .gm-opt { border: 2px solid var(--border); border-radius: 14px; padding: 10px; text-align: center; background: var(--surface); color: inherit; font: inherit; cursor: pointer; }
@@ -1172,9 +1172,6 @@ a.stat { color: inherit; text-decoration: none; display: block; } a.stat:hover {
 .gm-td-av { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: var(--surface-2); }
 .gm-td-av img, .gm-td-av svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
 .gm-td-ly { display: inline-block; font-size: .78rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--td-vang); color: var(--text); margin: 2px; }
-.gm-td-pop { background: var(--surface); color: var(--text); border-radius: 20px; padding: 22px 18px; max-width: 380px; width: 100%; text-align: center; border: 2px solid var(--td-vang); max-height: 90vh; overflow: auto; }
-.gm-td-pop h2 { margin: 14px 0 6px; }
-.gm-td-pop p { margin: 4px 0; font-size: .92rem; }
 .gm-td-line { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); margin-top: 8px; font-size: .9rem; }
 .gm-td-line .f { font-size: 1.4rem; line-height: 1.1; }
 .gm-td-line .t { flex: 1; min-width: 0; }

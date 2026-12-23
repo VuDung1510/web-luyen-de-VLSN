@@ -10,7 +10,9 @@ const zlib = require('zlib');
 const { execSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
-const BASE_REF = process.env.BASE_REF || 'main';
+// máy mới chép repo có thể chưa có nhánh main ở máy → so với origin/main
+const coMain = () => { try { execSync('git rev-parse --verify -q main', { cwd: __dirname, stdio: 'ignore' }); return true; } catch (e) { return false; } };
+const BASE_REF = process.env.BASE_REF || (coMain() ? 'main' : 'origin/main');
 const R = [];
 function check(tc, pass, evidence) {
   R.push({ tc, pass: !!pass, evidence });

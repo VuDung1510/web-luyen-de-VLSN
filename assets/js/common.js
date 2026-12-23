@@ -405,8 +405,17 @@
     return [L.trim()]; // không tách được: cả dòng vào ô đầu, không làm mất chữ
   }
 
+  // KaTeX tải sau mã của web: khung nào cần vẽ công thức trước lúc đó thì chờ ở đây, KaTeX tới thì vẽ bù.
+  const mathCho = new Set();
+  function mathReady() {
+    const ds = Array.from(mathCho);
+    mathCho.clear();
+    ds.forEach((el) => { if (el.isConnected) math(el); });
+  }
+
   function math(el) {
-    if (!el || !window.renderMathInElement) return;
+    if (!el) return;
+    if (!window.renderMathInElement) { mathCho.add(el); return; }
     try {
       window.renderMathInElement(el, {
         delimiters: [
@@ -747,9 +756,24 @@
   }
 
   /* ---------- biểu đồ ---------- */
+  const CHART_URL = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
   const charts = {};
+  let chartTai = null;
+  function loadChart() {
+    if (!chartTai) {
+      chartTai = new Promise((xong, loi) => {
+        const s = document.createElement('script');
+        s.src = CHART_URL;
+        s.onload = xong;
+        s.onerror = () => { chartTai = null; s.remove(); loi(new Error('Không tải được Chart.js')); };
+        document.head.appendChild(s);
+      });
+    }
+    return chartTai;
+  }
   function chart(id, config) {
-    if (!window.Chart) return;
+    // chỉ trang có biểu đồ mới tải Chart.js; không tải được thì trang vẫn dùng bình thường, chỉ thiếu biểu đồ
+    if (!window.Chart) { loadChart().then(() => { if (window.Chart) chart(id, config); }).catch(() => {}); return; }
     if (charts[id]) charts[id].destroy();
     const el = document.getElementById(id);
     if (!el) return;
@@ -828,7 +852,7 @@
 
   const App = {
     CFG, store, api, has, leaveText, canTry, savePub, pubFresh, cached, cacheGet, cacheSet, cacheDel, cacheToken, clearCache, setCacheScope, newView, currentView, viewIs, skeletonHtml,
-    esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, toast, modal, confirmBox, loadingHtml, withBusy,
+    esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, mathReady, toast, modal, confirmBox, loadingHtml, withBusy,
     renderGoogleButton, resultHtml, feedbackHtml, barsHtml, questionReviewHtml, chart, cssVar, downloadCsv, scoreClass, gradeName,
     LEVELS, TYPES, PARTS, PRACTICE_KIEU, tokenKey: 'ld_token',
     setAuthErrorHandler(fn) { onAuthError = fn; }

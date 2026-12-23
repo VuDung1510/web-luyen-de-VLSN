@@ -25,9 +25,9 @@ Web luyện đề Vật lý THPT của hệ thống **Vật Lý Siêu Nhẩm (VL
 
 - **Phòng thi** (Pha 9, máy chủ 1.10.0): khi làm bài có **giấy nháp** và **máy tính bỏ túi** (`assets/js/exam-tools.js`); web **đếm số lần rời trang** khi làm đề thi (giáo viên xem, không trừ điểm); thẻ đề hiện **"N bạn đã làm"**. Đặc tả `docs/spec/pha-9-phong-thi.md`.
 
-- **Game hóa** (Pha 10–13, máy chủ 1.14.3; giáo viên bật trong **Cài đặt → Thành tích**, mặc định tắt): **XP** và **nhân vật đồng hành** lớn dần theo XP, có lời thoại (Pha 10); **nhiệm vụ ngày** (Pha 11); **chuỗi ngày học** với thẻ giữ lửa (Pha 12); **nhóm học** 2–4 bạn, mục tiêu tuần chung, cổ vũ nhau, không thấy điểm của nhau (Pha 13). Đặc tả `docs/spec/pha-10-*.md` → `pha-13-nhom-hoc.md`; bàn giao `docs/BAN-GIAO-PHA-13.md`.
+- **Game hóa** (Pha 10–19, máy chủ 1.20.4; giáo viên bật/tắt trong **Cài đặt → Thành tích**; trên Sheet thật đang **bật** tính tới 23/12/2026): **XP** và **nhân vật đồng hành** lớn dần theo XP, có lời thoại (Pha 10); **nhiệm vụ ngày** (Pha 11); **chuỗi ngày học** với thẻ giữ lửa (Pha 12); **nhóm học** 2–4 bạn, mục tiêu tuần chung, cổ vũ nhau, không thấy điểm của nhau (Pha 13); **huy hiệu** (Pha 14); **loại đề, biệt danh, XP tuần** (Pha 15); **hỏi đáp và phòng học chung** trong nhóm (Pha 16); **Đỉnh / Bứt phá** (Pha 17); **nước rút** trước kỳ thi (Pha 18); **thử thách tháng, thử thách lớp** (Pha 19). Đặc tả `docs/spec/pha-10-*.md` → `pha-19-thu-thach.md`.
 
-**Giáo viên** (`admin.html`, `assets/js/admin.js`)
+**Giáo viên** (`admin.html`, `assets/js/admin.js`, `assets/js/admin-ngan-hang.js`)
 - Quản lý học sinh: thêm từng em, dán danh sách từ Excel, đặt lại PIN, in phiếu đăng nhập, khóa tài khoản.
 - Soạn đề bằng nhiều cách: gõ tay; dán văn bản hoặc bảng từ Word/Excel (`importer.js`); **tải file `.docx`/`.xlsx`** (`docx-reader.js`, công thức Equation được đổi sang LaTeX); lấy câu từ **Ngân hàng** (lọc, giỏ câu, ma trận 1 chạm 18–4–6, lấy nguyên đề gốc).
 - Tùy chọn đề: thời gian, lớp, giờ mở/đóng, số lần làm, trộn câu, **trộn phương án A–D** (Pha 9), thời điểm hiện lời giải.
@@ -45,10 +45,11 @@ Trình duyệt ──► GitHub Pages (index.html, admin.html, assets/) ──�
 ```
 
 - **Đáp án chỉ nằm trong Google Sheet.** Máy chủ chấm điểm; trình duyệt không nhận đáp án trước khi nộp.
-- Sheet **"web luyện đề"** có 9 trang tính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap`, `KetQuaLuyenTap`, `SoTay`, `CongThuc` (máy chủ 1.10.0 thêm `SoatCau`, `BaoLoiCau`; game hóa 1.14.3 thêm `ThanhTich`, `NhatKyXP`, `LoiThoai`, `LoiNhac`, `Nhom`, `CoVu` → 17 trang tính). Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
+- Sheet **"web luyện đề"** có 24 trang tính (danh sách đủ kèm giải thích ở `README.md`). Nhóm chính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap`, `KetQuaLuyenTap`, `SoTay`, `CongThuc` (máy chủ 1.10.0 thêm `SoatCau`, `BaoLoiCau`; game hóa 1.14.3 thêm `ThanhTich`, `NhatKyXP`, `LoiThoai`, `LoiNhac`, `Nhom`, `CoVu`; Pha 14–19 thêm `HuyHieu`, `HoiDap`, `NhomPhong`, `ThuongDiem`, `KyThi`, `ThiThu`, `ThuThach`). Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
 - **Ngân hàng câu hỏi** là một Sheet riêng, "KHO CÂU HỎI VẬT LÝ", kèm thư mục hình "02. HÌNH VẼ". Máy chủ chỉ đọc kho (khi tạo đề, khi soát câu), rồi chép câu sang `CauHoi`; không bao giờ ghi vào kho. Kho do dự án Cowork "Kho đề" nhập và gắn nhãn.
 - Máy chủ nhớ tạm dữ liệu 60 giây; sửa thẳng trên Sheet thì web thấy chậm nhất sau 60 giây.
-- `assets/js/config.js` chứa URL máy chủ. `common.js` gồm hàm dùng chung: gọi máy chủ, hiển thị công thức KaTeX.
+- `assets/js/config.js` chứa URL máy chủ. `common.js` gồm hàm dùng chung: gọi máy chủ, hiển thị công thức KaTeX. `so-tay.js` (Sổ tay) và `admin-ngan-hang.js` (Ngân hàng, Pool, Soát câu) tách khỏi `app.js` / `admin.js` ngày 23/12/2026.
+- Thứ tự tải: mã của web chạy trước, KaTeX tải sau và vẽ công thức bù (`App.mathReady`), Chart.js chỉ tải ở trang có biểu đồ.
 - Giao diện: màu chủ đạo xanh **#1D6B3E**, logo `assets/img/logo-vlsn.png` (thay file là đổi logo), phông Montserrat, có chế độ tối.
 
 ## 4. Cách làm việc
@@ -59,7 +60,7 @@ Trình duyệt ──► GitHub Pages (index.html, admin.html, assets/) ──�
   - Làm trên nhánh riêng và gộp vào `main` qua pull request. Giáo viên duyệt trước khi gộp, vì `main` phát hành thẳng ra trang thật.
   - Vào trang quản trị bằng email Google của mình, được ghi trong `CaiDat` → `EMAIL_GIAO_VIEN`.
   - **Chỉ giáo viên triển khai Apps Script.** Ai sửa `Code.gs` thì tăng `APP_VERSION` và ghi việc cần làm vào `docs/VIEC-GIAO-VIEN.md`.
-- **Kiểm thử:** `node tests/backend.test.js`, `node tests/importer.test.js`, `node tests/dev-server.js` + `node tests/e2e.js`. Không cần mạng tới Google, vì `tests/gas-shim.js` giả lập Apps Script. Trước khi đẩy code, chạy `node tests/scan-secrets.js`.
+- **Kiểm thử:** một lệnh chạy hết: `node tests/chay-tat-ca.js` (`--nhanh` chỉ chạy phần máy chủ). Không cần mạng tới Google, vì `tests/gas-shim.js` giả lập Apps Script. Trước khi đẩy code, chạy `node tests/scan-secrets.js`.
 - **Bảo mật:** repo công khai, nên không ghi mật khẩu, PIN, email, id file Drive thật hay nội dung kho/đề thật vào repo.
 
 ## 5. Tài liệu liên quan

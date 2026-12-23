@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Đề xuất dọn giao diện</title>
+<meta name="claude:search" content="Bản đề xuất dọn giao diện web luyện đề Vật lý, có ảnh trước và sau của bốn màn trên điện thoại. Người đọc xem 14 đề xuất chia ba gói rồi trả lời duyệt gói nào. Nền trắng, xanh lá, một màu cam nhấn. Còn gọi là bản duyệt thiết kế, before and after.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Montserrat:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1712);--ink:light-dark(#14231a,#e6efe9);--mo:light-dark(#4f6156,#a3b5aa);--xanh:light-dark(#1d6b3e,#1a5a35);--nhat:light-dark(#e6f2ea,#15251c);--cam:light-dark(#b8480a,#ff9d5c);--vien:light-dark(#d3e0d8,#2a3d32);--lk:light-dark(#1d6b3e,#7fd3a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,"Be Vietnam Pro",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800}h2{font-size:clamp(25px,3vw,34px);font-weight:800}h3{font-size:19px;line-height:1.3}
+p{margin:0;max-width:66ch}a{color:var(--lk)}img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--vien)}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.dau{background:var(--xanh);color:#fff}.dau .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.dau p{margin-top:18px;color:#e3f1e8;font-size:17px}.dau p b{color:#fff}
+.cap{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cap figure,.man figure{margin:0}figcaption{font-weight:600;margin-bottom:8px;font-size:15px}
+.dau img{border:0}
+.so{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:0}.so b{display:block;font:800 clamp(26px,3.4vw,40px)/1.1 Montserrat,sans-serif;font-variant-numeric:tabular-nums}.so s{color:var(--mo);font-weight:700;text-decoration-thickness:2px;margin-right:.25em;font-size:.62em}.so span{color:var(--mo);font-size:15px}
+.nhat{background:var(--nhat)}
+.man{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:44px}.man p,.man ul{margin-top:12px}
+ul{padding-left:20px;margin:0}li{margin-top:6px;max-width:64ch}
+.goi{margin-top:36px}.goi>p{color:var(--mo);margin-top:8px}
+ol{list-style:none;padding:0;margin:18px 0 0;border-top:2px solid var(--ink)}ol li{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1.25fr) 92px;gap:16px;padding:14px 0;border-bottom:1px solid var(--vien);margin:0;max-width:none}
+ol .ma{font:800 20px/1.3 Montserrat,sans-serif;color:var(--cam)}ol .mt{color:var(--mo);font-size:14px;text-align:right}
+.hai{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,72px)}.hai ul{margin-top:14px}
+.cuoi{background:var(--xanh);color:#fff}.cuoi p{margin-top:12px;color:#e3f1e8}.cuoi a{color:#fff}
+@media(max-width:820px){.dau .in,.man,.hai{grid-template-columns:minmax(0,1fr)}.so{grid-template-columns:1fr 1fr}ol li{grid-template-columns:44px minmax(0,1fr);gap:4px 12px}ol li>*{grid-column:2}ol .ma{grid-column:1;grid-row:1/4}ol .mt{text-align:left}}
+</style></head><body>
+<header class="band dau"><div class="in"><div><h1>Đưa đề thi lên đầu, gom menu còn 5 mục</h1>
+<p>Bạn học sinh đóng vai dùng thử chấm: làm đề và xem lời giải đã tốt, nhưng <b>phần trò chơi nằm trên đề thi</b>, và ba nút sửa câu sai trùng việc nhau.</p>
+<p><b>Em đề nghị thầy duyệt gói A và B trước.</b> Gói C bớt phần trò chơi, thầy chọn từng mục. Chưa mục nào được làm.</p></div>
+<div class="cap"><figure><figcaption>Trang chủ hiện nay</figcaption><img src="anh/truoc-trang-chu.jpg" width="780" height="1688" alt="Trang chủ hiện nay: nhân vật, bốn ô số và khung Luyện tập nằm trên đề thi"></figure><figure><figcaption>Đề nghị</figcaption><img src="anh/sau-trang-chu.jpg" width="780" height="1688" alt="Trang chủ đề nghị: đề thầy giao nằm ngay dưới lời chào"></figure></div></div></header>
+<section class="band"><div class="in so">
+<div><b><s>747</s>258</b><span>điểm ảnh từ đỉnh màn hình tới nút làm đề</span></div>
+<div><b><s>251</s>78</b><span>từ trên trang chủ</span></div>
+<div><b><s>7</s>5</b><span>mục trong menu</span></div>
+<div><b><s>100</s>59</b><span>điểm ảnh đầu trang chiếm ở mọi màn</span></div></div></section>
+<section class="band nhat"><div class="in"><h2>Ba màn còn lại</h2><p style="margin-top:10px">Khổ điện thoại 390 × 844. Tên học sinh, đề và điểm là dữ liệu mẫu; ảnh “Đề nghị” là bản dựng thử, chưa chạy thật.</p>
+<div class="man"><div><h3>Menu: Nhóm có chỗ riêng</h3><p>Muốn vào Nhóm hiện phải mở Thành tích rồi tìm tab. Nhóm học là mục tiêu của thầy nên đáng một mục riêng.</p><ul><li>Lịch sử, Thống kê, Xếp hạng gộp thành <b>Kết quả</b>.</li><li>Thành tích mở từ dòng nhân vật ở trang chủ.</li><li>Đổi PIN và Đăng xuất nằm sau nút tên ở góc phải.</li></ul></div><div class="cap"><figure><figcaption>Hiện nay</figcaption><img src="anh/truoc-menu.jpg" loading="lazy" width="780" height="1688" alt="Menu hiện nay có 7 mục"></figure><figure><figcaption>Đề nghị</figcaption><img src="anh/sau-menu.jpg" loading="lazy" width="780" height="1688" alt="Menu đề nghị có 5 mục"></figure></div></div>
+<div class="man"><div><h3>Luyện tập: ba lựa chọn, một nút xanh</h3><p>Trang hiện có 5 khối. “Luyện câu đã sai (0)” nằm cạnh Sổ tay ghi 15 câu sai, nên học sinh tưởng web hỏng.</p><ul><li>Ba nút sửa câu sai gộp thành một.</li><li>“Tự tạo đề” thu lại, bấm mới mở.</li></ul></div><div class="cap"><figure><figcaption>Hiện nay</figcaption><img src="anh/truoc-luyen-tap.jpg" loading="lazy" width="780" height="1688" alt="Trang Luyện tập hiện nay"></figure><figure><figcaption>Đề nghị</figcaption><img src="anh/sau-luyen-tap.jpg" loading="lazy" width="780" height="1688" alt="Trang Luyện tập đề nghị"></figure></div></div>
+<div class="man"><div><h3>Kết quả: bấm cả hàng là mở bài</h3><p>Trên điện thoại, nút “Xem” nằm ngoài màn hình và tên đề mỗi dòng một chữ.</p><ul><li>Mỗi bài một hàng: điểm, tên đề, số câu đúng, ngày.</li><li>Chương yếu nhất có nút <b>Ôn chương này</b>. Trang Thống kê hiện không có nút nào.</li></ul></div><div class="cap"><figure><figcaption>Hiện nay</figcaption><img src="anh/truoc-ket-qua.jpg" loading="lazy" width="780" height="1688" alt="Bảng lịch sử hiện nay bị tràn ngang"></figure><figure><figcaption>Đề nghị</figcaption><img src="anh/sau-ket-qua.jpg" loading="lazy" width="780" height="1688" alt="Danh sách kết quả đề nghị"></figure></div></div></div></section>
+<main class="band"><div class="in"><h2>14 đề xuất, chia ba gói</h2><p style="margin-top:10px">Cột cuối ghi mục tiêu dự án mà đề xuất phục vụ.</p>
+<section class="goi"><h3>Gói A. Vào web là biết bấm gì</h3><p>Chỉ sửa giao diện, thầy không phải dán lại Code.gs.</p><ol id="a"></ol></section>
+<section class="goi"><h3>Gói B. Sửa câu sai phải ra việc để làm</h3><p>Cần sửa máy chủ, thầy dán Code.gs một lần.</p><ol id="b"></ol></section>
+<section class="goi"><h3>Gói C. Bớt phần trò chơi</h3><p>Các phần này thầy đã duyệt ở Pha 14–19, nên em chỉ làm mục nào thầy đồng ý. XP và huy hiệu các em đang có vẫn giữ.</p><ol id="c"></ol></section></div></main>
+<section class="band nhat"><div class="in hai"><div><h2>Giữ nguyên</h2><ul><li>Đề thi, màn làm bài, xem lời giải câu sai: phần được khen nhất.</li><li>Đề nhanh 10 phút: vừa một buổi tối.</li><li>Nhóm: hẹn giờ làm chung, hỏi bạn, mục tiêu tuần.</li><li>Chuỗi ngày học: một con số, dễ hiểu, kéo các em quay lại.</li><li>Nước rút trước kỳ thi: nói rõ hôm nay ôn gì.</li></ul></div>
+<div><h2>Chỉ thầy làm được</h2><ul><li><b>Đưa thêm câu vào kho luyện tập.</b> Kho mới có 10 câu nên “Đề nhanh” chỉ ra 3 câu. Đây là việc có ích nhất, hơn mọi sửa đổi giao diện. Vào Ngân hàng, lọc theo bài, bấm “Đưa cả … câu vào luyện tập”.</li><li><b>Khai kỳ thi</b> ở Cài đặt để Nước rút chạy.</li><li><b>Điền trang CongThuc</b> trong Sheet; trang này còn trống nên Sổ tay chưa nhắc công thức.</li></ul></div></div></section>
+<footer class="band cuoi"><div class="in"><h2>Thầy trả lời thế nào</h2><p>Nhắn trong khung chat, ví dụ: “Duyệt A và B. Gói C làm C1, C2, bỏ C5.” Mục nào thầy muốn khác thì ghi thêm sau mã số.</p></div></footer>
+<script>{
+const D={a:[
+['A1','Đề thầy giao nằm ngay dưới lời chào','Chọn đề em chưa làm, sắp đóng trước. Nhân vật và nhiệm vụ còn một dòng, bốn ô số chuyển sang Kết quả.','M1 M3 M5'],
+['A2','Menu 5 mục, có Nhóm','Nút luôn ghi “☰ Menu”. Hiện nút ghi tên trang đang đứng nên dễ tưởng bấm vào là về trang chủ.','M5 M6'],
+['A3','Luyện tập còn ba lựa chọn','Đề nhanh, Sửa câu sai, Tự tạo đề.','M3 M5'],
+['A4','Lịch sử thành danh sách bấm được','Gộp với Thống kê và Xếp hạng, thêm nút Ôn chương này.','M2 M4'],
+['A5','Trang trống có nút làm đề','Lịch sử, Thống kê, Xếp hạng, Chuỗi ngày và Thử thách đang cụt khi em chưa có bài nào.','M5 M6'],
+['A6','Đề Kiểm tra: không khóa nút Bắt đầu','Giữ lời nhắc lỗi cũ, bỏ ô phải tích. Hiện nút mờ mà không nói lý do, lại nằm ở màn thứ hai.','M3 M5'],
+['A7','Rút câu chữ, thống nhất gọi “em”','Bỏ các chữ khó hiểu: pool, chip, “lên màu”, “5,25/7 điểm gốc”. Lưu ý trước khi làm bài còn 2 dòng, phần còn lại sau nút Hướng dẫn.','M5']],
+b:[
+['B1','Một nút “Sửa câu sai” thay ba nút','Câu thuộc đề đang mở chưa được ra lại, vì làm vậy lộ đáp án. Web sẽ đếm riêng câu làm được ngay, và chỉ em làm đề nhanh khi chưa có câu nào. Hiện bấm vào chỉ báo “Chưa dựng được đề”.','M2 M3'],
+['B2','Mở Ngân hàng câu hỏi nhanh hơn','Khi phần lớn câu trong kho đã có đáp án, bảng mục lục vượt 2 MB nên web phải đọc lại cả Sheet mỗi lần mở. Chia nhỏ mục lục là hết.','Cho thầy']],
+c:[
+['C1','Bỏ nền tên và huy hiệu trưng','8 ô khóa chiếm nửa màn. Bạn dùng thử nói sẽ không bao giờ bấm.','M5'],
+['C2','Bỏ trang Nhiệm vụ riêng','252 từ cho một việc phải làm. Dòng nhiệm vụ ở trang chủ là đủ.','M5 M6'],
+['C3','Gộp Chuỗi ngày và Thử thách tháng','Hai trang, hai cuốn lịch, cùng đếm ngày học.','M5 M6'],
+['C4','Thu gọn huy hiệu và 10 cấp nhân vật','Chỉ hiện huy hiệu vừa mở và 3 cái gần mở; cấp hiện tại và cấp sau.','M5'],
+['C5','Ẩn xếp hạng XP tuần','Đứng đầu là do làm nhiều, không phải do giỏi lên. Nhóm đã có mục tiêu tuần chung.','M3 M6']]};
+for(const k in D)document.getElementById(k).innerHTML=D[k].map(([m,t,g,o])=>`<li><span class="ma">${m}</span><b>${t}</b><span>${g}</span><span class="mt">${o}</span></li>`).join('');
+}</script></body></html>

@@ -5,12 +5,12 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 23/12/2026 (phiên Pha 15–19)
+Cập nhật lần cuối: 24/12/2026 (phiên rà soát toàn dự án)
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| (không có việc đang làm) | — | — | Chờ thầy thử nút "Đưa cả … câu vào luyện tập" trên kho thật (thử một bài trước). |
+| Rà soát, dọn mã, tăng tốc tải trang + đề xuất dọn giao diện (`docs/bao-cao/ra-soat-2026-12.md`) | `claude/epic-davinci-zozcvu` | Phiên rà soát 23–24/12 | Dọn mã xong, đã đẩy, **chưa gộp main**. 14 đề xuất A1–C5 chờ thầy duyệt; chưa mục nào được làm. |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -26,8 +26,11 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 
 ## Máy chủ Apps Script
 - Bản đang chạy thật: **1.20.4** (thầy dán và triển khai 23/12/2026, đợt B + C; trang quản trị đã ghi 1.20.4).
-- Dữ liệu thật lúc đó: kho luyện tập mới có 10 câu, chưa khai kỳ thi.
+- Đọc Sheet thật 23/12: Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
-- Đưa thêm câu vào kho luyện tập; khai kỳ thi; bật Luyện tập và Thành tích khi muốn mở cho học sinh.
+- Duyệt đề xuất dọn giao diện: gói A (chỉ giao diện), B (sửa Code.gs), C (bớt phần trò chơi, chọn từng mục) — `docs/bao-cao/de-xuat-2026-12/index.html`.
+- Gộp nhánh dọn mã vào main khi thầy đồng ý.
+- Đưa thêm câu vào kho luyện tập (nút "Đưa cả … câu vào luyện tập", thử một bài trước); khai kỳ thi; điền `CongThuc`.
+- Cho phép hay không: xóa 629 ảnh `docs` không dùng, 20 nhánh cũ, 2 tài liệu bàn giao lỗi thời.
 - PR #6 (đổi tông màu): quyết gộp hay đóng.
