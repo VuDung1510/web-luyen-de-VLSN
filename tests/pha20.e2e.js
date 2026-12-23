@@ -203,6 +203,22 @@ async function mayMoi(browser) {
     await q.evaluate(() => { location.hash = '#/'; }); await q.waitForSelector('#homeMain'); await q.waitForTimeout(1500);
     check('Rời màn vào đề lúc đang tải: trang chủ giữ nguyên', !!(await q.$('#homeMain')) && !(await q.$('#btnStart')));
     await q.unroute(/\/exec$/);
+    // đang dở (hoặc hết giờ chưa nộp) bài này thì không mở được bài khác: mở là mất bài cũ
+    await toi(q, B, '#/', '#homeMain'); await q.click('#homeMain .btn-primary'); await q.waitForSelector('#btnStart'); await q.fill('#goal', '7'); await q.click('#btnStart'); await q.waitForSelector('.timer');
+    await q.click('.opt >> nth=0'); const doBai = await q.evaluate(() => JSON.parse(localStorage.getItem('ld_attempt')).exam.id);
+    await toi(q, B, '#/', '#homeMain'); check('Đang dở: đề đó không lặp lại ở danh sách', !(await q.$(`.exam-row[href$="${doBai}"]`)));
+    q.gui.length = 0; await q.click('#homeDe .exam-row >> nth=0'); await q.waitForSelector('#deVuong');
+    check('Đang dở bài này, mở đề khác: báo và cho quay lại, không có nút Bắt đầu', !(await q.$('#btnStart')) && !q.gui.some((x) => x.action === 'startExam') && (await chu(q, '.vao-de .btn-primary')) === 'Tiếp tục bài đang dở');
+    await shot(q, '09-dang-do-mo-de-khac');
+    await q.evaluate(() => { const a = JSON.parse(localStorage.getItem('ld_attempt')); a.endAt = Date.now() - 6e5; localStorage.setItem('ld_attempt', JSON.stringify(a)); });
+    await toi(q, B, '#/', '#homeMain'); await shot(q, '10-het-gio-chua-nop');
+    check('Hết giờ khi tắt trang: trang chủ báo đã hết giờ, mời nộp', /Đã hết giờ/.test(await chu(q, '#homeMain')) && (await chu(q, '#homeMain .btn-primary')) === 'Nộp bài và xem kết quả');
+    await q.click('#homeMain .btn-primary'); await q.waitForSelector('.score-ring');
+    check('Bấm là nộp phần đã làm, ra kết quả', q.gui.some((x) => x.action === 'submitExam' && Object.keys(x.answers).length === 1) && !(await q.evaluate(() => localStorage.getItem('ld_attempt'))));
+    // giờ đóng thầy gõ tay dạng dd/MM/yyyy HH:mm
+    const [n1, g9] = ngay(9 * 3600000).split('T'); const deTay = await taoDe(B, tok, 'Đề gõ giờ tay', n1.split('-').reverse().join('/') + ' ' + g9);
+    await toi(q, B, '#/', '#homeMain'); check('Giờ đóng gõ tay dd/MM/yyyy: vẫn là đề đóng sớm nhất, có ghi hạn', /Đề gõ giờ tay/.test(await chu(q, '#homeMain')) && /Đóng lúc/.test(await chu(q, '#homeMain')), await chu(q, '#homeMain'));
+    await nopApi(B, A, deTay, {}); // em chính làm luôn, để các bước sau không còn đề mới
     await toi(q, B, '#/luyen-tap', '#ptSuaCard');
     check('TC-20.9 chưa có câu sai: không có nút Sửa, có lời chỉ sang đề nhanh', !(await q.$('#ptSua')) && /đề nhanh/.test(await chu(q, '#ptSuaMo')), await chu(q, '#ptSuaMo'));
 
@@ -252,8 +268,11 @@ async function may1204(browser) {
     check('[1.20.4] máy chủ thật sự là bản cũ (không có suaCau)', !('suaCau' in meta));
     const s = await api(B, 'practiceStart', { token: st, kieu: 'TU_TAO', bai: [meta.cay[0].bai], so: { TN: 5 }, phut: 5 });
     await api(B, 'submitExam', { token: st, attemptToken: s.attemptToken, answers: {} });
+    // sai cả đề đang mở: các câu này chưa sửa được, không được tính vào "làm được ngay"
+    const mo = await taoDe(B, tok, 'Đề đang mở', ngay(DAY)); await nopApi(B, A, mo, {});
+    const soSua = (await api(B, 'practiceMeta', { token: st })).soCauSai;
     await toi(p, B, '#/', '#homeSuaSo'); await p.waitForTimeout(600);
-    check('[1.20.4] ô Sửa câu sai ghi số câu đang chờ, bấm sang trang Luyện tập', /^\d+ câu đang chờ$/.test(await chu(p, '#homeSuaSo')) && !(await p.$('#homeSua[data-suacau]')), await chu(p, '#homeSuaSo'));
+    check('[1.20.4] ô Sửa câu sai ghi đúng số câu Luyện tập cho sửa, bấm sang trang Luyện tập', soSua > 0 && (await chu(p, '#homeSuaSo')) === soSua + ' câu làm được ngay' && !(await p.$('#homeSua[data-suacau]')), await chu(p, '#homeSuaSo'));
     await p.click('#homeSua'); await p.waitForSelector('#ptSua');
     p.gui.length = 0;
     await p.click('#ptSua'); await p.waitForSelector('#ptGoalSkip'); await p.click('#ptGoalSkip'); await p.waitForSelector('.timer');

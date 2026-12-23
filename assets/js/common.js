@@ -467,8 +467,9 @@
         }
       };
       document.addEventListener('keydown', onKey);
+      const luc = Date.now();
       ov.addEventListener('click', (e) => {
-        if (e.target === ov && !opts.sticky) close(null);
+        if (e.target === ov && !opts.sticky && Date.now() - luc > 500) close(null); // chạm hai lần vào nút mở hộp: lần thứ hai không đóng hộp
         const b = e.target.closest('[data-close]');
         if (b) close(b.getAttribute('data-close'));
       });
@@ -488,6 +489,14 @@
   }
 
   const loadingHtml = (t) => `<div class="loading"><div class="spinner"></div><div>${esc(t || 'Đang tải…')}</div></div>`;
+
+  /** Giờ trong Sheet → Date: dạng ISO, hoặc "dd/MM/yyyy HH:mm" thầy gõ tay (giờ Việt Nam, như parseDate_ của máy chủ). Không đọc được → null. */
+  function docGio(v) {
+    if (!v) return null;
+    const m = String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    const d = m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1], (+m[4] || 0) - 7, +m[5] || 0, +m[6] || 0)) : new Date(v);
+    return isNaN(d) ? null : d;
+  }
 
   /** Vừa phát hành bản mới mà trình duyệt còn nhớ trang HTML cũ (thiếu file mới): tải lại một lần. Trả true nếu đang tải lại. */
   function taiLaiBanMoi() {
@@ -861,7 +870,7 @@
 
   const App = {
     CFG, store, api, has, leaveText, canTry, savePub, pubFresh, cached, cacheGet, cacheSet, cacheDel, cacheToken, clearCache, setCacheScope, newView, currentView, viewIs, skeletonHtml,
-    esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, mathReady, toast, modal, confirmBox, loadingHtml, withBusy, taiLaiBanMoi,
+    esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, mathReady, toast, modal, confirmBox, loadingHtml, withBusy, taiLaiBanMoi, docGio,
     renderGoogleButton, resultHtml, feedbackHtml, barsHtml, questionReviewHtml, chart, cssVar, downloadCsv, scoreClass, gradeName,
     LEVELS, TYPES, PARTS, PRACTICE_KIEU, tokenKey: 'ld_token',
     setAuthErrorHandler(fn) { onAuthError = fn; }

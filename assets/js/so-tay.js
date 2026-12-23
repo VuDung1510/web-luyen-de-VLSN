@@ -738,9 +738,10 @@ App.soTay = function (ctx) {
       el.innerHTML = lap.length ? hangHtml({ cls: 'nb-banner', href: '#/so-tay', truoc: hangIc('📒'), b: `${lap.length} lỗi đang lặp lại`, s: lap.map((s) => esc(s.ten)).join(', ') }) : '';
       const o = document.getElementById('homeSua'), so = document.getElementById('homeSuaSo');
       if (!o || !so) return;
-      const sc = d.suaCau, n = d.tongHop.chuaKhacPhuc;
+      // Máy chủ chưa có suaCau (trước 1.21.0): đếm câu chưa làm đúng lại mà đề đã đóng — đúng những câu Luyện tập cho sửa
+      const sc = d.suaCau, chua = d.items.filter((x) => x.mau === 'do'), n = chua.filter((x) => x.congBo).length;
       if (sc && (sc.san || sc.tuongTu)) o.dataset.suacau = '1'; else delete o.dataset.suacau; // có câu làm được → bấm là vào làm luôn
-      so.textContent = sc ? (sc.san ? `${sc.san} câu làm được ngay` : sc.tuongTu ? 'Luyện câu tương tự' : sc.mai ? 'Hôm nay sửa xong rồi' : sc.cho ? `${sc.cho} câu chờ đề đóng` : 'Chưa có câu sai') : n ? `${n} câu đang chờ` : 'Chưa có câu sai';
+      so.textContent = sc ? (sc.san ? `${sc.san} câu làm được ngay` : sc.tuongTu ? 'Luyện câu tương tự' : sc.mai ? 'Hôm nay sửa xong rồi' : sc.cho ? `${sc.cho} câu chờ đề đóng` : 'Chưa có câu sai') : n ? `${n} câu làm được ngay` : chua.length ? `${chua.length} câu chờ đề đóng` : 'Chưa có câu sai';
     };
     // Vẽ ngay bản lưu; bản lưu quá 10 phút thì hỏi lại (sang ngày mới, đề vừa đóng → số câu làm được đổi)
     try {

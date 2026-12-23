@@ -16,6 +16,18 @@
     if (examVis) { document.removeEventListener('visibilitychange', examVis); window.removeEventListener('pagehide', examVis); examVis = null; }
   }
   if (user) App.setCacheScope('local', user.id);
+  /** Bài của em chưa nộp trên máy này: đang làm dở, hoặc đã hết giờ dưới 5 giờ (mở ra thì tự nộp). Mỗi máy chỉ giữ một bài. */
+  function baiDo() {
+    const p = store.get(ATTEMPT_KEY, null);
+    return p && user && p.studentId === user.id && p.endAt + 5 * 3600000 > Date.now() ? p : null;
+  }
+  const hetGio = (p) => p.endAt <= Date.now();
+  /** Còn bài chưa nộp thì không cho mở bài mới (mở là mất bài cũ). */
+  function vuongBaiDo() {
+    const p = baiDo();
+    if (p) toast(hetGio(p) ? `Bài "${p.exam.tieuDe}" đã hết giờ mà chưa nộp. Về trang chủ nộp bài đó trước nhé.` : 'Em đang làm dở một bài. Nộp bài đó trước nhé.', 'err');
+    return !!p;
+  }
 
   App.setAuthErrorHandler((msg) => { logout(true); toast(msg, 'err'); });
 
@@ -334,8 +346,8 @@
 
   /** "Còn 3 ngày" / "Đóng lúc 21:00 hôm nay" — đề không hẹn giờ đóng thì ''. */
   function hanChu(ketThuc) {
-    const d = ketThuc ? new Date(ketThuc) : null;
-    if (!d || isNaN(d)) return '';
+    const d = App.docGio(ketThuc);
+    if (!d) return '';
     const con = d.getTime() - Date.now();
     if (con <= 0) return 'Đã đóng';
     const gio = ldGio(ketThuc).split(' ')[0];
@@ -348,15 +360,14 @@
   const chuaLam = (e) => e.canStart && !e.daLam;
   /** Đề em chưa làm trước; trong đó đóng sớm nhất trước, đề không hẹn giờ đóng xếp sau. */
   function xepDe(a, b) {
-    const h = (e) => { const t = e.ketThuc ? new Date(e.ketThuc).getTime() : NaN; return isNaN(t) ? Infinity : t; };
+    const h = (e) => { const t = App.docGio(e.ketThuc); return t ? t.getTime() : Infinity; };
     const x = h(a), y = h(b);
     return (chuaLam(b) - chuaLam(a)) || (x === y ? 0 : x - y);
   }
 
   function renderHome(d) {
     const { exams, results } = d, x = d.xp;
-    const pend = store.get(ATTEMPT_KEY, null);
-    const pending = pend && pend.endAt > Date.now() && pend.studentId === user.id ? pend : null;
+    const pending = baiDo();
     const open = exams.filter((e) => e.open).sort(xepDe);
     const other = exams.filter((e) => !e.open);
     const chinh = !pending && open.length && chuaLam(open[0]) ? open[0] : null;
@@ -364,7 +375,10 @@
     hdMoiN = x && x.hoiDap && (hdOn() || phOn()) ? +x.hoiDap.moi || 0 : 0; // Pha 16
     hhDot(x && x.hhMoi); // Pha 14, 16: chấm đỏ
     let main;
-    if (pending) {
+    if (pending && hetGio(pending)) {
+      main = `<div class="card de-chinh" id="homeMain" data-loai="het-gio"><div class="dau"><span class="badge badge-bad">Đã hết giờ</span></div>
+        <h2>${esc(pending.exam.tieuDe)}</h2><div class="muted small">Bài này chưa nộp. Bấm để nộp phần em đã làm.</div><a class="btn btn-primary" href="${resumeHref(pending)}">Nộp bài và xem kết quả</a></div>`;
+    } else if (pending) {
       main = `<div class="card de-chinh" id="homeMain" data-loai="do-dang"><div class="dau"><span class="badge badge-exam">Đang làm dở</span><span class="small muted">Còn khoảng ${fmtClock((pending.endAt - Date.now()) / 1000)}</span></div>
         <h2>${esc(pending.exam.tieuDe)}</h2><a class="btn btn-primary" href="${resumeHref(pending)}">Tiếp tục làm bài</a></div>`;
     } else if (chinh) {
@@ -381,12 +395,13 @@
     // Pha 18: hôm trước thi, ngày nghỉ, ngày thi, tổng kết → thẻ Nước rút đứng đầu; ngày thường đứng sau đề thầy giao
     const nr = nrHomeHtml(x), n = x && x.nr, nrTruoc = nr && (n.homThi || n.sauThi || n.nghi || n.conNgay === 1);
     const hang = nhHomeHtml(x) + xpHomeHtml(x) + tcHomeHtml(x) + (notebookAllowed() ? '<div id="nbBanner"></div>' : '');
-    const con = open.filter((e) => e !== chinh);
+    const con = open.filter((e) => e !== chinh && !(pending && !pending.practice && pending.exam.id === e.id));
+    const dong = other.length && other.every((e) => /hết hạn|đóng/i.test(e.trangThaiText || ''));
     $app.innerHTML = `<div class="chao"><h1>Chào ${esc(user.hoTen.trim().split(/\s+/).slice(-1)[0])}</h1>${stPillHtml(x)}</div>`
       + (nrTruoc ? nr : '') + main + o2 + stNoteHtml(x) + (nrTruoc ? '' : nr)
       + (hang ? `<div class="ds" id="homeDs">${hang}</div>` : '') + tdHomeHtml(x)
       + (con.length ? `<h2 class="muc">${chinh ? 'Đề khác đang mở' : 'Đề đang mở'}</h2><div class="ds" id="homeDe">${con.map(examRow).join('')}</div>` : '')
-      + (other.length ? `<h2 class="muc">Đề khác</h2><div class="ds" id="homeDeKhac">${other.map(examRow).join('')}</div>` : '')
+      + (other.length ? `<h2 class="muc">${dong ? 'Đề đã đóng' : 'Đề khác'}</h2><div class="ds" id="homeDeKhac">${other.map(examRow).join('')}</div>` : '')
       + (results.length ? '<p class="xem-them"><a href="#/lich-su">Xem bài đã làm →</a></p>' : '');
     nbHomeBanner();
     tdPopup(x); // Pha 17: chúc mừng Đỉnh (một lần)
@@ -402,7 +417,7 @@
     const phu = [`${e.soCau} câu`, `${e.thoiGian} phút`, e.open ? hanChu(e.ketThuc) : e.trangThaiText,
       e.daLam ? (left == null ? 'đã làm ' + e.daLam + ' lần' : 'còn ' + left + '/' + e.soLanLam + ' lượt') : banKhac(e)].filter(Boolean).map(esc).join(' · ');
     return hangHtml({
-      cls: 'exam-row', href: e.canStart ? '#/lam-bai/' + encodeURIComponent(e.id) : e.lastResultId ? '#/ket-qua/' + encodeURIComponent(e.lastResultId) : '',
+      cls: 'exam-row', href: !e.canStart && e.lastResultId ? '#/ket-qua/' + encodeURIComponent(e.lastResultId) : '#/lam-bai/' + encodeURIComponent(e.id),
       b: esc(e.tieuDe) + ' ' + ldPill(e.loaiDe), s: phu,
       sau: (e.diemCaoNhat != null ? `<span class="diem ${App.scoreClass(e.diemCaoNhat)}" title="Điểm cao nhất">${fmtNum(e.diemCaoNhat)}</span>` : '') + (lam ? `<span class="viec">${lam}</span>` : '')
     });
@@ -418,8 +433,8 @@
   }
 
   async function viewExamIntro(examId) {
-    const pending = store.get(ATTEMPT_KEY, null);
-    if (pending && pending.exam.id === examId && pending.studentId === user.id && pending.endAt + 5 * 3600000 > Date.now()) return runExam(pending); // hết giờ → runExam tự nộp
+    const pending = baiDo();
+    if (pending && !pending.practice && pending.exam.id === examId) return runExam(pending); // hết giờ → runExam tự nộp
     const my = App.currentView();
     $app.innerHTML = loadingHtml();
     try {
@@ -434,7 +449,8 @@
       $app.innerHTML = `<div class="card vao-de">
         <h1>${esc(e.tieuDe)}</h1><div class="exam-meta" id="deTt">${[`${e.soCau} câu`, `${e.thoiGian} phút`, luot, banKhac(e)].filter(Boolean).map((t) => `<span>${t}</span>`).join('')}</div>
         ${e.moTa ? `<p class="muted">${esc(e.moTa)}</p>` : ''}
-        ${e.canStart ? `<ul class="luu-y" id="luuY"><li>Hết giờ bài <b>tự nộp</b>.</li>${roi ? '<li>Rời trang làm bài sẽ <b>bị đếm</b>, thầy cô thấy số lần.</li>' : ''}</ul>
+        ${e.canStart && pending ? `<div class="notice warn" id="deVuong"><b>${hetGio(pending) ? 'Bài' : 'Em đang làm dở'} "${esc(pending.exam.tieuDe)}"${hetGio(pending) ? ' đã hết giờ mà chưa nộp' : ''}.</b> Nộp bài đó xong rồi làm đề này nhé.</div>
+        <a class="btn btn-primary btn-block" href="${resumeHref(pending)}">${hetGio(pending) ? 'Nộp bài đó' : 'Tiếp tục bài đang dở'}</a>` : e.canStart ? `<ul class="luu-y" id="luuY"><li>Hết giờ bài <b>tự nộp</b>.</li>${roi ? '<li>Rời trang làm bài sẽ <b>bị đếm</b>, thầy cô thấy số lần.</li>' : ''}</ul>
         ${nhac ? `<div id="nbRemind">${nhac}</div>` : ''}${App.has('goal') ? goalBoxHtml(e) : ''}<button class="btn btn-primary btn-block" id="btnStart">Bắt đầu làm bài</button>` : `<div class="notice warn">${esc(e.trangThaiText)}, em chưa làm đề này được.</div>`}
         <details class="huong-dan small" id="huongDan"><summary>Hướng dẫn</summary><ul>
           <li>Đồng hồ chạy ngay khi bấm <b>Bắt đầu</b>. Lỡ tải lại trang vẫn làm tiếp được.</li>
@@ -468,8 +484,7 @@
       const b = document.getElementById('btnStart');
       if (b) b.onclick = () => withBusy(b, async () => {
         // Ô mục tiêu chỉ có khi máy chủ hỗ trợ (cờ "goal"); máy chủ cũ thì bắt đầu luôn, không gửi mục tiêu
-        const pend = store.get(ATTEMPT_KEY, null);
-        if (pend && pend.practice && pend.studentId === user.id && pend.endAt > Date.now()) { toast('Em đang làm dở một bài luyện. Nộp bài đó trước nhé.', 'err'); return; }
+        if (vuongBaiDo()) return; // vừa bắt đầu bài khác ở thẻ khác
         const body = { examId };
         if (goalIn) {
           const g = parseFloat(String(goalIn.value).replace(',', '.'));
@@ -1018,7 +1033,7 @@
   function xpHomeHtml(x) {
     if (!xpOn() || !x || !x.bat) return '';
     const xp = +x.xp || 0, td = NV.tienDo(xp), h = NV.huong(x.nhanVat);
-    const moi = hhMoiN > 0 ? '<span class="badge badge-bad">Huy hiệu mới</span>' : '';
+    const moi = hhMoiN > 0 && +x.xp ? /* em chưa làm bài nào thì chưa có huy hiệu */ '<span class="badge badge-bad">Huy hiệu mới</span>' : '';
     const nv = nvHomeText(x);
     const s = nv ? nv.chu : td.den == null ? `${xpInt(xp)} XP · cấp cao nhất` : `${xpInt(xp)}/${xpInt(td.den)} XP`;
     if (!x.nhanVat) return hangHtml({ id: 'gmHome', href: '#/thanh-tich/chon', truoc: '<span class="gm-gift" aria-hidden="true">?</span>', b: 'Chọn bạn đồng hành', s, sau: moi });
@@ -2243,8 +2258,7 @@
   }
   /** Vào làm đề chung: luồng luyện tập có sẵn, bộ câu cố định của phòng. */
   async function startPhong(btn, id) {
-    const pending = store.get(ATTEMPT_KEY, null);
-    if (pending && pending.studentId === user.id && pending.endAt > Date.now()) { toast('Em đang làm dở một bài. Nộp bài đó trước nhé.', 'err'); return; }
+    if (vuongBaiDo()) return;
     return withBusy(btn, async () => {
       try {
         const s = await api('phongBatDau', { id });
@@ -2894,9 +2908,9 @@
   }
 
   function viewPractice(arg) {
-    const pending = store.get(ATTEMPT_KEY, null);
+    const pending = baiDo();
     if (arg === 'lam') {
-      if (pending && pending.practice && pending.studentId === user.id && pending.endAt + 5 * 3600000 > Date.now()) return runExam(pending);
+      if (pending && pending.practice) return runExam(pending);
       location.hash = '#/luyen-tap';
       return;
     }
@@ -2941,8 +2955,7 @@
   });
 
   function renderPractice(m, arg) {
-    const pending = store.get(ATTEMPT_KEY, null);
-    const busy = pending && pending.studentId === user.id && pending.endAt > Date.now();
+    const pending = baiDo(), busy = !!pending;
     const sum = (d) => d.TN + d.DS + d.TL;
     const byCh = {};
     const chOrder = [];
@@ -2954,7 +2967,7 @@
     const sua = suaCauView(m.suaCau, m.soCauSai);
     const cu = document.getElementById('ptBuilder'), moSan = cu ? cu.open : arg === 'tu-tao'; // dữ liệu mới về thì giữ khối em đang mở
     let h = '<h1>Luyện tập</h1><p class="muted" style="margin-top:-6px">Nộp là có lời giải ngay. Không tính xếp hạng.</p>';
-    if (busy) h += `<div class="notice warn" style="margin-bottom:16px"><b>Em đang làm dở "${esc(pending.exam.tieuDe)}".</b> <a href="${resumeHref(pending)}">Tiếp tục làm bài →</a></div>`;
+    if (busy) h += `<div class="notice warn" style="margin-bottom:16px"><b>${hetGio(pending) ? `Bài "${esc(pending.exam.tieuDe)}" đã hết giờ mà chưa nộp.` : `Em đang làm dở "${esc(pending.exam.tieuDe)}".`}</b> <a href="${resumeHref(pending)}">${hetGio(pending) ? 'Nộp bài đó' : 'Tiếp tục làm bài'} →</a></div>`;
     if (!total && !sua.nut) {
       $app.innerHTML = h + `<div class="card empty" id="ptEmpty"><p>Thầy chưa đưa câu nào vào luyện tập cho khối lớp của em.</p><a class="btn btn-primary" href="#/">Xem đề đang mở</a></div>`;
       return;
@@ -2980,7 +2993,7 @@
         <label class="small">Phần II <input class="so" type="number" min="0" max="40" id="ptDS" value="${so.DS}"></label>
         <label class="small">Phần III <input class="so" type="number" min="0" max="40" id="ptTL" value="${so.TL}"></label>
         <label class="small">Thời gian <input class="so" type="number" min="5" max="90" id="ptPhut" value="${so.phut}"> phút</label></div>
-      <div class="muted small" id="ptSum" style="margin:8px 0"></div>
+      <div class="muted small" id="ptSum" style="margin-top:8px;margin-bottom:8px"></div>
       <button class="btn btn-primary" id="ptStart" ${busy ? 'disabled' : ''}>Tạo đề và bắt đầu</button></details>`;
     }
     $app.innerHTML = h;
@@ -3030,11 +3043,7 @@
   /** Hỏi mục tiêu điểm (có "Bỏ qua") rồi gọi practiceStart và vào làm bài. */
   async function startPractice(btn, body, opt) {
     opt = opt || {}; // Pha 18: { action: 'thiThuStart', noGoal: true }
-    const pending = store.get(ATTEMPT_KEY, null);
-    if (pending && pending.studentId === user.id && pending.endAt > Date.now()) {
-      toast('Em đang làm dở một bài. Nộp bài đó trước nhé.', 'err');
-      return;
-    }
+    if (vuongBaiDo()) return;
     if (App.has('goal') && !opt.noGoal) {
       const g = await goalDialog();
       if (g === null) return; // Hủy
@@ -3137,8 +3146,8 @@
   const ldNgay = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().slice(0, 2).join('/') : '');
   /** Giờ đóng đề gọn: "21:00 18/12". */
   const ldGio = (v) => {
-    const d = new Date(v);
-    if (isNaN(d)) return esc(App.fmtDateIso(v));
+    const d = App.docGio(v);
+    if (!d) return esc(App.fmtDateIso(v));
     const p = (n) => String(n).padStart(2, '0');
     return `${p(d.getHours())}:${p(d.getMinutes())} ${p(d.getDate())}/${p(d.getMonth() + 1)}`;
   };
@@ -3155,7 +3164,7 @@
   function ldNoteHtml(e) {
     if (!ldOn() || !LD[e.loaiDe] || !pub.showLeaderboard) return '';
     if (e.loaiDe === 'KIEM_TRA') {
-      const mo = e.ketThuc && !isNaN(new Date(e.ketThuc)) ? new Date(new Date(e.ketThuc).getTime() + ((+e.thoiGian || 0) + 2) * 60000) : null;
+      const mo = App.docGio(e.ketThuc) ? new Date(App.docGio(e.ketThuc).getTime() + ((+e.thoiGian || 0) + 2) * 60000) : null;
       return `<div class="gm-ld-note" id="ldNote"><span class="f" aria-hidden="true">📋</span><div><b>Đề kiểm tra.</b> Bảng xếp hạng hiện <b>tên thật</b>, 10 bạn đầu${mo ? `, mở lúc <b>${ldGio(mo)}</b>` : ''}.</div></div>`;
     }
     const td = e.loaiDe === 'THI_DUA';
@@ -3273,6 +3282,7 @@
   /** XP tuần có cho học sinh không (máy chủ bật CHO_XH_XP_TUAN và Thành tích). */
   const xhXpOn = () => ldOn() && xpOn() && !!(pub && pub.xhXpTuan);
   async function viewBoard(arg) {
+    if (!pub.showLeaderboard) { $app.innerHTML = kqHead('') + trongHtml('Mục Xếp hạng đang tắt.'); return; }
     if (!store.get('ld_pub', null)) { // chưa biết máy chủ có Pha 15 chưa: hỏi cấu hình trước khi chọn kiểu bảng
       const my = App.currentView();
       $app.innerHTML = App.skeletonHtml('table');
@@ -3322,7 +3332,7 @@
     if (!d.choDong && d.total) mo += ` · ${d.total} bạn đã làm`;
     let body;
     if (d.choDong) {
-      body = `<div class="gm-ld-note" id="xhCho"><span class="f" aria-hidden="true">⏳</span><div>Bảng xếp hạng đề này hiện lúc <b>${ldGio(d.choDong)}</b>, sau giờ đóng đề và thời gian làm bài (để bạn đang làm dở nộp xong). ${d.me ? `Em đã nộp: <b>${fmtNum(d.me.diem)}</b> điểm.` : 'Em chưa nộp bài đề này.'}</div></div>`;
+      body = `<div class="gm-ld-note" id="xhCho"><span class="f" aria-hidden="true">⏳</span><div>Bảng xếp hạng đề này hiện lúc <b>${ldGio(d.choDong)}</b>, sau giờ đóng đề và thời gian làm bài (để bạn đang làm dở nộp xong). ${d.me ? `Em đã nộp: <b>${fmtNum(d.me.diem)}</b> điểm.` : 'Em chưa nộp bài đề này.'}</div></div>${d.me ? '' : `<div class="empty" style="padding:4px 0 8px">${xhLam(examId)}</div>`}`;
     } else if (!d.rows.length) {
       body = `<div class="empty" style="padding:16px 0"><p>Chưa có ai làm đề này.</p>${xhLam(examId)}</div>`;
     } else {

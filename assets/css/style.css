@@ -1328,6 +1328,7 @@ a.hang:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; 
 .empty p { margin: 0 0 12px; }
 .lam-ngay { margin-top: 14px; } .lam-ngay .btn { width: 100%; min-height: 46px; }
 .vao-de { max-width: 640px; margin: 0 auto; }
+main h1 { overflow-wrap: anywhere; }
 .vao-de .btn-block { min-height: 50px; font-size: 1.05rem; }
 .luu-y { margin: 12px 0; padding-left: 20px; }
 .huong-dan summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--primary); }
