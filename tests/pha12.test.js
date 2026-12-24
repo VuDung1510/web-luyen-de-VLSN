@@ -32,6 +32,9 @@ const clearCache = (g) => Object.keys(g._cache).forEach((k) => { if (!/^xpo_/.te
 function world(opts = {}) {
   const g = createContext({ quiet: true });
   patchClock(g);
+  // Các ca tua đồng hồ tới vài giờ: bắt đầu từ 8 giờ sáng (giờ Việt Nam) để không vắt qua nửa đêm giữa chừng.
+  const vn = new Date(g.Date.now() + 7 * 3600e3), phutNay = vn.getUTCHours() * 60 + vn.getUTCMinutes();
+  g._tua(((8 * 60 - phutNay + 1440) % 1440) * 60000);
   g.setup();
   const w = { g };
   w.tTok = ok(g.call('loginAdminPassword', { password: pwOf(g) })).token;

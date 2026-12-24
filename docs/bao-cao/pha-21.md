@@ -19,7 +19,7 @@ Học sinh không thấy gì khác. Máy chủ 1.22.0 vẫn chạy như cũ cho 
 0 lỗi nặng, 4 vừa, 6 nhẹ; đã sửa 9, để nguyên 1 lỗi nhẹ có lý do. Đáng kể nhất: câu giống hệt nằm ở hai chương làm phần để dành hụt khi thầy làm từng chương; bản giống hệt của câu trong đề chưa đóng vẫn vào luyện tập. Sau khi sửa: 8 300 kho ngẫu nhiên, mỗi kho 8 lần bấm, không lần nào hụt.
 
 ## Kiểm thử (`pha-21-kiem-thu.md`)
-TC-21.1 đến 21.15 đạt sau khi sửa một lỗi vừa (phím Tab không tới được nút trong hộp có phần gập). TC-21.16: đang chạy lại toàn bộ trên bản cuối, sẽ điền kết quả.
+TC-21.1 đến 21.15 đạt sau khi sửa một lỗi vừa (phím Tab không tới được nút trong hộp có phần gập). TC-21.16: chạy toàn bộ 96 bộ: 93 đạt, 1 lỗi đã biết từ trước (TC-5.1), 2 trượt (`pha12.test`, `pha16-kiem-thu.test`). Hai bộ trượt là lỗi của bài thử, bản `main` cũ cũng trượt như vậy: một bài vắt qua nửa đêm khi chạy sau 23 giờ, một bài hẹn giờ lệch vài mili giây. Đã sửa cách đặt giờ, giữ nguyên điều kiện kiểm tra, chạy lại đạt ở 4 mốc giờ giả. Bài thử Pha 14 và Pha 18 cũng được sửa lỗi nửa đêm tương tự.
 
 ## Khách hàng dùng thử (`pha-21-khach-hang.md`)
 Luyện hết cả chương rồi làm đề kiểm tra 28 câu lấy từ câu để dành: **trùng 0 trên 28 câu**. Chấm M1 3 điểm, M3 4 điểm, M4 4 điểm. Phía học sinh sẵn sàng. Ba góp ý ở màn của thầy đã sửa:
