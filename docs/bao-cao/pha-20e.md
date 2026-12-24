@@ -14,7 +14,7 @@ Không đổi `Code.gs`, chạy với máy chủ đang dùng (1.20.4).
 ![](anh/pha-20e/ba-man.jpg)
 
 ## Kiểm thử
-Bộ thử riêng `tests/pha20e.e2e.js`: 36 kiểm tra, đạt trên cả máy chủ mới và 1.20.4. Lượt chạy đầy đủ: đang chạy, kết quả ghi sau.
+Bộ thử riêng `tests/pha20e.e2e.js`: 36 kiểm tra, đạt trên cả máy chủ mới và 1.20.4. Lượt chạy đầy đủ 92 bộ: **91 đạt, 0 trượt**, 1 lỗi đã biết từ trước (TC-5.1, danh sách mã màu Pha 5). Các bài thử cũ đòi hộp biệt danh tự bật và XP nằm trên Sổ tay đã sửa theo cách mới.
 
 ## Lưu ý
 - Mục 3 thay chốt Pha 15 (Q3) "hộp chọn biệt danh hiện một lần". Thầy duyệt thì em mới ghi vào file Quyết định đã chốt.
