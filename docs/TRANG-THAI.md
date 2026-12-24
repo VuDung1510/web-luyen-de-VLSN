@@ -11,7 +11,7 @@ Cập nhật lần cuối: 24/12/2026 (Pha 20)
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
 | Sau Pha 20: hướng dẫn thầy thêm câu luyện tập, khai kỳ thi, `CongThuc` | `claude/sau-pha-20` (từ `main`, đã gồm commit tài liệu f67f798 của nhánh cũ) | phiên mở 24/12 | máy chủ 1.22.0 đã xác nhận; chờ thầy đưa thử câu của một bài vào luyện tập |
-| Pha 21 Để dành câu cho đề kiểm tra (đặc tả `docs/spec/pha-21-de-danh-cau.md`) | `claude/sau-pha-20` | phiên mở 24/12 | đặc tả xong, chờ thầy duyệt Q1–Q5; chưa viết mã |
+| Pha 21 Để dành câu cho đề kiểm tra (đặc tả `docs/spec/pha-21-de-danh-cau.md`) | `claude/sau-pha-20` | phiên mở 24/12 | thầy duyệt đặc tả 24/12; đang làm Code.gs 1.23.0 |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -37,7 +37,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 24/12, vẫn 10): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
-- Duyệt đặc tả Pha 21 (Q1–Q5). Thầy cho biết 24/12: chưa có học sinh nào dùng web; nên để dành câu xong trước khi lớp vào luyện tập.
+- Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.
 - Thử nút Sửa câu sai bằng tài khoản học sinh (`docs/VIEC-GIAO-VIEN.md`).
 - Gói C (bớt phần trò chơi, chọn từng mục) — `docs/bao-cao/de-xuat-2026-12/index.html`: chưa duyệt, chưa làm.
 - Đưa thêm câu vào kho luyện tập (nút "Đưa cả … câu vào luyện tập", thử một bài trước); khai kỳ thi; điền `CongThuc`.

@@ -1,6 +1,6 @@
 # Pha 21 — Để dành câu cho đề kiểm tra
 
-**Trạng thái: chờ giáo viên duyệt** (soạn 24/12/2026, theo yêu cầu của thầy). Chưa viết mã.
+**Trạng thái: giáo viên duyệt 24/12/2026, chốt Q1–Q5 theo đề xuất.** Đang làm.
 
 Nguồn: thầy hỏi "đưa hết 5369 câu vào luyện tập thì có ảnh hưởng gì đến các đề kiểm tra sau này không" (24/12/2026).
 Hiện nay câu nằm trong đề chưa đóng đã tự ẩn khỏi luyện tập (QUYET-DINH mục 5), nhưng web chưa tránh được trường hợp học sinh **đã luyện câu đó từ trước** khi thầy ra đề.
@@ -34,8 +34,8 @@ Khớp 3/7. Không phục vụ trực tiếp M2, M5, M6, M7.
 
 **Cái giá phải trả:** kho luyện tập ít câu hơn, nhất là Phần II (cả kho chỉ có 621 câu dùng được). Đề thi thử hằng tuần (Pha 18) lấy câu từ kho luyện tập nên cũng có ít câu để chọn hơn; khung Kỳ thi đã có sẵn cảnh báo khi thiếu.
 
-## Các câu hỏi cần thầy chốt
-| | Câu hỏi | Đề xuất |
+## Các câu hỏi thầy đã chốt (theo đề xuất, 24/12/2026)
+| | Câu hỏi | Đã chốt |
 |---|---|---|
 | Q1 | Mặc định để dành bao nhiêu? | **30%**. Mỗi lần đưa câu thầy đổi được: 0, 20, 30, 40, 50%. Máy nhớ lần chọn trước trên máy thầy. |
 | Q2 | Có cần nhãn riêng "để dành" không? | **Không.** Câu chưa ở luyện tập chính là câu để dành. Thêm nhãn riêng thì thầy phải quản lý thêm một danh sách. |
