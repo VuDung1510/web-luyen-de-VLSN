@@ -152,7 +152,9 @@ function finish(browser) {
   check('TC-14.20 chưa tính lại lần nào → dòng nhân vật ghi "Huy hiệu mới"', /Huy hiệu mới/.test(await page.textContent('#gmHome')));
   check('Pha 20: huy hiệu mới không bật chấm đỏ ở nút Menu (chấm đỏ chỉ dành cho việc của nhóm)', !(await page.$('#navToggle .gm-hh-dot')));
   await shot(page, '01-trang-chu-cham-do.png');
-  await go(page, 'thanh-tich/huy-hieu', '#hhHero');
+  // không dùng go(): go() đổi địa chỉ rồi tải lại ngay, lượt tải đầu có thể lấy mất lời chào chỉ gửi một lần
+  await page.evaluate(() => { App.clearCache(); location.hash = '#/thanh-tich/huy-hieu'; });
+  await page.waitForSelector('#hhHero'); await page.waitForTimeout(200);
   const coSan = await page.$('#hhCoSanDlg');
   check('TC-14.26 khung "Mục Huy hiệu vừa mở" hiện lần đầu', !!coSan && /em đã có sẵn/.test(await page.textContent('#hhCoSanDlg')),
     coSan ? '' : `B=${B.id} soBai=${soBai[B.id]} có=${await page.$$eval('#hhBoCard .gm-hh:not(.khoa), .gm-hh-hero', (x) => x.length).catch(() => '?')} ${(await page.textContent('#hhHero')).slice(0, 120)}`);
@@ -178,7 +180,7 @@ function finish(browser) {
   await hook(`hh?sid=HS0001&co=${enc('de1~20,de10~3,d7~3,kp1,CH:Dao động:dong~4,CH:Dao động:bac,CH:Động học:dong~9,CH:Động học:bac~9,CH:Động học:vang~1,newton')}&moi=${enc('kp1,CH:Dao động:bac,newton')}&trung=&ch=${enc(JSON.stringify(CH))}&dem=${enc(JSON.stringify({ bai: 12, kp: 7 }))}`);
   await login(page, 'HS0001', '0101');
   await freshHome(page);
-  check('TC-14.20 có huy hiệu mới → dòng nhân vật ghi "Huy hiệu mới", bấm vào mở thẻ Huy hiệu', /Huy hiệu mới/.test(await page.textContent('#gmHome')) && (await page.getAttribute('#gmHome', 'href')) === '#/thanh-tich/huy-hieu');
+  check('TC-14.20 có huy hiệu mới → dòng nhân vật ghi "Huy hiệu mới"', /Huy hiệu mới/.test(await page.textContent('#gmHome')));
   const fold = await page.$eval('a[href^="#/lam-bai/"]', (b) => b.getBoundingClientRect().bottom);
   check('TC-14.20 nút làm bài vẫn trong màn hình đầu (390×844)', fold <= 844, String(fold));
   check('TC-14.20 trang chủ không có dòng huy hiệu', !(await page.$('#app .gm-hh')));
@@ -234,6 +236,7 @@ function finish(browser) {
   await shot(page, '06-chon-trung.png', true);
   await page.click('#hhTrungLuu');
   await page.waitForSelector('#hhHero');
+  await page.waitForSelector('#theEm #theHh'); await page.keyboard.press('Escape'); // Pha 22: lưu xong mở thẻ của em
   await page.waitForTimeout(200);
   await page.evaluate(() => { location.hash = '#/thanh-tich'; });
   await page.waitForSelector('#gmThe');
@@ -285,6 +288,8 @@ function finish(browser) {
   await shot(p3, '09-ket-qua.png');
   await go(p3, '', '#gmHome');
   check('TC-14.20 sau khi nộp có huy hiệu mới → trang chủ ghi "Huy hiệu mới"', /Huy hiệu mới/.test(await p3.textContent('#gmHome')));
+  await p3.click('#gmHome .badge'); // Pha 22: còn nhiệm vụ thì bấm dòng mở hộp, bấm nhãn tới trang Huy hiệu
+  check('TC-14.20 bấm nhãn "Huy hiệu mới" mở trang Huy hiệu', !!(await p3.waitForSelector('#hhHero', { timeout: 8000 }).catch(() => null)));
   await doExam(p3, false);
   check('TC-14.25 bài không mở huy hiệu nào → không có dòng 🏅', !(await p3.$('#hhRes')));
   // nhiều huy hiệu (≥ 4): chèn vào kết quả nộp bài để kiểm phần vẽ

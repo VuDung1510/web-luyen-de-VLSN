@@ -1,5 +1,10 @@
 # Việc giáo viên cần làm
 
+## Pha 22 (bớt phần trò chơi): một công tắc, KHÔNG dán lại Code.gs
+
+- ☐ Ẩn xếp hạng XP tuần (C5): trang quản trị → **Cài đặt** → "Xếp hạng XP tuần" → **Tắt** → Lưu. Muốn hiện lại thì chọn Bật.
+- ☐ Xem bản mẫu cuốn lịch (C3) rồi cho biết có làm thật không.
+
 ## Pha 21 (để dành câu cho đề kiểm tra): dán Code.gs **1.23.0** — ĐÃ XONG, thầy báo đã dán và kiểm tra 25/12/2026
 
 Bản này không thêm trang tính, cột hay cài đặt nào nên không cần chạy `setup`. Chưa dán thì web chạy như cũ.

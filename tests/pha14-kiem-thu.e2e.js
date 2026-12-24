@@ -225,6 +225,7 @@ function finish(browser) {
   check('M-9 nút chọn có aria-pressed', (await page.$$('[data-hht][aria-pressed="true"]')).length === 3);
   await page.click('#hhTrungLuu');
   await page.waitForSelector('#hhHero');
+  await page.waitForSelector('#theEm #theHh'); await page.keyboard.press('Escape'); // Pha 22: lưu xong mở thẻ của em
   await page.waitForTimeout(300);
   await page.evaluate(() => { location.hash = '#/thanh-tich'; });
   await page.waitForSelector('#gmThe');

@@ -35,7 +35,7 @@ const MAY_CHU = {
   'pha17.e2e.js': { HS_MAU: '8' }, 'pha17-kiem-thu.e2e.js': { HS_MAU: '8' },
   'pha18.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' }, 'pha18-kiem-thu.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' },
   'pha19.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' },
-  'pha22.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' }
+  'pha22.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' },  'pha22-kiem-thu.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' }
 };
 const CAN_LIBS = ['docx.test.js', 'pha3-kiem-thu.test.js', 'pha6b-hinh-kiem-thu.test.js'];
 

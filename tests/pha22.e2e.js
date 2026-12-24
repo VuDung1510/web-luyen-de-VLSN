@@ -113,6 +113,9 @@ async function boHop(p) { for (let i = 0; i < 4 && await p.$('.overlay, .gm-dim'
     const the = await p.textContent('#theBan');
     check(`TC-22.1 ${ten}: thẻ của bạn có cấp, huy hiệu trưng, không có chỗ chỉnh sửa`, /Cấp \d/.test(the) && (await p.$$('#theHh li')).length === 1 && !(await p.$('#theBan input, #theBan a')), the);
     await shot(p, `05-the-ban-${ten}.png`);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    await p.click('#nhMem li:not(:has-text("(em)")) .who b');
+    check(`TC-22.1 ${ten}: có dòng nhắc, bấm vào tên bạn cũng mở thẻ`, await p.isVisible('#nhChi') && !!(await p.waitForSelector('#theBan', { timeout: 3000 }).catch(() => null)));
     await p.goBack(); await p.waitForTimeout(400);
     check(`TC-22.1 ${ten}: nút Quay lại đóng thẻ`, !(await p.$('.overlay')));
 
@@ -120,6 +123,8 @@ async function boHop(p) { for (let i = 0; i < 4 && await p.$('.overlay, .gm-dim'
     await toi(p, '#/thanh-tich/huy-hieu', '#hhHero'); await boHop(p);
     check(`TC-22.5 ${ten}: gần mở ≤ 3, bộ sưu tập thu lại, không còn khung trưng`, (await p.$$('#hhGan li')).length <= 3 && !(await p.isVisible('.gm-hh-row')) && !(await p.$('#hhTrungCard')));
     await shot(p, `06-huy-hieu-${ten}.png`, true);
+    const ganTen = await p.$$eval('#hhGan li b', (l) => l.map((b) => b.textContent).filter((t) => /Nửa chặng đường|Gần chạm đỉnh|Đỉnh cao tiến hóa/.test(t)));
+    check(`TC-22.5 ${ten}: "Gần mở" chỉ có một mốc lên cấp`, ganTen.length <= 1, ganTen.join());
     await p.click('#hhBo > summary');
     await p.click('#hhBo .gm-hh-row');
     await p.waitForSelector('.gm-hh-back');
@@ -127,6 +132,17 @@ async function boHop(p) { for (let i = 0; i < 4 && await p.$('.overlay, .gm-dim'
     await p.waitForSelector('#hhBo');
     check(`TC-22.5 ${ten}: xem một bộ rồi quay lại thì bộ sưu tập vẫn mở`, await p.isVisible('.gm-hh-row'));
     check(`TC-22.8 ${ten}: trang Huy hiệu không tràn ngang`, await tran(p));
+    // ---- khách hàng góp ý: lưu xong thấy ngay thẻ; trang chủ bấm ảnh nhân vật thì tới Thành tích ----
+    await toi(p, '#/thanh-tich/huy-hieu/trung', '#hhTrungLuu');
+    await p.click('#hhTrungLuu');
+    check(`TC-22.1 ${ten}: lưu huy hiệu trưng xong mở thẻ của em`, !!(await p.waitForSelector('#theEm #theTen', { timeout: 5000 }).catch(() => null)));
+    await p.waitForTimeout(500);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    check(`TC-22.1 ${ten}: đóng thẻ thì đứng ở trang Huy hiệu`, !(await p.$('.overlay')) && !!(await p.$('#hhHero')));
+    await toi(p, '#/', '#nvHome'); await boHop(p);
+    check(`TC-22.2 ${ten}: nhiệm vụ là chữ đậm của dòng`, /Nhiệm vụ hôm nay/.test(await p.textContent('#gmHome .g > b')));
+    await p.click('#gmHome .gm-ava'); await p.waitForSelector('#gmHero');
+    check(`TC-22.2 ${ten}: bấm ảnh nhân vật ở trang chủ tới Thành tích, không mở hộp`, !(await p.$('.overlay')));
     await p.context().close();
   }
 
