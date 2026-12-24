@@ -169,7 +169,7 @@ Vào **Đề thi → + Tạo đề mới**. Có các cách nhập câu hỏi sau
 
 Nên ghi **Chủ đề** và **Mức độ** (NB/TH/VD/VDC) cho mỗi câu. Phần nhận xét tự động và thống kê dựa vào hai thông tin này.
 
-**Tùy chọn của mỗi đề:** thời gian làm bài, dành cho lớp nào, giờ mở/đóng, số lần làm tối đa, trộn thứ tự câu, và thời điểm hiện đáp án (ngay sau khi nộp / sau khi đề đóng / không hiện).
+**Tùy chọn của mỗi đề:** thời gian làm bài, dành cho lớp nào, giờ mở/đóng, số lần làm tối đa, trộn thứ tự câu, và thời điểm hiện đáp án (ngay sau khi nộp / sau khi đóng đề / không hiện). Đề mới loại **Kiểm tra** mặc định làm 1 lần và hiện lời giải sau khi đóng đề; Thi đua, Luyện tập mặc định không giới hạn lần làm và hiện ngay. Đề không đặt giờ đóng thì lời giải chỉ hiện sau khi thầy bấm **Đóng đề**.
 
 ### Tạo đề từ Ngân hàng câu hỏi (cần máy chủ mới)
 

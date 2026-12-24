@@ -29,7 +29,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Lưu ý khi làm giao diện
-- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=23`).
+- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (`main` là `v=23`, nhánh `claude/sau-pha-20` là `v=24`).
 
 ## Máy chủ Apps Script
 - Bản trong `main`: **1.23.0** (giao diện mới chạy được với 1.22.0, chỉ chưa có phần để dành câu). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
@@ -37,7 +37,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 24/12, vẫn 10): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
-- Có đổi mặc định của đề Kiểm tra mới không: hiện lời giải sau khi đóng đề, làm 1 lần (hiện nay: hiện ngay, không giới hạn). Chưa làm.
+- Cho mở PR gộp `main`: đổi mặc định của đề Kiểm tra mới (làm 1 lần, lời giải sau khi đóng đề; chỉ giao diện, không phải dán Code.gs).
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.
 - Thử nút Sửa câu sai bằng tài khoản học sinh (`docs/VIEC-GIAO-VIEN.md`).
 - Gói C (bớt phần trò chơi, chọn từng mục) — `docs/bao-cao/de-xuat-2026-12/index.html`: chưa duyệt, chưa làm.

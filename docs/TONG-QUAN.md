@@ -32,7 +32,7 @@ Web luyện đề Vật lý THPT của hệ thống **Vật Lý Siêu Nhẩm (VL
 **Giáo viên** (`admin.html`, `assets/js/admin.js`, `assets/js/admin-ngan-hang.js`)
 - Quản lý học sinh: thêm từng em, dán danh sách từ Excel, đặt lại PIN, in phiếu đăng nhập, khóa tài khoản.
 - Soạn đề bằng nhiều cách: gõ tay; dán văn bản hoặc bảng từ Word/Excel (`importer.js`); **tải file `.docx`/`.xlsx`** (`docx-reader.js`, công thức Equation được đổi sang LaTeX); lấy câu từ **Ngân hàng** (lọc, giỏ câu, ma trận 1 chạm 18–4–6, lấy nguyên đề gốc). **Để dành câu** (Pha 21, máy chủ 1.23.0): khi đưa hàng loạt câu vào luyện tập, giữ lại một phần để đề kiểm tra có câu học sinh chưa gặp.
-- Tùy chọn đề: thời gian, lớp, giờ mở/đóng, số lần làm, trộn câu, **trộn phương án A–D** (Pha 9), thời điểm hiện lời giải.
+- Tùy chọn đề: thời gian, lớp, giờ mở/đóng, số lần làm, trộn câu, **trộn phương án A–D** (Pha 9), thời điểm hiện lời giải (đề Kiểm tra mới mặc định: làm 1 lần, hiện sau khi đóng đề).
 - Kết quả: lọc, thống kê từng đề (phổ điểm, tỉ lệ đúng từng câu), số lần học sinh rời trang (Pha 9), bảng điểm theo lớp, xuất CSV, tùy chọn gửi email khi có bài nộp.
 - Game hóa (Pha 10–13): khung **Thành tích**, **Nhiệm vụ ngày**, **Chuỗi ngày** trong Cài đặt; danh sách **⚠️ Cần nhắc** ở Tổng quan (gửi lời nhắc riêng từng em); **Học sinh → Nhóm học** (xếp tự động hoặc để em tự lập bằng mã mời); sửa lời thoại nhân vật ở trang tính `LoiThoai`.
 - Quản lý **Pool luyện tập** (bật/tắt từng câu) và **Cài đặt** (lưu ở trang tính `CaiDat`).

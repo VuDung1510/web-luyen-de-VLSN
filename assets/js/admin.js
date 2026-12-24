@@ -20,7 +20,7 @@
   App.setAuthErrorHandler((msg) => { logout(true); setTimeout(route, 0); toast(msg, 'err'); });
 
   const STATUS = { NHAP: 'Bản nháp', MO: 'Đang mở', DONG: 'Đã đóng' };
-  const REVEAL = { NGAY: 'Ngay sau khi nộp', SAU_HAN: 'Sau khi đề đóng / hết hạn', KHONG: 'Không hiện' };
+  const REVEAL = { NGAY: 'Ngay sau khi nộp', SAU_HAN: 'Sau khi đóng đề', KHONG: 'Không hiện' };
 
   function boot() {
     if (!App.CFG.API_URL) {
@@ -430,10 +430,13 @@
   const fromLocalInput = (v) => (v ? new Date(v).toISOString() : '');
   const blankQ = (loai) => ({ loai: loai || 'TN', phan: loai === 'DS' ? 2 : loai === 'TL' ? 3 : 1, noiDung: '', hinhAnh: '', A: '', B: '', C: '', D: '', dapAn: '', diem: '', saiSo: '', chuDe: '', mucDo: '', loiGiai: '' });
 
+  // Mặc định của đề MỚI theo loại (thầy chốt 25/12/2026): đề Kiểm tra làm 1 lần, hiện lời giải sau khi đóng đề
+  const macDinhDe = (loai) => (loai === 'KIEM_TRA' ? { soLanLam: 1, hienLoiGiai: 'SAU_HAN' } : { soLanLam: 0, hienLoiGiai: 'NGAY' });
+
   async function viewEditor(examId) {
     $app.onclick = null;
     $app.innerHTML = loadingHtml();
-    let exam = { tieuDe: '', lop: '', moTa: '', thoiGian: 50, trangThai: 'NHAP', batDau: '', ketThuc: '', soLanLam: 0, hienLoiGiai: 'NGAY', tronCau: false, tronPA: false, loaiDe: 'KIEM_TRA' };
+    let exam = { tieuDe: '', lop: '', moTa: '', thoiGian: 50, trangThai: 'NHAP', batDau: '', ketThuc: '', ...macDinhDe('KIEM_TRA'), tronCau: false, tronPA: false, loaiDe: 'KIEM_TRA' };
     let qs = [];
     let hasResults = false;
     if (examId) {
@@ -466,7 +469,7 @@
         <div class="field"><label>Số lần làm tối đa</label><input id="eTries" type="number" min="0" value="${exam.soLanLam || 0}"><span class="hint">0 = không giới hạn</span></div>
         <div class="field"><label>Mở lúc (tùy chọn)</label><input id="eStart" type="datetime-local" value="${toLocalInput(exam.batDau)}"></div>
         <div class="field"><label>Đóng lúc (tùy chọn)</label><input id="eEnd" type="datetime-local" value="${toLocalInput(exam.ketThuc)}"></div>
-        <div class="field"><label>Hiện đáp án & lời giải</label><select id="eReveal">${Object.keys(REVEAL).map((k) => `<option value="${k}" ${exam.hienLoiGiai === k ? 'selected' : ''}>${REVEAL[k]}</option>`).join('')}</select></div>
+        <div class="field"><label>Hiện đáp án & lời giải</label><select id="eReveal">${Object.keys(REVEAL).map((k) => `<option value="${k}" ${exam.hienLoiGiai === k ? 'selected' : ''}>${REVEAL[k]}</option>`).join('')}</select><span class="hint" id="eRevealNote" role="status"></span></div>
         <div class="field"><label>Trộn thứ tự câu</label><select id="eShuffle"><option value="KHONG">Không</option><option value="CO" ${exam.tronCau ? 'selected' : ''}>Có (trộn trong từng phần)</option></select></div>
         ${App.has('shuffleOptions') ? `<div class="field"><label for="eShuffleOpt">Trộn phương án A–D (Phần I)</label><select id="eShuffleOpt"><option value="KHONG">Không</option><option value="CO" ${exam.tronPA ? 'selected' : ''}>Có (mỗi lượt làm một thứ tự)</option></select><span class="hint">Máy chủ tự đổi về đáp án gốc khi chấm. Không nên bật nếu phương án có câu kiểu "Cả A và B".</span></div>` : ''}
       </div><datalist id="classList"></datalist></div>
@@ -486,6 +489,23 @@
     const qList = document.getElementById('qList');
     const markDirty = () => { editorDirty = true; editorHash = location.hash; document.getElementById('saveInfo').textContent = 'Có thay đổi chưa lưu'; };
     $app.querySelectorAll('.card input, .card select').forEach((el) => el.addEventListener('input', markDirty));
+
+    const eTries = document.getElementById('eTries'), eReveal = document.getElementById('eReveal'), eEnd = document.getElementById('eEnd');
+    const nhacLoiGiai = () => {
+      document.getElementById('eRevealNote').textContent = eReveal.value === 'SAU_HAN' && !eEnd.value
+        ? 'Đề chưa đặt giờ đóng: học sinh chỉ xem được lời giải sau khi thầy bấm Đóng đề.' : '';
+    };
+    [eReveal, eEnd].forEach((el) => el.addEventListener('input', nhacLoiGiai));
+    nhacLoiGiai();
+    // Đề mới: đổi loại đề thì hai ô này đổi theo, trừ ô thầy đã tự sửa. Đề đã lưu thì không tự đổi.
+    [eTries, eReveal].forEach((el) => el.addEventListener('input', () => { el.dataset.tuSua = '1'; }));
+    $app.querySelectorAll('input[name="eLoai"]').forEach((el) => el.addEventListener('change', () => {
+      if (exam.id) return;
+      const md = macDinhDe(el.value);
+      if (!eTries.dataset.tuSua) eTries.value = md.soLanLam;
+      if (!eReveal.dataset.tuSua) eReveal.value = md.hienLoiGiai;
+      nhacLoiGiai();
+    }));
 
     function renderQs() {
       document.getElementById('qCount').textContent = `(${qs.length} câu · tổng ${fmtNum(qs.reduce((s, q) => s + (parseFloat(String(q.diem).replace(',', '.')) || (q.loai === 'DS' ? 1 : 0.25)), 0))} điểm)`;
@@ -974,7 +994,7 @@
     return `<div class="field" style="grid-column:1/-1"><span class="lbl" id="eLoaiL" style="font-weight:600">Loại đề</span><div class="gm-ld-pick" role="radiogroup" aria-labelledby="eLoaiL" id="eLoai">
       ${Object.keys(LD).map((k) => `<label class="${k === v ? 'on' : ''}"><input type="radio" name="eLoai" value="${k}" ${k === v ? 'checked' : ''}
         onchange="this.closest('.gm-ld-pick').querySelectorAll('label').forEach((l) => l.classList.toggle('on', l.contains(this)))"><div><b>${LD[k][1]} ${LD[k][2]}</b><small>${LD[k][3]}</small></div></label>`).join('')}</div>
-      <span class="hint">Đề có từ trước tự là <b>Kiểm tra</b>. XP, Sổ tay, nhận xét giống nhau ở cả 3 loại. Thầy luôn thấy tên thật ở tab Kết quả.</span></div>`;
+      <span class="hint">Đề mới: <b>Kiểm tra</b> làm 1 lần, lời giải hiện sau khi đóng đề; hai loại kia làm lại thoải mái, hiện lời giải ngay. Thầy đổi được ở dưới. Đề có từ trước tự là <b>Kiểm tra</b>. XP, Sổ tay, nhận xét giống nhau ở cả 3 loại. Thầy luôn thấy tên thật ở tab Kết quả.</span></div>`;
   }
   const bdHom = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }); // ngày theo giờ VN như máy chủ
   function bdCell(s) {
