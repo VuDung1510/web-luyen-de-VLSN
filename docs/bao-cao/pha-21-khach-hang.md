@@ -88,3 +88,6 @@ Sửa thêm nếu tiện: hộp báo xong ghi "Đưa 140 câu, để dành 60 c�
 
 ## Kết luận: Dùng được nhưng nên sửa mục 1, 2, 3 ở trên
 Mục 1 nên sửa trước khi thầy đưa cả lớp 12 vào luyện tập, vì lỡ tay ở bước này khó làm lại.
+
+---
+*Người làm ghi thêm 24/12/2026: đã sửa cả ba mục 1, 2, 3 và hộp báo xong (ghi số câu đang để dành, cách xem lại). Mục 4 (cho biết để dành đủ mấy đề) và mục 5 (số trên nút "Đưa cả …") để nguyên. Cài đặt mặc định của đề mới: hỏi thầy ở `pha-21.md`.*

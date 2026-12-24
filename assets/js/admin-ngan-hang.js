@@ -396,7 +396,7 @@ App.nganHang = function (ctx) {
         ${bai.length ? `<details id="ddThieu"><summary>${bai.length} bài không còn đủ câu để dành</summary><ul class="small">${m.thieu.map((x) => `<li>${tenBai(x)} · ${PHAN[x.phan - 1][1]}: còn ${x.con}, cần ${x.can}</li>`).join('')}</ul></details>` : ''}
         ${qua ? `<div class="notice warn" id="ddOver">Đang bật sẵn ${r.dangBat} câu, thêm ${dua} câu là vượt giới hạn ${r.toiDa} câu. Thầy lọc hẹp lại (một lớp, một chương) rồi bấm lại.</div>` : ''}
         ${dua ? '' : `<p id="ddDu"><b>${!giu ? 'Không còn câu mới để đưa vào luyện tập.' : bai.length ? `Không đưa thêm câu nào: ${giu} câu còn lại đang để dành.` : 'Đã đủ: phần còn lại đang để dành.'}</b></p>`}
-        ${dua && !pt ? '<div class="notice warn" id="ddKhong">Đưa hết thì không còn câu nào để dành cho đề kiểm tra.</div>' : ''}
+        ${dua && !pt && !qua ? '<div class="notice warn" id="ddKhong">Đưa hết thì không còn câu nào để dành cho đề kiểm tra.</div>' : ''}
         ${dua > PF_LO && !qua ? '<p class="muted small">Nhiều câu có hình thì mất vài phút. Thầy để mở trang này cho tới khi xong.</p>' : ''}` };
     };
     const t0 = than();

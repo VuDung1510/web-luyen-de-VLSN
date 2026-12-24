@@ -5,13 +5,13 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 24/12/2026 (Pha 20)
+Cập nhật lần cuối: 24/12/2026 (Pha 21)
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
 | Sau Pha 20: hướng dẫn thầy thêm câu luyện tập, khai kỳ thi, `CongThuc` | `claude/sau-pha-20` (từ `main`, đã gồm commit tài liệu f67f798 của nhánh cũ) | phiên mở 24/12 | máy chủ 1.22.0 đã xác nhận; chờ thầy đưa thử câu của một bài vào luyện tập |
-| Pha 21 Để dành câu cho đề kiểm tra (đặc tả `docs/spec/pha-21-de-danh-cau.md`) | `claude/sau-pha-20` | phiên mở 24/12 | thầy duyệt đặc tả 24/12; đang làm Code.gs 1.23.0 |
+| Pha 21 Để dành câu cho đề kiểm tra (đặc tả `docs/spec/pha-21-de-danh-cau.md`, báo cáo `docs/bao-cao/pha-21.md`) | `claude/sau-pha-20` | phiên mở 24/12 | làm xong, đã soát code, kiểm thử, khách hàng; **chờ thầy duyệt báo cáo và cho mở PR gộp `main`** |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -29,7 +29,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Lưu ý khi làm giao diện
-- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=22`).
+- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (`main` đang là `v=22`, nhánh Pha 21 là `v=23`).
 
 ## Máy chủ Apps Script
 - Bản trong `main`: **1.22.0** (đã gồm 1.21.0; giao diện mới chạy được với 1.20.4). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
@@ -37,6 +37,8 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 24/12, vẫn 10): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
+- Duyệt báo cáo Pha 21, cho gộp `main`, rồi dán Code.gs 1.23.0 (`docs/VIEC-GIAO-VIEN.md`).
+- Có đổi mặc định của đề Kiểm tra mới không: hiện lời giải sau khi đóng đề, làm 1 lần (hiện nay: hiện ngay, không giới hạn). Chưa làm.
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.
 - Thử nút Sửa câu sai bằng tài khoản học sinh (`docs/VIEC-GIAO-VIEN.md`).
 - Gói C (bớt phần trò chơi, chọn từng mục) — `docs/bao-cao/de-xuat-2026-12/index.html`: chưa duyệt, chưa làm.
