@@ -1,6 +1,6 @@
 # Việc giáo viên cần làm
 
-## Pha 20 (dọn giao diện + Sửa câu sai một nút + bốn điểm thầy duyệt 24/12): dán Code.gs **1.22.0** MỘT LẦN — SAU KHI PR bốn điểm đã gộp vào `main`
+## Pha 20 (dọn giao diện + Sửa câu sai một nút + bốn điểm thầy duyệt 24/12): dán Code.gs **1.22.0** MỘT LẦN — ĐÃ ĐẾN LÚC (PR #16 đã gộp 24/12/2026)
 
 Bản 1.22.0 đã gồm cả 1.21.0. Nếu thầy đã dán 1.21.0 thì dán đè 1.22.0, cách làm y như dưới đây.
 

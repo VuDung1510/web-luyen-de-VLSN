@@ -10,11 +10,12 @@ Cập nhật lần cuối: 24/12/2026 (Pha 20)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Bốn điểm thầy duyệt sau báo cáo Pha 20 (`docs/spec/pha-20-don-giao-dien.md` mục D; Code.gs 1.22.0) | `claude/epic-davinci-zozcvu` | Phiên rà soát 23–24/12 | Đã soát code, kiểm thử, khách hàng dùng thử và sửa góp ý (`docs/bao-cao/pha-20d.md`). Xong, đã chạy đủ kiểm thử; chờ thầy duyệt và cho gộp `main`. |
+| (không có việc đang dở) | | | |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
 ## Đã gộp vào main gần đây
+- PR #16 (24/12): bốn điểm thầy duyệt sau báo cáo Pha 20 (trang kết quả gọn, Sửa câu sai một chạm, trang Nhóm, luật ngày học); Code.gs 1.22.0 (chưa dán).
 - PR #15 (24/12): Pha 20 dọn giao diện học sinh + Sửa câu sai một nút (gói A, B), dọn mã, tăng tốc tải trang; Code.gs 1.21.0 (chưa dán).
 - PR #14 (23/12): nút đưa mọi câu đang lọc vào luyện tập (chỉ giao diện) + tài liệu trạng thái.
 - PR #13 (23/12): game hóa Pha 14–19, Code.gs 1.20.4 (gồm cả đợt B và C).
@@ -29,13 +30,13 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=21`).
 
 ## Máy chủ Apps Script
-- Bản trong `main`: **1.21.0** (chưa dán; giao diện mới chạy được với 1.20.4). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
+- Bản trong `main`: **1.22.0** (chưa dán, đã gồm 1.21.0; giao diện mới chạy được với 1.20.4). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
 - Bản đang chạy thật: **1.20.4** (thầy dán và triển khai 23/12/2026, đợt B + C; trang quản trị đã ghi 1.20.4).
 - Đọc Sheet thật 23/12: Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
-- Duyệt `docs/bao-cao/pha-20d.md` và cho gộp `main`; trả lời 3 câu hỏi cuối báo cáo.
-- Dán Code.gs: đợi bốn điểm trên gộp `main` rồi dán thẳng 1.22.0 (đã gồm 1.21.0), xem `docs/VIEC-GIAO-VIEN.md`.
+- Trả lời 3 câu hỏi cuối `docs/bao-cao/pha-20d.md` (nút Để sau, Sổ tay lên trước khung XP, hộp biệt danh): chưa làm mục nào.
+- Dán Code.gs 1.22.0 một lần (đã gồm 1.21.0), xem `docs/VIEC-GIAO-VIEN.md`.
 - Gói C (bớt phần trò chơi, chọn từng mục) — `docs/bao-cao/de-xuat-2026-12/index.html`: chưa duyệt, chưa làm.
 - Đưa thêm câu vào kho luyện tập (nút "Đưa cả … câu vào luyện tập", thử một bài trước); khai kỳ thi; điền `CongThuc`.
 - Cho phép hay không: xóa 629 ảnh `docs` không dùng, 20 nhánh cũ, 2 tài liệu bàn giao lỗi thời.

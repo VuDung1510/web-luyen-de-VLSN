@@ -227,3 +227,4 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 24/12/2026 — Claude Code: rà soát toàn dự án (dọn mã, tải trang nhanh hơn, khách hàng dùng thử). Giáo viên duyệt gói A (A1–A7, chỉ giao diện) và gói B (B1, B2, sửa Code.gs) của bản đề xuất dọn giao diện (mục 6). Gói C (bớt phần trò chơi) chưa duyệt, chưa làm.
 - 24/12/2026 — Claude Code: giáo viên duyệt Pha 20 (gói A, B) và cho gộp vào main (PR #15). Bốn câu hỏi cuối báo cáo Pha 20 chưa trả lời, chưa làm. Còn chờ: giáo viên dán Code.gs 1.21.0.
 - 24/12/2026 — Claude Code: giáo viên duyệt cả bốn đề xuất cuối báo cáo Pha 20 (mục 4: mục tiêu điểm ở nút Sửa câu sai, ngày học cần đúng ít nhất 1 câu; mục 6: trang kết quả, trang Nhóm). Code.gs 1.22.0.
+- 24/12/2026 — Claude Code: giáo viên duyệt bốn điểm thêm của Pha 20, cho gộp vào main (PR #16). Còn chờ: giáo viên dán Code.gs 1.22.0.

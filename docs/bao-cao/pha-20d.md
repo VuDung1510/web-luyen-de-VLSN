@@ -68,3 +68,6 @@ Mục tiêu khớp: **M3 (chính)** sửa câu sai nhanh · **M5 (chính)** khô
 ## Việc giáo viên cần làm
 - Duyệt báo cáo và cho gộp vào `main` (giao diện mới lên trang thật ngay sau khi gộp).
 - Sau đó dán Code.gs **1.22.0** một lần (đã gồm 1.21.0) theo `docs/VIEC-GIAO-VIEN.md`; không cần chạy `setup`.
+
+## Thầy duyệt 24/12/2026
+Duyệt và cho gộp vào `main` (PR #16). Ba câu hỏi ở trên chưa có trả lời riêng nên chưa làm.
