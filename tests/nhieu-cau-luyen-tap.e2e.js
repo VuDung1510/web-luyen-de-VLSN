@@ -1,4 +1,4 @@
-// E2E: nút "Đưa cả … câu vào luyện tập" ở Ngân hàng (đưa mọi câu của bộ lọc, không qua giỏ). Tự chạy dev-server với kho giả.
+// E2E: nút "Đưa cả … câu vào luyện tập" ở Ngân hàng với MÁY CHỦ CŨ (từ 1.22.0 trở xuống, chưa có để dành câu; máy chủ mới: pha21.e2e.js). Tự chạy dev-server với kho giả.
 //   LIBS_DIR=... [PORT=8931] node tests/nhieu-cau-luyen-tap.e2e.js [thư mục ảnh]
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
@@ -21,11 +21,15 @@ const api = async (action, body) => { const r = await (await fetch(B + '/exec', 
   const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   p.on('pageerror', (e) => loi.push(e.message));
   await p.route((u) => u.hostname !== 'localhost', (r) => r.fulfill({ status: 200, body: '' }));
-  const goi = []; let hong = 0; // hong = đợt thứ mấy thì giả đứt mạng
+  const goi = []; let lenhMoi = 0, hong = 0; // hong = đợt thứ mấy thì giả đứt mạng
   await p.route('**/exec', async (r) => {
     const b = JSON.parse(r.request().postData() || '{}');
     if (b.action === 'adminPracticeSync') { goi.push(b.maKho.length); if (hong && b.cursor == null && --hong === 0) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'Máy chủ đang bận, thử lại sau.' }) }); }
-    return r.continue();
+    if (b.action === 'adminPracticePlan') lenhMoi++;
+    // giả máy chủ 1.22.0: không có cờ deDanh và các trường Pha 21
+    const res = await r.fetch();
+    const than = (await res.text()).replace(/,"deDanh"/g, '').replace(/,"luyenTap":"[A-Z]*"/g, '').replace(/,"tongDua":\d+/g, '');
+    return r.fulfill({ status: res.status(), contentType: 'application/json', body: than });
   });
   await p.goto(B + '/admin.html'); await p.fill('#pw', pw); await p.click('#btnLogin'); await p.waitForSelector('text=Bài nộp mới nhất');
   const token = (await api('loginAdminPassword', { password: pw })).token, T = (a, b) => api(a, Object.assign({ token }, b));
@@ -40,6 +44,7 @@ const api = async (action, body) => { const r = await (await fetch(B + '/exec', 
   };
   const dong = async () => { await p.click('.modal button[data-close=""]:last-child'); await p.waitForFunction(() => !document.querySelector('.modal')); };
 
+  check('Máy chủ cũ: không có bộ lọc và nhãn Luyện tập', !(await p.$('#bkLuyen')) && !(await p.$('[data-luyen]')));
   check('Nút ghi đúng số câu của bộ lọc', (await tong()) === meta.dungDuoc, `${await tong()} / ${meta.dungDuoc}`);
   if (meta.dungDuoc > 3000) {
     await p.click('#bkAllPractice'); await p.waitForSelector('#pfOver');
@@ -75,6 +80,7 @@ const api = async (action, body) => { const r = await (await fetch(B + '/exec', 
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(200);
   check('Điện thoại 390 px: không tràn ngang', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await p.$eval('#bkAllPractice', (x) => x.scrollIntoView({ block: 'center' })); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, '3-dien-thoai.png') });
+  check('Máy chủ cũ: không gọi lệnh mới', lenhMoi === 0);
   check('Không lỗi JavaScript', !loi.length, loi.join(' | '));
   await browser.close(); srv.kill(); console.log(`nhieu-cau-luyen-tap.e2e: ${n - failed}/${n} đạt`); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); srv.kill(); process.exit(1); });

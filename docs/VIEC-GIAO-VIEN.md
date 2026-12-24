@@ -1,5 +1,14 @@
 # Việc giáo viên cần làm
 
+## Pha 21 (để dành câu cho đề kiểm tra): dán Code.gs **1.23.0** — CHỜ gộp vào `main`
+
+Bản này không thêm trang tính, cột hay cài đặt nào nên không cần chạy `setup`. Chưa dán thì web chạy như cũ.
+
+- ☐ Sao lưu Google Sheet (**Tệp → Tạo bản sao**).
+- ☐ **Tiện ích mở rộng → Apps Script**: xóa hết code cũ, dán `apps-script/Code.gs` của `main`, 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `'1.23.0'`.
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, chạy `kiemTraSauTrienKhai`, rồi xem trang quản trị → **Cài đặt**: "Phiên bản máy chủ 1.23.0".
+- ☐ **Ngân hàng** → lọc Lớp 12, một chương → "Đưa cả … câu vào luyện tập" → chọn phần trăm để dành (đề xuất 30%). Làm lần lượt từng chương, nên xong trước khi lớp vào luyện tập.
+
 ## Pha 20 (dọn giao diện + Sửa câu sai một nút + bốn điểm thầy duyệt 24/12): dán Code.gs **1.22.0** MỘT LẦN — ĐÃ XONG, xác nhận máy chủ 1.22.0 ngày 24/12/2026
 
 Bản 1.22.0 đã gồm cả 1.21.0. Nếu thầy đã dán 1.21.0 thì dán đè 1.22.0, cách làm y như dưới đây.

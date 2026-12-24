@@ -18,7 +18,7 @@
   const FEATURE_OF = {
     changePin: 'changePin', bootstrap: 'bootstrap', adminBootstrap: 'bootstrap',
     adminBankMeta: 'bank', adminBankList: 'bank', adminBankSource: 'bank', adminBankMatrix: 'bank', adminBankToQuestions: 'bank',
-    practiceMeta: 'practice', practiceStart: 'practice', adminPracticeSync: 'practice', adminPracticeList: 'practice', adminPracticeToggle: 'practice',
+    practiceMeta: 'practice', practiceStart: 'practice', adminPracticeSync: 'practice', adminPracticeList: 'practice', adminPracticeToggle: 'practice', adminPracticePlan: 'deDanh',
     notebook: 'notebook', notebookItem: 'notebook',
     adminReviewList: 'review', adminReviewMark: 'review', reportQuestion: 'reportQ',
     xpMe: 'xp', xpChon: 'xp', adminXpLop: 'xp', nvDoi: 'nhiemVu',

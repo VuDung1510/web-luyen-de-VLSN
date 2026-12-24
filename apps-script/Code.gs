@@ -21,9 +21,9 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.22.0';
+var APP_VERSION = '1.23.0';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
-var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut', 'thuThach', 'suaCau', 'chuoiDung'];
+var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut', 'thuThach', 'suaCau', 'chuoiDung', 'deDanh'];
 var TZ = 'Asia/Ho_Chi_Minh';
 
 var SCHEMA = {
@@ -491,6 +491,7 @@ var ROUTES = {
   adminPracticeSync: apiAdminPracticeSync_,
   adminPracticeList: apiAdminPracticeList_,
   adminPracticeToggle: apiAdminPracticeToggle_,
+  adminPracticePlan: apiAdminPracticePlan_, // Pha 21: chỉ đọc
   // Sổ tay cá nhân (Pha 7)
   notebook: apiNotebook_,
   notebookItem: apiNotebookItem_,
@@ -1480,7 +1481,10 @@ function apiAdminGetExam_(req) {
   requireTeacher_(req);
   var e = findExam_(req.examId);
   if (!e) throw new Error('Không tìm thấy đề.');
-  return { exam: examOut_(e), questions: examQuestions_(e.id) };
+  var out = { exam: examOut_(e), questions: examQuestions_(e.id) };
+  // Pha 21: câu của đề đã có ở luyện tập (học sinh có thể đã gặp). Chỉ là nhãn, không đọc file kho; lỗi thì vẫn mở được đề.
+  try { out.daLuyen = daLuyen_(out.questions.map(function (q) { return q.maKho; })); } catch (x) { out.daLuyen = []; }
+  return out;
 }
 
 function apiAdminSaveExam_(req) {
@@ -2119,13 +2123,15 @@ function fold_(s) {
 
 function arr_(v) { return (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]).map(str_).filter(String); }
 
-/** Lọc câu DÙNG ĐƯỢC theo {lop, chuong[], bai[], loai[], mucDo[], nguon, q}; withBad = giữ cả câu không dùng được (để đếm lý do bỏ qua). */
+/** Lọc câu DÙNG ĐƯỢC theo {lop, chuong[], bai[], loai[], mucDo[], nguon, q, luyenTap: ''|'CHUA'|'CO' (Pha 21)}; withBad = giữ cả câu không dùng được (để đếm lý do bỏ qua). */
 function bankFilter_(rows, f, withBad) {
   f = f || {};
   var lop = str_(f.lop), chuong = arr_(f.chuong), bai = arr_(f.bai), loai = arr_(f.loai), muc = arr_(f.mucDo), nguon = str_(f.nguon);
   var q = fold_(str_(f.q));
+  var lt = str_(f.luyenTap).toUpperCase(), pool = lt === 'CHUA' || lt === 'CO' ? poolIndex_().byMa : null;
   return rows.filter(function (x) {
     if (x.loi && !withBad) return false;
+    if (pool && !!(pool[x.maKho] && pool[x.maKho].bat) !== (lt === 'CO')) return false;
     if (lop && x.lop !== lop) return false;
     if (chuong.length && chuong.indexOf(x.chuong) < 0) return false;
     if (bai.length && bai.indexOf(x.bai) < 0) return false;
@@ -2143,6 +2149,8 @@ function bankItem_(x, b, used) {
     coHinh: x.coHinh, nguon: b.ten[x.nguon] || x.nguon, maNguon: x.nguon, viTri: x.viTri, daDung: used[x.maKho] || 0, hang: x.hang
   };
   if (x.loi) { o.loi = x.loi; o.lyDo = BANK_LOI[x.loi] || x.loi; } // chỉ có khi tìm cả câu bị loại (Pha 8)
+  var lt = poolIndex_().byMa[x.maKho]; // Pha 21: đang ở luyện tập / đã tắt / chưa đưa vào
+  o.luyenTap = lt ? (lt.bat ? 'CO' : 'TAT') : '';
   return o;
 }
 
@@ -2202,6 +2210,8 @@ function apiAdminBankList_(req) {
   var used = bankUsage_();
   return {
     tong: rows.length, page: page, size: size,
+    // Pha 21: số câu của bộ lọc khi không xét ô "Luyện tập" (nút "Đưa cả … câu" tính trên số này)
+    tongDua: str_(req.filter && req.filter.luyenTap) ? bankFilter_(b.rows, Object.assign({}, req.filter, { luyenTap: '' })).length : rows.length,
     items: rows.slice((page - 1) * size, page * size).map(function (x) { return bankItem_(x, b, used); })
   };
 }
@@ -2230,7 +2240,8 @@ function apiAdminBankSource_(req) {
     ma: key, ten: b.ten[key] || key, items: items, thieu: thieu,
     khongDapAn: bad.length,
     khongDapAnViTri: bad.slice(0, 60).map(function (x) { return x.viTri + ' (' + (BANK_LOI[x.loi] || x.loi) + ')'; }),
-    tuLuan: all.filter(function (x) { return x.loi === 'tuLuan'; }).length
+    tuLuan: all.filter(function (x) { return x.loi === 'tuLuan'; }).length,
+    daLuyen: demLoai_(all.filter(function (x) { return !x.loi; }), daGap_(b))
   };
 }
 
@@ -2270,19 +2281,20 @@ function apiAdminBankMatrix_(req) {
     want[p[0]] = Math.max(0, Math.min(500, v));
   });
   if (want.TN + want.DS + want.TL > BANK_MAX_PICK) throw new Error('Ma trận tối đa ' + BANK_MAX_PICK + ' câu (cùng giới hạn với Tạo đề).');
-  var pool = bankFilter_(b.rows, { lop: req.lop, chuong: req.chuong, bai: req.bai, mucDo: req.mucDo, nguon: req.nguon });
-  var used = bankUsage_();
+  var pool = bankFilter_(b.rows, { lop: req.lop, chuong: req.chuong, bai: req.bai, mucDo: req.mucDo, nguon: req.nguon, luyenTap: req.luyenTap });
+  var used = bankUsage_(), gap = daGap_(b);
   var rnd = rng_(req.seed);
-  var out = [], thieu = { TN: 0, DS: 0, TL: 0 }, coSan = { TN: 0, DS: 0, TL: 0 };
+  var out = [], chon = [], thieu = { TN: 0, DS: 0, TL: 0 }, coSan = { TN: 0, DS: 0, TL: 0 };
   ['TN', 'DS', 'TL'].forEach(function (t) {
     var c = pool.filter(function (x) { return x.loai === t; })
-      .map(function (x) { return { x: x, u: used[x.maKho] || 0, r: rnd() }; })
+      // Pha 21: mỗi đề đã dùng tính 1, đã ở luyện tập tính 1; câu còn mới (0) lấy trước
+      .map(function (x) { return { x: x, u: (used[x.maKho] || 0) + (gap(x) ? 1 : 0), r: rnd() }; })
       .sort(function (a, z) { return (a.u - z.u) || (a.r - z.r); });
     coSan[t] = c.length;
     thieu[t] = Math.max(0, want[t] - c.length);
-    c.slice(0, want[t]).forEach(function (o) { out.push(o.x.maKho); });
+    c.slice(0, want[t]).forEach(function (o) { out.push(o.x.maKho); chon.push(o.x); });
   });
-  return { maKho: out, thieu: thieu, coSan: coSan, so: want };
+  return { maKho: out, thieu: thieu, coSan: coSan, so: want, daLuyen: demLoai_(chon, gap) };
 }
 
 /**
@@ -2323,6 +2335,7 @@ function apiAdminBankToQuestions_(req) {
   var r = codes.length ? bankFetch_(codes, req.cursor, t0) : { picked: [], canhBao: [], tienDo: { xong: 0, tong: 0 }, thieuHinh: [] };
   var out = { questions: r.picked.map(function (p) { return p.q; }), canhBao: r.canhBao, tienDo: r.tienDo, hang: hang };
   if (req.caLoi) out.caLoi = caLoi;
+  if (r.tiepTuc == null) out.daLuyen = daLuyen_(codes, b); // Pha 21
   if (r.tiepTuc != null) out.tiepTuc = r.tiepTuc;
   else out.thieuHinh = r.thieuHinh;
   return out;
@@ -3817,6 +3830,156 @@ function apiAdminPracticeSync_(req) {
   res.thieuHinh = f.thieuHinh;
   res.tienDo = f.tienDo;
   return res;
+}
+
+/* ---------- Pha 21: để dành câu cho đề kiểm tra ---------- */
+
+var DE_DANH_MUC = [0, 20, 30, 40, 50];   // các mức (%) ở hộp Đưa câu vào luyện tập
+var DE_DANH_MAX = 50;
+
+/**
+ * Hàm (câu của chỉ mục kho) → học sinh có thể đã gặp câu này khi tự ôn hay chưa: đang bật ở luyện tập, đã tắt nhưng
+ * từng có em luyện, hoặc giống hệt (chữ + đáp án, không hình) một câu như vậy. Lượt luyện chỉ đọc khi có câu đã tắt.
+ */
+function daGap_(b) {
+  if (MEMO_.__gap && MEMO_.__gap.b === b) return MEMO_.__gap.f;
+  var ma = maGap_(), ky = {};
+  b.rows.forEach(function (x) { if (ma[x.maKho] && kyCau_(x)) ky[kyCau_(x)] = 1; });
+  var f = function (x) { return !!ma[x.maKho] || !!ky[kyCau_(x)]; };
+  MEMO_.__gap = { b: b, f: f };
+  return f;
+}
+
+/** { mã câu: 1 } đang bật ở luyện tập, hoặc đã tắt nhưng từng có em luyện. Không đọc file kho. */
+function maGap_() {
+  if (MEMO_.__maGap) return MEMO_.__maGap;
+  var rows = poolIndex_().rows, ma = {};
+  var luot = rows.some(function (x) { return !x.bat; }) ? practiceUsage_() : {};
+  rows.forEach(function (x) { if (x.bat || luot[x.maKho]) ma[x.maKho] = 1; });
+  return (MEMO_.__maGap = ma);
+}
+
+/** Khóa nhận ra hai câu giống hệt nhau; câu có hình hoặc bị loại → '' (không so). */
+function kyCau_(x) { return x.loi || x.coHinh || !x.ky ? '' : x.loai + x.ky; }
+
+/** Mã các câu (trong `codes`) học sinh có thể đã gặp ở luyện tập. Có chỉ mục kho b thì nhận ra cả câu giống hệt. */
+function daLuyen_(codes, b) {
+  var want = toSet_(codes.map(str_).filter(String));
+  if (!Object.keys(want).length) return [];
+  if (!b) { var ma = maGap_(); return Object.keys(want).filter(function (k) { return ma[k]; }); }
+  var gap = daGap_(b);
+  return b.rows.filter(function (x) { return want[x.maKho] && gap(x); }).map(function (x) { return x.maKho; });
+}
+
+function demLoai_(rows, f) {
+  var n = { TN: 0, DS: 0, TL: 0 };
+  rows.forEach(function (x) { if (f(x)) n[x.loai]++; });
+  return n;
+}
+
+/** Số thứ tự ổn định của một mã câu (FNV-1a) — chia câu không ngẫu nhiên nên số xem trước khớp số đưa thật. */
+function bamMa_(s) {
+  var h = 0x811c9dc5;
+  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h;
+}
+
+/**
+ * Tính trước việc đưa mọi câu của bộ lọc vào luyện tập (CHỈ ĐỌC; ghi vẫn qua adminPracticeSync).
+ * {filter} → bang: { <mức %>: { dua:{TN,DS,TL}, deDanh:{…}, thieu:[{bai,phan,can,con}] } }, boQua, dangBat, toiDa.
+ * {filter, tiLe} → thêm ma: [mã câu cần đưa] của mức đó.
+ * Số cần để dành tính trên MỌI câu dùng được của bài + phần (không chỉ câu của bộ lọc, không chỉ câu còn lại), nên lọc hẹp
+ * hay bấm lại nhiều lần không ăn dần vào phần để dành.
+ */
+function apiAdminPracticePlan_(req) {
+  requireTeacher_(req);
+  var coTiLe = req.tiLe != null && req.tiLe !== '';
+  var tiLe = Number(req.tiLe);
+  if (coTiLe && !(tiLe >= 0 && tiLe <= DE_DANH_MAX)) throw new Error('Phần trăm để dành phải từ 0 đến ' + DE_DANH_MAX + '.');
+  var b = bankIndex_(), pool = poolIndex_(), blocked = blockedBankIds_(), used = bankUsage_(), gap = daGap_(b);
+  var trong = {}; // câu của bộ lọc
+  bankFilter_(b.rows, Object.assign({}, req.filter, { luyenTap: '' })).forEach(function (x) { trong[x.maKho] = 1; });
+  // chia nhóm theo bài + phần; mỗi mã câu một lần
+  var nhom = {}, thuTu = [], thay = {}, boQua = { daCo: 0, daTat: 0, trongDe: 0 };
+  b.rows.forEach(function (x) {
+    if (x.loi || thay[x.maKho]) return;
+    thay[x.maKho] = 1;
+    var k = [x.lop, x.chuong, x.bai, x.loai].join('\u0001'), g = nhom[k];
+    if (!g) { g = nhom[k] = { bai: x.bai, phan: x.phan, n: 0, muc: {}, tatGiu: 0, mucTat: {}, kyTat: [], dung: false, moi: [], cu: [] }; thuTu.push(g); }
+    g.n++;
+    g.muc[x.mucDo] = (g.muc[x.mucDo] || 0) + 1;
+    var t = trong[x.maKho], p = pool.byMa[x.maKho];
+    if (t) g.dung = true;
+    if (p && p.bat) { if (t) boQua.daCo++; return; }
+    if (p) { if (t) boQua.daTat++; if (!gap(x) && !used[x.maKho]) { g.tatGiu++; g.mucTat[x.mucDo] = (g.mucTat[x.mucDo] || 0) + 1; g.kyTat.push(kyCau_(x)); } return; } // thầy đã tắt: để yên; chưa em nào gặp thì tính là để dành
+    if (blocked[x.maKho]) { if (t) boQua.trongDe++; return; }
+    // đã ra trong đề đã đóng và cho xem lời giải, hoặc giống hệt câu đã ở luyện tập: không còn là câu mới
+    (used[x.maKho] || gap(x) ? g.cu : g.moi).push(x);
+  });
+  thuTu = thuTu.filter(function (g) { return g.dung; });
+  var tinh = function (pt) {
+    var giu = {}, phia = {}, thieu = [];
+    // hai câu giống hệt đi cùng một phía: theo câu thầy đang giữ (tắt), nhưng câu đã lộ thì bản giống nó cũng coi như đã lộ
+    if (pt) thuTu.forEach(function (g) { g.kyTat.forEach(function (k) { if (k) phia[k] = true; }); });
+    thuTu.forEach(function (g) { g.cu.forEach(function (x) { if (kyCau_(x)) phia[kyCau_(x)] = false; }); });
+    thuTu.forEach(function (g) {
+      var can = Math.round(g.n * pt / 100);
+      deDanhChon_(g, can, phia).forEach(function (x) { giu[x.maKho] = 1; });
+      var con = g.tatGiu + g.moi.filter(function (x) { return giu[x.maKho]; }).length;
+      if (con < can) thieu.push({ bai: g.bai, phan: g.phan, can: can, con: con });
+    });
+    var o = { dua: { TN: 0, DS: 0, TL: 0 }, deDanh: { TN: 0, DS: 0, TL: 0 }, thieu: thieu }, dua = {};
+    thuTu.forEach(function (g) {
+      g.moi.concat(g.cu).forEach(function (x) {
+        if (!trong[x.maKho]) return;
+        if (giu[x.maKho]) o.deDanh[x.loai]++; else { o.dua[x.loai]++; dua[x.maKho] = 1; }
+      });
+    });
+    return { o: o, dua: dua };
+  };
+  var out = { bang: {}, boQua: boQua, dangBat: pool.rows.filter(function (x) { return x.bat; }).length, toiDa: POOL_MAX };
+  if (!coTiLe) { DE_DANH_MUC.forEach(function (pt) { out.bang[pt] = tinh(pt).o; }); return out; }
+  var r = tinh(tiLe);
+  out.bang[tiLe] = r.o;
+  var da = {};
+  out.ma = b.rows.filter(function (x) { return !x.loi && r.dua[x.maKho] && !da[x.maKho] && (da[x.maKho] = 1); }).map(function (x) { return x.maKho; }); // theo thứ tự hàng kho: đọc ít khối
+  return out;
+}
+
+/**
+ * Chọn câu để dành trong g.moi (câu mới của một bài + phần) sao cho cộng với câu thầy đã tắt đủ `can` câu.
+ * Chia `can` cho từng mức độ theo số câu của mức đó trong CẢ bài (g.muc), rồi lấy theo mã băm; mức nào thiếu thì lấy bù ở mức khác.
+ * Vì chia theo cả bài nên lọc riêng từng mức độ rồi bấm lại vẫn giữ đúng các câu ấy.
+ * phia: khóa câu giống hệt → true (để dành) / false (đưa vào), dùng chung giữa các nhóm để hai câu giống hệt đi cùng một phía.
+ */
+function deDanhChon_(g, can, phia) {
+  var giu = [], la = {}, con = can - g.tatGiu, chia = chiaTheo_(can, g.muc);
+  var lay = function (x) {
+    if (la[x.maKho]) return;
+    la[x.maKho] = 1; giu.push(x); con--; chia[x.mucDo]--;
+    if (kyCau_(x)) phia[kyCau_(x)] = true;
+  };
+  Object.keys(g.mucTat).forEach(function (m) { chia[m] -= g.mucTat[m]; });
+  var ds = g.moi.slice().sort(function (p, q) { return bamMa_(p.maKho) - bamMa_(q.maKho) || (p.maKho < q.maKho ? -1 : 1); });
+  ds.forEach(function (x) { if (phia[kyCau_(x)] === true) lay(x); });
+  [true, false].forEach(function (theoMuc) {
+    ds.forEach(function (x) {
+      if (con <= 0 || la[x.maKho] || (theoMuc && chia[x.mucDo] <= 0) || phia[kyCau_(x)] === false) return;
+      lay(x);
+      if (kyCau_(x)) ds.forEach(function (y) { if (kyCau_(y) === kyCau_(x)) lay(y); });
+    });
+  });
+  ds.forEach(function (x) { if (!la[x.maKho] && kyCau_(x)) phia[kyCau_(x)] = false; });
+  return giu;
+}
+
+/** Chia n phần cho các khóa theo tỉ lệ w[khóa], tổng đúng bằng n (phần dư cho khóa có số lẻ lớn nhất). */
+function chiaTheo_(n, w) {
+  var ks = Object.keys(w).sort(), tong = ks.reduce(function (s, k) { return s + w[k]; }, 0), out = {}, du = n;
+  ks.forEach(function (k) { out[k] = tong ? Math.floor(n * w[k] / tong) : 0; du -= out[k]; });
+  ks.slice().sort(function (a, b) { return (n * w[b] / tong - out[b]) - (n * w[a] / tong - out[a]) || (a < b ? -1 : 1); })
+    .forEach(function (k) { if (du > 0) { out[k]++; du--; } });
+  return out;
 }
 
 /** Ghi pool trong khóa: đọc thẳng Sheet, sửa hàng có sẵn theo mã, thêm hàng mới ở cuối; không xóa hàng. */
