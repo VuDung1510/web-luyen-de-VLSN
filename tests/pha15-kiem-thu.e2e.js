@@ -158,7 +158,6 @@ async function finish(browser) {
   check('G-KT2 biệt danh 20 ký tự rộng (WWW…) / nhiều dấu: 390 px không tràn ngang', await noOverflow(page));
   check('G-KT2 chữ trong dòng hạng không tràn khỏi ô', (await tranTrong(page, '#xhList li, #xhList .t, #xhList .n')).length === 0, (await tranTrong(page, '#xhList li, #xhList .t, #xhList .n')).join(','));
   await shot(page, 'kt15-01-bd-dai-html-390.jpg', true);
-  if (await page.$('#ldBdDlg')) await page.keyboard.press('Escape'); // hộp mời chọn biệt danh lần đầu: em đóng lại
   await go(page, 'bang-xep-hang/xp-tuan', '#xhPham');
   await page.click('[data-xhpham="truong"]');
   await page.waitForSelector('[data-xhpham="truong"].on');
@@ -168,21 +167,22 @@ async function finish(browser) {
   await go(page, 'bang-xep-hang/DEMAU', '#xhList');
   check('G-KT1 bảng Kiểm tra: tên thật có ký tự HTML hiện nguyên chữ', (await txt(page, '#xhList')).includes('<b>Tên</b>') && !(await page.$('#xhList i[onmouseover]')));
 
-  // ======== G-KT3 Mở Xếp hạng lần đầu: có mời chọn biệt danh không (đặc tả §2, Q3) ========
+  // ======== G-KT3 Mở Xếp hạng lần đầu: hộp biệt danh không tự bật (Pha 20 mục E3) ========
   const p5 = await newPage(browser);
   await login(p5, a1[5].id, a1[5].pin);
   await go(p5, 'bang-xep-hang/' + enc(TD), '#xhList');
   await p5.waitForTimeout(1200);
-  if (!(await p5.$('#ldBdDlg'))) note('G-KT3 (L-N2)', 'mở mục Xếp hạng lần đầu (đề Thi đua): hộp "Chọn biệt danh" KHÔNG tự hiện — đặc tả §2/Q3 ghi "lần đầu em mở đề Thi đua / Luyện tập hoặc mục Xếp hạng"');
-  else check('G-KT3 mở Xếp hạng lần đầu: hộp chọn biệt danh hiện', true);
+  // Pha 20 mục E3: hộp không tự bật nữa, em dùng tên máy đặt sẵn, muốn đổi thì bấm
+  check('G-KT3 mở Xếp hạng lần đầu: không hộp nào che bảng, có link Đổi biệt danh', !(await p5.$('#ldBdDlg')) && !!(await p5.$('#xhDoiBd')));
   await p5.context().close();
 
   // ======== G-KT4 Bàn phím trong hộp biệt danh: Tab / Shift+Tab, Enter, Esc, trả focus ========
   const p6 = await newPage(browser, 'mb', true);
   await login(p6, a1[6].id, a1[6].pin);
   await go(p6, 'bang-xep-hang/' + enc(TD), '#xhList');
+  await p6.click('#xhDoiBd');
   await p6.waitForSelector('#ldBdDlg', { timeout: 5000 }).catch(() => {});
-  check('G-KT4 hộp mời chọn mở ở bảng xếp hạng đề Thi đua lần đầu (tối)', !!(await p6.$('#ldBdDlg')));
+  check('G-KT4 bấm Đổi biệt danh ở bảng Thi đua: hộp mở (tối)', !!(await p6.$('#ldBdDlg')));
   let tabOk = true;
   for (let i = 0; i < 14; i++) { await p6.keyboard.press('Tab'); if (!(await inDlg(p6))) tabOk = false; }
   for (let i = 0; i < 6; i++) { await p6.keyboard.press('Shift+Tab'); if (!(await inDlg(p6))) tabOk = false; }

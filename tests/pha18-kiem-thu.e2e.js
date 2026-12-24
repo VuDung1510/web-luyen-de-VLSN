@@ -56,8 +56,8 @@ async function vaoThay(p) {
   await p.waitForSelector('text=Bài nộp mới nhất');
 }
 async function ngaySau(n) {
-  const r = await fetch(BASE + '/exec', { method: 'POST', body: JSON.stringify({ action: 'publicConfig' }) }).then((x) => x.json());
-  const d = new Date((r.data.serverNow || Date.now()) + n * 864e5 + 7 * 3600e3), p2 = (x) => String(x).padStart(2, '0');
+  const { now } = await hook('tua?ms=0'); // giờ máy chủ giả: các bước trước đã tua, chạy gần nửa đêm thì khác ngày với máy này
+  const d = new Date(now + n * 864e5 + 7 * 3600e3), p2 = (x) => String(x).padStart(2, '0');
   return `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
 }
 const luot = (p) => p.evaluate(() => { const a = Object.values(localStorage).map((v) => { try { return JSON.parse(v); } catch (e) { return null; } }).find((v) => v && v.attemptToken); return a && { token: a.attemptToken, answers: a.answers }; });

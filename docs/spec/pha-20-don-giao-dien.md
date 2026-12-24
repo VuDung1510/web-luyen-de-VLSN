@@ -75,6 +75,13 @@ Bản in vẫn đủ mọi phần. Trang kết quả bên thầy giữ nguyên.
 - Máy chủ cũ: luật cũ, trang "Cách giữ chuỗi" giữ câu chữ cũ.
 - Không tính lại các ngày đã qua.
 
+## E. Ba điểm khách hàng góp ý (24/12/2026, chỉ giao diện) — thầy duyệt 24/12/2026
+**E1. "Để sau" khi mở nhầm bài luyện (M3, M5).** Bài luyện chưa trả lời câu nào có nút "Để sau" phía trên câu 1: bấm là cất bài, về trang chủ, mở được bài khác ngay. Có câu trả lời thì nút ẩn (giữ nguyên chỗ để câu hỏi không nhảy); bỏ chọn hết thì hiện lại. Thoát bằng Back khi chưa làm: trang chủ, Luyện tập, màn vào đề đều có nút "Bỏ bài đó". Bấm bắt đầu ở đâu thì vào bài cũng đứng ở đầu bài. Không có ở đề thi, đề thi thử, đề chung của nhóm. Máy chủ chỉ ghi bài lúc nộp nên không để lại gì.
+
+**E2. Trang kết quả: Sổ tay trước, XP sau (M1, M5).** Điểm → Sổ tay ("Em sai vì sao?") → mục tiêu → XP → từng phần. Khung Sổ tay bắt đầu trong màn đầu ở 390×844. Có ô đề chung hay thi thử thì ô đó vẫn ngay dưới điểm. Đang tải thì giữ sẵn chỗ, phần bên dưới không bị đẩy xuống.
+
+**E3. Hộp biệt danh không tự bật (M5).** Em dùng tên máy đặt sẵn; bảng đề Thi đua, đề Luyện tập và XP tuần đều có link "Đổi biệt danh". Thay chốt Pha 15 Q3 "hộp hiện một lần". Lần chọn đầu vẫn không tính lượt đổi.
+
 ## Nghiệm thu
 | Mã | Kiểm |
 |---|---|
@@ -92,3 +99,6 @@ Bản in vẫn đủ mọi phần. Trang kết quả bên thầy giữ nguyên.
 | TC-20.12 | D2: đề 28 câu dài ≤ 6 màn; nút lời giải trong màn đầu; hỏi lý do từng câu; bản in đủ; trang của thầy không đổi |
 | TC-20.13 | D3: 6 tên gợi ý; Mã mời hoặc Phòng học chung ngay dưới tên nhóm, nút hẹn trong màn đầu |
 | TC-20.14 | D4: sai hết thì chưa tính ngày học và có lý do; đúng 1 câu thì tính; máy chủ cũ giữ câu chữ cũ |
+| TC-20.15 | E1: có nút ở bài luyện chưa trả lời; bấm thì về trang chủ, không còn bài dở, mở được bài khác; trả lời rồi, tải lại thì không có nút; ba chỗ báo bài dở có "Bỏ bài đó" khi chưa trả lời câu nào; đề thi, thi thử, đề chung không có |
+| TC-20.16 | E2: Sổ tay ngay dưới điểm, trên mục tiêu và XP, bắt đầu trong màn đầu; Sổ tay về muộn không đẩy lệch chỗ đang đọc |
+| TC-20.17 | E3: ba bảng biệt danh không tự bật hộp; bấm link thì hộp mở và lưu được |

@@ -198,8 +198,8 @@ async function d2(S) {
     await vao(p, B, h); await moKq(p, B, r);
     const nut = await p.$eval('[data-showwrong]', (b) => { const k = b.getBoundingClientRect(); return { chu: b.innerText.trim(), day: Math.round(k.bottom), cao: Math.round(k.height) }; });
     check(`TC-20.12 ${ten}: nút "Xem lời giải 18 câu chưa đúng" trong màn đầu, cao từ 44 px`, /Xem lời giải 18 câu chưa đúng/.test(nut.chu) && nut.day <= cao && nut.cao >= 44, J(nut));
-    const khoi = await p.evaluate(() => { const y = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top : NaN; }; return [y('.score-ring'), y('.goal-card'), y('#gmXp'), y('#nbResult'), y('.part-cards'), y('#rvThem'), y('#rvDetail')]; });
-    check(`TC-20.12 ${ten}: thứ tự điểm, mục tiêu, XP, Sổ tay, từng phần, hai mục gập`, khoi.every((y, i) => !i || y > khoi[i - 1]), J(khoi));
+    const khoi = await p.evaluate(() => { const y = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top : NaN; }; return [y('.score-ring'), y('#nbResult'), y('.goal-card'), y('#gmXp'), y('.part-cards'), y('#rvThem'), y('#rvDetail')]; });
+    check(`TC-20.12 ${ten}: thứ tự điểm, Sổ tay, mục tiêu, XP, từng phần, hai mục gập`, khoi.every((y, i) => !i || y > khoi[i - 1]), J(khoi));
     check(`TC-20.12 ${ten}: không quá 6 màn, không tràn ngang, chi tiết đang thu`, (await man(p)) <= 6 && (await tran(p)) <= 0 && (await cauHien(p)) === 0 && !(await p.$eval('#rvThem', (d) => d.open)), `${await man(p)} màn, tràn ${await tran(p)}`);
     await chup(p, `d2-${w}-${toiMau ? 'toi' : 'sang'}`, true);
     await p.click('[data-showwrong]'); await p.waitForTimeout(w === 390 ? 1800 : 900);

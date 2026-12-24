@@ -245,8 +245,6 @@ function finish(browser) {
   // đồng hồ giả có thể đã sang tuần mới (tua nhiều lần): cho 3 em làm đề luyện để có XP tuần này
   for (const x of [me, B, C]) await hook(`p16?m=lam&sid=${x.id}&de=${LT}&phut=11`);
   await go(K, '#/bang-xep-hang/xp-tuan', '#xhPham');
-  await K.waitForSelector('#ldBdDlg', { timeout: 3000 }).catch(() => {});
-  if (await K.$('#ldBdDlg')) { await K.click('#ldBdDlg .btn-primary'); await K.waitForSelector('#ldBdDlg', { state: 'detached' }); } // chọn biệt danh gợi ý lần đầu
   await K.waitForSelector('#xhList');
   check('XP tuần (biệt danh): chỉ dòng của em có khung vàng, vẫn có nền tên', (await K.$$('#xhList .ava.td-vang')).length === 1 && !!(await K.$('#xhList li.me .ava.td-vang')) && !!(await K.$('#xhList .gm-td-nen')));
   check('XP tuần 390 px không tràn ngang', await noOverflow(K));

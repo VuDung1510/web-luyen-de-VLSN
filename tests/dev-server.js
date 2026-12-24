@@ -306,7 +306,7 @@ const server = http.createServer((req, res) => {
       g.__MEMO();
     }
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end('{"ok":true}');
+    return res.end(JSON.stringify({ ok: true, now: g.Date.now() })); // now: giờ máy chủ giả sau khi tua
   }
   if (req.url.startsWith('/__stats')) {
     const s = g._stats;

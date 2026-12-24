@@ -773,11 +773,20 @@ App.soTay = function (ctx) {
     const wrongs = (v.items || []).filter((it) => !(it.score >= it.max - 1e-9 && it.max > 0));
     const kp = (v.khacPhuc || []).filter((x) => x.truoc !== x.sau);
     if (!wrongs.length && !kp.length) return;
-    const my = App.currentView();
+    const my = App.currentView(), seenKey = 'ld_nbwhy_' + v.id;
+    // Việc học trước, thưởng sau: ô Sổ tay nằm ngay dưới ô điểm (và ô đề chung / thi thử nếu có), trên ô mục tiêu và ô XP.
+    // Giữ sẵn chỗ trong lúc tải: mạng chậm thì phần em đang đọc không bị đẩy xuống dưới ngón tay.
+    const cho = document.createElement('div');
+    cho.className = 'card nb-cho no-print' + (wrongs.length && !store.get(seenKey, false) ? ' mo' : '');
+    cho.id = 'nbCho';
+    cho.innerHTML = '<div class="card-title"><h2>Sổ tay</h2></div><div class="muted">Đang tải…</div>';
+    const duoi = $app.querySelector('.goal-card') || document.getElementById('gmXp'), dau = $app.querySelector('.card');
+    if (duoi) duoi.before(cho); else if (dau) dau.after(cho); else $app.prepend(cho);
+    const thay = (moi) => App.giuCho(cho, () => { if (moi) cho.before(moi); cho.remove(); });
     let r = { items: [], daPhanLoai: true };
-    if (wrongs.length) { try { r = await api('notebookResult', { resultId: v.id }); } catch (e) { if (!kp.length) return; } }
-    if (App.currentView() !== my || (!r.items.length && !kp.length)) return;
-    const seenKey = 'ld_nbwhy_' + v.id;
+    if (wrongs.length) { try { r = await api('notebookResult', { resultId: v.id }); } catch (e) { /* mất mạng: chỉ còn phần câu đổi màu, nếu có */ } }
+    if (App.currentView() !== my) return;
+    if (!r.items.length && !kp.length) return thay(null);
     const st = { open: !r.daPhanLoai && !store.get(seenKey, false), pick: {}, tay: {}, i: 0, luu: false }; // tay: lý do em tự chọn hoặc đồng ý với máy
     if (st.open) store.set(seenKey, true);
     r.items.forEach((x) => { st.pick[x.key] = x.loi.nguon === 'HS' || (x.loi.nguon === 'MAY' && !x.loi.canHoi) ? x.loi.ma : ''; });
@@ -822,9 +831,7 @@ App.soTay = function (ctx) {
     };
     if (st.open) st.i = Math.max(0, r.items.findIndex((x) => !cuaEm(x)));
     draw();
-    // Pha 10: ô Sổ tay nằm sau ô XP (nếu có), còn không thì ngay sau ô điểm như cũ
-    const first = document.getElementById('gmXp') || $app.querySelector('.card');
-    if (first && first.parentNode) App.giuCho(first, () => first.parentNode.insertBefore(card, first.nextSibling)); else $app.prepend(card);
+    thay(card);
     const goi = () => canLuu().map((x) => ({ key: x.key, ma: st.pick[x.key], y: st.pick[x.key] === x.loi.ma ? x.loi.y || '' : '' }));
     // Rời trang kết quả khi còn lý do chưa lưu: tự lưu, em khỏi phải nhớ bấm Lưu
     const roi = () => {
