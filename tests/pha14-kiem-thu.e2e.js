@@ -225,8 +225,14 @@ function finish(browser) {
   check('M-9 nút chọn có aria-pressed', (await page.$$('[data-hht][aria-pressed="true"]')).length === 3);
   await page.click('#hhTrungLuu');
   await page.waitForSelector('#hhHero');
+  await page.waitForSelector('#theEm #theHh'); await page.keyboard.press('Escape'); // Pha 22: lưu xong mở thẻ của em
   await page.waitForTimeout(300);
-  check('M-9 lưu → "Trưng ở thẻ nhóm" có 3 huy hiệu', (await page.$$('#hhTrungCard .gm-hh')).length === 3);
+  await page.evaluate(() => { location.hash = '#/thanh-tich'; });
+  await page.waitForSelector('#gmThe');
+  await page.click('#gmThe');
+  await page.waitForSelector('#theEm');
+  check('M-9 lưu → thẻ của em có 3 huy hiệu', (await page.$$('#theEm #theHh li')).length === 3);
+  await page.keyboard.press('Escape');
 
   // ---- nộp bài thật → dòng 🏅 ở trang kết quả (em F chưa có huy hiệu) ----
   const pf = await newPage(browser);
@@ -331,7 +337,13 @@ function finish(browser) {
   const pe = await newPage(browser);
   await login(pe, E.id, E.pin);
   await go(pe, 'thanh-tich/nhom', '#nhCard');
-  const mem = await pe.$$eval('#nhMem li', (ls) => ls.map((l) => ({ t: l.textContent, n: l.querySelectorAll('.gm-hh-trung .gm-hh').length })));
+  const mem = [];
+  for (const li of await pe.$$('#nhMem li')) {
+    await (await li.$('.gm-the-nut')).click();
+    await pe.waitForSelector('#theTen');
+    mem.push({ t: await li.textContent(), n: (await pe.$$('#theHh li')).length });
+    await pe.keyboard.press('Escape');
+  }
   const ban = mem.find((m) => /Mẫu/.test(m.t));
   check('M-9 bạn trong nhóm thấy đúng 3 huy hiệu HS0001 trưng', ban && ban.n === 3, JSON.stringify(mem).slice(0, 200));
   const nhHtml = await pe.content();
@@ -374,7 +386,7 @@ function finish(browser) {
   await po.waitForTimeout(1500);
   check('OFF-1 tắt: gõ thẳng địa chỉ thẻ Huy hiệu → về Thành tích, không có thẻ', !(await po.$('#hhHero')) && !(await po.$('.gm-tabs a[href="#/thanh-tich/huy-hieu"]')));
   await go(po, 'thanh-tich/nhom', '#nhCard');
-  check('OFF-1 tắt: thẻ nhóm không có huy hiệu trưng', !(await po.$('.gm-hh-trung')));
+  check('OFF-1 tắt: thẻ nhóm không có huy hiệu trưng', !(await po.$('#nhMem [data-the*="trung"]')));
   await po.context().close();
   await hook('set?k=CHO_HUY_HIEU&v=CO');
 

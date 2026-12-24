@@ -274,7 +274,6 @@ const den = (d) => hook('tua?ms=' + (Date.parse(d + 'T00:00:00Z') - Date.now() -
   await shot(gm, 's6m-gv-dien-thoai.png', true); await gm.context().close();
   await go(A, '#/', '#tcHome');
   check('Em: thử thách mới thay thử thách đã đạt ở trang chủ', /15\/20 câu sửa · em góp 6/.test(await A.textContent('#tcHome')), await A.textContent('#tcHome'));
-  await go(A, '#/thanh-tich/nhiem-vu', '.gm-nv, .nv-it, .card');
   await den('2027-01-28');
   await login(A, me);
   await go(A, '#/', '#gmHome');

@@ -301,7 +301,7 @@ const server = http.createServer((req, res) => {
       const sid = q.get('sid'), now = Date.now();
       const row = g.xpRowOf_(sid, true), s = g.xpState_(row, now);
       s.xp = +q.get('xp') || 0;
-      if (q.get('nhanVat')) s.nhanVat = q.get('nhanVat');
+      if (q.has('nhanVat')) s.nhanVat = q.get('nhanVat');
       g.xpSave_(sid, row, s, now);
       g.__MEMO();
     }

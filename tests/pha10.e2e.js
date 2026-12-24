@@ -105,7 +105,7 @@ async function doExam(page, goal, checkGoalXp) {
   await shot(page, '01-trang-chu-chua-chon.png', false);
 
   // Chọn Mèo Schrödinger
-  await card.click();
+  await (await card.$('b')).click(); // Pha 22: bấm dòng "Nhiệm vụ hôm nay" thì mở hộp nhiệm vụ
   await page.waitForSelector('#gmPick');
   check('TC-10.21 lưới 7 hướng, 5 nhãn MỚI', (await page.$$('[data-gmh]')).length === 7 && (await page.$$('.gm-new')).length === 5);
   await page.click('[data-gmh="meo"]');
@@ -121,7 +121,8 @@ async function doExam(page, goal, checkGoalXp) {
   await page.click('[data-close="ok"]');
   await page.waitForSelector('#gmPath');
   // TC-10.24: trang Thành tích
-  check('TC-10.24 hành trình 10 cấp: 1 đang ở, 9 khóa', (await page.$$('#gmPath li')).length === 10 && (await page.$$('#gmPath li.cur')).length === 1 && (await page.$$('#gmPath li.lock')).length === 9);
+  check('TC-22.6 hành trình: chỉ cấp đang ở và cấp sau', (await page.$$('#gmPath li')).length === 2 && !!(await page.$('#gmPath li.cur:first-child')) && !!(await page.$('#gmPath li.lock:last-child')) && !(await page.isVisible('#gmCaps ul')));
+  check('TC-10.24 "Xem cả 10 cấp": 1 đang ở, 9 khóa', (await page.$$('#gmCaps li')).length === 10 && (await page.$$('#gmCaps li.cur')).length === 1 && (await page.$$('#gmCaps li.lock')).length === 9);
   check('TC-10.24 thẻ Nhân vật đúng tên cấp', /Mèo trong hộp/.test(await page.$eval('#gmHero', (e) => e.textContent)));
   check('TC-10.24 bảng cách nhận XP 6 dòng, trần 250', (await page.$$('#gmRules tr')).length === 6 && /Tối đa 250 XP/.test(await page.$eval('#gmTran', (e) => e.textContent)));
   await shot(page, '04-thanh-tich.png');

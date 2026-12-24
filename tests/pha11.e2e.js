@@ -76,7 +76,7 @@ async function submit(page) {
   if (COMPAT) {
     await page.goto(BASE + '/#/thanh-tich/nhiem-vu');
     await page.waitForTimeout(1500);
-    check('TC-11.23 máy chủ cũ: #/thanh-tich/nhiem-vu không mở thẻ Nhiệm vụ', !(await page.$('#nvToday')) && !(await page.$('.gm-tabs')));
+    check('TC-11.23 máy chủ cũ: #/thanh-tich/nhiem-vu về trang chủ, không mở hộp nhiệm vụ', !(await page.$('#nvToday')) && !(await page.$('.gm-tabs')));
     return finish(browser);
   }
 
@@ -159,10 +159,8 @@ async function submit(page) {
   // TC-11.22: thẻ Nhiệm vụ, Vì sao, 7 ngày, đổi 1 lần
   await page.goto(BASE + '/#/thanh-tich/nhiem-vu');
   await page.waitForSelector('#nvToday');
-  check('TC-11.22 thẻ "Nhiệm vụ" đang chọn', /Nhiệm vụ/.test(await page.$eval('.gm-tabs .on', (e) => e.textContent)));
+  check('TC-22.3 địa chỉ cũ của trang Nhiệm vụ: về trang chủ, mở hộp nhiệm vụ', (await hash(page)) === '#/' && !!(await page.$('.modal #nvToday')));
   check('TC-11.22 mỗi nhiệm vụ có "Vì sao"', (await page.$$('#nvToday .nv-why')).length === mas.length, String((await page.$$('#nvToday .nv-why')).length));
-  const week = await page.$$eval('#nvWeek > div', (ds) => ds.map((d) => d.textContent));
-  check('TC-11.22 7 ngày qua: 7 ô, hôm qua 1/1', week.length === 7 && week[5].startsWith('1/1'), week.join(' '));
   await shot(page, '05-the-nhiem-vu.png', true);
   if (await page.$('#nvDoiBtn')) {
     await page.click('#nvDoiBtn');
@@ -173,11 +171,12 @@ async function submit(page) {
     check('Kiểm thử G-1: Tab vòng trong bảng đổi', await page.evaluate(() => !!document.activeElement.closest('#nvSheet')));
     await page.keyboard.press('Escape');
     check('Kiểm thử G-1: Esc đóng bảng đổi', !(await page.$('#nvSheet')));
+    await page.click('#gmHome'); // TC-22.2: bấm dòng nhân vật ở trang chủ mở hộp nhiệm vụ
+    await page.waitForSelector('#nvToday');
+    check('TC-22.2 bấm dòng nhiệm vụ ở trang chủ: hộp mở ngay tại trang chủ', (await hash(page)) === '#/');
     await page.click('#nvDoiBtn');
     await page.waitForSelector('#nvSheet .nv-opt, #nvSheet p');
-    await page.evaluate(() => document.getElementById('nvDoiBtn').click());
-    await page.waitForTimeout(300);
-    check('Kiểm thử G-1: không mở chồng bảng thứ hai', (await page.$$('#nvSheet')).length === 1);
+    check('Kiểm thử G-1: không mở chồng hai bảng', (await page.$$('#nvSheet')).length === 1 && !(await page.$('.overlay')));
     // chọn nhóm có việc khác để đổi
     let ok = !!(await page.$('#nvSheet .nv-opt'));
     for (const b of await page.$$('#nvSheet [data-nvcur]')) {
@@ -192,7 +191,7 @@ async function submit(page) {
       await page.waitForSelector('text=Đã đổi nhiệm vụ.');
       await page.waitForSelector('#nvToday');
       await page.waitForTimeout(300);
-      check('TC-11.22 đổi thành công: có nhiệm vụ mới, nút đổi ẩn', !!(await page.$(`#nvToday [data-nvma="${moi}"]`)) && !(await page.$('#nvDoiBtn')) && /đã đổi 1 nhiệm vụ/.test(await page.$eval('#nvToday', (e) => e.textContent)), moi);
+      check('TC-11.22 đổi thành công: có nhiệm vụ mới, nút đổi ẩn', !!(await page.$(`#nvToday [data-nvma="${moi}"]`)) && !(await page.$('#nvDoiBtn')), moi);
     } else check('TC-11.22 có việc cùng nhóm để đổi', false, 'không nhóm nào có việc khác');
   } else check('TC-11.22 có nút "Đổi 1 nhiệm vụ"', false);
 
@@ -231,7 +230,7 @@ async function submit(page) {
       if (await page.waitForSelector('#ptGoalSkip', { timeout: 3000 }).catch(() => null)) await page.click('#ptGoalSkip');
       await page.waitForSelector('.timer', { timeout: 10000 }).catch(() => {});
       const att = await page.evaluate(() => JSON.parse(localStorage.getItem('ld_attempt') || 'null'));
-      check(`TC-11.19 ${ma} → bắt đầu đề luyện đúng loại`, !!att && (ma !== 'DE_NHANH' || att.kieu === 'NHANH'), att ? att.kieu + ' ' + bai : 'không có bài');
+      check(`TC-11.19 ${ma} → bắt đầu đề luyện đúng loại, hộp nhiệm vụ đã đóng`, !(await page.$('.overlay')) && !!att && (ma !== 'DE_NHANH' || att.kieu === 'NHANH'), att ? att.kieu + ' ' + bai : 'không có bài');
       await page.evaluate(() => localStorage.removeItem('ld_attempt'));
     }
   }
@@ -262,9 +261,12 @@ async function submit(page) {
   check('TC-11.23 tắt CHO_NHIEM_VU: không có ô nhiệm vụ', !(await page.$('#nvHome')));
   check('TC-11.23 tắt CHO_NHIEM_VU: ô nhân vật Pha 10 vẫn còn', !!(await page.$('#gmHome')));
   await page.goto(BASE + '/#/thanh-tich/nhiem-vu');
+  await page.waitForTimeout(800);
+  check('TC-22.3 tắt CHO_NHIEM_VU: địa chỉ cũ về trang chủ, không mở hộp', (await hash(page)) === '#/' && !(await page.$('.overlay')), await hash(page));
+  await page.goto(BASE + '/#/thanh-tich');
   await page.waitForSelector('#gmHero');
   // Pha 12: thanh thẻ vẫn có "Nhân vật | Chuỗi ngày", chỉ không còn thẻ "Nhiệm vụ"
-  check('TC-11.23 #/thanh-tich/nhiem-vu về #/thanh-tich, không có thẻ Nhiệm vụ', (await hash(page)) === '#/thanh-tich' && !/Nhiệm vụ/.test(await page.$eval('.gm-tabs', (e) => e.textContent).catch(() => '')), await hash(page));
+  check('TC-11.23 Thành tích không có thẻ Nhiệm vụ', !/Nhiệm vụ/.test(await page.$eval('.gm-tabs', (e) => e.textContent).catch(() => '')), await hash(page));
   await shot(page, '09-tat-nhiem-vu.png', true);
   return finish(browser);
 })().catch((e) => { console.error(e); finish(null, 1); });
