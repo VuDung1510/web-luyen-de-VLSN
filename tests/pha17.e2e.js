@@ -213,19 +213,21 @@ function finish(browser) {
   await A.waitForTimeout(800);
 
   // ---------- Thẻ Nhân vật: nền tên (màn 5) ----------
-  await go(A, '#/thanh-tich', '#tdNv');
+  await go(A, '#/thanh-tich', '#gmThe');
+  check('TC-22.1 trang Nhân vật không còn khung chọn nền tên', !(await A.$('#tdNv')));
+  await A.click('#gmThe');
+  await A.waitForSelector('#theEm #tdNv');
   const nv = await A.textContent('#tdNv');
   check('Nhân vật: 1/8 nền, Đỉnh 1 lần · Bứt phá 1 lần, khung vàng còn 6 ngày', /1\/8/.test(nv) && /Đỉnh 1 lần/.test(nv) && /Bứt phá 1 lần/.test(nv) && /Khung vàng còn 6 ngày/.test(nv), nv);
   check('Nhân vật: ảnh lớn có khung vàng', !!(await A.$('#gmHero .art.td-vang')));
-  check('Nhân vật: 7 nền còn khóa 🔒, nền Bình minh đang chọn', (await A.$$('#tdNens label.khoa')).length === 7 && !!(await A.$('#tdNens input[value="binhMinh"]:checked')));
+  check('Thẻ của em: chỉ hiện nền đã mở, một dòng nền sắp mở, Bình minh đang chọn', (await A.$$('#tdNens label')).length === 2 && /🔒 Bứt phá lần nữa để mở nền /.test(nv) && !!(await A.$('#tdNens input[value="binhMinh"]:checked')));
   await A.click('#tdNens input[value=""]');
   await A.waitForTimeout(800);
-  check('Chọn "Không dùng nền" → tên em không còn nền', !(await A.$('#tdXemTruoc .gm-td-nen')));
+  check('Chọn "Không dùng nền" → tên em không còn nền', !(await A.$('#theTen .gm-td-nen')));
   await A.click('#tdNens input[value="binhMinh"]');
   await A.waitForTimeout(800);
-  check('Chọn lại Bình minh → tên em có nền', !!(await A.$('#tdXemTruoc .gm-td-nen.nen-binhMinh')));
+  check('Chọn lại Bình minh → tên em có nền', !!(await A.$('#theTen .gm-td-nen.nen-binhMinh')));
   check('Nhân vật 390 px không tràn ngang', await noOverflow(A));
-  await A.evaluate(() => document.getElementById('tdNv').scrollIntoView({ block: 'start' }));
   await shot(A, 's5-nhan-vat-nen-ten.png');
   await go(A, '#/thanh-tich/chuoi', '.gm-st-facts');
   const facts = await A.textContent('.gm-st-facts');
@@ -237,16 +239,24 @@ function finish(browser) {
   await go(K, '#/thanh-tich/nhom', '.gm-nh-mem');
   if (await K.$('.overlay [data-close="ok"]')) await K.click('.overlay [data-close="ok"]');
   check('Nhóm: 3 bạn có khung vàng (em, B, C)', (await K.$$('.gm-nh-mem .ava.td-vang')).length === 3);
-  check('Nhóm: tên em có nền Bình minh', !!(await K.$('.gm-nh-mem .gm-td-nen.nen-binhMinh')));
-  const ink = await K.evaluate(() => { const e = document.querySelector('.gm-nh-mem .gm-td-nen'); return e ? getComputedStyle(e).color : ''; });
+  check('TC-22.1 Nhóm: tên trong danh sách không có nền', !(await K.$('.gm-nh-mem .gm-td-nen')));
+  await K.click('.gm-nh-mem [aria-label="Xem thẻ của em"]');
+  await K.waitForSelector('#theEm #tdNv');
+  check('TC-22.1 bấm ảnh của em trong Nhóm: thẻ có nền Bình minh, khung vàng', !!(await K.$('#theTen .gm-td-nen.nen-binhMinh')) && !!(await K.$('#theEm .td-vang')));
+  const ink = await K.evaluate(() => { const e = document.querySelector('#theTen .gm-td-nen'); return e ? getComputedStyle(e).color : ''; });
   check('Chế độ tối: chữ trên nền tên vẫn tối (#1b1f2a)', ink === 'rgb(27, 31, 42)', ink);
+  await K.keyboard.press('Escape');
   check('Nhóm 390 px tối không tràn ngang', await noOverflow(K));
   await shot(K, 's6-nhom-toi.png', true);
   // đồng hồ giả có thể đã sang tuần mới (tua nhiều lần): cho 3 em làm đề luyện để có XP tuần này
   for (const x of [me, B, C]) await hook(`p16?m=lam&sid=${x.id}&de=${LT}&phut=11`);
   await go(K, '#/bang-xep-hang/xp-tuan', '#xhPham');
   await K.waitForSelector('#xhList');
-  check('XP tuần (biệt danh): chỉ dòng của em có khung vàng, vẫn có nền tên', (await K.$$('#xhList .ava.td-vang')).length === 1 && !!(await K.$('#xhList li.me .ava.td-vang')) && !!(await K.$('#xhList .gm-td-nen')));
+  check('XP tuần (biệt danh): chỉ dòng của em có khung vàng; tên không có nền', (await K.$$('#xhList .ava.td-vang')).length === 1 && !!(await K.$('#xhList li.me .ava.td-vang')) && !(await K.$('#xhList .gm-td-nen')));
+  await K.click('#xhList li.me .gm-the-nut');
+  await K.waitForSelector('#theTen .gm-td-nen');
+  check('TC-22.1 bấm ảnh ở bảng xếp hạng: thẻ dùng biệt danh, không lộ tên thật', !(await K.textContent('#theTen')).includes(me.hoTen));
+  await K.keyboard.press('Escape');
   check('XP tuần 390 px không tràn ngang', await noOverflow(K));
   await shot(K, 's6b-xp-tuan-toi.png', true);
 

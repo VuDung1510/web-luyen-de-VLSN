@@ -199,6 +199,8 @@ function finish(browser) {
   check('TC-14.21 "Gần mở" ghi cách mở', !!(await page.$('#hhGan li .gm-hh-ganmt')));
   check('TC-14.21 "Gần mở" tối đa 3 dòng', (await page.$$('#hhGan li')).length >= 1 && (await page.$$('#hhGan li')).length <= 3);
   check('TC-14.20 mở thẻ → chấm mất', !(await page.$('.gm-tabs .gm-hh-dot')));
+  check('TC-22.5 mới vào trang Huy hiệu: bộ sưu tập thu lại', !(await page.isVisible('#hhBo .gm-hh-row')));
+  await page.click('#hhBo > summary');
   check('TC-14.21 các dòng bộ sưu tập cao ≥ 44 px', await page.$$eval('#hhBo .gm-hh-row', (a) => a.every((x) => x.getBoundingClientRect().height >= 44)));
   check('TC-14.21 không tràn ngang 390 px', await noOverflow(page));
   await shot(page, '03-the-huy-hieu.png', true);
@@ -233,7 +235,13 @@ function finish(browser) {
   await page.click('#hhTrungLuu');
   await page.waitForSelector('#hhHero');
   await page.waitForTimeout(200);
-  check('TC-14.22 lưu → thẻ nhóm trưng 3', (await page.$$('#hhTrungCard .gm-hh')).length === 3);
+  await page.evaluate(() => { location.hash = '#/thanh-tich'; });
+  await page.waitForSelector('#gmThe');
+  await page.click('#gmThe');
+  await page.waitForSelector('#theEm');
+  check('TC-14.22 lưu → thẻ của em trưng 3', (await page.$$('#theEm #theHh li')).length === 3);
+  await shot(page, '06b-the-cua-em.png');
+  await page.keyboard.press('Escape');
   const sv = await page.evaluate(() => App.api('huyHieuTrung', { ids: ['de1', 'de10', 'kp1', 'd7'] }).then(() => 'ok', (e) => e.message));
   check('TC-14.22 máy chủ chặn trưng 4', /tối đa 3/.test(sv), sv);
 
@@ -304,14 +312,22 @@ function finish(browser) {
   const p4 = await newPage(browser);
   await login(p4, D.id, D.pin);
   await go(p4, 'thanh-tich/nhom', '#nhCard');
-  const mem = await p4.$$eval('#nhMem li', (ls) => ls.map((l) => ({ t: l.querySelector('.who b').textContent, n: l.querySelectorAll('.gm-hh-trung .gm-hh').length })));
+  check('TC-22.1 danh sách nhóm: không còn huy hiệu trưng, không còn nền tên', !(await p4.$('#nhMem .gm-hh, #nhMem .gm-td-nen')));
+  const mem = [];
+  for (const li of await p4.$$('#nhMem li')) {
+    const t = await li.$eval('.who b', (e) => e.textContent), nut = await li.$('.gm-the-nut');
+    const nhan = await nut.getAttribute('aria-label');
+    await nut.click();
+    await p4.waitForSelector('#theTen');
+    mem.push({ t, nhan, n: (await p4.$$('#theHh li')).length, ten: await p4.$$eval('#theHh b', (l) => l.map((b) => b.textContent)) });
+    if (/\(em\)/.test(t)) check('TC-22.1 thẻ của em có chỗ chọn huy hiệu trưng', !!(await p4.$('#theEm a[href="#/thanh-tich/huy-hieu/trung"]')));
+    else await shot(p4, '10b-the-ban.png');
+    await p4.keyboard.press('Escape');
+    check('TC-22.1 đóng thẻ thì trỏ về lại ảnh vừa bấm', await nut.evaluate((e) => !document.querySelector('.overlay') && document.activeElement === e));
+  }
   const me = mem.find((m) => /\(em\)/.test(m.t)), ban = mem.find((m) => !/\(em\)/.test(m.t));
   check('TC-14.27 bạn trong nhóm thấy đúng 3 huy hiệu trưng của nhau', ban && ban.n === 3 && me && me.n === 1, JSON.stringify(mem));
-  check('TC-14.27 nhãn đọc màn hình cho huy hiệu trưng', !!(await p4.$('.gm-hh-trung summary[aria-label*="trưng"]')));
-  const tTrung = await p4.$$eval('.gm-hh-trung', (ds) => ds.map((d) => d.querySelector('small').checkVisibility()));
-  await p4.click('#nhMem li:not(:has(.who b:text("(em)"))) .gm-hh-trung summary').catch(() => p4.click('.gm-hh-trung summary'));
-  const tTen = await p4.$$eval('.gm-hh-trung[open] small', (s) => s.map((x) => x.textContent));
-  check('TC-14.27 bấm huy hiệu bạn trưng thì hiện tên', !tTrung.some(Boolean) && tTen.length === 1 && tTen[0].length > 3, JSON.stringify(tTen));
+  check('TC-14.27 nút ảnh có nhãn đọc màn hình, thẻ ghi tên huy hiệu', /^Xem thẻ của /.test(ban.nhan) && me.nhan === 'Xem thẻ của em' && ban.ten.every((x) => x.length > 2), JSON.stringify(mem));
   check('TC-14.27 không tràn ngang 390 px', await noOverflow(p4));
   await shot(p4, '10-nhom-trung.png', true);
   await p4.context().close();
@@ -372,7 +388,7 @@ function finish(browser) {
   check('TC-14.29 máy chủ Pha 13: không có thẻ Huy hiệu', !(await ps.$('.gm-tabs a[href="#/thanh-tich/huy-hieu"]')));
   await ps.goto(BASE + '/#/thanh-tich/nhom');
   await ps.waitForSelector('#nhCard');
-  check('TC-14.29 máy chủ Pha 13: nhóm không hiện huy hiệu trưng', !(await ps.$('.gm-hh-trung')));
+  check('TC-14.29 máy chủ Pha 13: nhóm không hiện huy hiệu trưng', !(await ps.$('#nhMem [data-the*="trung"]')));
   await ps.context().close();
 
   // PC: thẻ Huy hiệu

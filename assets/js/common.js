@@ -457,6 +457,7 @@
         if (truoc && truoc.focus && document.contains(truoc)) { try { truoc.focus(); } catch (e) { /* bỏ qua */ } }
       };
       const onKey = (e) => {
+        if (Array.from(document.querySelectorAll('.overlay')).pop() !== ov) return; // có hộp khác mở đè lên: hộp trên cùng nhận phím
         if (e.key === 'Escape' && !opts.sticky) { close(null); return; }
         if (e.key === 'Tab') {
           const f = focs();

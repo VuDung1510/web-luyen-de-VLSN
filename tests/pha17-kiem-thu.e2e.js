@@ -224,8 +224,9 @@ function finish(browser) {
   check('G-9 em lớp khác mở #/vinh-danh: không thấy tên bạn 12A1', !vdE.includes(me.hoTen) && !vdE.includes(B.hoTen), vdE.slice(0, 200));
 
   // ---------- G-10 nền chưa mở bị chặn; mở đủ 8 nền (D) ----------
-  await go(A, '#/thanh-tich', '#tdNv');
-  check('G-10 Nhân vật: 7 nền khóa không có ô chọn', (await A.$$('#tdNens label.khoa')).length === 7 && (await A.$$('#tdNens label.khoa input')).length === 0);
+  const moThe = async (p) => { await go(p, '#/thanh-tich', '#gmThe'); await p.click('#gmThe'); await p.waitForSelector('#theEm #tdNv'); };
+  await moThe(A);
+  check('G-10 Thẻ của em: nền chưa mở không có ô chọn, chỉ ghi nền sắp mở', (await A.$$('#tdNens input')).length === 2 && /🔒/.test(await txt(A, '#tdNenSau')));
   const ep = await A.evaluate(() => App.api('nenTenChon', { nen: 'cauVong' }).then(() => 'được', (e) => e.message));
   check('G-10 gọi thẳng chọn nền chưa mở bị máy chủ chặn', ep !== 'được', ep);
   await hook('set?k=BUT_PHA_DIEM&v=0.25');
@@ -239,12 +240,12 @@ function finish(browser) {
   await lamUi(pD, KT9, range(1, 27), 11); // 3,25 > 3,0
   const r9 = await txt(pD, '#tdRes');
   check('G-10 Bứt phá lần 9: "em đã mở đủ 8 nền tên", không có nút "Dùng nền này"', /đã mở đủ 8 nền tên/.test(r9) && !(await pD.$('#tdRes [data-tdnen]')), r9);
-  await go(pD, '#/thanh-tich', '#tdNv');
+  await moThe(pD);
   const nvD = await txt(pD, '#tdNv');
-  check('G-10 Nhân vật: 8/8, không khóa, "Em đã mở đủ 8 nền tên.", Bứt phá 9 lần', /8\/8/.test(nvD) && (await pD.$$('#tdNens label.khoa')).length === 0 && /đã mở đủ 8 nền tên/.test(nvD) && /Bứt phá 9 lần/.test(nvD), nvD);
+  check('G-10 Nhân vật: 8/8, không khóa, "Em đã mở đủ 8 nền tên.", Bứt phá 9 lần', /8\/8/.test(nvD) && (await pD.$$('#tdNens input')).length === 9 && /đã mở đủ 8 nền tên/.test(nvD) && /Bứt phá 9 lần/.test(nvD), nvD);
   await pD.click('#tdNens input[value="cauVong"]');
   await pD.waitForTimeout(800);
-  check('G-10 chọn Cầu vồng: tên xem trước có nền', !!(await pD.$('#tdXemTruoc .gm-td-nen.nen-cauVong')));
+  check('G-10 chọn Cầu vồng: tên xem trước có nền', !!(await pD.$('#theTen .gm-td-nen.nen-cauVong')));
   check('G-10 Nhân vật 390 px không tràn ngang', await noOverflow(pD));
   await shot(pD, 'g10-du-8-nen.jpg', true);
   await hook('set?k=BUT_PHA_DIEM&v=1');
@@ -292,7 +293,7 @@ function finish(browser) {
   // ---------- G-13 1280 px học sinh ----------
   const P = await newPage(browser, 'pc');
   await login(P, me);
-  for (const [h, s] of [['#/', '#tdHome'], ['#/vinh-danh', '#tdDs'], ['#/thanh-tich', '#tdNv']]) {
+  for (const [h, s] of [['#/', '#tdHome'], ['#/vinh-danh', '#tdDs'], ['#/thanh-tich', '#gmThe']]) {
     await go(P, h, s); await closePop(P);
     check('G-13 1280 px ' + h + ' không tràn ngang', await noOverflow(P));
   }
@@ -312,7 +313,7 @@ function finish(browser) {
   await hook('tua?ms=' + 7 * 86400e3);
   await go(A, '#/', '#gmHome');
   check('G-15 hết 7 ngày: không thẻ Vinh danh, không khung vàng', !(await A.$('#tdHome')) && !(await A.$('.td-vang')));
-  await go(A, '#/thanh-tich', '#tdNv');
+  await moThe(A);
   const nv2 = await txt(A, '#tdNv');
   check('G-15 Nhân vật: không còn "Khung vàng còn …", vẫn đếm Đỉnh 1 lần', !/Khung vàng/.test(nv2) && /Đỉnh 1 lần/.test(nv2), nv2);
   await go(A, '#/vinh-danh', '#tdDs');
