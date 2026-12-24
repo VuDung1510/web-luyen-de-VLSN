@@ -185,6 +185,10 @@ async function mayMoi(browser) {
     const so0 = +(await chu(p, '#nbWhyH')).match(/(\d+)\//)[1];
     await p.dblclick('#nbResult [data-whyma="TINH_TOAN"]'); await p.waitForTimeout(500);
     check('Chạm đúp một lý do chỉ tính một câu', +(await chu(p, '#nbWhyH')).match(/(\d+)\//)[1] === so0 + 1 && /Lưu 1 câu/.test(await chu(p, '#nbWhySave')), await chu(p, '#nbResult'));
+    await p.click('#nbResult [data-why="skip"]'); await p.reload(); await p.waitForSelector('#nbResult'); await p.waitForTimeout(500);
+    check('Bấm "Để sau" rồi tải lại: khung không tự mở', !(await p.$('#nbResult .nb-why-item')) && !!(await p.$('#nbResult [data-why="open"]')));
+    await p.click('#nbResult [data-why="open"]');
+    check('Mở lại thì lựa chọn cũ vẫn còn', /Lưu 1 câu/.test(await chu(p, '#nbWhySave')), await chu(p, '#nbResult'));
     await p.click('[data-showwrong]'); await p.waitForTimeout(1200);
     const dau = await p.evaluate(() => [document.querySelector('.topbar').getBoundingClientRect().bottom, document.querySelector('#rvDetail h2').getBoundingClientRect().top]);
     check('Bấm nút lời giải: tiêu đề không bị thanh đầu trang che', dau[1] >= dau[0] - 1, dau.join(' / '));

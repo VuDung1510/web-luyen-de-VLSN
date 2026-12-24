@@ -783,7 +783,7 @@ App.soTay = function (ctx) {
     r.items.forEach((x) => { st.pick[x.key] = x.loi.nguon === 'HS' || (x.loi.nguon === 'MAY' && !x.loi.canHoi) ? x.loi.ma : ''; });
     // Lý do đã chọn mà chưa lưu được (tắt web, mất mạng): nhớ trên máy, mở lại bài thì chọn tiếp
     const nhap = store.get('ld_nbnhap', null);
-    if (nhap && nhap.id === v.id && !r.daPhanLoai) r.items.forEach((x) => { const ma = nhap.pick[x.key]; if (x.loi.nguon !== 'HS' && NB_PICK.includes(ma)) { st.pick[x.key] = ma; st.tay[x.key] = true; st.open = true; } });
+    if (nhap && nhap.id === v.id && !r.daPhanLoai) r.items.forEach((x) => { const ma = nhap.pick[x.key]; if (x.loi.nguon !== 'HS' && NB_PICK.includes(ma)) { st.pick[x.key] = ma; st.tay[x.key] = true; if (!nhap.sau) st.open = true; } }); // đã bấm "Để sau" thì giữ lựa chọn, không tự mở
     const snippet = (stt) => {
       const it = (v.items || []).find((q) => q.stt === stt);
       const t = nbPlain(it && it.noiDung);
@@ -869,7 +869,7 @@ App.soTay = function (ctx) {
       if (b.dataset.why === 'open') { st.open = true; sang(Math.max(0, r.items.findIndex((x) => !cuaEm(x)))); return; }
       if (b.dataset.why === 'truoc') return sang(st.i - 1);
       if (b.dataset.why === 'sau') { const x = r.items[st.i]; if (st.pick[x.key]) { st.tay[x.key] = true; nhoNhap(); } return sang(st.i + 1); }
-      if (b.dataset.why === 'skip') return dong();
+      if (b.dataset.why === 'skip') { const n = store.get('ld_nbnhap', null); if (n && n.id === v.id) store.set('ld_nbnhap', Object.assign(n, { sau: true })); return dong(); }
       st.luu = true;
       await withBusy(b, async () => {
         const items = goi();
