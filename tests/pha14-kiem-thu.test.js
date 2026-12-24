@@ -39,6 +39,9 @@ const sai = (q) => q.loai === 'DS' ? 'SDSD' : q.loai === 'TL' ? '99999' : (q.dap
 function world(opts = {}) {
   const g = createContext({ quiet: true, codePath: opts.codePath || process.env.CODE_PATH || undefined }); // CODE_PATH: thử một bản Code.gs khác
   patchClock(g);
+  // Các ca tua đồng hồ tới vài giờ: bắt đầu từ 8 giờ sáng (giờ Việt Nam) để không vắt qua nửa đêm giữa chừng (câu đúng ở ngày khác tính là đã khắc phục).
+  const vn = new Date(g.Date.now() + 7 * 3600e3), phutNay = vn.getUTCHours() * 60 + vn.getUTCMinutes();
+  g._tua(((8 * 60 - phutNay + 1440) % 1440) * 60000);
   g.setup();
   const w = { g };
   w.login = () => (w.tTok = ok(g.call('loginAdminPassword', { password: pwOf(g) })).token);

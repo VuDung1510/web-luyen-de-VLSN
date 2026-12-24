@@ -89,6 +89,9 @@ async function ketThuc(browser) {
   try {
     const hs = (await hook('hs')).filter((x) => x.lop === '12A1' && x.pin !== '?'), [a, b, c] = hs;
     if (!c) throw new Error('Cần HS_MAU ≥ 8');
+    // Bài thử tua đồng hồ máy chủ giả khoảng 2 giờ: bắt đầu từ 8 giờ sáng (giờ Việt Nam) để không vắt qua nửa đêm giữa chừng.
+    const vnGio = new Date((await hook('tua?ms=0')).now + 7 * 3600e3), toi8 = (32 - vnGio.getUTCHours()) % 24 * 60 - vnGio.getUTCMinutes();
+    await hook('tua?ms=' + (toi8 < 0 ? toi8 + 1440 : toi8) * 60000);
     await hook('set?k=CHO_THANH_TICH&v=CO'); await hook('set?k=CHO_NHIEM_VU&v=CO');
     for (const h of [a, b, c]) await hook(`xp?sid=${h.id}&xp=300&nhanVat=tinhTu`);
 
