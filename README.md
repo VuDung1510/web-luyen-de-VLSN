@@ -66,7 +66,7 @@ Danh sách từng bước có ô đánh dấu: [`docs/VIEC-GIAO-VIEN.md`](docs/V
 2. Mở **Tiện ích mở rộng → Apps Script**, mở file .gs đang có code (`Code.gs` hoặc `Mã.gs`), xóa hết nội dung cũ, dán **toàn bộ** `apps-script/Code.gs` mới, bấm 💾 **Lưu**.
 3. Chạy hàm **`setup`** một lần. Dữ liệu cũ giữ nguyên; `setup` chỉ **thêm** trang tính, cột và dòng cài đặt còn thiếu. Chạy lại nhiều lần cũng không trùng. Nếu Google hỏi quyền mới (đọc file khác, Drive): **Nâng cao → Đi tới … (không an toàn) → Cho phép**.
 4. **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai.** URL giữ nguyên, không sửa `config.js`. Quên chọn "Phiên bản mới" thì học sinh vẫn dùng máy chủ cũ.
-5. Chạy hàm **`kiemTraSauTrienKhai`** (chỉ gửi nhật ký của hàm này, không gửi nhật ký `setup`), rồi mở trang quản trị → **Cài đặt** → khung **Dữ liệu** (cuối trang): dòng "Phiên bản máy chủ" phải là số mới (bản trong kho mã là **1.22.0**; máy chủ thật đang chạy **1.20.4** từ 23/12/2026, chờ dán bản mới). Trang đang mở từ trước: bấm F5 một lần là web nhận máy chủ mới.
+5. Chạy hàm **`kiemTraSauTrienKhai`** (chỉ gửi nhật ký của hàm này, không gửi nhật ký `setup`), rồi mở trang quản trị → **Cài đặt** → khung **Dữ liệu** (cuối trang): dòng "Phiên bản máy chủ" phải là số mới (bản trong kho mã là **1.23.0**; máy chủ thật đang chạy **1.22.0**, xác nhận 24/12/2026). Trang đang mở từ trước: bấm F5 một lần là web nhận máy chủ mới.
 6. Hỏng thì quay về: **Triển khai → Quản lý các bản triển khai → ✏ → Phiên bản:** chọn số phiên bản cũ → **Triển khai**. Giao diện web vẫn chạy được với máy chủ cũ (tự ẩn nút cần máy chủ mới).
 
 ### Bước 2. Nối trang web với máy chủ
@@ -186,7 +186,7 @@ Sửa kho (thêm đáp án, thêm câu) xong thì bấm **↻ Đọc lại kho**
 
 ### Luyện tập cho học sinh (cần máy chủ mới)
 
-1. Tab **Ngân hàng**: lọc theo lớp, chương, bài → **Đưa cả … câu vào luyện tập** (mọi câu đang lọc, một lần bấm); hoặc cho từng câu vào giỏ → **Đưa vào luyện tập**. Câu được chép sang trang tính `LuyenTap` (tối đa 3 000 câu đang bật).
+1. Tab **Ngân hàng**: lọc theo lớp, chương, bài → **Đưa cả … câu vào luyện tập** (mọi câu đang lọc, một lần bấm; máy chủ 1.23.0 hỏi thêm **phần trăm để dành** cho đề kiểm tra, mặc định 30%, chia riêng từng bài và từng phần); hoặc cho từng câu vào giỏ → **Đưa vào luyện tập**. Câu được chép sang trang tính `LuyenTap` (tối đa 3 000 câu đang bật). Ô lọc **Luyện tập** tìm câu chưa có hoặc đang ở luyện tập; ma trận 1 chạm lấy câu chưa có ở luyện tập trước và báo số câu học sinh có thể đã gặp.
 2. Tab **Pool luyện tập**: xem, **Tắt/Bật** từng câu. Không xóa hàng trong `LuyenTap` (bài luyện cũ sẽ báo "câu đã bị gỡ"); muốn bỏ câu thì bấm Tắt.
 3. **Cài đặt → Mục Luyện tập cho học sinh = Bật** (`CHO_LUYEN_TAP` = `CO`). Mặc định là Tắt. "Đề nhanh theo bài" mặc định `7,1,2,10` (số câu Phần I, II, III, số phút).
 4. Học sinh vào **🎯 Luyện tập**: tự tạo đề theo bài, **luyện lại câu đã sai**, hoặc **đề nhanh** theo bài. Nộp xong có đáp án và lời giải ngay. Bài luyện ghi vào `KetQuaLuyenTap`, **không** tính vào bảng xếp hạng hay bảng điểm.

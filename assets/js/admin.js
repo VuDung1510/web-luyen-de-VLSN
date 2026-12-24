@@ -440,7 +440,8 @@
       try {
         const d = await api('adminGetExam', { examId });
         exam = d.exam;
-        qs = d.questions.map((q) => Object.assign(blankQ(q.loai), q, { dapAn: q.loai === 'DS' ? String(q.dapAn).replace(/D/g, 'Đ') : q.dapAn }));
+        const daLuyen = new Set(d.daLuyen || []); // Pha 21
+        qs = d.questions.map((q) => Object.assign(blankQ(q.loai), q, daLuyen.has(q.maKho) ? { daLuyen: true } : {}, { dapAn: q.loai === 'DS' ? String(q.dapAn).replace(/D/g, 'Đ') : q.dapAn }));
         const list = await api('adminListExams');
         hasResults = (list.find((x) => x.id === examId) || {}).soBai > 0;
       } catch (e) { $app.innerHTML = errorBox(e); return; }
@@ -513,7 +514,7 @@
       const optsHtml = q.loai === 'TL' ? '' : `<div class="opt-grid">${q.loai === 'DS' ? opt('A', 'Ý a)') + opt('B', 'Ý b)') + opt('C', 'Ý c)') + opt('D', 'Ý d)') : opt('A', 'A') + opt('B', 'B') + opt('C', 'C') + opt('D', 'D')}</div>`;
       const todo = hasTodo(q);
       return `<div class="qedit${todo ? ' qedit-todo' : ''}" data-q="${i}">
-        <div class="qedit-head"><span class="q-num">Câu ${i + 1}</span>${q.maKho ? `<span class="badge" title="${esc(q.bai)}">Kho: ${esc(q.maKho)}</span>` : ''}${q.thieuHinh && !q.hinhAnh ? '<span class="badge badge-warn" data-thieuhinh="">Kho ghi có hình — chưa có hình</span>' : ''}
+        <div class="qedit-head"><span class="q-num">Câu ${i + 1}</span>${q.maKho ? `<span class="badge" title="${esc(q.bai)}">Kho: ${esc(q.maKho)}</span>` : ''}${q.maKho && q.daLuyen ? '<span class="badge badge-warn" data-daluyen="" title="Học sinh có thể đã gặp câu này khi tự ôn">đã có ở luyện tập</span>' : ''}${q.thieuHinh && !q.hinhAnh ? '<span class="badge badge-warn" data-thieuhinh="">Kho ghi có hình — chưa có hình</span>' : ''}
           ${todo ? '<span class="badge badge-todo" data-todo="">Còn công thức cần gõ lại ⟦…⟧</span>' : ''}${q.hinhLoi ? `<span class="badge badge-warn" data-hinhloi="">File Word có ${q.hinhLoi > 1 ? q.hinhLoi + ' hình' : 'hình'} cần chụp lại</span>` : ''}
           <select data-f="loai" data-i="${i}" aria-label="Loại câu">${Object.keys(App.TYPES).map((k) => `<option value="${k}" ${q.loai === k ? 'selected' : ''}>${App.TYPES[k]}</option>`).join('')}</select>
           <select data-f="phan" data-i="${i}" aria-label="Phần"><option value="1" ${q.phan == 1 ? 'selected' : ''}>Phần I</option><option value="2" ${q.phan == 2 ? 'selected' : ''}>Phần II</option><option value="3" ${q.phan == 3 ? 'selected' : ''}>Phần III</option></select>

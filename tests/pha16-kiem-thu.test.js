@@ -461,7 +461,8 @@ t('M-F1 phòng hẹn đúng 23:45: hẹn được, 23:44 chờ, 23:50 làm đư�
 t('M-F2 nộp đề chung sau 23:59: bắt đầu 23:57, nộp 00:05 — có tính vào thưởng "trong giờ mở" không', () => {
   const { w, all } = phongWorld(2);
   w.toVN(20, 0);
-  const v = ok(w.call('phongHen', { kieu: 'CHUNG_SAI', gio: w.now() + 3 * HOUR + 45 * MIN }));
+  // làm tròn về mốc 15 phút: đồng hồ vẫn chạy vài mili giây giữa toVN và lệnh hẹn
+  const v = ok(w.call('phongHen', { kieu: 'CHUNG_SAI', gio: Math.round((w.now() + 3 * HOUR + 45 * MIN) / (15 * MIN)) * 15 * MIN }));
   w.toVN(23, 50);
   ok(lamPhong(w, v.cur.id, all[0], 2 * MIN));
   w.toVN(23, 57);
@@ -471,7 +472,7 @@ t('M-F2 nộp đề chung sau 23:59: bắt đầu 23:57, nộp 00:05 — có tí
   // bắt đầu 23:58, giữ token tới 03:00 sáng
   const { w: w2, all: all2 } = phongWorld(2);
   w2.toVN(20, 0);
-  const v2 = ok(w2.call('phongHen', { kieu: 'CHUNG_SAI', gio: w2.now() + 3 * HOUR + 45 * MIN }));
+  const v2 = ok(w2.call('phongHen', { kieu: 'CHUNG_SAI', gio: Math.round((w2.now() + 3 * HOUR + 45 * MIN) / (15 * MIN)) * 15 * MIN }));
   w2.toVN(23, 50);
   ok(lamPhong(w2, v2.cur.id, all2[0], MIN));
   w2.toVN(23, 58);

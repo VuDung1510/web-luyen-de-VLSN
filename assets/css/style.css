@@ -748,6 +748,8 @@ textarea.todo { background: #fff3b0; border-color: #e0b100; }
 .gm-tbl td.n, .gm-tbl th.n { text-align: right; white-space: nowrap; }
 .gm-tbl td.n { font-weight: 700; color: var(--primary); }
 .gm-tbl tr.gm-zero td { opacity: .5; }
+.dd-tbl { margin: 4px 0 12px; }
+.dd-tbl tbody th { font-weight: 600; }
 
 
 /* Pha 11 — nhiệm vụ ngày (mẫu docs/spec/mau/pha-11.html; màu theo bảng Pha 5) */
