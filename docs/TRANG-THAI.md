@@ -10,7 +10,7 @@ Cập nhật lần cuối: 24/12/2026 (Pha 20)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| (không có việc đang dở) | | | |
+| Sau Pha 20: xác nhận máy chủ 1.22.0, hướng dẫn thầy thêm câu luyện tập, khai kỳ thi, `CongThuc` | `claude/sau-pha-20` (từ `main`, đã gồm commit tài liệu f67f798 của nhánh cũ) | phiên mở 24/12 | chờ thầy báo số phiên bản máy chủ |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
