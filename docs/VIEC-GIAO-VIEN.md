@@ -33,7 +33,7 @@ Pha 18 Nước rút trước kỳ thi đặt số **1.19.5**; Pha 19 Thử thác
   - (Pha 18) có thêm 2 trang tính `KyThi` (kỳ thi thầy khai) và `ThiThu` (đề thi thử hằng tuần máy ghép, mỗi tuần mỗi khối một dòng) — tổng cộng 24 trang tính của web (tính cả trang Pha 19 bên dưới); trang `ThanhTich` có thêm cột cuối "Nước rút (JSON)" (máy tự ghi); trang `CaiDat` có thêm `CHO_NUOC_RUT` (CO), `NUOC_RUT_SO_NGAY` (30), `THI_THU_SO_PHUT` (50), `THI_THU_CHUONG` (trống = mọi chương của khối trong kho luyện tập); 6 huy hiệu bộ "Về đích" được thêm vào trang `HuyHieu`.
   - (Pha 19) có thêm trang tính `ThuThach` (thử thách lớp thầy mở; máy ghi, thầy mở và sửa ở trang quản trị, không sửa tay); trang `ThanhTich` có thêm cột cuối "Thử thách (JSON)"; trang `CaiDat` có thêm `CHO_THU_THACH` (CO), `THU_THACH_NGAY` (21), `THU_THACH_XP_LOP` (50); 3 huy hiệu bộ "Thử thách" được thêm vào trang `HuyHieu`.
 - ☑ (23/12/2026) **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
-- ☐ (Pha 18) Trang quản trị → **Cài đặt** → khung **Kỳ thi**: khai kỳ thi tốt nghiệp (tên, ngày thi, khối 12) và các kỳ khác nếu muốn; đọc cảnh báo kho thiếu câu (Phần nào chưa đủ cho các đề thi thử). Cần bật **Luyện tập** để học sinh làm đề thi thử.
+- ☑ (đã khai: tốt nghiệp THPT 2027, ngày 12/06/2027, khối 12) (Pha 18) Trang quản trị → **Cài đặt** → khung **Kỳ thi**: khai kỳ thi tốt nghiệp (tên, ngày thi, khối 12) và các kỳ khác nếu muốn; đọc cảnh báo kho thiếu câu (Phần nào chưa đủ cho các đề thi thử). Cần bật **Luyện tập** để học sinh làm đề thi thử.
 - ☐ (Pha 18) Mỗi tuần trong nước rút: trang quản trị → **Học sinh** → **Nước rút** để xem lớp đã làm đề thi thử chưa, điểm trung bình theo tuần, chương yếu, em cần nhắc. Muốn bỏ một câu của đề thi thử tuần: bấm **Xem đề** trước khi có em làm.
 - ☐ (Pha 19) Thử thách tháng máy tự mở, thầy không phải làm gì. Muốn cả lớp có mục tiêu chung: trang quản trị → **Học sinh** → **Thử thách** → **+ Mở thử thách** (chọn lớp, loại, ngày kết thúc; máy gợi ý mốc; ghi lời hứa nếu muốn). Chỉ hứa điều thầy làm được, vì học sinh thấy lời hứa ngay từ đầu.
 
@@ -105,7 +105,7 @@ Giáo viên đã dán Code.gs 1.8.0 ngày 02/12/2026 (bản sao lưu "web luyệ
 - ☑ **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai** (URL giữ nguyên).
 - ☑ Chạy **`kiemTraSauTrienKhai`**: không có dòng ❌. Trang quản trị → **Cài đặt** → khung **Dữ liệu**: "Phiên bản máy chủ" là **1.8.0**; trong khung Chung có ô **Mục Sổ tay cho học sinh** (Bật).
 - ☑ Trang học sinh (F5 một lần): đăng nhập Học Sinh Mẫu, thấy mục **Sổ tay** trên thanh menu; bấm vào thấy các câu từng làm sai.
-- ☐ (Khi rảnh) Nhập dần trang tính `CongThuc`: mỗi hàng một công thức — *Mã bài* (ghi đúng tên bài như cột Bài của câu, hoặc mã bài như `L12C1B2`), *Tên công thức*, *Công thức* (LaTeX), *Tên gợi nhớ*, *Phạm vi áp dụng*, *Dấu hiệu sử dụng*, *Bật* = `CO`. Đã chốt: Cowork "Kho đề" soạn nháp, thầy duyệt rồi dán.
+- ☐ (Khi rảnh) Nhập dần trang tính `CongThuc`: mỗi hàng một công thức — *Mã bài* (ghi đúng tên bài như cột Bài của câu, hoặc mã bài như `L12C1B02`, viết đủ hai chữ số), *Tên công thức*, *Công thức* (LaTeX), *Tên gợi nhớ*, *Phạm vi áp dụng*, *Dấu hiệu sử dụng*, *Bật* = `CO`. Bản nháp 51 công thức Lớp 12 (25/12/2026): Google Sheet "Nháp CongThuc Lớp 12 (chờ thầy duyệt)" trên Drive của thầy; thầy sửa ngay trong đó, rồi chép từ hàng 2 dán vào ô A2 của trang `CongThuc`.
 - ☐ Muốn tạm tắt Sổ tay: **Cài đặt → Mục Sổ tay cho học sinh = Tắt** (hoặc `BAT_SO_TAY` = `KHONG`).
 
 ---

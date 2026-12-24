@@ -32,7 +32,7 @@ Mỗi học sinh có một nơi xem lại mọi câu đã làm sai, biết mình
 
 ### 2. Dữ liệu mới (chỉ thêm trang tính; `setup()` tạo, lần ghi đầu cũng tự tạo — `OPTIONAL_SHEETS`)
 - **`SoTay`**: `studentId` (Mã HS) · `key` (Khóa câu) · `loai` (Loại lỗi) · `nguon` (MAY / HS) · `chiTiet` (Chi tiết lỗi, JSON: đại lượng, đơn vị em dùng, đơn vị đúng…) · `ghiChu` (Ghi chú, ≤ 500 ký tự) · `capNhat`. Ghi chú chung của sổ tay dùng `key = _CHUNG`. Mỗi cặp (HS, key) tối đa 1 hàng; ghi theo luật `updateRow_` trong khóa (`00-quy-trinh` §6.5).
-- **`CongThuc`** (thầy hoặc Cowork nhập, máy chủ chỉ đọc): `bai` (Mã bài, ví dụ `L12C1B2`, khớp cột Bài của câu) · `ten` (Tên công thức) · `congThuc` (LaTeX) · `tenGoiNho` (Tên gợi nhớ) · `phamVi` (Phạm vi áp dụng) · `dauHieu` (Dấu hiệu sử dụng) · `bat` (CO/KHONG).
+- **`CongThuc`** (thầy hoặc Cowork nhập, máy chủ chỉ đọc): `bai` (Mã bài, ví dụ `L12C1B02`, viết đủ hai chữ số như mã câu trong kho, khớp cột Bài của câu) · `ten` (Tên công thức) · `congThuc` (LaTeX) · `tenGoiNho` (Tên gợi nhớ) · `phamVi` (Phạm vi áp dụng) · `dauHieu` (Dấu hiệu sử dụng) · `bat` (CO/KHONG).
 - `CaiDat` thêm: `BAT_SO_TAY` (CO/KHONG, mặc định CO) và `TU_KHOA_DOC_SAI` (danh sách từ khóa cách nhau dấu `;`, có giá trị mặc định, xem §5.2).
 - `chiTiet` của bài nộp thêm `t` = số giây từ lúc bắt đầu tới lần sửa đáp án cuối của câu (máy khách gửi kèm khi nộp; máy chủ kiểm tra 0 ≤ t ≤ thời gian làm, sai thì bỏ). Bài cũ không có `t` vẫn đọc được. Bài khắc phục thêm `goc` = key câu sai gốc mà câu này nhằm sửa.
 
