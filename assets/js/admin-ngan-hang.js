@@ -279,6 +279,7 @@ App.nganHang = function (ctx) {
     const view = App.currentView();
     const mode = await modal(`<h2>Đưa ${c.items.length} câu vào luyện tập</h2>
       <p>Học sinh sẽ luyện được các câu này (đúng khối lớp). Câu đang nằm trong một đề thi <b>chưa đóng</b> (nháp, chưa mở, đang mở) hoặc không công bố lời giải sẽ <b>tạm ẩn</b> với học sinh cho tới khi đề đóng và công bố lời giải.</p>
+      ${App.has('deDanh') ? '<div class="notice warn" id="ptDeDanh">Trong giỏ có câu đang để dành cho đề kiểm tra thì đừng đưa vào: học sinh sẽ gặp trước. Muốn ra đề thì bấm <b>Tạo đề</b>.</div>' : ''}
       <div class="modal-actions"><button class="btn" data-close="">Hủy</button>
         <button class="btn" data-close="thay" id="ptReplace" title="Các câu khác trong pool được tắt (không xóa)">Thay pool bằng giỏ</button>
         <button class="btn btn-primary" data-close="them" id="ptAdd">Thêm vào pool</button></div>`);
@@ -325,8 +326,8 @@ App.nganHang = function (ctx) {
     const baoQua = (n, them) => modal(`<h2>Nhiều câu quá</h2><p id="pfOver">Bộ lọc có <b>${n}</b> câu ${them}. Danh sách luyện tập chứa tối đa ${POOL_MAX} câu đang bật.</p>
       <p>Thầy lọc hẹp lại (một chương, một bài, một mức độ) rồi bấm lại.</p><div class="modal-actions"><button class="btn btn-primary" data-close="">Đóng</button></div>`);
     if (App.has('deDanh')) { // Pha 21: chọn phần trăm để dành cho đề kiểm tra
-      const ma = await hoiDeDanh(filter, here);
-      if (ma && here()) { await ghiLuyenTap(ma, here); if (here() && xongThi) xongThi(); }
+      const kq = await hoiDeDanh(filter, here);
+      if (kq && here()) { await ghiLuyenTap(kq.ma, here, kq.giu); if (here() && xongThi) xongThi(); }
       return;
     }
     if (tong > POOL_MAX) { await baoQua(tong, ''); return; }
@@ -372,7 +373,7 @@ App.nganHang = function (ctx) {
   }
 
   const DE_DANH_KEY = 'ld_de_danh';
-  /** Hộp "Đưa câu vào luyện tập" (Pha 21): chọn phần trăm để dành, xem trước số câu; trả danh sách mã câu cần đưa, hoặc null khi hủy. */
+  /** Hộp "Đưa câu vào luyện tập" (Pha 21): chọn phần trăm để dành, xem trước số câu; trả { ma: mã câu cần đưa, giu: số câu để dành }, hoặc null khi hủy. */
   async function hoiDeDanh(filter, here) {
     let r;
     try { r = await api('adminPracticePlan', { filter }); } catch (err) { if (here()) toast(err.message, 'err'); return null; }
@@ -394,7 +395,8 @@ App.nganHang = function (ctx) {
         ${cu ? `<ul id="ddInfo">${cu}</ul>` : ''}
         ${bai.length ? `<details id="ddThieu"><summary>${bai.length} bài không còn đủ câu để dành</summary><ul class="small">${m.thieu.map((x) => `<li>${tenBai(x)} · ${PHAN[x.phan - 1][1]}: còn ${x.con}, cần ${x.can}</li>`).join('')}</ul></details>` : ''}
         ${qua ? `<div class="notice warn" id="ddOver">Đang bật sẵn ${r.dangBat} câu, thêm ${dua} câu là vượt giới hạn ${r.toiDa} câu. Thầy lọc hẹp lại (một lớp, một chương) rồi bấm lại.</div>` : ''}
-        ${dua ? '' : `<p id="ddDu"><b>${giu ? 'Đã đủ: phần còn lại đang để dành.' : 'Không còn câu mới để đưa vào luyện tập.'}</b></p>`}
+        ${dua ? '' : `<p id="ddDu"><b>${!giu ? 'Không còn câu mới để đưa vào luyện tập.' : bai.length ? `Không đưa thêm câu nào: ${giu} câu còn lại đang để dành.` : 'Đã đủ: phần còn lại đang để dành.'}</b></p>`}
+        ${dua && !pt ? '<div class="notice warn" id="ddKhong">Đưa hết thì không còn câu nào để dành cho đề kiểm tra.</div>' : ''}
         ${dua > PF_LO && !qua ? '<p class="muted small">Nhiều câu có hình thì mất vài phút. Thầy để mở trang này cho tới khi xong.</p>' : ''}` };
     };
     const t0 = than();
@@ -406,7 +408,7 @@ App.nganHang = function (ctx) {
       <div class="modal-actions"><button class="btn" data-close="">Hủy</button><button class="btn btn-primary" data-close="go" id="pfGo" ${t0.dua && !t0.qua ? '' : 'disabled'}>${nut(t0)}</button></div>`, {
       onOpen(m) {
         m.querySelector('#ddTiLe').onchange = (e) => {
-          pt = +e.target.value; store.set(DE_DANH_KEY, pt);
+          pt = +e.target.value;
           const t = than(), g = m.querySelector('#pfGo');
           m.querySelector('#ddThan').innerHTML = t.html;
           g.disabled = !t.dua || t.qua; g.textContent = nut(t);
@@ -414,15 +416,16 @@ App.nganHang = function (ctx) {
       }
     });
     if (go !== 'go' || !here()) return null;
+    store.set(DE_DANH_KEY, pt); // chỉ nhớ khi thầy bấm đưa, xem thử rồi Hủy thì không
     try {
-      const { ma } = await api('adminPracticePlan', { filter, tiLe: pt });
+      const { ma, bang } = await api('adminPracticePlan', { filter, tiLe: pt });
       if (!ma.length && here()) toast('Không còn câu mới để đưa: danh sách vừa thay đổi.');
-      return ma;
+      return { ma, giu: tongPhan(bang[pt].deDanh) };
     } catch (err) { if (here()) toast(err.message, 'err'); return null; }
   }
 
   /** Ghi các mã câu vào luyện tập theo đợt PF_LO câu, có thanh tiến độ, nút Dừng và hộp kết quả. */
-  async function ghiLuyenTap(ma, here) {
+  async function ghiLuyenTap(ma, here, giu) {
     if (!ma.length) return;
     let dung = false, closeProg = null, them = 0, loi = '';
     const canhBao = [], dangThi = [];
@@ -453,7 +456,7 @@ App.nganHang = function (ctx) {
     if (!here()) return;
     const con = ma.length - xong, cb = [...new Set(canhBao)];
     await modal(`<h2>${con ? 'Mới đưa được một phần' : 'Đã đưa câu vào luyện tập'}</h2>
-      <p id="pfDone">Thêm mới <b>${them}</b> câu.${con ? ` Còn <b>${con}</b> câu chưa đưa; bấm lại nút này là làm tiếp phần còn lại.` : ''}</p>
+      <p id="pfDone">Thêm mới <b>${them}</b> câu.${con ? ` Còn <b>${con}</b> câu chưa đưa; bấm lại nút này là làm tiếp phần còn lại.` : giu ? ` Đang để dành <b>${giu}</b> câu: chọn Luyện tập → "Chưa ở luyện tập" để xem.` : ''}</p>
       ${loi ? `<div class="notice warn">${esc(loi)}</div>` : ''}
       ${dangThi.length ? `<p class="muted small">${dangThi.length} câu đang nằm trong đề thi: học sinh thấy sau khi đề đóng và công bố lời giải.</p>` : ''}
       ${cb.slice(0, 20).map((x) => `<div class="notice warn small">${esc(x)}</div>`).join('')}${cb.length > 20 ? `<p class="muted small">… và ${cb.length - 20} lưu ý khác.</p>` : ''}

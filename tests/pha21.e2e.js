@@ -48,10 +48,13 @@ const api = async (action, body) => { const r = await (await fetch(B + '/exec', 
   check('390 px: hộp và trang không kéo ngang', await p.evaluate(() => { const m = document.querySelector('.modal'); return document.documentElement.scrollWidth <= innerWidth && m.scrollWidth <= m.clientWidth; }));
   await anh('3-hop-chon-dien-thoai'); await p.setViewportSize({ width: 1280, height: 800 });
   await p.click('#pfGo'); await p.waitForSelector('#pfDone', { timeout: 120000 });
-  check('Ghi đúng số câu xem trước', (await pool()).bat === dua[3] && (await p.textContent('#pfDone')).includes(`Thêm mới ${dua[3]} câu`));
+  check('Ghi đúng số câu xem trước', (await pool()).bat === dua[3] && (await p.textContent('#pfDone')).includes(`Thêm mới ${dua[3]} câu`) && (await p.textContent('#pfDone')).includes(`Đang để dành ${giu[3]} câu`));
   await p.click('.modal button[data-close=""]'); await hetHop();
   await p.waitForSelector('[data-luyen="CO"]', { timeout: 10000 }); check('Danh sách tự hiện nhãn "đang ở luyện tập"', true); await anh('4-nhan');
   await p.click('#bkAllPractice'); await p.waitForSelector('#ddDu');
+  check('Xem thử 0%: nhắc không còn câu để dành', (await p.selectOption('#ddTiLe', '0'), !!(await p.$('#ddKhong'))));
+  await p.click('.modal [data-close=""]'); await hetHop(); await p.click('#bkAllPractice'); await p.waitForSelector('#ddDu');
+  check('Xem thử 0% rồi Hủy: lần sau vẫn mở ở 30%', (await p.inputValue('#ddTiLe')) === '30');
   check('Bấm lại: đã đủ, không đưa thêm', /Đã đủ/.test(await p.textContent('#ddDu')) && await p.$eval('#pfGo', (e) => e.disabled)); await anh('5-da-du');
   await p.click('.modal [data-close=""]'); await hetHop();
 
@@ -65,7 +68,10 @@ const api = async (action, body) => { const r = await (await fetch(B + '/exec', 
   await p.click('.modal .btn:not(.btn-primary)'); await hetHop();
   await p.fill('#soDS', String(giu[1] + 2)); await p.click('#bkMatrix'); await p.waitForSelector('#mxLuyen');
   check('Ma trận thiếu câu mới: báo 2 câu Phần II', /2 câu đã có ở luyện tập.*Phần II 2/.test(await p.textContent('#mxLuyen')), await p.textContent('#mxLuyen')); await anh('6-ma-tran');
-  await p.click('.modal .btn-primary'); await hetHop(); await p.click('#cartMake'); await p.waitForSelector('#draftNote', { timeout: 60000 });
+  await p.click('.modal .btn-primary'); await hetHop();
+  await p.click('#cartPractice'); await p.waitForSelector('#ptDeDanh');
+  check('Giỏ → Đưa vào luyện tập: có lời nhắc về câu để dành', /để dành cho đề kiểm tra/.test(await p.textContent('#ptDeDanh')));
+  await p.click('.modal [data-close=""]'); await hetHop(); await p.click('#cartMake'); await p.waitForSelector('#draftNote', { timeout: 60000 });
   const nhan = await p.$$('[data-daluyen]');
   check('Trang soạn đề: đúng 2 câu có nhãn', nhan.length === 2, nhan.length);
   if (nhan[0]) await nhan[0].evaluate((e) => e.scrollIntoView({ block: 'center' }));
