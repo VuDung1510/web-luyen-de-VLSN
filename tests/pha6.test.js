@@ -151,7 +151,7 @@ t('kiemTraSauTrienKhai: Sheet đã setup, chưa có kho → 0 lỗi, có lưu ý
   assert.ok(r.dong[0].indexOf('1.23.0') >= 0 && r.dong[0].indexOf('practice') >= 0, r.dong[0]);
   assert.ok(r.dong.some((d) => /Chưa có KHO_CAU_HOI_ID/.test(d)));
   assert.ok(r.dong.some((d) => /CacheService\): ghi\/đọc thử được/.test(d)));
-  assert.ok(/Phiên bản máy chủ 1\.22\.0/.test(r.dong[r.dong.length - 1]));
+  assert.ok(/Phiên bản máy chủ 1\.23\.0/.test(r.dong[r.dong.length - 1]));
   assert.deepStrictEqual(snap(g), s0, 'không được sửa trang tính');
   assert.deepStrictEqual(g._stats.writes, {}, 'không ghi: ' + JSON.stringify(g._stats.writes));
   const cache1 = Object.keys(g._cache).filter((k) => g._cache[k].exp > Date.now()).sort();
