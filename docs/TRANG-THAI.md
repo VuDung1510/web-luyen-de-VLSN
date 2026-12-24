@@ -15,6 +15,7 @@ Cập nhật lần cuối: 25/12/2026 (thầy đã dán Code.gs 1.23.0)
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
 ## Đã gộp vào main gần đây
+- PR #19 (25/12): đề Kiểm tra mới mặc định làm 1 lần, lời giải hiện sau khi đóng đề; chỉ giao diện.
 - PR #18 (25/12): Pha 21 để dành câu cho đề kiểm tra (đặc tả `docs/spec/pha-21-de-danh-cau.md`, báo cáo `docs/bao-cao/pha-21.md`); Code.gs 1.23.0.
 - PR #17 (24/12): ba điểm khách hàng góp ý (nút Để sau, Sổ tay ngay dưới điểm, hộp biệt danh không tự bật), vào bài đứng ở đầu bài; chỉ giao diện.
 - PR #16 (24/12): bốn điểm thầy duyệt sau báo cáo Pha 20 (trang kết quả gọn, Sửa câu sai một chạm, trang Nhóm, luật ngày học); Code.gs 1.22.0.
@@ -29,7 +30,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Lưu ý khi làm giao diện
-- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (`main` là `v=23`, nhánh `claude/sau-pha-20` là `v=24`).
+- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=24`).
 
 ## Máy chủ Apps Script
 - Bản trong `main`: **1.23.0** (giao diện mới chạy được với 1.22.0, chỉ chưa có phần để dành câu). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
@@ -37,7 +38,6 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 24/12, vẫn 10): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
-- Cho mở PR gộp `main`: đổi mặc định của đề Kiểm tra mới (làm 1 lần, lời giải sau khi đóng đề; chỉ giao diện, không phải dán Code.gs).
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.
 - Thử nút Sửa câu sai bằng tài khoản học sinh (`docs/VIEC-GIAO-VIEN.md`).
 - Gói C (bớt phần trò chơi, chọn từng mục) — `docs/bao-cao/de-xuat-2026-12/index.html`: chưa duyệt, chưa làm.
