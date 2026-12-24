@@ -14,7 +14,9 @@ Không đổi `Code.gs`, chạy với máy chủ đang dùng (1.20.4).
 ![](anh/pha-20e/ba-man.jpg)
 
 ## Kiểm thử
-Bộ thử riêng `tests/pha20e.e2e.js`: 54 kiểm tra, đạt trên cả máy chủ mới và 1.20.4. Bản trước khi sửa góp ý: 92 bộ, 91 đạt, 0 trượt, 1 lỗi đã biết. Lượt chạy đầy đủ trên bản cuối: đang chạy, kết quả ghi sau.
+Bộ thử riêng `tests/pha20e.e2e.js`: 54 kiểm tra, đạt trên cả máy chủ mới và 1.20.4. Lượt chạy đầy đủ trên bản cuối, 92 bộ: 90 đạt, 1 lỗi đã biết từ trước (TC-5.1), 1 trượt là `pha18-kiem-thu.e2e`.
+
+Bộ trượt đó là lỗi của bài thử, không phải của web: bài thử tua đồng hồ máy chủ giả nhưng tính "ngày mai" theo đồng hồ máy thật, nên chạy từ khoảng 21:50 là lệch một ngày (bản trước khi sửa góp ý cũng trượt khi chạy cùng giờ). Đã sửa cho tính theo giờ máy chủ giả, chạy lại đạt 62/62.
 
 ## Khách hàng dùng thử (`pha-20e-khach-hang.md`)
 **"Sẵn sàng cho học sinh dùng"**, không có lỗi nặng, nên giữ cả ba thay đổi. Đã sửa sau góp ý:
