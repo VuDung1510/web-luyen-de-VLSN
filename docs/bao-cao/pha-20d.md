@@ -40,7 +40,10 @@ Mục tiêu khớp: **M3 (chính)** sửa câu sai nhanh · **M5 (chính)** khô
 | TC-20.13 Trang Nhóm | Đạt với nhóm 1, 2, 4 bạn |
 | TC-20.14 Ngày học | Đạt. Lửa nhóm, thử thách tháng, danh sách Cần nhắc theo cùng luật |
 
-Lượt chạy đầy đủ trên bản cuối: đang chạy, kết quả ghi sau.
+## Chạy lại trên bản cuối
+- 91 bộ kiểm thử: **90 đạt**, 1 lỗi đã biết từ trước (TC-5.1: danh sách mã màu Pha 5 chưa có các màu thêm sau này). Lượt đầy đủ đầu tiên trượt 2 bộ: một bài thử cũ và một lỗi thật (bấm "Để sau" rồi tải lại thì khung lý do tự mở); đã sửa cả hai rồi chạy lại toàn bộ phần giao diện và phần máy chủ.
+- `pha7c.test.js` thỉnh thoảng trượt do bài thử đòi sai điều kiện, có từ trước (bản `main` trượt 3/40 lượt). Đã sửa bài thử.
+- Riêng mục D: `pha20b.e2e` 54 kiểm tra và `pha20b-kiem-thu.e2e` (kịch bản độc lập) 90 kiểm tra, đều đạt.
 
 ## Khách hàng góp ý (`pha-20d-khach-hang.md`)
 **Đã sửa:**

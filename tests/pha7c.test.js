@@ -188,7 +188,9 @@ t('TC-7.20 ON_NHANH 5 câu 420 giây nhắm loại lỗi nặng nhất; MOT_LOI 
   const p2 = payload(s2.attemptToken);
   assert.ok(p2.goc.every((g) => ds.includes(g)));
   const sims = p2.qids.filter((q, i) => q !== p2.goc[i]);
-  const hasDsInPool = Object.keys(w.pool).some((m) => w.pool[m].loai === 'DS' && !ds.includes(m));
+  // câu tương tự lấy cùng bài trước rồi mới xét phần, nên chỉ đòi Phần II khi chính bài đó còn câu Phần II khác
+  const baiSai = ds.map((k) => w.pool[k] && w.pool[k].bai).filter(Boolean);
+  const hasDsInPool = baiSai.length === ds.length && baiSai.every((b) => Object.keys(w.pool).some((m) => w.pool[m].loai === 'DS' && w.pool[m].bai === b && !ds.includes(m)));
   if (hasDsInPool && sims.length) assert.ok(sims.some((q) => w.pool[q].loai === 'DS'), 'ưu tiên Phần II: ' + sims.map((q) => w.pool[q].loai).join(','));
   assert.strictEqual(s2.durationSec, 420);
 });

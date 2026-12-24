@@ -10,7 +10,7 @@ Cập nhật lần cuối: 24/12/2026 (Pha 20)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Bốn điểm thầy duyệt sau báo cáo Pha 20 (`docs/spec/pha-20-don-giao-dien.md` mục D; Code.gs 1.22.0) | `claude/epic-davinci-zozcvu` | Phiên rà soát 23–24/12 | Đã soát code, kiểm thử, khách hàng dùng thử và sửa góp ý (`docs/bao-cao/pha-20d.md`). Đang chạy lượt đầy đủ; chưa gộp `main`, chờ thầy duyệt. |
+| Bốn điểm thầy duyệt sau báo cáo Pha 20 (`docs/spec/pha-20-don-giao-dien.md` mục D; Code.gs 1.22.0) | `claude/epic-davinci-zozcvu` | Phiên rà soát 23–24/12 | Đã soát code, kiểm thử, khách hàng dùng thử và sửa góp ý (`docs/bao-cao/pha-20d.md`). Xong, đã chạy đủ kiểm thử; chờ thầy duyệt và cho gộp `main`. |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -34,6 +34,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đọc Sheet thật 23/12: Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
+- Duyệt `docs/bao-cao/pha-20d.md` và cho gộp `main`; trả lời 3 câu hỏi cuối báo cáo.
 - Dán Code.gs: đợi bốn điểm trên gộp `main` rồi dán thẳng 1.22.0 (đã gồm 1.21.0), xem `docs/VIEC-GIAO-VIEN.md`.
 - Gói C (bớt phần trò chơi, chọn từng mục) — `docs/bao-cao/de-xuat-2026-12/index.html`: chưa duyệt, chưa làm.
 - Đưa thêm câu vào kho luyện tập (nút "Đưa cả … câu vào luyện tập", thử một bài trước); khai kỳ thi; điền `CongThuc`.
