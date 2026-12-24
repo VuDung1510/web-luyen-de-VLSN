@@ -49,7 +49,7 @@ async function boHop(p) { for (let i = 0; i < 4 && await p.$('.overlay, .gm-dim'
 (async () => {
   const browser = await chromium.launch();
   await hook('tua?ms=' + (DAY - Date.now() % DAY)); // 07:00 giờ VN, tránh lệch ngày khi chạy buổi tối
-  const [me, B] = (await hook('hs')).filter((x) => x.lop === '12A1' && x.pin !== '?');
+  const [me, B, C] = (await hook('hs')).filter((x) => x.lop === '12A1' && x.pin !== '?');
   for (const [k, v] of [['CHO_THANH_TICH', 'CO'], ['CHO_NHIEM_VU', 'CO'], ['CHO_LUYEN_TAP', 'CO'], ['CHO_HUY_HIEU', 'CO'], ['CHO_NHOM', 'CO']]) await hook(`set?k=${k}&v=${v}`);
   await hook(`xp?sid=${me.id}&xp=900&nhanVat=meo`);
   await hook(`xp?sid=${B.id}&xp=120&nhanVat=meo`);
@@ -129,6 +129,28 @@ async function boHop(p) { for (let i = 0; i < 4 && await p.$('.overlay, .gm-dim'
     check(`TC-22.8 ${ten}: trang Huy hiệu không tràn ngang`, await tran(p));
     await p.context().close();
   }
+
+  // ---- sau soát code: huy hiệu trưng trong thẻ mở từ Thành tích, em chưa chọn nhân vật ----
+  await hook(`hh?sid=${me.id}&co=de1,d8&trung=d8`);
+  const r = await moTrang(browser);
+  await vao(r, me); await boHop(r);
+  await toi(r, '#/thanh-tich', '#gmThe'); await boHop(r);
+  await r.click('#gmThe');
+  check('TC-22.1 thẻ mở từ Thành tích (chưa vào trang Huy hiệu): vẫn hiện huy hiệu đang trưng', !!(await r.waitForSelector('#theEm #theHh li', { timeout: 6000 }).catch(() => null)));
+  await r.keyboard.press('Escape');
+  await hook(`xp?sid=${C.id}&xp=0&nhanVat=`);
+  await vao(r, C); await boHop(r);
+  await toi(r, '#/', '#gmHome'); await boHop(r);
+  if (await r.$('#gmHome [data-nvhop]')) {
+    await r.click('#gmHome [data-nvhop]');
+    check('TC-22.2 em chưa chọn nhân vật: bấm dòng nhiệm vụ mở hộp', !!(await r.waitForSelector('#nvToday', { timeout: 4000 }).catch(() => null)));
+    await shot(r, '11-chua-chon-nhan-vat.png');
+    check('TC-22.2 hộp của em chưa chọn nhân vật có đường đi chọn', !!(await r.$('.modal a[href="#/thanh-tich/chon"]')));
+    await boHop(r);
+    await r.click('#gmHome b');
+    await r.waitForTimeout(500);
+    check('TC-22.2 bấm "Chọn bạn đồng hành": sang trang chọn', (await hash(r)) === '#/thanh-tich/chon', await hash(r));
+  } else check('TC-22.2 dựng được em chưa chọn nhân vật', false, await r.textContent('#gmHome'));
 
   // ---- cấp 10 ----
   await hook(`xp?sid=${B.id}&xp=999999&nhanVat=meo`);

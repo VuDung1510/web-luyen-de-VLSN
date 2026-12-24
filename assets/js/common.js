@@ -451,7 +451,8 @@
       document.body.appendChild(ov);
       const truoc = document.activeElement; // Pha 16 (K-6): giữ focus trong hộp, đóng thì trả focus về nút đã mở
       const FOC = 'a[href],summary,button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-      const focs = () => Array.from(ov.querySelectorAll(FOC)).filter((x) => !x.hidden && x.offsetParent !== null);
+      const focs = () => Array.from(ov.querySelectorAll(FOC)).filter((x) => !x.hidden && x.offsetParent !== null
+        && !(x.type === 'radio' && !x.checked && x.name && ov.querySelector(`input[type=radio][name="${CSS.escape(x.name)}"]:checked`))); // nhóm radio chỉ có một chỗ dừng Tab
       const close = (v) => {
         ov.remove(); document.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', onDi); resolve(v);
         if (truoc && truoc.focus && document.contains(truoc)) { try { truoc.focus(); } catch (e) { /* bỏ qua */ } }

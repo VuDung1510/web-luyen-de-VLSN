@@ -105,7 +105,7 @@ async function doExam(page, goal, checkGoalXp) {
   await shot(page, '01-trang-chu-chua-chon.png', false);
 
   // Chọn Mèo Schrödinger
-  await card.click();
+  await (await card.$('b')).click(); // Pha 22: bấm dòng "Nhiệm vụ hôm nay" thì mở hộp nhiệm vụ
   await page.waitForSelector('#gmPick');
   check('TC-10.21 lưới 7 hướng, 5 nhãn MỚI', (await page.$$('[data-gmh]')).length === 7 && (await page.$$('.gm-new')).length === 5);
   await page.click('[data-gmh="meo"]');

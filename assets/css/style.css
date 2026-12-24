@@ -1363,3 +1363,4 @@ main h1 { overflow-wrap: anywhere; }
 .gm-the-muc .gm-nh-h { align-items: center; }
 .modal .nv-go { min-height: 44px; }
 .nv-hop-nut .btn { flex: 1 1 auto; }
+.nv-mo { display: inline-block; padding: 6px 12px 6px 0; }
