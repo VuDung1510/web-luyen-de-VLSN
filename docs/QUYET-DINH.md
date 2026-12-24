@@ -113,6 +113,7 @@ Luyện đề Vật lý là ưu tiên số một; game hóa chỉ là phần ph�
   - Chưa làm (để sau): khóa bảng xếp hạng tới giờ đóng đề, nộp ảnh bài tự luận, hỏi AI theo câu.
 - Nhập từ ngân hàng 8.3 "KHO ĐỀ CÁC NĂM" (chốt 24/12/2026, bên Cowork): xem bản Drive, mục 5.
 - **Để dành câu cho đề kiểm tra (chốt 24/12/2026, Pha 21, đặc tả `docs/spec/pha-21-de-danh-cau.md`; M1, M3, M4):** (1) khi đưa hàng loạt câu vào luyện tập, giáo viên chọn phần trăm để dành (mặc định 30%, từ 0 đến 50%), máy chia riêng từng bài, từng phần; (2) câu chưa ở luyện tập chính là câu để dành, không có nhãn riêng; (3) câu để dành đã dùng trong đề đã đóng và cho xem lời giải thì lần đưa câu sau được đưa vào luyện tập; (4) Ma trận 1 chạm lấy câu mới trước, hết thì lấy thêm câu đang ở luyện tập và báo số câu; (5) giữ giới hạn 3000 câu luyện tập đang bật.
+- **Mặc định của đề mới** (chốt 25/12/2026; M3, M4): đề Kiểm tra làm 1 lần, lời giải hiện sau khi đóng đề; đề Thi đua và Luyện tập giữ như cũ (không giới hạn lần làm, hiện lời giải ngay). Giáo viên đổi được từng đề; đề đã có không đổi.
 
 ## 6. Thiết kế
 - ~~Phương án B: nền sáng cho phần làm bài, đầu trang/kết quả phong cách bảng đen, chế độ tối.~~
@@ -233,3 +234,5 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 24/12/2026 — Claude Code: giáo viên duyệt ba điểm khách hàng góp ý (nút Để sau ở bài luyện chưa trả lời; trang kết quả đưa Sổ tay lên ngay dưới điểm; hộp biệt danh không tự bật, mục 4), cho gộp vào main (PR #17). Chỉ giao diện.
 - 24/12/2026 — Claude Code: giáo viên xác nhận máy chủ thật đang chạy Code.gs 1.22.0; duyệt đặc tả Pha 21 Để dành câu cho đề kiểm tra, chốt Q1–Q5 theo đề xuất (mục 5). Bắt đầu làm, Code.gs 1.23.0.
 - 25/12/2026 — Claude Code: giáo viên duyệt báo cáo Pha 21 (để dành câu cho đề kiểm tra), cho gộp vào main (PR #18). Còn chờ: giáo viên dán Code.gs 1.23.0; mặc định của đề Kiểm tra mới (hiện lời giải sau khi đóng, làm 1 lần) chưa chốt.
+- 25/12/2026 — Claude Code: giáo viên báo đã dán và kiểm tra Code.gs 1.23.0 (Pha 21).
+- 25/12/2026 — Claude Code: giáo viên chốt đổi mặc định của đề Kiểm tra mới (mục 5): làm 1 lần, lời giải hiện sau khi đóng đề. Chỉ giao diện, không đổi Code.gs. Cho gộp vào main (PR #19).

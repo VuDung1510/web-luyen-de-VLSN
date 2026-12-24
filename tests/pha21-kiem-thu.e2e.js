@@ -1,7 +1,7 @@
 // Kiểm thử độc lập Pha 21 (vai KIỂM THỬ) — giao diện (docs/spec/pha-21-de-danh-cau.md: TC-21.1, 2, 4, 8–11, 13, 15).
 //   NODE_PATH=$(npm root -g) node tests/pha21-kiem-thu.e2e.js [thư mục ảnh]      (PORT mặc định 8940; ONLY=15 chạy một TC)
 // Tự bật dev-server (phát file giao diện) và tắt khi xong. Lệnh /exec được chuyển vào gas-shim trong tiến trình này,
-// để mỗi ca có kho giả riêng và TC-21.13 chạy đúng Code.gs của origin/main. Dữ liệu tự soạn.
+// để mỗi ca có kho giả riêng và TC-21.13 chạy đúng Code.gs 1.22.0. Dữ liệu tự soạn.
 const { chromium } = require('playwright');
 const { spawn, execFileSync, execSync } = require('child_process');
 const fs = require('fs');
@@ -302,11 +302,14 @@ async function chay() {
     log('20%: ' + r.chu.slice(0, 600)); await shot(p, '12-vuot-cong-don');
   });
 
-  await tc('13', 'máy chủ 1.22.0 (Code.gs của origin/main) + giao diện mới: màn Ngân hàng như cũ', async (chk, log) => {
+  // Bản 1.22.0 = `main` ngay trước khi gộp Pha 21 (PR #17). Ghim cứng: origin/main nay đã là bản mới hơn. Bản tải nông thiếu commit thì tải thêm.
+  const BAN_CU = '9bb82c905e2d0c4c66d841dc2bd6294150d9b787';
+  await tc('13', 'máy chủ 1.22.0 (PR #17) + giao diện mới: màn Ngân hàng như cũ', async (chk, log) => {
     const cuCode = path.join(TMP, 'Code-cu.gs'), cuWeb = path.join(TMP, 'web');
-    fs.writeFileSync(cuCode, execFileSync('git', ['show', 'origin/main:apps-script/Code.gs'], { cwd: ROOT, maxBuffer: 1 << 26 }));
+    try { execFileSync('git', ['cat-file', '-e', BAN_CU + '^{commit}'], { cwd: ROOT, stdio: 'ignore' }); } catch (e) { execFileSync('git', ['fetch', '--depth=1', 'origin', BAN_CU], { cwd: ROOT, stdio: 'ignore' }); }
+    fs.writeFileSync(cuCode, execFileSync('git', ['show', BAN_CU + ':apps-script/Code.gs'], { cwd: ROOT, maxBuffer: 1 << 26 }));
     fs.mkdirSync(cuWeb);
-    execSync(`git archive origin/main admin.html index.html assets | tar -x -C "${cuWeb}"`, { cwd: ROOT });
+    execSync(`git archive ${BAN_CU} admin.html index.html assets | tar -x -C "${cuWeb}"`, { cwd: ROOT });
     const rows = K.standardRows();
     const chup = async (tinh, ten) => {
       const w = world(rows, { code: cuCode }); ok(w.A('adminPracticeSync', { maKho: rows.slice(0, 10).map((r) => r[0]), mode: 'them' }));
@@ -327,6 +330,10 @@ async function chay() {
     };
     const cu = await chup(cuWeb, '13a-giao-dien-cu-may-chu-cu');
     const moi = await chup(null, '13b-giao-dien-moi-may-chu-cu');
+    // Khác biệt thầy duyệt 25/12/2026 (mặc định đề Kiểm tra, xem mac-dinh-de.e2e.js): bỏ đúng các chữ này rồi mới so
+    for (const [a, b] of [['Đề mới: Kiểm tra làm 1 lần, lời giải hiện sau khi đóng đề; hai loại kia làm lại thoải mái, hiện lời giải ngay. Thầy đổi được ở dưới. ', ''],
+      [/\s*Đề chưa đặt giờ đóng: học sinh chỉ xem được lời giải sau khi thầy bấm Đóng đề\./, '']]) moi.soan = moi.soan.replace(a, b);
+    cu.soan = cu.soan.replace('Sau khi đề đóng / hết hạn', 'Sau khi đóng đề');
     for (const [k, ten] of [['man', 'chữ màn Ngân hàng'], ['o', 'ô nhập/nút'], ['hop', 'hộp Đưa cả'], ['mx', 'hộp ma trận'], ['goc', 'hộp lấy đề gốc'], ['soan', 'trang soạn đề']]) {
       let i = 0; while (i < cu[k].length && cu[k][i] === moi[k][i]) i++;
       chk(ten + ' giống bản cũ', cu[k] === moi[k], `khác từ vị trí ${i}: cũ "${cu[k].slice(i - 40, i + 120)}" / mới "${moi[k].slice(i - 40, i + 120)}"`);
@@ -336,7 +343,7 @@ async function chay() {
     log('hộp cũ: ' + moi.hop.slice(0, 300));
     const v = (s) => [...new Set(s.match(/\?v=[\w.]+/g) || [])].join(',');
     const va = v(fs.readFileSync(path.join(cuWeb, 'admin.html'), 'utf8')), vb = v(fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8'));
-    chk('?v= đã tăng', va !== vb, va + ' → ' + vb); log(`?v=: origin/main ${va} → nhánh ${vb}`);
+    chk('?v= đã tăng', va !== vb, va + ' → ' + vb); log(`?v=: bản cũ ${va} → nhánh ${vb}`);
   });
 
   await tc('15', 'hộp tỉ lệ ở 390×844, 1280×800, 360×800: không kéo ngang, dùng được bằng bàn phím', async (chk, log) => {

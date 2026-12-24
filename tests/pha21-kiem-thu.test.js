@@ -1,6 +1,6 @@
 // Kiểm thử độc lập Pha 21 (vai KIỂM THỬ) — máy chủ: để dành câu cho đề kiểm tra. node tests/pha21-kiem-thu.test.js
 // Viết theo docs/spec/pha-21-de-danh-cau.md (TC-21.1 → 21.12, 21.14). TC-21.13, 21.15 ở pha21-kiem-thu.e2e.js; 21.16: chay-tat-ca.js.
-// ONLY=14 chỉ chạy một TC. BASE_CODE=<Code.gs 1.22.0> (mặc định: git show origin/main). Dữ liệu tự soạn.
+// ONLY=14 chỉ chạy một TC. BASE_CODE=<Code.gs 1.22.0> (mặc định: git show BAN_CU). Dữ liệu tự soạn.
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -9,12 +9,16 @@ const { execFileSync } = require('child_process');
 const { createContext } = require('./gas-shim');
 const K = require('./fixtures/kho-gia');
 
+// Bản 1.22.0 = `main` ngay trước khi gộp Pha 21 (PR #17). Ghim cứng: origin/main nay đã là bản mới hơn. Bản tải nông thiếu commit thì tải thêm.
+const BAN_CU = '9bb82c905e2d0c4c66d841dc2bd6294150d9b787';
 let baseCode = process.env.BASE_CODE || '';
 function codeCu() {
   if (!baseCode) {
     const d = fs.mkdtempSync(path.join(os.tmpdir(), 'kt21-'));
     baseCode = path.join(d, 'Code-cu.gs');
-    fs.writeFileSync(baseCode, execFileSync('git', ['show', 'origin/main:apps-script/Code.gs'], { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 26 }));
+    const git = (...a) => execFileSync('git', a, { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] });
+    try { git('cat-file', '-e', BAN_CU + '^{commit}'); } catch (e) { git('fetch', '--depth=1', 'origin', BAN_CU); }
+    fs.writeFileSync(baseCode, git('show', BAN_CU + ':apps-script/Code.gs'));
     process.on('exit', () => fs.rmSync(d, { recursive: true, force: true }));
   }
   return baseCode;

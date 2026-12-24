@@ -385,6 +385,7 @@ async function runNew(browser) {
   verdict('TC-9.9', hasSel, 'trình soạn đề có ô "Trộn phương án A–D (Phần I)" (#eShuffleOpt), mặc định ' + (hasSel ? await ad.page.$eval('#eShuffleOpt', (e) => e.value) : '-'));
   await ad.page.fill('#eTitle', 'Đề thử trộn phương án (giao diện)');
   await ad.page.selectOption('#eStatus', 'MO');
+  await ad.page.selectOption('#eReveal', 'NGAY'); // cần xem lại bài ngay; mặc định của đề Kiểm tra nay là sau khi đóng đề
   await ad.page.fill('#eTime', '15');
   await ad.page.click('#btnImport');
   await ad.page.fill('#impText', 'PHẦN I\nCâu 1. Câu tự soạn thứ nhất\nA. một  *B. hai  C. ba  D. bốn\nCâu 2. Câu tự soạn thứ hai\n*A. năm  B. sáu  C. bảy  D. tám\n');

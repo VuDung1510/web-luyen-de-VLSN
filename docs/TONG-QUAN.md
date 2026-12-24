@@ -1,7 +1,7 @@
 # Tổng quan dự án — Web luyện đề VLSN
 
 Bản tóm tắt cho **người cộng tác mới** (và Claude của họ). Đọc file này sau `CLAUDE.md`; chi tiết nằm ở các tài liệu liệt kê ở mục 5.
-Cập nhật: 24/12/2026. Trạng thái: đã xong Pha 0–19, trang thật đang chạy, máy chủ Code.gs **1.22.0** (đã xác nhận đang chạy 24/12/2026). Pha 20 (dọn giao diện học sinh) đã gộp `main` 24/12/2026; bốn điểm thầy duyệt thêm (Code.gs **1.22.0**) và ba điểm khách hàng góp ý (chỉ giao diện) cũng đã gộp cùng ngày. Pha 21 (để dành câu cho đề kiểm tra, Code.gs **1.23.0**) đã gộp `main` 25/12/2026, chờ thầy dán. Bản 1.20.4 gồm Pha 8 Soát câu, Pha 9 Phòng thi và game hóa Pha 10–19 (cả ba đợt A, B, C). Tiến độ hiện tại xem `docs/TRANG-THAI.md`.
+Cập nhật: 25/12/2026. Trạng thái: đã xong Pha 0–21, trang thật đang chạy, máy chủ Code.gs **1.23.0** (thầy báo đã dán và kiểm tra 25/12/2026). Pha 20 (dọn giao diện học sinh) đã gộp `main` 24/12/2026; bốn điểm thầy duyệt thêm (Code.gs **1.22.0**) và ba điểm khách hàng góp ý (chỉ giao diện) cũng đã gộp cùng ngày. Pha 21 (để dành câu cho đề kiểm tra, Code.gs **1.23.0**) đã gộp `main` 25/12/2026, thầy đã dán. Bản 1.20.4 gồm Pha 8 Soát câu, Pha 9 Phòng thi và game hóa Pha 10–19 (cả ba đợt A, B, C). Tiến độ hiện tại xem `docs/TRANG-THAI.md`.
 
 ## 1. Dự án là gì
 
@@ -32,7 +32,7 @@ Web luyện đề Vật lý THPT của hệ thống **Vật Lý Siêu Nhẩm (VL
 **Giáo viên** (`admin.html`, `assets/js/admin.js`, `assets/js/admin-ngan-hang.js`)
 - Quản lý học sinh: thêm từng em, dán danh sách từ Excel, đặt lại PIN, in phiếu đăng nhập, khóa tài khoản.
 - Soạn đề bằng nhiều cách: gõ tay; dán văn bản hoặc bảng từ Word/Excel (`importer.js`); **tải file `.docx`/`.xlsx`** (`docx-reader.js`, công thức Equation được đổi sang LaTeX); lấy câu từ **Ngân hàng** (lọc, giỏ câu, ma trận 1 chạm 18–4–6, lấy nguyên đề gốc). **Để dành câu** (Pha 21, máy chủ 1.23.0): khi đưa hàng loạt câu vào luyện tập, giữ lại một phần để đề kiểm tra có câu học sinh chưa gặp.
-- Tùy chọn đề: thời gian, lớp, giờ mở/đóng, số lần làm, trộn câu, **trộn phương án A–D** (Pha 9), thời điểm hiện lời giải.
+- Tùy chọn đề: thời gian, lớp, giờ mở/đóng, số lần làm, trộn câu, **trộn phương án A–D** (Pha 9), thời điểm hiện lời giải (đề Kiểm tra mới mặc định: làm 1 lần, hiện sau khi đóng đề).
 - Kết quả: lọc, thống kê từng đề (phổ điểm, tỉ lệ đúng từng câu), số lần học sinh rời trang (Pha 9), bảng điểm theo lớp, xuất CSV, tùy chọn gửi email khi có bài nộp.
 - Game hóa (Pha 10–13): khung **Thành tích**, **Nhiệm vụ ngày**, **Chuỗi ngày** trong Cài đặt; danh sách **⚠️ Cần nhắc** ở Tổng quan (gửi lời nhắc riêng từng em); **Học sinh → Nhóm học** (xếp tự động hoặc để em tự lập bằng mã mời); sửa lời thoại nhân vật ở trang tính `LoiThoai`.
 - Quản lý **Pool luyện tập** (bật/tắt từng câu) và **Cài đặt** (lưu ở trang tính `CaiDat`).
