@@ -5,12 +5,12 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 25/12/2026 (Pha 22 bớt phần trò chơi, bản mẫu cuốn lịch C3)
+Cập nhật lần cuối: 25/12/2026 (đặc tả Pha 23 cuốn lịch)
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Chờ thầy: cuốn lịch C3 làm thật hay không; nháp công thức Lớp 12 | `claude/sau-pha-20` (đã gộp hết vào `main`) | phiên mở 24/12 | Không có việc dở. Việc mới: mở nhánh mới từ `main` |
+| Pha 23 cuốn lịch của em (đặc tả `docs/spec/pha-23-cuon-lich.md`) | `claude/sau-pha-20` | phiên mở 24/12 | Chờ thầy duyệt đặc tả, trả lời Q1–Q4; chưa viết mã |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -42,7 +42,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.
 - Thử nút Sửa câu sai bằng tài khoản học sinh (`docs/VIEC-GIAO-VIEN.md`).
 - Pha 22: tắt "Xếp hạng XP tuần" ở Cài đặt (C5, `docs/VIEC-GIAO-VIEN.md`).
-- C3 cuốn lịch học sinh tự trang trí: thầy thấy ổn, đã vẽ lại chữ, tranh, giao diện (bản mẫu `docs/spec/mau/c3-cuon-lich.html`, có trên trang artifact riêng của thầy); quyết có làm thật không, thầy có xem được ghi chú ngày của em không. Làm thật thì phải sửa máy chủ.
+- Pha 23 cuốn lịch: duyệt đặc tả, trả lời Q1–Q4 (ghi chú, hạn đề trên lịch, gộp hai trang, xem lịch của bạn).
 - Đưa thêm câu vào kho luyện tập (nút "Đưa cả … câu vào luyện tập", thử một bài trước).
 - Duyệt nháp 51 công thức Lớp 12 (Google Sheet "Nháp CongThuc Lớp 12 (chờ thầy duyệt)" trên Drive) rồi dán vào trang `CongThuc`; kỳ thi giữ 12/06 hay đổi sang 11/06/2027.
 - Cho phép hay không: xóa 21 nhánh cũ trên GitHub (đều đã nằm hết trong `main`).
