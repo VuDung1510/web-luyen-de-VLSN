@@ -2,7 +2,7 @@
 
 Mục tiêu khớp: **M5 (chính)** không rối · M1 xem lại bài ngay · M3 sửa câu sai.
 
-Đặc tả: `docs/spec/pha-20-don-giao-dien.md` mục E. Làm trước theo ba đề xuất ở cuối `pha-20d.md` trong lúc thầy bận 24/12/2026. **Thầy chưa duyệt, chưa gộp `main`.**
+Đặc tả: `docs/spec/pha-20-don-giao-dien.md` mục E. Làm trước theo ba đề xuất ở cuối `pha-20d.md` trong lúc thầy bận 24/12/2026. **Thầy duyệt 24/12/2026, gộp `main` bằng PR #17.**
 
 ## Tóm tắt (cho giáo viên)
 1. **Để sau:** mở nhầm một bài luyện, chưa trả lời câu nào thì bấm "Để sau" là thoát, mở được đề khác ngay. Trước đây phải nộp bài trống. Đề thi, đề thi thử và đề chung của nhóm không có nút này.
@@ -30,8 +30,8 @@ Bảng XP tuần trễ khoảng 5 phút do máy chủ giữ bộ đệm: để n
 Chưa thử trên điện thoại thật.
 
 ## Lưu ý
-- Mục 3 thay chốt Pha 15 (Q3) "hộp chọn biệt danh hiện một lần". Thầy duyệt thì em mới ghi vào file Quyết định đã chốt.
+- Mục 3 thay chốt Pha 15 (Q3) "hộp chọn biệt danh hiện một lần". Đã ghi vào file Quyết định đã chốt.
 - "Để sau" cho phép em xem đề luyện rồi bỏ, mở lại ra câu khác. Chỉ là bài tự luyện, không tính xếp hạng, nên em thấy chấp nhận được.
 
 ## Việc giáo viên cần làm
-Duyệt hoặc bỏ từng mục, rồi cho phép gộp vào `main`.
+Dán Code.gs 1.22.0 theo `docs/VIEC-GIAO-VIEN.md` (việc có từ mục D; ba điểm này không cần dán gì).

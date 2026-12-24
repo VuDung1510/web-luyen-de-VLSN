@@ -72,7 +72,7 @@ Không làm:
   - Không chứa từ cấm. So sánh không dấu, không phân biệt hoa thường, bỏ ký tự lặp.
   - **Không trùng** biệt danh của em khác.
   - **Không trùng tên thật** của bất kỳ em nào (họ tên hoặc tên gọi).
-- **Chưa chọn (Q3):** máy gán một biệt danh ghép, cố định theo mã học sinh. Lần đầu em mở đề Thi đua / Luyện tập hoặc mục Xếp hạng, hộp "Chọn biệt danh" hiện một lần (màn 4) và có thể bỏ qua. Lần chọn đầu không tính lượt đổi. *(Pha 20 mục E3, chờ thầy duyệt: hộp không tự bật nữa, em bấm "Đổi biệt danh" mới mở.)*
+- **Chưa chọn (Q3):** máy gán một biệt danh ghép, cố định theo mã học sinh. Lần đầu em mở đề Thi đua / Luyện tập hoặc mục Xếp hạng, hộp "Chọn biệt danh" hiện một lần (màn 4) và có thể bỏ qua. Lần chọn đầu không tính lượt đổi. *(Pha 20 mục E3, thầy duyệt 24/12/2026: hộp không tự bật nữa, em bấm "Đổi biệt danh" mới mở.)*
 - **Đổi:** 1 lần mỗi tuần (mở lại từ thứ Hai). Thầy sửa không tính vào lượt của em. `bietDanhKhoa` = CO thì em không tự đổi.
 
 ### 3. Máy chủ (Code.gs 1.16.0; `FEATURES` thêm `"loaiDe"`)

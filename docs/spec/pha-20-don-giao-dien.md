@@ -75,7 +75,7 @@ Bản in vẫn đủ mọi phần. Trang kết quả bên thầy giữ nguyên.
 - Máy chủ cũ: luật cũ, trang "Cách giữ chuỗi" giữ câu chữ cũ.
 - Không tính lại các ngày đã qua.
 
-## E. Ba điểm khách hàng góp ý (24/12/2026, chỉ giao diện) — **chờ thầy duyệt, chưa gộp `main`**
+## E. Ba điểm khách hàng góp ý (24/12/2026, chỉ giao diện) — thầy duyệt 24/12/2026
 **E1. "Để sau" khi mở nhầm bài luyện (M3, M5).** Bài luyện chưa trả lời câu nào có nút "Để sau" phía trên câu 1: bấm là cất bài, về trang chủ, mở được bài khác ngay. Có câu trả lời thì nút ẩn (giữ nguyên chỗ để câu hỏi không nhảy); bỏ chọn hết thì hiện lại. Thoát bằng Back khi chưa làm: trang chủ, Luyện tập, màn vào đề đều có nút "Bỏ bài đó". Bấm bắt đầu ở đâu thì vào bài cũng đứng ở đầu bài. Không có ở đề thi, đề thi thử, đề chung của nhóm. Máy chủ chỉ ghi bài lúc nộp nên không để lại gì.
 
 **E2. Trang kết quả: Sổ tay trước, XP sau (M1, M5).** Điểm → Sổ tay ("Em sai vì sao?") → mục tiêu → XP → từng phần. Khung Sổ tay bắt đầu trong màn đầu ở 390×844. Có ô đề chung hay thi thử thì ô đó vẫn ngay dưới điểm. Đang tải thì giữ sẵn chỗ, phần bên dưới không bị đẩy xuống.
