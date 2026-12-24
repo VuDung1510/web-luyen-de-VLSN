@@ -161,11 +161,14 @@ function finish(browser) {
   await page.waitForTimeout(1200);
   check('TC-15.22 đề Thi đua: dòng giải thích có biệt danh + link chọn', /Đề thi đua/.test(await txt(page, '#ldNote')) && /Tự chọn biệt danh khác/.test(await txt(page, '#ldNoteDoi')));
   check('TC-15.22 trang giới thiệu không tự bật hộp biệt danh; nút Bắt đầu đứng trên dòng giải thích (Pha 20)', !(await page.$('#ldBdDlg')) && (await page.evaluate(() => document.getElementById('btnStart').getBoundingClientRect().top < document.getElementById('ldNote').getBoundingClientRect().top)));
-  // lần đầu vào bảng xếp hạng biệt danh: hộp mời chọn
+  // vào bảng xếp hạng biệt danh: không hộp nào che bảng (Pha 20 mục E3); em bấm "Đổi biệt danh" thì hộp mới mở
   await go(page, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
+  await page.waitForTimeout(1200);
+  check('TC-15.23 lần đầu vào bảng Thi đua: không tự bật hộp, có link Đổi biệt danh', !(await page.$('#ldBdDlg')) && !!(await page.$('#xhDoiBd')));
+  await page.click('#xhDoiBd');
   await page.waitForSelector('#ldBdDlg', { timeout: 5000 }).catch(() => {});
   const dlg = await page.$('#ldBdDlg');
-  check('TC-15.23 lần đầu vào bảng Thi đua: hộp chọn biệt danh mở, ≥ 3 gợi ý + 🎲', !!dlg && (await page.$$('#ldBdDlg [data-ldten]')).length >= 3 && !!(await page.$('#ldBdLai')));
+  check('TC-15.23 bấm Đổi biệt danh: hộp chọn mở, ≥ 3 gợi ý + 🎲', !!dlg && (await page.$$('#ldBdDlg [data-ldten]')).length >= 3 && !!(await page.$('#ldBdLai')));
   check('TC-15.23 focus nằm trong hộp', await page.evaluate(() => !!document.activeElement.closest('#ldBdDlg')));
   await shot(page, 'p15-04-chon-biet-danh.png');
   await page.keyboard.press('Escape');
@@ -173,7 +176,7 @@ function finish(browser) {
   check('TC-15.23 Esc bỏ qua được', !(await page.$('#ldBdDlg')));
   await go(page, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
   await page.waitForTimeout(1200);
-  check('TC-15.23 hộp chỉ mời một lần', !(await page.$('#ldBdDlg')));
+  check('TC-15.23 vào lại bảng: hộp không tự bật', !(await page.$('#ldBdDlg')));
   await go(page, 'lam-bai/' + encodeURIComponent(td), '#ldNote');
   await shot(page, 'p15-03-truoc-khi-lam.png');
   // tự đặt: từ cấm → báo lỗi; tên hợp lệ → lưu
@@ -265,21 +268,23 @@ function finish(browser) {
   await go(dk, 'lam-bai/' + encodeURIComponent(lt), '#ldNote');
   check('TC-15.30 tối: đề Luyện tập có dòng giải thích', /Đề luyện tập/.test(await txt(dk, '#ldNote')));
   await go(dk, 'bang-xep-hang/' + encodeURIComponent(lt), '#xhMo');
+  await dk.click('#xhDoiBd');
   await dk.waitForSelector('#ldBdDlg');
-  check('TC-15.30 tối: lần đầu vào bảng Luyện tập, hộp biệt danh mở', true);
+  check('TC-15.30 tối: bảng Luyện tập, bấm Đổi biệt danh thì hộp mở', true);
   await shot(dk, 'p15-04d-chon-biet-danh-toi.png');
   await dk.click('#ldBdDlg .gm-ld-x');
   check('TC-15.30 nút × đóng hộp', !(await dk.$('#ldBdDlg')));
   await go(dk, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
   await dk.waitForTimeout(800);
-  check('TC-15.30 đã mời một lần: vào bảng biệt danh không mời lại', !(await dk.$('#ldBdDlg')));
+  check('TC-15.30 vào bảng biệt danh khác: hộp không tự bật', !(await dk.$('#ldBdDlg')));
   await shot(dk, 'p15-06d-xh-thi-dua-toi.png');
-  // em lần đầu vào thẳng mục Xếp hạng (bảng biệt danh): được mời chọn (soát S-9)
+  // em chưa chọn biệt danh, vào thẳng mục Xếp hạng: bấm Đổi biệt danh rồi giữ tên máy gán
   const c2 = await newPage(browser);
   await login(c2, a2[0].id, a2[0].pin, '12A2');
   await go(c2, 'bang-xep-hang/' + encodeURIComponent(td), '#xhList');
+  await c2.click('#xhDoiBd');
   await c2.waitForSelector('#ldBdDlg', { timeout: 5000 }).catch(() => {});
-  check('TC-15.30 lần đầu vào bảng Thi đua: hộp chọn biệt danh mở', !!(await c2.$('#ldBdDlg')));
+  check('TC-15.30 bảng Thi đua: bấm Đổi biệt danh thì hộp mở', !!(await c2.$('#ldBdDlg')));
   await c2.click('#ldBdDlg [data-ldten]');
   await c2.click('#ldBdOk');
   await c2.waitForSelector('#ldBdDlg', { state: 'detached' });

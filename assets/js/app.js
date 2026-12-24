@@ -527,7 +527,11 @@
     const save = () => store.set(ATTEMPT_KEY, att);
     // Pha 7: giây từ lúc bắt đầu tới lần sửa đáp án cuối của từng câu (sổ tay dùng để gợi ý chia thời gian)
     const startMs = att.endAt - att.durationSec * 1000;
-    const mark = (stt) => { att.times = att.times || {}; att.times[stt] = Math.max(0, Math.round((Date.now() - startMs) / 1000)); };
+    const mark = (stt) => {
+      const bo = document.getElementById('boBai');
+      if (bo) bo.classList.add('da-lam'); // chỉ ẩn, giữ chỗ: câu em đang chạm không nhảy
+      att.times = att.times || {}; att.times[stt] = Math.max(0, Math.round((Date.now() - startMs) / 1000));
+    };
     let html = `<div class="exam-bar"><div class="exam-bar-in">
         <div style="min-width:0;flex:1"><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(att.exam.tieuDe)}</div>
           <div class="row" style="flex-wrap:nowrap"><div class="progress"><i id="prog"></i></div><span class="small nowrap" id="progText"></span></div></div>
@@ -539,6 +543,10 @@
     if (att.thongBao && att.thongBao.length) {
       html += `<div class="notice warn" id="examNotes" style="margin-top:12px">${att.thongBao.map(esc).join('<br>')}</div>`;
     }
+    // Mở nhầm bài luyện (nhất là "Sửa câu sai", vào thẳng không hỏi): chưa trả lời câu nào thì cất đi được, khỏi phải nộp bài trống.
+    // Đề thi, đề thi thử, đề chung của nhóm không có nút này. Máy chủ chưa ghi gì cho tới lúc nộp.
+    const boDuoc = att.practice && !att.phong && att.kieu !== 'THI_THU' && !att.times && !hetGio(att);
+    if (boDuoc) html += '<div class="bo-bai" id="boBai"><span class="muted small">Chưa muốn làm bài này?</span><button class="btn btn-sm" id="boBaiNut">Để sau</button></div>';
     let lastPart = null;
     qs.forEach((q, i) => {
       if (q.phan !== lastPart) { lastPart = q.phan; html += `<h2 class="part-title">${App.PARTS[q.phan] || 'Phần ' + q.phan}</h2>`; }
@@ -718,6 +726,15 @@
         }
       }
     }
+    if (boDuoc) document.getElementById('boBaiNut').onclick = () => {
+      if (submitting || att.times) return;
+      clearInterval(timerId);
+      store.del(ATTEMPT_KEY);
+      if (window.ExamTools) window.ExamTools.clearDraft();
+      leaveExamUi();
+      toast('Đã cất bài. Lúc nào muốn làm, em bấm lại nhé.');
+      location.hash = '#/';
+    };
     document.getElementById('btnSubmit').onclick = () => submit(false);
     document.getElementById('btnSubmit2').onclick = () => submit(false);
   }
@@ -3169,7 +3186,6 @@
   /** Máy chủ có Pha 15 (loại đề + biệt danh). Máy chủ cũ: không nhãn, xếp hạng kiểu cũ. */
   const ldOn = () => App.has('loaiDe');
   const ldPill = (k) => (ldOn() && LD[k] ? `<span class="gm-ld-loai ${LD[k][0]}">${LD[k][1]} ${LD[k][2]}</span>` : '');
-  const ldBdKey = () => 'ld_bd_hoi_' + (user && user.id); // đã mời chọn biệt danh một lần
   const ldNgay = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().slice(0, 2).join('/') : '');
   /** Giờ đóng đề gọn: "21:00 18/12". */
   const ldGio = (v) => {
@@ -3206,28 +3222,13 @@
       const t = document.getElementById('ldNoteTen'); if (t && v) t.textContent = v.ten;
       if (v) a.textContent = v.daChon || v.khoa ? 'Đổi biệt danh' : 'Tự chọn biệt danh khác';
     }
-    // khách hàng Pha 15: hộp tự bật ở đây che phần lưu ý trước khi làm bài → chỉ ghi biệt danh, hộp mời chọn bật ở bảng xếp hạng
+    // Hộp chọn biệt danh không tự bật ở đâu cả: em dùng tên máy đặt sẵn, muốn đổi thì bấm
     ldBdGet().then((v) => { if (App.currentView() === my) paint(v); }).catch(() => {});
   }
-  /** Lần đầu gặp chỗ dùng biệt danh (đề Thi đua/Luyện tập, bảng biệt danh, XP tuần): mời chọn một lần, bỏ qua được (Q3). */
-  function ldBdMoi(v, done) {
-    if (v.daChon || v.khoa || store.get(ldBdKey(), false)) return;
-    ldBdDlg(done, v);
-    // Ghi "đã mời" khi em đã chạm vào hộp, hoặc còn ở màn này sau 0,8 giây: tải lại hay sang màn khác lúc hộp vừa mở thì lần sau mời lại
-    const my = App.currentView(), k = ldBdKey(), nho = () => store.set(k, true), d = document.getElementById('ldBdDlg');
-    if (d) ['click', 'keydown'].forEach((t) => d.addEventListener(t, nho, { capture: true }));
-    setTimeout(() => { if (App.currentView() === my) nho(); }, 800);
-  }
-  function ldBdMoiXh(redraw) {
-    if (store.get(ldBdKey(), false)) return;
-    const my = App.currentView();
-    ldBdGet().then((v) => { if (App.currentView() === my) ldBdMoi(v, redraw); }).catch(() => {});
-  }
-
   /** Hộp chọn / đổi biệt danh. done(v) gọi sau khi lưu. */
-  async function ldBdDlg(done, v0) {
-    let v = v0;
-    if (!v) { try { v = await ldBdGet(true); } catch (err) { toast(err.message, 'err'); return; } }
+  async function ldBdDlg(done) {
+    let v;
+    try { v = await ldBdGet(true); } catch (err) { toast(err.message, 'err'); return; }
     let goiY = (v.goiY || []).slice();
     let sel = v.daChon ? '' : v.ten;
     const chips = () => (v.daChon ? [] : [v.ten]).concat(goiY);
@@ -3380,7 +3381,6 @@
     const doi = document.getElementById('xhDoiBd');
     const lai = () => { App.newView(); viewBoard(examId); };
     if (doi) doi.onclick = (e) => { e.preventDefault(); ldBdDlg(lai); };
-    if (!kt) ldBdMoiXh(lai); // soát S-9
   }
 
   function viewXpTuan() {
@@ -3406,14 +3406,14 @@
           <button type="button" data-xhpham="truong" class="${pham === 'truong' ? 'on' : ''}" aria-pressed="${pham === 'truong'}">Cả trường</button></div>
         <div class="muted small" style="margin-bottom:6px" id="xhMo">Tuần ${dm(tu)} – ${dm(den)} · tính lại từ 0 vào thứ Hai · biệt danh</div>
         ${d.rows.length ? xhList(d, (r) => ({ ava: xhAva(r), t: tdTen(r, esc(r.bietDanh)), s: r.cap ? 'Cấp ' + r.cap : '', n: xpInt(r.xpTuan) + ' XP' })) : `<div class="empty" style="padding:16px 0"><p>Tuần này chưa bạn nào có XP.</p>${lamDeNut()}</div>`}
-        <div class="gm-ld-note" id="xhMe"><span class="f" aria-hidden="true">⚡</span><div>${note}</div></div></div>
+        <div class="gm-ld-note" id="xhMe"><span class="f" aria-hidden="true">⚡</span><div>${note} <a href="#" id="xhDoiBd">Đổi biệt danh</a></div></div></div>
       ${truoc ? `<div class="card" id="xhTruoc"><b>Tuần trước</b><div class="muted small">${truoc}</div></div>` : ''}`;
     document.getElementById('xhPham').onclick = (e) => {
       const b = e.target.closest('[data-xhpham]');
       if (!b || b.dataset.xhpham === pham) return;
       store.set('ld_xh_pham', b.dataset.xhpham); App.newView(); viewXpTuan();
     };
-    ldBdMoiXh(() => { App.newView(); viewXpTuan(); }); // soát S-9
+    document.getElementById('xhDoiBd').onclick = (e) => { e.preventDefault(); ldBdDlg(() => { App.newView(); viewXpTuan(); }); };
   }
 
   /* bảng xếp hạng kiểu cũ (máy chủ chưa có Pha 15) */

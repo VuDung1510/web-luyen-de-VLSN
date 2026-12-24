@@ -146,8 +146,8 @@ async function doExam(page, goal, checkGoalXp) {
     const say = await page.$eval('#gmXp', (e) => e.textContent);
     check('TC-10.22 câu thoại không chứa {…}', !/\{\w+\}/.test(say));
     check('Duyệt 10/12: đúng < 1/3 → không +20, ghi lý do "Đúng từ 2 câu…"', !/Nộp đề/.test(say) && /Đúng từ 2 câu trở lên mới nhận \+20 XP nộp đề/.test(say), say.slice(0, 160));
-    const order = await page.evaluate(() => { const a = document.getElementById('gmXp'), b = document.getElementById('nbResult'); return !b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); });
-    check('TC-10.22 ô XP nằm trước ô Sổ tay', order);
+    const order = await page.evaluate(() => { const a = document.getElementById('gmXp'), b = document.getElementById('nbResult'); return !b || !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING); });
+    check('TC-10.22 ô Sổ tay nằm trước ô XP (Pha 20 mục E2)', order);
     await (await page.$('#gmXp')).screenshot({ path: path.join(SHOTS, '06-o-xp.png') });
     await page.evaluate(() => document.getElementById('gmXp').scrollIntoView({ block: 'center' }));
     await shot(page, '06c-ket-qua-o-xp.png', false);

@@ -178,6 +178,9 @@ tr.me td { background: var(--primary-soft); font-weight: 600; }
 .progress { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; flex: 1; min-width: 60px; }
 .progress > i { display: block; height: 100%; background: var(--primary); border-radius: 999px; transition: width .2s; }
 .exam-wrap { max-width: 900px; margin: 0 auto; padding: 16px 16px 120px; }
+.bo-bai { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.bo-bai.da-lam { visibility: hidden; }
+.bo-bai .btn { min-height: 44px; }
 .part-title { margin: 24px 0 10px; font-size: 1.05rem; color: var(--primary); }
 .q { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; scroll-margin-top: 70px; }
 .q-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }

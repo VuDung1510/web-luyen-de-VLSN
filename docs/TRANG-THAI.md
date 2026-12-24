@@ -10,7 +10,7 @@ Cập nhật lần cuối: 24/12/2026 (Pha 20)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| (không có việc đang dở) | | | |
+| Ba điểm khách hàng góp ý (`docs/spec/pha-20-don-giao-dien.md` mục E): nút Để sau, Sổ tay ngay dưới điểm, hộp biệt danh không tự bật. Chỉ giao diện | `claude/epic-davinci-zozcvu` | Phiên rà soát 23–24/12 | Làm xong, **chưa gộp `main`**, chờ thầy duyệt `docs/bao-cao/pha-20e.md` |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -27,7 +27,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Lưu ý khi làm giao diện
-- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=21`).
+- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (`main` đang là `v=21`, nhánh mục E là `v=22`).
 
 ## Máy chủ Apps Script
 - Bản trong `main`: **1.22.0** (chưa dán, đã gồm 1.21.0; giao diện mới chạy được với 1.20.4). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
@@ -35,7 +35,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đọc Sheet thật 23/12: Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
-- Trả lời 3 câu hỏi cuối `docs/bao-cao/pha-20d.md` (nút Để sau, Sổ tay lên trước khung XP, hộp biệt danh): chưa làm mục nào.
+- Duyệt `docs/bao-cao/pha-20e.md` (ba điểm mục E, đã làm trên nhánh) và cho gộp `main`. Duyệt mục 3 thì sửa chốt Pha 15 Q3 trong Google Doc và `docs/QUYET-DINH.md`.
 - Dán Code.gs 1.22.0 một lần (đã gồm 1.21.0), xem `docs/VIEC-GIAO-VIEN.md`.
 - Gói C (bớt phần trò chơi, chọn từng mục) — `docs/bao-cao/de-xuat-2026-12/index.html`: chưa duyệt, chưa làm.
 - Đưa thêm câu vào kho luyện tập (nút "Đưa cả … câu vào luyện tập", thử một bài trước); khai kỳ thi; điền `CongThuc`.

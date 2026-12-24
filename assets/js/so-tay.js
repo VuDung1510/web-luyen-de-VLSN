@@ -822,8 +822,8 @@ App.soTay = function (ctx) {
     };
     if (st.open) st.i = Math.max(0, r.items.findIndex((x) => !cuaEm(x)));
     draw();
-    // Pha 10: ô Sổ tay nằm sau ô XP (nếu có), còn không thì ngay sau ô điểm như cũ
-    const first = document.getElementById('gmXp') || $app.querySelector('.card');
+    // Việc học trước, thưởng sau: ô Sổ tay nằm ngay dưới ô điểm (và ô đề chung / thi thử nếu có), trên ô mục tiêu và ô XP
+    const duoi = $app.querySelector('.goal-card') || document.getElementById('gmXp'), first = (duoi && duoi.previousElementSibling) || $app.querySelector('.card');
     if (first && first.parentNode) App.giuCho(first, () => first.parentNode.insertBefore(card, first.nextSibling)); else $app.prepend(card);
     const goi = () => canLuu().map((x) => ({ key: x.key, ma: st.pick[x.key], y: st.pick[x.key] === x.loi.ma ? x.loi.y || '' : '' }));
     // Rời trang kết quả khi còn lý do chưa lưu: tự lưu, em khỏi phải nhớ bấm Lưu
