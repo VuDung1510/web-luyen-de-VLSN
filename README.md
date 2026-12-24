@@ -186,7 +186,7 @@ Sửa kho (thêm đáp án, thêm câu) xong thì bấm **↻ Đọc lại kho**
 
 ### Luyện tập cho học sinh (cần máy chủ mới)
 
-1. Tab **Ngân hàng**: lọc theo lớp, chương, bài → **Đưa cả … câu vào luyện tập** (mọi câu đang lọc, một lần bấm); hoặc cho từng câu vào giỏ → **Đưa vào luyện tập**. Câu được chép sang trang tính `LuyenTap` (tối đa 3 000 câu đang bật).
+1. Tab **Ngân hàng**: lọc theo lớp, chương, bài → **Đưa cả … câu vào luyện tập** (mọi câu đang lọc, một lần bấm; máy chủ 1.23.0 hỏi thêm **phần trăm để dành** cho đề kiểm tra, mặc định 30%, chia riêng từng bài và từng phần); hoặc cho từng câu vào giỏ → **Đưa vào luyện tập**. Câu được chép sang trang tính `LuyenTap` (tối đa 3 000 câu đang bật). Ô lọc **Luyện tập** tìm câu chưa có hoặc đang ở luyện tập; ma trận 1 chạm lấy câu chưa có ở luyện tập trước và báo số câu học sinh có thể đã gặp.
 2. Tab **Pool luyện tập**: xem, **Tắt/Bật** từng câu. Không xóa hàng trong `LuyenTap` (bài luyện cũ sẽ báo "câu đã bị gỡ"); muốn bỏ câu thì bấm Tắt.
 3. **Cài đặt → Mục Luyện tập cho học sinh = Bật** (`CHO_LUYEN_TAP` = `CO`). Mặc định là Tắt. "Đề nhanh theo bài" mặc định `7,1,2,10` (số câu Phần I, II, III, số phút).
 4. Học sinh vào **🎯 Luyện tập**: tự tạo đề theo bài, **luyện lại câu đã sai**, hoặc **đề nhanh** theo bài. Nộp xong có đáp án và lời giải ngay. Bài luyện ghi vào `KetQuaLuyenTap`, **không** tính vào bảng xếp hạng hay bảng điểm.

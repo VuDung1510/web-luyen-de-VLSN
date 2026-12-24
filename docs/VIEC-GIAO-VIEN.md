@@ -8,6 +8,7 @@ Bản này không thêm trang tính, cột hay cài đặt nào nên không cầ
 - ☐ **Tiện ích mở rộng → Apps Script**: xóa hết code cũ, dán `apps-script/Code.gs` của `main`, 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `'1.23.0'`.
 - ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, chạy `kiemTraSauTrienKhai`, rồi xem trang quản trị → **Cài đặt**: "Phiên bản máy chủ 1.23.0".
 - ☐ **Ngân hàng** → lọc Lớp 12, một chương → "Đưa cả … câu vào luyện tập" → chọn phần trăm để dành (đề xuất 30%). Làm lần lượt từng chương, nên xong trước khi lớp vào luyện tập.
+  Giới hạn là 3000 câu đang bật. Kho dùng được 5369 câu, để dành 30% thì đưa vào khoảng 3758 câu, **vượt giới hạn**: chọn đưa trước các chương cần nhất, hoặc để dành 50% (khoảng 2685 câu).
 
 ## Pha 20 (dọn giao diện + Sửa câu sai một nút + bốn điểm thầy duyệt 24/12): dán Code.gs **1.22.0** MỘT LẦN — ĐÃ XONG, xác nhận máy chủ 1.22.0 ngày 24/12/2026
 
