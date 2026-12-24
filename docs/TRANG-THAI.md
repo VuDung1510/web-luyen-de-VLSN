@@ -5,12 +5,12 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 25/12/2026 (gộp Pha 21)
+Cập nhật lần cuối: 25/12/2026 (thầy đã dán Code.gs 1.23.0)
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Sau Pha 21: chờ thầy dán Code.gs 1.23.0; hướng dẫn thầy thêm câu luyện tập, khai kỳ thi, `CongThuc` | `claude/sau-pha-20` (từ `main`, đã gồm commit tài liệu f67f798 của nhánh cũ) | phiên mở 24/12 | Pha 21 đã gộp `main`; máy chủ thật còn 1.22.0 |
+| Sau Pha 21: hướng dẫn thầy thêm câu luyện tập, khai kỳ thi, `CongThuc` | `claude/sau-pha-20` (từ `main`, đã gồm commit tài liệu f67f798 của nhánh cũ) | phiên mở 24/12 | Pha 21 đã gộp `main`, thầy đã dán Code.gs 1.23.0; chờ thầy đưa câu vào luyện tập |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -33,11 +33,10 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 
 ## Máy chủ Apps Script
 - Bản trong `main`: **1.23.0** (giao diện mới chạy được với 1.22.0, chỉ chưa có phần để dành câu). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
-- Bản đang chạy thật: **1.22.0**, đã xác nhận 24/12/2026 (thầy đọc số ở trang quản trị → Cài đặt). Máy làm việc của Claude không gọi được script.google.com nên lần sau vẫn phải nhờ thầy xem.
+- Bản đang chạy thật: **1.23.0**, thầy báo đã dán và kiểm tra 25/12/2026. Máy làm việc của Claude không gọi được script.google.com nên lần sau vẫn phải nhờ thầy xem.
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 24/12, vẫn 10): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
-- Dán Code.gs 1.23.0 và triển khai Phiên bản mới (`docs/VIEC-GIAO-VIEN.md`).
 - Có đổi mặc định của đề Kiểm tra mới không: hiện lời giải sau khi đóng đề, làm 1 lần (hiện nay: hiện ngay, không giới hạn). Chưa làm.
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.
 - Thử nút Sửa câu sai bằng tài khoản học sinh (`docs/VIEC-GIAO-VIEN.md`).
