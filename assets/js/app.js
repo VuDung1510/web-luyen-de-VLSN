@@ -22,10 +22,29 @@
     return p && user && p.studentId === user.id && p.endAt + 5 * 3600000 > Date.now() ? p : null;
   }
   const hetGio = (p) => p.endAt <= Date.now();
+  /**
+   * Bài luyện mở ra mà chưa trả lời câu nào (nhất là "Sửa câu sai", vào thẳng không hỏi): bỏ được, khỏi phải nộp bài trống.
+   * Đề thi, đề thi thử, đề chung của nhóm thì không. Máy chủ chưa ghi gì cho tới lúc nộp.
+   */
+  const boDuoc = (p) => !!p && !!p.practice && !p.phong && p.kieu !== 'THI_THU' && !hetGio(p)
+    && !Object.values(p.answers || {}).some((a) => (Array.isArray(a) ? a.some(Boolean) : a != null && String(a).trim() !== ''));
+  function boBaiDo() {
+    clearInterval(timerId);
+    store.del(ATTEMPT_KEY);
+    if (window.ExamTools) window.ExamTools.clearDraft();
+    leaveExamUi();
+    toast('Đã thoát bài luyện. Em chọn bài khác nhé.');
+  }
+  const boBaiNut = (p) => (boDuoc(p) ? '<button class="btn" type="button" data-bobai>Bỏ bài đó</button>' : '');
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-bobai]')) return;
+    if (boDuoc(baiDo())) boBaiDo(); // đã làm ở thẻ khác thì giữ bài
+    route();
+  });
   /** Còn bài chưa nộp thì không cho mở bài mới (mở là mất bài cũ). */
   function vuongBaiDo() {
     const p = baiDo();
-    if (p) toast(hetGio(p) ? `Bài "${p.exam.tieuDe}" đã hết giờ mà chưa nộp. Về trang chủ nộp bài đó trước nhé.` : 'Em đang làm dở một bài. Nộp bài đó trước nhé.', 'err');
+    if (p) toast(hetGio(p) ? `Bài "${p.exam.tieuDe}" đã hết giờ mà chưa nộp. Về trang chủ nộp bài đó trước nhé.` : boDuoc(p) ? 'Em đang làm dở một bài. Về trang chủ làm tiếp hoặc bỏ bài đó nhé.' : 'Em đang làm dở một bài. Nộp bài đó trước nhé.', 'err');
     return !!p;
   }
 
@@ -380,7 +399,7 @@
         <h2>${esc(pending.exam.tieuDe)}</h2><div class="muted small">Bài này chưa nộp. Bấm để nộp phần em đã làm.</div><a class="btn btn-primary" href="${resumeHref(pending)}">Nộp bài và xem kết quả</a></div>`;
     } else if (pending) {
       main = `<div class="card de-chinh" id="homeMain" data-loai="do-dang"><div class="dau"><span class="badge badge-exam">Đang làm dở</span><span class="small muted">Còn khoảng ${fmtClock((pending.endAt - Date.now()) / 1000)}</span></div>
-        <h2>${esc(pending.exam.tieuDe)}</h2><a class="btn btn-primary" href="${resumeHref(pending)}">Tiếp tục làm bài</a></div>`;
+        <h2>${esc(pending.exam.tieuDe)}</h2><a class="btn btn-primary" href="${resumeHref(pending)}">Tiếp tục làm bài</a>${boBaiNut(pending)}</div>`;
     } else if (chinh) {
       const phu = [`${chinh.soCau} câu`, `${chinh.thoiGian} phút`, banKhac(chinh)].filter(Boolean).join(' · ');
       main = `<div class="card de-chinh exam-card" id="homeMain" data-loai="de"><div class="dau"><span class="row" style="gap:6px">${'<span class="badge badge-exam">Thầy giao</span>'}${ldPill(chinh.loaiDe)}</span><span class="small muted">${esc(hanChu(chinh.ketThuc))}</span></div>
@@ -449,8 +468,8 @@
       $app.innerHTML = `<div class="card vao-de">
         <h1>${esc(e.tieuDe)}</h1><div class="exam-meta" id="deTt">${[`${e.soCau} câu`, `${e.thoiGian} phút`, luot, banKhac(e)].filter(Boolean).map((t) => `<span>${t}</span>`).join('')}</div>
         ${e.moTa ? `<p class="muted">${esc(e.moTa)}</p>` : ''}
-        ${e.canStart && pending ? `<div class="notice warn" id="deVuong"><b>${hetGio(pending) ? 'Bài' : 'Em đang làm dở'} "${esc(pending.exam.tieuDe)}"${hetGio(pending) ? ' đã hết giờ mà chưa nộp' : ''}.</b> Nộp bài đó xong rồi làm đề này nhé.</div>
-        <a class="btn btn-primary btn-block" href="${resumeHref(pending)}">${hetGio(pending) ? 'Nộp bài đó' : 'Tiếp tục bài đang dở'}</a>` : e.canStart ? `<ul class="luu-y" id="luuY"><li>Hết giờ bài <b>tự nộp</b>.</li>${roi ? '<li>Rời trang làm bài sẽ <b>bị đếm</b>, thầy cô thấy số lần.</li>' : ''}</ul>
+        ${e.canStart && pending ? `<div class="notice warn" id="deVuong"><b>${hetGio(pending) ? 'Bài' : 'Em đang làm dở'} "${esc(pending.exam.tieuDe)}"${hetGio(pending) ? ' đã hết giờ mà chưa nộp' : ''}.</b> ${boDuoc(pending) ? 'Em chưa trả lời câu nào, bỏ bài đó thì làm được đề này.' : 'Nộp bài đó xong rồi làm đề này nhé.'}</div>
+        <a class="btn btn-primary btn-block" href="${resumeHref(pending)}">${hetGio(pending) ? 'Nộp bài đó' : 'Tiếp tục bài đang dở'}</a>${boBaiNut(pending).replace('class="btn"', 'class="btn btn-block"')}` : e.canStart ? `<ul class="luu-y" id="luuY"><li>Hết giờ bài <b>tự nộp</b>.</li>${roi ? '<li>Rời trang làm bài sẽ <b>bị đếm</b>, thầy cô thấy số lần.</li>' : ''}</ul>
         ${nhac ? `<div id="nbRemind">${nhac}</div>` : ''}${App.has('goal') ? goalBoxHtml(e) : ''}<button class="btn btn-primary btn-block" id="btnStart">Bắt đầu làm bài</button>` : `<div class="notice warn">${esc(e.trangThaiText)}, em chưa làm đề này được.</div>`}
         <details class="huong-dan small" id="huongDan"><summary>Hướng dẫn</summary><ul>
           <li>Đồng hồ chạy ngay khi bấm <b>Bắt đầu</b>. Lỡ tải lại trang vẫn làm tiếp được.</li>
@@ -527,11 +546,7 @@
     const save = () => store.set(ATTEMPT_KEY, att);
     // Pha 7: giây từ lúc bắt đầu tới lần sửa đáp án cuối của từng câu (sổ tay dùng để gợi ý chia thời gian)
     const startMs = att.endAt - att.durationSec * 1000;
-    const mark = (stt) => {
-      const bo = document.getElementById('boBai');
-      if (bo) bo.classList.add('da-lam'); // chỉ ẩn, giữ chỗ: câu em đang chạm không nhảy
-      att.times = att.times || {}; att.times[stt] = Math.max(0, Math.round((Date.now() - startMs) / 1000));
-    };
+    const mark = (stt) => { att.times = att.times || {}; att.times[stt] = Math.max(0, Math.round((Date.now() - startMs) / 1000)); };
     let html = `<div class="exam-bar"><div class="exam-bar-in">
         <div style="min-width:0;flex:1"><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(att.exam.tieuDe)}</div>
           <div class="row" style="flex-wrap:nowrap"><div class="progress"><i id="prog"></i></div><span class="small nowrap" id="progText"></span></div></div>
@@ -543,10 +558,7 @@
     if (att.thongBao && att.thongBao.length) {
       html += `<div class="notice warn" id="examNotes" style="margin-top:12px">${att.thongBao.map(esc).join('<br>')}</div>`;
     }
-    // Mở nhầm bài luyện (nhất là "Sửa câu sai", vào thẳng không hỏi): chưa trả lời câu nào thì cất đi được, khỏi phải nộp bài trống.
-    // Đề thi, đề thi thử, đề chung của nhóm không có nút này. Máy chủ chưa ghi gì cho tới lúc nộp.
-    const boDuoc = att.practice && !att.phong && att.kieu !== 'THI_THU' && !att.times && !hetGio(att);
-    if (boDuoc) html += '<div class="bo-bai" id="boBai"><span class="muted small">Chưa muốn làm bài này?</span><button class="btn btn-sm" id="boBaiNut">Để sau</button></div>';
+    if (boDuoc(att)) html += '<div class="bo-bai" id="boBai"><span class="muted small">Chưa muốn làm bài này?</span><button class="btn btn-sm" id="boBaiNut">Để sau</button></div>';
     let lastPart = null;
     qs.forEach((q, i) => {
       if (q.phan !== lastPart) { lastPart = q.phan; html += `<h2 class="part-title">${App.PARTS[q.phan] || 'Phần ' + q.phan}</h2>`; }
@@ -564,6 +576,7 @@
         <div class="legend"><span><i class="sw done"></i>Đã làm</span><span><i class="sw"></i>Chưa làm</span><span><i class="sw flag"></i>Đánh dấu xem lại</span></div>
         <div class="small" id="navSummary" style="margin-top:8px"></div></div>`;
     $app.innerHTML = html;
+    window.scrollTo(0, 0); // bấm "bắt đầu" ở cuối trang dài: vào bài phải thấy câu 1
     math($app);
     // Pha 9: giấy nháp + máy tính (nháp lưu trên máy theo lượt làm, xóa khi nộp)
     if (window.ExamTools) {
@@ -638,6 +651,8 @@
       return y.length ? `Bài chưa được tính là lượt đầu: ${y.join('; ')}. Em làm tiếp hoặc soát lại bài nhé. Nếu vẫn nộp thì chưa có điểm, em phải làm lại đề.` : '';
     }
     function updateProgress() {
+      const bo = document.getElementById('boBai');
+      if (bo) bo.classList.toggle('da-lam', !boDuoc(att)); // chỉ ẩn, giữ chỗ: câu em đang chạm không nhảy
       const done = qs.filter(isDone).length;
       document.getElementById('prog').style.width = (done / qs.length * 100) + '%';
       document.getElementById('progText').textContent = done + '/' + qs.length;
@@ -726,15 +741,8 @@
         }
       }
     }
-    if (boDuoc) document.getElementById('boBaiNut').onclick = () => {
-      if (submitting || att.times) return;
-      clearInterval(timerId);
-      store.del(ATTEMPT_KEY);
-      if (window.ExamTools) window.ExamTools.clearDraft();
-      leaveExamUi();
-      toast('Đã cất bài. Lúc nào muốn làm, em bấm lại nhé.');
-      location.hash = '#/';
-    };
+    const bo = document.getElementById('boBaiNut');
+    if (bo) bo.onclick = () => { if (!submitting && boDuoc(att)) { boBaiDo(); location.hash = '#/'; } };
     document.getElementById('btnSubmit').onclick = () => submit(false);
     document.getElementById('btnSubmit2').onclick = () => submit(false);
   }
@@ -3009,7 +3017,7 @@
     const sua = suaCauView(m.suaCau, m.soCauSai);
     const cu = document.getElementById('ptBuilder'), moSan = cu ? cu.open : arg === 'tu-tao'; // dữ liệu mới về thì giữ khối em đang mở
     let h = '<h1>Luyện tập</h1><p class="muted" style="margin-top:-6px">Nộp là có lời giải ngay. Không tính xếp hạng.</p>';
-    if (busy) h += `<div class="notice warn" style="margin-bottom:16px"><b>${hetGio(pending) ? `Bài "${esc(pending.exam.tieuDe)}" đã hết giờ mà chưa nộp.` : `Em đang làm dở "${esc(pending.exam.tieuDe)}".`}</b> <a href="${resumeHref(pending)}">${hetGio(pending) ? 'Nộp bài đó' : 'Tiếp tục làm bài'} →</a></div>`;
+    if (busy) h += `<div class="notice warn" style="margin-bottom:16px"><b>${hetGio(pending) ? `Bài "${esc(pending.exam.tieuDe)}" đã hết giờ mà chưa nộp.` : `Em đang làm dở "${esc(pending.exam.tieuDe)}".`}</b> <a href="${resumeHref(pending)}">${hetGio(pending) ? 'Nộp bài đó' : 'Tiếp tục làm bài'} →</a> ${boBaiNut(pending)}</div>`;
     if (!total && !sua.nut) {
       $app.innerHTML = h + `<div class="card empty" id="ptEmpty"><p>Thầy chưa đưa câu nào vào luyện tập cho khối lớp của em.</p><a class="btn btn-primary" href="#/">Xem đề đang mở</a></div>`;
       return;
@@ -3393,7 +3401,7 @@
     const tu = new Date(d.tuan + 'T00:00:00'), den = new Date(tu.getTime() + 6 * 86400000);
     const dm = (x) => String(x.getDate()).padStart(2, '0') + '/' + String(x.getMonth() + 1).padStart(2, '0');
     let note;
-    if (!d.me) note = 'Em chưa có XP tuần này. Làm một đề hoặc nhiệm vụ ngày là có tên trên bảng.';
+    if (!d.me) note = 'Em chưa có XP tuần này. Làm một đề hoặc nhiệm vụ ngày là có tên trên bảng sau vài phút.';
     else if (d.me.hang === 1) note = `Em đang đứng đầu ${pham === 'lop' ? 'lớp' : 'cả trường'} tuần này 🎉`;
     else if (d.tren != null) {
       const tr = d.rows.filter((r) => r.xpTuan === d.tren)[0];

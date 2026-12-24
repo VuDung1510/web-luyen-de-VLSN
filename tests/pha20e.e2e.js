@@ -135,7 +135,8 @@ async function chay(browser, ten, port, env) {
     await p.click('.q [data-opt]');
     ck('TC-20.15 trả lời câu đầu: nút ẩn, câu hỏi không nhảy', !(await p.isVisible('#boBaiNut')) && (await c1()) === truoc, truoc + ' → ' + await c1());
     await p.click('.q [data-opt]'); // bỏ chọn
-    ck('TC-20.15 bỏ chọn lại: nút không hiện lại', !(await p.isVisible('#boBaiNut')));
+    ck('TC-20.15 bỏ chọn lại: bài trống nên nút hiện lại, câu hỏi không nhảy', await p.isVisible('#boBaiNut') && (await c1()) === truoc);
+    await p.click('.q [data-opt]');
     await p.reload(); await p.waitForSelector('#examWrap .q');
     ck('TC-20.15 đã làm rồi tải lại: không có nút, bài còn nguyên', !(await p.$('#boBai')) && await coBai(p));
     // tải lại khi chưa làm: nút còn; đề chung và đề thi thử: không có
@@ -147,6 +148,47 @@ async function chay(browser, ten, port, env) {
       await p.reload(); await p.waitForSelector('#examWrap .q');
       ck(`TC-20.15 ${t}: không có nút`, !(await p.$('#boBai')));
       await p.evaluate(() => { const a = App.store.get('ld_attempt'); delete a.phong; a.kieu = 'KHAC_PHUC'; App.store.set('ld_attempt', a); });
+    }
+    // thoát bằng Back khi chưa làm: ba chỗ báo bài dở đều có nút bỏ
+    await p.evaluate(() => { const a = App.store.get('ld_attempt'); delete a.times; a.answers = {}; App.store.set('ld_attempt', a); });
+    const giu = await p.evaluate(() => App.store.get('ld_attempt'));
+    for (const [t, h, sel] of [['trang chủ', '#/', '#homeMain'], ['vào đề thi', '#/lam-bai/' + encodeURIComponent(td), '#deVuong'], ['Luyện tập', '#/luyen-tap', '#ptSuaCard']]) {
+      await p.evaluate((a) => App.store.set('ld_attempt', a), giu);
+      await toi(p, B, h, sel);
+      const cao = await p.$eval('[data-bobai]', (b) => Math.round(b.getBoundingClientRect().height)).catch(() => 0);
+      if (cao) await p.click('[data-bobai]');
+      await p.waitForTimeout(700);
+      ck(`TC-20.15 ${t}: "Bỏ bài đó" cao từ 44 px, bấm là hết bài dở, vẫn ở trang này`, cao >= 44 && !(await coBai(p)) && !(await p.$('[data-bobai], #deVuong')) && !!(await p.$(h === '#/' ? '#homeMain' : h === '#/luyen-tap' ? '#ptSua:not([disabled])' : '#btnStart')), cao + ' px');
+    }
+    await p.evaluate((a) => { a.answers = { 1: 'A' }; App.store.set('ld_attempt', a); }, giu);
+    await toi(p, B, '#/lam-bai/' + encodeURIComponent(td), '#deVuong');
+    ck('TC-20.15 bài dở đã trả lời: không có nút bỏ, vẫn nhắc nộp', !(await p.$('[data-bobai]')) && /Nộp bài đó xong/.test(await chu(p, '#deVuong')));
+    await p.evaluate(() => App.store.del('ld_attempt'));
+    // bấm bắt đầu ở cuối trang dài: vào bài thấy câu 1
+    await toi(p, B, '#/luyen-tap', '#ptQuick');
+    await p.evaluate(() => { document.body.style.paddingBottom = '2000px'; window.scrollTo(0, 500); });
+    await p.evaluate(() => document.getElementById('ptSua').click());
+    await p.waitForSelector('#examWrap .q'); await p.waitForTimeout(300);
+    ck('Vào bài từ cuối trang: đứng ở đầu bài', (await p.evaluate(() => Math.round(scrollY))) === 0);
+    await p.evaluate(() => App.store.del('ld_attempt'));
+    // mạng chậm: khung Sổ tay về muộn, phần bên dưới gần như đứng yên
+    for (const [w, caoMan] of [[390, 844], [1280, 800]]) {
+      const m = await trang(browser, w, caoMan);
+      await vao(m, B, A);
+      await m.route('**/exec', async (route) => { if (/"notebookResult"/.test(route.request().postData() || '')) await new Promise((k) => setTimeout(k, 1800)); await route.continue(); });
+      await m.goto(B + '/#/luyen-tap'); await m.waitForTimeout(300);
+      await m.evaluate((v) => { App.store.set('ld_lastResult', v); location.hash = '#/ket-qua/' + encodeURIComponent(v.id); }, r);
+      await m.waitForSelector('#nbCho'); await m.waitForTimeout(300);
+      const y0 = await m.$eval('.goal-card', (e) => e.getBoundingClientRect().top);
+      await m.waitForSelector('#nbResult'); await m.waitForTimeout(300);
+      const lech = Math.round((await m.$eval('.goal-card', (e) => e.getBoundingClientRect().top)) - y0);
+      ck(`TC-20.16 ${w} px, khung Sổ tay về muộn: khung mục tiêu lệch dưới 120 px`, Math.abs(lech) < 120 && !(await m.$('#nbCho')), lech + ' px');
+      console.log('  (lệch ' + lech + ' px)');
+      await m.unroute('**/exec');
+      await m.route('**/exec', (route) => (/"notebookResult"/.test(route.request().postData() || '') ? route.abort() : route.continue()));
+      await m.reload(); await m.waitForSelector('.score-ring'); await m.waitForFunction(() => !document.getElementById('nbCho'), null, { timeout: 20000 }).catch(() => {});
+      ck(`TC-20.16 ${w} px, mất mạng: khung chờ tự mất`, !(await m.$('#nbCho')));
+      await m.context().close();
     }
     const t = await trang(browser, 360, 740, true);
     await vao(t, B, A); await vaoSua(t, B);

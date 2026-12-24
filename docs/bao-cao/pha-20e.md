@@ -14,7 +14,18 @@ Không đổi `Code.gs`, chạy với máy chủ đang dùng (1.20.4).
 ![](anh/pha-20e/ba-man.jpg)
 
 ## Kiểm thử
-Bộ thử riêng `tests/pha20e.e2e.js`: 36 kiểm tra, đạt trên cả máy chủ mới và 1.20.4. Lượt chạy đầy đủ 92 bộ: **91 đạt, 0 trượt**, 1 lỗi đã biết từ trước (TC-5.1, danh sách mã màu Pha 5). Các bài thử cũ đòi hộp biệt danh tự bật và XP nằm trên Sổ tay đã sửa theo cách mới.
+Bộ thử riêng `tests/pha20e.e2e.js`: 54 kiểm tra, đạt trên cả máy chủ mới và 1.20.4. Bản trước khi sửa góp ý: 92 bộ, 91 đạt, 0 trượt, 1 lỗi đã biết. Lượt chạy đầy đủ trên bản cuối: đang chạy, kết quả ghi sau.
+
+## Khách hàng dùng thử (`pha-20e-khach-hang.md`)
+**"Sẵn sàng cho học sinh dùng"**, không có lỗi nặng, nên giữ cả ba thay đổi. Đã sửa sau góp ý:
+1. Bấm "Tạo đề và bắt đầu" ở cuối trang thì vào bài đứng giữa bài, mất câu 1 (có từ trước). Nay luôn đứng ở đầu bài.
+2. Thoát bằng nút Back thì vẫn bị chặn đề khác. Nay trang chủ, Luyện tập, màn vào đề có nút "Bỏ bài đó" khi chưa trả lời câu nào.
+3. Mạng chậm, khung Sổ tay hiện muộn đẩy trang xuống gần 600 px. Nay giữ sẵn chỗ, chỉ còn lệch khoảng 10 đến 40 px.
+4. Chạm rồi bỏ chọn thì mất nút "Để sau". Nay nút hiện lại.
+5. Câu báo rõ hơn, link "Đổi biệt danh" cao 44 px.
+
+Bảng XP tuần trễ khoảng 5 phút do máy chủ giữ bộ đệm: để nguyên, chỉ thêm chữ "sau vài phút".
+Chưa thử trên điện thoại thật.
 
 ## Lưu ý
 - Mục 3 thay chốt Pha 15 (Q3) "hộp chọn biệt danh hiện một lần". Thầy duyệt thì em mới ghi vào file Quyết định đã chốt.

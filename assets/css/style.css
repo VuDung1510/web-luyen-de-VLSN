@@ -180,7 +180,12 @@ tr.me td { background: var(--primary-soft); font-weight: 600; }
 .exam-wrap { max-width: 900px; margin: 0 auto; padding: 16px 16px 120px; }
 .bo-bai { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .bo-bai.da-lam { visibility: hidden; }
-.bo-bai .btn { min-height: 44px; }
+.bo-bai .btn, [data-bobai] { min-height: 44px; }
+#homeMain [data-bobai] { margin-top: 8px; }
+.nb-cho { min-height: 130px; }
+.nb-cho.mo { min-height: 400px; }
+@media (max-width: 600px) { .nb-cho.mo { min-height: 590px; } }
+#xhDoiBd, #ldNoteDoi { display: inline-flex; align-items: center; min-height: 44px; }
 .part-title { margin: 24px 0 10px; font-size: 1.05rem; color: var(--primary); }
 .q { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; scroll-margin-top: 70px; }
 .q-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
