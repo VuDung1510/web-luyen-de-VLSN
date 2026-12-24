@@ -1,6 +1,6 @@
 # Việc giáo viên cần làm
 
-## Pha 20 (dọn giao diện + Sửa câu sai một nút + bốn điểm thầy duyệt 24/12): dán Code.gs **1.22.0** MỘT LẦN — ĐÃ ĐẾN LÚC (PR #16 đã gộp 24/12/2026)
+## Pha 20 (dọn giao diện + Sửa câu sai một nút + bốn điểm thầy duyệt 24/12): dán Code.gs **1.22.0** MỘT LẦN — THẦY BÁO ĐÃ DÁN 24/12/2026
 
 Bản 1.22.0 đã gồm cả 1.21.0. Nếu thầy đã dán 1.21.0 thì dán đè 1.22.0, cách làm y như dưới đây.
 
@@ -10,8 +10,8 @@ Giao diện mới chạy được ngay với máy chủ 1.20.4 thầy đang dùn
 - **chuỗi ngày** chỉ tính khi bài đúng ít nhất 1 câu; bài sai hết thì trang kết quả ghi rõ vì sao chưa tính. Các ngày đã qua giữ nguyên.
 
 - ☐ Sao lưu Google Sheet (**Tệp → Tạo bản sao**), ghi lại số phiên bản triển khai đang dùng để quay về nếu cần.
-- ☐ **Tiện ích mở rộng → Apps Script**: xóa hết code cũ, dán `apps-script/Code.gs` của `main`, 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `'1.22.0'`. Bản này không thêm trang tính, cột hay cài đặt nào nên không cần chạy `setup` (chạy cũng không sao).
-- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
+- ☑ (thầy báo 24/12/2026) **Tiện ích mở rộng → Apps Script**: xóa hết code cũ, dán `apps-script/Code.gs` của `main`, 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `'1.22.0'`. Bản này không thêm trang tính, cột hay cài đặt nào nên không cần chạy `setup` (chạy cũng không sao).
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`. Mở trang quản trị → **Cài đặt**: phải thấy "Phiên bản máy chủ 1.22.0".
 - ☐ Thử bằng một tài khoản học sinh có câu sai: trang chủ → **Sửa câu sai** là vào thẳng bài sửa câu, tối đa 5 câu.
 - ☐ Báo lớp vài điểm đổi chỗ: **Lịch sử, Thống kê, Xếp hạng** nay nằm trong **Kết quả**; **Đổi PIN, Đăng xuất** nằm trong nút tên ở góc phải; **Nhóm** có mục riêng trên menu; bài sai hết không giữ được chuỗi ngày.
 
