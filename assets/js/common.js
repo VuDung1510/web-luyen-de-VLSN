@@ -609,7 +609,7 @@
   function goalHtml(v, opts) {
     const g = v.goal;
     if (!g) return '';
-    const pct = Math.max(3, Math.min(100, Math.round(v.diem / g.mucTieu * 100)));
+    const pctChu = Math.max(0, Math.min(100, Math.round(v.diem / g.mucTieu * 100))), pct = Math.max(3, pctChu); // thanh luôn thấy được, chữ ghi đúng
     if (g.dat) {
       const next = Math.min(10, Math.ceil((v.diem + 0.5) * 2) / 2);
       const msg = g.chenh >= 1.5 ? `Em đã vượt xa mục tiêu! Lần sau hãy thử thách bản thân với mục tiêu <b>${fmtNum(next)}</b> điểm.`
@@ -642,7 +642,7 @@
     }
     return `<div class="card goal-card goal-miss"><div class="goal-head"><span class="goal-ic">💪</span><div>
       <h2>Chưa đạt mục tiêu — còn thiếu ${fmtNum(gap)} điểm</h2><div>Mục tiêu <b>${fmtNum(g.mucTieu)}</b> · Đạt <b>${fmtNum(v.diem)}</b></div></div></div>
-      <div class="goal-bar" role="img" aria-label="Đạt ${pct}% mục tiêu"><i style="width:${pct}%"></i><span>${pct}% mục tiêu</span></div>
+      <div class="goal-bar" role="img" aria-label="Đạt ${pctChu}% mục tiêu"><i style="width:${pct}%"></i><span>${pctChu}% mục tiêu</span></div>
       <p style="margin:10px 0 0">${cheer}</p>${prog}${plan}</div>`;
   }
 

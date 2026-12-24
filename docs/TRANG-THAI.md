@@ -10,7 +10,7 @@ Cập nhật lần cuối: 24/12/2026 (Pha 20)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Bốn điểm thầy duyệt sau báo cáo Pha 20 (`docs/spec/pha-20-don-giao-dien.md` mục D; Code.gs 1.22.0) | `claude/epic-davinci-zozcvu` | Phiên rà soát 23–24/12 | Đã làm; đang soát code, kiểm thử, khách hàng dùng thử. Chưa gộp `main`. |
+| Bốn điểm thầy duyệt sau báo cáo Pha 20 (`docs/spec/pha-20-don-giao-dien.md` mục D; Code.gs 1.22.0) | `claude/epic-davinci-zozcvu` | Phiên rà soát 23–24/12 | Đã soát code, kiểm thử, khách hàng dùng thử và sửa góp ý (`docs/bao-cao/pha-20d.md`). Đang chạy lượt đầy đủ; chưa gộp `main`, chờ thầy duyệt. |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 

@@ -151,7 +151,7 @@ function finish(browser) {
   // ---------- G-3 lượt 2 ----------
   await lamUi(A, KT1, [], 11);
   const r2 = await txt(A, '#tdRes');
-  check('G-3 lượt 2 (10 điểm): "Lượt 2 không tính thưởng điểm cao", không Bứt phá / Đỉnh', /Lượt 2 không tính/.test(r2) && !/Bứt phá!|mốc Đỉnh/.test(r2), r2);
+  check('G-3 lượt 2 (10 điểm): "Lượt 2 không tính thưởng điểm cao", không Bứt phá / Đỉnh', /Làm lại không tính/.test(r2) && !/Bứt phá!|mốc Đỉnh/.test(r2), r2);
 
   // ---------- G-4 rời trang 3 lần (B) ----------
   const pB = await newPage(browser);

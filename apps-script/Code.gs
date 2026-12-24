@@ -1058,7 +1058,7 @@ function buildResultView_(r, e, role) {
   qs.forEach(function (q) { byStt[q.stt] = q; });
   var view = Object.assign(resultSummary_(r), {
     nhanXet: r.nhanXet, feedback: feedbackFromText_(r.nhanXet), ghiChu: r.ghiChu, reveal: !!reveal,
-    revealNote: reveal ? '' : (e && e.hienLoiGiai === 'SAU_HAN' ? 'Đáp án và lời giải sẽ hiện sau khi đề đóng.' : 'Giáo viên không công bố đáp án cho đề này.'),
+    revealNote: reveal ? '' : (e && e.hienLoiGiai === 'SAU_HAN' ? 'Đáp án và lời giải sẽ hiện sau khi đề đóng' + (timeOf_(e.ketThuc) ? ' (' + fmtDateTime_(new Date(timeOf_(e.ketThuc))).slice(0, 16) + ')' : '') + '.' : 'Giáo viên không công bố đáp án cho đề này.'),
     breakdown: breakdown_(details), goal: goal,
     items: details.map(function (d) {
       var q = byStt[d.s] || {};
@@ -6254,7 +6254,7 @@ function canNhacList_(lop, now) {
       ['KetQua', 'KetQuaLuyenTap'].forEach(function (name) {
         readTable_(name).forEach(function (r) {
           var t = timeOf_(r.nopLuc);
-          if (!t) return;
+          if (!t || str_(r.soCauDung) === '0') return; // sai hết thì không tính là đã học (thầy chốt 24/12/2026)
           var k = str_(r.studentId), d = dayOf_(t);
           if (!baiCuoi[k] || d > baiCuoi[k]) baiCuoi[k] = d;
         });

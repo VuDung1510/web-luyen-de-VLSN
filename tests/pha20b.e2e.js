@@ -176,6 +176,46 @@ async function mayMoi(browser) {
     check('TC-20.12 chạm lý do máy chọn sẵn = đồng ý', /1\/1 câu/.test(await chu(p, '#nbWhyH')) && /Lưu 1 câu/.test(await chu(p, '#nbWhySave')), await chu(p, '#nbResult'));
     await p.click('#nbWhySave'); await p.waitForSelector('#nbResult [data-why="open"]');
     check('TC-20.12 lưu xong trọng tâm về nút "Phân loại lỗi"', await p.evaluate(() => document.activeElement && document.activeElement.dataset.why === 'open'));
+    // ---------- khách hàng góp ý 24/12: lý do sai tự lưu khi rời trang, đường quay lại, câu chữ ----------
+    const rq = await nop(B, A, de, 9);
+    await moKq(p, B, rq);
+    if (!(await p.$('#nbResult .nb-why-item'))) await p.click('#nbResult [data-why="open"]');
+    const caoLyDo = await p.$$eval('#nbResult .nb-chip', (e) => Math.min(...e.map((x) => Math.round(x.getBoundingClientRect().height))));
+    check('Nút lý do cao từ 44 px', caoLyDo >= 44, caoLyDo + ' px');
+    const so0 = +(await chu(p, '#nbWhyH')).match(/(\d+)\//)[1];
+    await p.dblclick('#nbResult [data-whyma="TINH_TOAN"]'); await p.waitForTimeout(500);
+    check('Chạm đúp một lý do chỉ tính một câu', +(await chu(p, '#nbWhyH')).match(/(\d+)\//)[1] === so0 + 1 && /Lưu 1 câu/.test(await chu(p, '#nbWhySave')), await chu(p, '#nbResult'));
+    await p.click('[data-showwrong]'); await p.waitForTimeout(1200);
+    const dau = await p.evaluate(() => [document.querySelector('.topbar').getBoundingClientRect().bottom, document.querySelector('#rvDetail h2').getBoundingClientRect().top]);
+    check('Bấm nút lời giải: tiêu đề không bị thanh đầu trang che', dau[1] >= dau[0] - 1, dau.join(' / '));
+    const rl = await nop(B, A, de, 9);
+    await moKq(p, B, rl);
+    check('Đề còn mở: không rủ "+5 XP", nói đề đóng mới sửa được', /đề đóng là em sửa được/.test(await chu(p, '#gmXp')) && !/\+5 XP/.test(await chu(p, '#gmXp')), await chu(p, '#gmXp'));
+    await p.click('#nbResult [data-whyma="DOAN_MO"]'); await p.waitForTimeout(450); await p.click('#nbResult [data-whyma="CONG_THUC"]');
+    const cauDang = await chu(p, '#nbWhyH');
+    await p.click('#nbResult [data-jump]'); await p.waitForTimeout(900);
+    check('Xem lời giải trong khung lý do: có nút quay lại ở câu đó', await p.$eval('#nbVe', (b) => !!b.closest('.q') && !!b.offsetParent));
+    await p.click('#nbVe'); await p.waitForTimeout(900);
+    check('Bấm quay lại: về đúng câu đang chọn', cauDang === await chu(p, '#nbWhyH') && await p.$eval('#nbResult', (e) => Math.abs(e.getBoundingClientRect().top) < 120) && !(await p.$('#nbVe')), await chu(p, '#nbWhyH'));
+    const hs1 = async () => (await api(B, 'notebookResult', { token: tkA, resultId: rl.id })).items.filter((x) => x.loi.nguon === 'HS').map((x) => x.loi.ma);
+    const tkA = (await api(B, 'loginPin', { studentId: A.id, pin: A.pin })).token;
+    const truoc = await hs1();
+    await p.click('main a[href="#/"]'); await p.waitForSelector('#homeMain'); await p.waitForTimeout(900);
+    const sau = await hs1();
+    check('Rời trang khi chưa bấm Lưu: lý do đã chọn vẫn được lưu', !truoc.includes('DOAN_MO') && sau.includes('DOAN_MO') && sau.includes('CONG_THUC'), truoc.join() + ' → ' + sau.join());
+    // mất mạng lúc rời trang: nhớ trên máy, mở lại bài thì chọn tiếp
+    const chanLuu = (route) => (/"notebookTag"/.test(route.request().postData() || '') ? route.abort() : route.continue());
+    await p.route('**/exec', chanLuu);
+    await moKq(p, B, rl);
+    if (!(await p.$('#nbResult .nb-why-item'))) await p.click('#nbResult [data-why="open"]');
+    const dang = await chu(p, '#nbWhyH');
+    await p.click('#nbResult [data-whyma="SOT"]');
+    await p.click('main a[href="#/"]'); await p.waitForSelector('#homeMain'); await p.waitForTimeout(6000);
+    await p.unroute('**/exec', chanLuu);
+    await moKq(p, B, rl);
+    check('Mất mạng lúc rời trang: mở lại bài, lý do vừa chọn còn đó', /Lưu 1 câu/.test(await chu(p, '#nbWhySave')), dang + ' → ' + await chu(p, '#nbResult'));
+    await p.click('#nbWhySave'); await p.waitForSelector('#nbResult [data-why="open"]');
+    check('Lưu được sau khi có mạng lại', (await hs1()).length === sau.length + 1 && await p.evaluate(() => !App.store.get('ld_nbnhap', null)));
     // đề chưa cho xem đáp án
     const kin = await taoDe({ tieuDe: 'Đề kiểm tra kín', hienLoiGiai: 'KHONG' });
     const rk = await nop(B, A, kin, 9);

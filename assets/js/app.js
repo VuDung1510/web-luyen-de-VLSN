@@ -940,7 +940,7 @@
     if (!t || !tdOn()) return '';
     const L = (cls, f, b, more) => `<div class="gm-td-line${cls ? ' ' + cls : ''}"><span class="f" aria-hidden="true">${f}</span><div class="t"><b>${b}</b>${more || ''}</div></div>`;
     const out = [];
-    if (t.luot2) out.push(L('', 'ℹ️', 'Lượt 2 không tính thưởng điểm cao', '<small>Chỉ lượt đầu của đề Kiểm tra được xét Đỉnh và Bứt phá.</small>'));
+    if (t.luot2) out.push(L('', 'ℹ️', 'Làm lại không tính thưởng điểm cao', '<small>Chỉ lượt đầu của đề Kiểm tra được xét Đỉnh và Bứt phá.</small>'));
     if (t.khong) {
       const ly = { ROI_TRANG: 'Bài này rời trang từ 3 lần', NOP_MUON: 'Bài nộp sau lúc bảng xếp hạng mở', QUA_GIO: 'Bài nộp quá giờ làm bài',
         IT_CAU: 'Bài làm dưới nửa số câu', IT_GIO: 'Bài nộp trước 1/3 thời gian làm bài' }[t.khong] || 'Bài chưa đạt mức làm nghiêm túc';
@@ -1209,7 +1209,10 @@
     if (x.lyDo === 'IT_DUNG') why.push(`Đúng từ ${xpInt(x.canDung)} câu trở lên mới nhận ${v.luyenTap ? '+10 XP luyện tập' : '+20 XP nộp đề'}.`);
     if (x.lyDo === 'HET_LUOT_DE') why.push('Em đã nhận XP ở 2 lượt đầu của đề này.');
     if (x.chuoiKhong && App.has('chuoi')) why.push(`Bài này chưa tính ngày học 🔥: đúng dưới 1/3 thì cần làm ít nhất ${xpInt(x.chuoiKhong.cau)} câu và ở lại ${xpInt(x.chuoiKhong.phut)} phút.`);
-    if (x.chuoiSai && App.has('chuoi')) why.push(x.chuoiSai.cau ? `Bài này chưa tính ngày học 🔥: cần đúng ít nhất 1 câu, làm từ ${xpInt(x.chuoiSai.cau)} câu và ở lại ${xpInt(x.chuoiSai.phut)} phút.` : 'Bài này chưa tính ngày học 🔥: cần đúng ít nhất 1 câu.');
+    if (x.chuoiSai && App.has('chuoi')) {
+      const c = x.chuoiSai, lam = (v.items || []).filter((it) => it.answer && !/^_+$/.test(String(it.answer))).length; // chỉ nói điều em còn thiếu
+      why.push('Bài này chưa tính ngày học 🔥: cần đúng ít nhất 1 câu' + (v.diem > 0 ? ' (câu Đúng/Sai phải đúng đủ 4 ý)' : '') + (c.cau > lam ? `, làm từ ${xpInt(c.cau)} câu` : '') + (c.phut * 60 > (+v.thoiGianGiay || 0) ? `, ở lại từ ${xpInt(c.phut)} phút` : '') + '.');
+    }
     if (x.mucTieuSan != null) why.push(`Đặt mục tiêu từ ${fmtNum(x.mucTieuSan)} điểm trở lên để nhận +15 XP.`);
     if ((x.hetLuot || []).indexOf('LUYEN') >= 0) why.push('Hôm nay em đã nhận XP của đủ 5 đề luyện tập' + (nvOn() ? ' — đề luyện từ đề thứ 6 không tính XP và không tính nhiệm vụ ngày. Mai làm tiếp nhé.' : '.'));
     if ((x.hetLuot || []).indexOf('KHAC_PHUC') >= 0) why.push('Hôm nay em đã nhận XP khắc phục đủ 20 câu.');
@@ -1222,13 +1225,13 @@
     card.id = 'gmXp';
     card.innerHTML = `<h3>${tong ? 'Em nhận được <span id="gmXpTong">+' + xpInt(tong) + ' XP</span>' : 'XP bài này <span id="gmXpTong">+0</span>'}</h3>
       ${cong.length ? `<ul class="gm-rows">${xpRowsHtml(cong, x, label)}</ul>` : ''}
-      ${why.map((t) => `<p class="gm-why">${esc(t)}</p>`).join('')}
+      ${why.map((t) => `<p class="gm-why${/^Bài này chưa tính ngày học/.test(t) ? ' ro' : ''}">${esc(t)}</p>`).join('')}
       ${tdResHtml(x)}${nvResHtml(x)}${stResHtml(x)}${nhResHtml(x)}${tcResHtml(x)}${hhResHtml(x)}
       ${cau ? `<div class="gm-hero" style="margin-top:10px"><div class="art" style="width:64px;height:64px">${x.nhanVat ? NV.img(h, x.capSau, 64, '') : '<span class="gm-gift" style="width:64px;height:64px">?</span>'}</div>
         <div class="gm-say" id="gmXpSay">${esc(cau)}${x.nhanVat ? ` <span class="muted small">— ${esc(NV.tenCap(h, x.capSau))}</span>` : ''}</div></div>` : ''}
       <div class="gm-sub" style="margin-top:8px"><span>Tổng ${xpInt(x.sau)} XP · cấp ${x.capSau}</span><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>
       ${!x.nhanVat ? '<div style="margin-top:8px"><a href="#/thanh-tich/chon">Chọn bạn đồng hành →</a></div>' : ''}
-      ${nvNextHtml(x) || (wrong && notebookAllowed() && !v.luyenTap ? '<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> <a href="#/so-tay">Mở Sổ tay</a> — ' + (v.reveal ? 'sửa mỗi câu sai được +5 XP.' : 'câu sai đã lưu ở đó, đề đóng là em sửa được.') + '</div>' : '')}`;
+      ${nvNextHtml(x) || (wrong && notebookAllowed() && !v.luyenTap ? '<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> <a href="#/so-tay">Mở Sổ tay</a> — ' + 'câu sai đã lưu ở đó, đề đóng là em sửa được.' + '</div>' : '')}`;
     if (x.nv || x.nhom || x.tt) { App.cacheDel('home'); homeInflight = null; }
     const goal = $app.querySelector('.goal-card');
     const after = goal || $app.querySelector('.card');
@@ -1857,7 +1860,13 @@
           form.querySelectorAll('[data-nhten]').forEach((b) => { b.onclick = () => { sel = b.dataset.nhten; paint(); const f = form.querySelector('[data-nhten].on'); if (f) f.focus(); }; });
           const khac = form.querySelector('#nhTenKhac');
           if (khac) khac.onclick = () => { het = true; paint(); const f = form.querySelector('[data-nhten].on'); if (f) f.focus(); };
-          form.querySelector('#nhTaoOk').onclick = (e) => run(e.currentTarget, async () => { const r = await api('nhomTao', { ten: sel }); toast('Đã tạo nhóm. Gửi mã mời cho bạn nhé.', 'ok'); return r; });
+          form.querySelector('#nhTaoOk').onclick = (e) => run(e.currentTarget, async () => {
+            const r = await api('nhomTao', { ten: sel }).catch((err) => { // bạn khác vừa lấy tên này: làm mờ tên, chờ em chọn tên khác
+              const t = trong.find((k) => k.ten === sel);
+              if (t && /tên/i.test(err.message)) { t.dung = true; sel = ''; setTimeout(paint, 0); }
+              throw err;
+            });
+            toast('Đã tạo nhóm. Gửi mã mời cho bạn nhé.', 'ok'); return r; });
         };
         paint();
         form.scrollIntoView({ block: 'nearest' });
@@ -1974,7 +1983,7 @@
     const e = h.ds[0], f = HD_ICON[e.loai] || '🙋';
     const go = e.loai === 'HEN' ? ['#/nhom', 'Xem lời hẹn →'] : e.loai === 'PHONG_XP' ? ['#/phong/' + encodeURIComponent(e.id), 'Xem so sánh →']
       : e.loai === 'NHO' ? ['#/hoi-dap/' + encodeURIComponent(e.id), 'Giảng giúp →'] : ['#/hoi-dap/' + encodeURIComponent(e.id), 'Xem →'];
-    const LOI = { NHO: 'Bạn trong nhóm đang chờ em giảng.', CHUA_HIEU: 'Giảng thêm hoặc theo dõi cùng bạn nhé.', GIANG: 'Đọc lời giảng, hiểu rồi thì bấm "Hiểu rồi".', HEN: 'Nhận lời để bạn biết em sẽ làm cùng.' };
+    const LOI = { NHO: 'Bạn trong nhóm đang chờ em giảng.', CHUA_HIEU: 'Giảng thêm hoặc theo dõi cùng bạn nhé.', GIANG: 'Đọc lời giảng, hiểu rồi thì bấm "Hiểu rồi".', HEN: 'Mở trang Nhóm để nhận lời, tới giờ thì vào làm.' };
     const them = (LOI[e.loai] || '') + (h.moi > 1 ? ` Còn ${xpInt(h.moi - 1)} việc mới khác trong nhóm.` : ''); // khách hàng Pha 16: lời báo đúng ngữ cảnh
     return `<div class="card gm-st-note gm-nh-note gm-hd-note" id="stNote" role="status"><span class="f" aria-hidden="true">${f}</span><div><b>${esc(e.text)}</b>
       <p>${(e.loai === 'HIEU' || e.loai === 'PHONG_XP') && e.xp ? 'XP đã cộng vào tổng XP của em.' : e.loai === 'HIEU' ? 'Cảm ơn em đã giảng cho bạn.' : esc(them.trim())}</p><a class="gm-st-go" href="${go[0]}">${go[1]}</a></div>

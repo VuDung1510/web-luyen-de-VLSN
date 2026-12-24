@@ -86,7 +86,7 @@ App.soTay = function (ctx) {
     // Pha 11: "Làm ngay →" của nhiệm vụ Sửa lỗi / Ghi chú mở Sổ tay đã lọc sẵn (tab danh sách câu)
     if (arg === 'nv-sua') { nb.filter = Object.assign(NB_EMPTY(), { chuaXanh: 1, from: 'Câu đỏ/vàng (nhiệm vụ Sửa lỗi)' }); nb.tab = 'cau'; }
     if (arg === 'nv-ghichu') { nb.filter = Object.assign(NB_EMPTY(), { chuaPL: 1, from: 'Câu chưa tự phân loại lỗi (nhiệm vụ Ghi chú)' }); nb.tab = 'cau'; }
-    return cached('notebook', () => api('notebook'), renderNotebook, { skeleton: () => { $app.innerHTML = App.skeletonHtml('table'); } })
+    return cached('notebook', () => Promise.resolve(choLuu).then(() => api('notebook')), renderNotebook, { skeleton: () => { $app.innerHTML = App.skeletonHtml('table'); } })
       .catch((e) => {
         if (e.unsupported || /tắt sổ tay/.test(e.message)) {
           App.cacheDel('notebook');
@@ -767,6 +767,7 @@ App.soTay = function (ctx) {
    * Trang kết quả: thẻ "Sổ tay" có khung "Em sai vì sao?" (TC-7.9). Khung mở sẵn ở lần xem đầu của mỗi bài
    * (nằm trong trang, không che điểm và lời giải), bỏ qua được; nút "Phân loại lỗi" mở lại.
    */
+  let choLuu = null; // đang gửi lý do sai tự lưu lúc rời trang kết quả: Sổ tay chờ xong mới tải
   async function nbAfterResult(v) {
     if (!notebookAllowed() || !v || !v.id || v.giuDiem) return;
     const wrongs = (v.items || []).filter((it) => !(it.score >= it.max - 1e-9 && it.max > 0));
@@ -780,6 +781,9 @@ App.soTay = function (ctx) {
     const st = { open: !r.daPhanLoai && !store.get(seenKey, false), pick: {}, tay: {}, i: 0, luu: false }; // tay: lý do em tự chọn hoặc đồng ý với máy
     if (st.open) store.set(seenKey, true);
     r.items.forEach((x) => { st.pick[x.key] = x.loi.nguon === 'HS' || (x.loi.nguon === 'MAY' && !x.loi.canHoi) ? x.loi.ma : ''; });
+    // Lý do đã chọn mà chưa lưu được (tắt web, mất mạng): nhớ trên máy, mở lại bài thì chọn tiếp
+    const nhap = store.get('ld_nbnhap', null);
+    if (nhap && nhap.id === v.id && !r.daPhanLoai) r.items.forEach((x) => { const ma = nhap.pick[x.key]; if (x.loi.nguon !== 'HS' && NB_PICK.includes(ma)) { st.pick[x.key] = ma; st.tay[x.key] = true; st.open = true; } });
     const snippet = (stt) => {
       const it = (v.items || []).find((q) => q.stt === stt);
       const t = nbPlain(it && it.noiDung);
@@ -804,6 +808,7 @@ App.soTay = function (ctx) {
     };
     const hetHtml = (n) => `<h3 class="nb-why-h" id="nbWhyH" tabindex="-1">Em đã chọn lý do cho ${r.items.filter(cuaEm).length}/${n} câu</h3>
           <div class="row nb-why-nut"><button class="btn" data-why="truoc">← Câu trước</button>${canLuu().length ? nutLuu(true) : '<button class="btn" data-why="skip">Để sau</button>'}</div>`;
+    const nhoNhap = () => { const p = {}; canLuu().forEach((x) => { p[x.key] = st.pick[x.key]; }); if (Object.keys(p).length) store.set('ld_nbnhap', { id: v.id, pick: p }); else store.del('ld_nbnhap'); };
     const sang = (i) => { st.i = Math.max(0, Math.min(r.items.length, i)); draw(); const f = card.querySelector('#nbWhyH'); if (f) f.focus({ preventScroll: true }); };
     const draw = () => {
       const lap = r.items.filter((x) => x.lapLai);
@@ -815,35 +820,65 @@ App.soTay = function (ctx) {
       if (st.open) h += st.i < r.items.length ? cauHtml(r.items[st.i], r.items.length) : hetHtml(r.items.length);
       card.innerHTML = h;
     };
+    if (st.open) st.i = Math.max(0, r.items.findIndex((x) => !cuaEm(x)));
     draw();
     // Pha 10: ô Sổ tay nằm sau ô XP (nếu có), còn không thì ngay sau ô điểm như cũ
     const first = document.getElementById('gmXp') || $app.querySelector('.card');
     if (first && first.parentNode) App.giuCho(first, () => first.parentNode.insertBefore(card, first.nextSibling)); else $app.prepend(card);
+    const goi = () => canLuu().map((x) => ({ key: x.key, ma: st.pick[x.key], y: st.pick[x.key] === x.loi.ma ? x.loi.y || '' : '' }));
+    // Rời trang kết quả khi còn lý do chưa lưu: tự lưu, em khỏi phải nhớ bấm Lưu
+    const roi = () => {
+      window.removeEventListener('hashchange', roi, true);
+      const items = st.luu ? [] : goi();
+      if (!items.length || !store.get('ld_token', null)) return;
+      App.cacheDel('notebook');
+      const gui = api('notebookTag', { items }).then((kq) => {
+        store.del('ld_nbnhap'); App.cacheDel('notebook');
+        toast('Đã lưu lý do sai vào sổ tay', 'ok'); xpNoteToast(kq);
+      }).catch(() => toast('Chưa lưu được lý do sai. Mở lại bài vừa làm để lưu.', 'err')).then(() => { if (choLuu === gui) choLuu = null; });
+      choLuu = gui;
+    };
+    window.addEventListener('hashchange', roi, true); // chạy trước khi màn mới được vẽ
     const dong = () => { st.open = false; draw(); const f = card.querySelector('[data-why="open"]'); if (f) f.focus({ preventScroll: true }); };
     card.onclick = async (e) => {
+      const xem = e.target.closest('[data-jump]');
+      if (xem) { // xem lời giải nằm xa bên dưới: để sẵn đường quay lại câu đang chọn
+        const cau = document.getElementById('rv-' + xem.dataset.jump), cu = document.getElementById('nbVe');
+        if (cu) cu.remove();
+        if (!cau) return;
+        const ve = document.createElement('button');
+        ve.type = 'button'; ve.id = 'nbVe'; ve.className = 'btn no-print'; ve.textContent = '↑ Chọn lý do sai câu này';
+        ve.onclick = () => { ve.remove(); card.scrollIntoView({ behavior: 'smooth', block: 'start' }); const f = card.querySelector('#nbWhyH'); if (f) f.focus({ preventScroll: true }); };
+        cau.append(ve);
+        return;
+      }
       if (st.luu) return; // đang lưu: không nhận thêm lựa chọn, kẻo báo "Đã lưu" mà thiếu
       const chip = e.target.closest('[data-whyma]');
       if (chip) {
+        if (st.cham === chip.dataset.whyma && Date.now() - st.luc < 350) return; // chạm đúp: lần chạm thứ hai rơi vào câu kế, bỏ qua
+        st.cham = chip.dataset.whyma; st.luc = Date.now();
         const x = r.items[st.i];
         const bo = st.pick[x.key] === chip.dataset.whyma && cuaEm(x); // chạm lý do máy chọn sẵn = đồng ý
-        st.pick[x.key] = bo ? '' : chip.dataset.whyma; st.tay[x.key] = !bo;
+        st.pick[x.key] = bo ? '' : chip.dataset.whyma; st.tay[x.key] = !bo; nhoNhap();
         if (bo) draw(); else sang(st.i + 1); // chạm lại lý do em đang chọn = bỏ chọn, ở nguyên câu này
         return;
       }
       const b = e.target.closest('[data-why]');
       if (!b) return;
+      st.cham = '';
       if (b.dataset.why === 'open') { st.open = true; sang(Math.max(0, r.items.findIndex((x) => !cuaEm(x)))); return; }
       if (b.dataset.why === 'truoc') return sang(st.i - 1);
-      if (b.dataset.why === 'sau') { const x = r.items[st.i]; if (st.pick[x.key]) st.tay[x.key] = true; return sang(st.i + 1); }
+      if (b.dataset.why === 'sau') { const x = r.items[st.i]; if (st.pick[x.key]) { st.tay[x.key] = true; nhoNhap(); } return sang(st.i + 1); }
       if (b.dataset.why === 'skip') return dong();
       st.luu = true;
       await withBusy(b, async () => {
-        const items = canLuu().map((x) => ({ key: x.key, ma: st.pick[x.key], y: st.pick[x.key] === x.loi.ma ? x.loi.y || '' : '' }));
+        const items = goi();
         try {
           if (items.length) xpNoteToast(await api('notebookTag', { items }));
           App.cacheDel('notebook');
           items.forEach((it) => { const x = r.items.find((y) => y.key === it.key); if (x) x.loi = { ma: it.ma, nguon: 'HS', canHoi: false }; });
           r.daPhanLoai = r.items.every((x) => x.loi.nguon === 'HS');
+          store.del('ld_nbnhap');
           dong();
           toast(items.length ? 'Đã lưu vào sổ tay' : 'Không có thay đổi', 'ok');
         } catch (err) { toast(err.message, 'err'); }

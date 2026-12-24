@@ -62,7 +62,7 @@ Chia thành nhiều khối đệm, mỗi khối dưới ngưỡng; thiếu một
 
 **D2. Trang kết quả của học sinh (M1, M3, M5).** Từ trên xuống:
 1. Điểm, rồi nút chính "Xem lời giải N câu chưa đúng". Đề chưa cho xem đáp án: thay nút bằng lời báo khi nào xem được.
-2. Mục tiêu, XP, Sổ tay như cũ. "Em sai vì sao?" hỏi **từng câu**: chọn lý do là sang câu kế, có Câu trước, Bỏ qua câu này, Để sau; lưu được ở bất kỳ câu nào sau khi đã chọn.
+2. Mục tiêu, XP, Sổ tay như cũ. "Em sai vì sao?" hỏi **từng câu**: chọn lý do là sang câu kế, có Câu trước, Bỏ qua câu này, Để sau; lưu được ở bất kỳ câu nào sau khi đã chọn. Rời trang mà chưa bấm Lưu thì web tự lưu; mất mạng thì nhớ trên máy, mở lại bài là chọn tiếp. "Xem lời giải" trong khung có nút quay lại ở câu đó.
 3. Kết quả từng phần và các câu cần xem lại.
 4. Gập, bấm mới mở: "Nhận xét và điểm theo chủ đề"; chi tiết từng câu (Tất cả / Câu chưa đúng); bảng "Câu trả lời của em" của đề chưa cho xem đáp án.
 
@@ -71,7 +71,7 @@ Bản in vẫn đủ mọi phần. Trang kết quả bên thầy giữ nguyên.
 **D3. Trang Nhóm (M5, M6).** Phòng học chung nằm ngay dưới tên nhóm. Nhóm mới có một mình em thì Mã mời nằm ở chỗ đó. Tạo nhóm chỉ hiện 6 tên còn trống, lấy ngẫu nhiên; "Xem tên khác" mở đủ danh sách.
 
 **D4. Ngày học cần đúng ít nhất 1 câu (M4, M6).** Áp dụng cho đề thi và bài luyện, cộng thêm vào luật cũ (nửa số câu, 1/3 thời gian; bài luyện đúng dưới 1/3 thì 80% số câu và 1/2 thời gian). "Đúng" là đúng trọn câu, như số "Đúng N/M câu" ở trang kết quả; câu Đúng/Sai được một phần điểm không tính. Kéo theo: lửa nhóm, thử thách tháng, danh sách Cần nhắc đều dùng chung ngày học này.
-- Máy chủ: cờ `chuoiDung`; bài sai hết trả `xp.chuoiSai` (`{cau, phut}` với bài luyện, `{}` với đề thi), chỉ khi hôm nay em chưa có ngày học. Trang kết quả ghi lý do.
+- Máy chủ: cờ `chuoiDung`; bài sai hết trả `xp.chuoiSai` (`{cau, phut}` với bài luyện, `{}` với đề thi), chỉ khi hôm nay em chưa có ngày học. Trang kết quả ghi lý do, chỉ nêu điều em còn thiếu. Em chưa từng có ngày học mà chỉ nộp bài sai hết thì vẫn nằm trong danh sách Cần nhắc.
 - Máy chủ cũ: luật cũ, trang "Cách giữ chuỗi" giữ câu chữ cũ.
 - Không tính lại các ngày đã qua.
 
