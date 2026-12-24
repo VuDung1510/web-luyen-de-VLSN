@@ -33,7 +33,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 
 ## Máy chủ Apps Script
 - Bản trong `main`: **1.23.0** (giao diện mới chạy được với 1.22.0, chỉ chưa có phần để dành câu). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
-- Bản đang chạy thật: **1.23.0**, thầy báo đã dán và kiểm tra 25/12/2026. Máy làm việc của Claude không gọi được script.google.com nên lần sau vẫn phải nhờ thầy xem.
+- Bản đang chạy thật: **1.23.0**, thầy dán 25/12/2026; Claude đã gọi thẳng máy chủ xác nhận (đúng phiên bản, có cờ `deDanh`). Từ 25/12 môi trường Default mở `script.google.com` và `script.googleusercontent.com`: tự kiểm bằng `curl -sL <API_URL trong assets/js/config.js>` (chỉ đọc), không cần nhờ thầy xem số nữa.
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 24/12, vẫn 10): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; chưa khai kỳ thi.
 
 ## Chờ thầy
