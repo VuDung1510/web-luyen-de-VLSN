@@ -2,7 +2,7 @@
 
 Mục tiêu khớp: **M5 (chính)** dễ dùng · M3 luyện đề chân thật, bớt so bì · M6 giữ hứng thú và thói quen.
 
-Đặc tả: `docs/spec/pha-22-bot-tro-choi.md` (thầy duyệt gói C ngày 25/12/2026, C1 đổi hướng). Nhánh `claude/sau-pha-20`, **chưa gộp `main`**.
+Đặc tả: `docs/spec/pha-22-bot-tro-choi.md` (thầy duyệt gói C ngày 25/12/2026, C1 đổi hướng). Nhánh `claude/sau-pha-20`, **thầy duyệt 25/12/2026, gộp `main` bằng PR #20**.
 
 ## Tóm tắt (cho giáo viên)
 1. **C1, thẻ mở từ ảnh:** nền tên và huy hiệu trưng không còn hiện sẵn ở danh sách. Em bấm vào ảnh nhân vật thì thẻ mở ra; ở Nhóm bấm vào tên cũng được. Bấm ảnh của mình thì đổi được nền tên và huy hiệu trưng ngay trong thẻ.
