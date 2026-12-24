@@ -385,12 +385,14 @@ App.nganHang = function (ctx) {
       .filter(([n]) => n).map(([n, t]) => `<li>${n} câu ${t}</li>`).join('');
     const than = () => {
       const m = r.bang[pt], dua = tongPhan(m.dua), giu = tongPhan(m.deDanh), qua = dua + r.dangBat > r.toiDa;
-      const bai = [...new Set(m.thieu.map((x) => x.bai))];
+      const khoaBai = (x) => [x.lop, x.chuong, x.bai].join('|'), bai = [...new Set(m.thieu.map(khoaBai))];
+      // hai chương có bài cùng tên (vd "Ôn tập chương"): ghi thêm tên chương
+      const tenBai = (x) => esc(x.bai) + (m.thieu.some((y) => y.bai === x.bai && khoaBai(y) !== khoaBai(x)) ? ` <span class="muted">(Lớp ${esc(x.lop)}, ${esc(x.chuong)})</span>` : '');
       return { dua, qua, html: `<table class="gm-tbl dd-tbl" id="ddBang"><thead><tr><th></th>${PHAN.map(([, t]) => `<th class="n">${t}</th>`).join('')}<th class="n">Cộng</th></tr></thead><tbody>
           <tr data-dd="dua"><th scope="row">Đưa vào</th>${PHAN.map(([k]) => `<td class="n">${m.dua[k]}</td>`).join('')}<td class="n"><b>${dua}</b></td></tr>
           <tr data-dd="deDanh"><th scope="row">Để dành</th>${PHAN.map(([k]) => `<td class="n">${m.deDanh[k]}</td>`).join('')}<td class="n"><b>${giu}</b></td></tr></tbody></table>
         ${cu ? `<ul id="ddInfo">${cu}</ul>` : ''}
-        ${bai.length ? `<details id="ddThieu"><summary>${bai.length} bài không còn đủ câu để dành</summary><ul class="small">${m.thieu.map((x) => `<li>${esc(x.bai)} · ${PHAN[x.phan - 1][1]}: còn ${x.con}, cần ${x.can}</li>`).join('')}</ul></details>` : ''}
+        ${bai.length ? `<details id="ddThieu"><summary>${bai.length} bài không còn đủ câu để dành</summary><ul class="small">${m.thieu.map((x) => `<li>${tenBai(x)} · ${PHAN[x.phan - 1][1]}: còn ${x.con}, cần ${x.can}</li>`).join('')}</ul></details>` : ''}
         ${qua ? `<div class="notice warn" id="ddOver">Đang bật sẵn ${r.dangBat} câu, thêm ${dua} câu là vượt giới hạn ${r.toiDa} câu. Thầy lọc hẹp lại (một lớp, một chương) rồi bấm lại.</div>` : ''}
         ${dua ? '' : `<p id="ddDu"><b>${giu ? 'Đã đủ: phần còn lại đang để dành.' : 'Không còn câu mới để đưa vào luyện tập.'}</b></p>`}
         ${dua > PF_LO && !qua ? '<p class="muted small">Nhiều câu có hình thì mất vài phút. Thầy để mở trang này cho tới khi xong.</p>' : ''}` };
@@ -412,7 +414,11 @@ App.nganHang = function (ctx) {
       }
     });
     if (go !== 'go' || !here()) return null;
-    try { return (await api('adminPracticePlan', { filter, tiLe: pt })).ma; } catch (err) { if (here()) toast(err.message, 'err'); return null; }
+    try {
+      const { ma } = await api('adminPracticePlan', { filter, tiLe: pt });
+      if (!ma.length && here()) toast('Không còn câu mới để đưa: danh sách vừa thay đổi.');
+      return ma;
+    } catch (err) { if (here()) toast(err.message, 'err'); return null; }
   }
 
   /** Ghi các mã câu vào luyện tập theo đợt PF_LO câu, có thanh tiến độ, nút Dừng và hộp kết quả. */

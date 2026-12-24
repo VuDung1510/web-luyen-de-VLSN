@@ -90,6 +90,41 @@ t('Ma trận: câu mới trước, thiếu thì lấy thêm và báo số; lọc
   const c = M(5, { luyenTap: 'CHUA' }); assert.strictEqual(c.maKho.length, 3); assert.strictEqual(c.thieu.TN, 2);
   const q = w.T('adminBankToQuestions', { maKho: M(5).maKho }); assert.strictEqual(q.daLuyen.length, 2);
 });
+const maCua = (w, f) => w.T('adminBankList', { filter: f || {}, page: 1, size: 100 }).items.map((x) => x.maKho);
+t('Soát S-1: câu giống hệt ở hai chương, lọc từng chương hai lượt → lượt hai không đưa thêm, để dành vẫn đủ', () => {
+  const rows = [0, 1].flatMap((ch) => Array.from({ length: 50 }, (_, i) => K.row(Object.assign({ phan: 1, dapAn: 'A', ch }, i < 12 ? { noiDung: 'Câu trùng số ' + i } : {}))));
+  const w = world(rows), chuong = [...new Set(w.T('adminBankMeta', {}).cay.map((c) => c.chuong))];
+  assert.strictEqual(chuong.length, 2);
+  chuong.forEach((c) => w.dua(w.plan(30, { chuong: [c] }).ma));
+  chuong.forEach((c) => { const r = w.plan(30, { chuong: [c] }); assert.strictEqual(r.ma.length, 0); assert.ok(r.bang[30].deDanh.TN >= 15, r.bang[30].deDanh.TN); assert.deepStrictEqual(r.bang[30].thieu, []); });
+  assert.strictEqual(w.T('adminBankMatrix', { chuong: [chuong[0]], so: { TN: 15, DS: 0, TL: 0 } }).daLuyen.TN, 0);
+});
+t('Soát S-2: bản giống hệt của câu trong đề chưa đóng cũng để yên', () => {
+  const w = world([0, 1].flatMap((bai) => Array.from({ length: 6 }, (_, i) => K.row({ phan: 1, dapAn: 'A', bai, noiDung: 'Câu trùng số ' + i }))));
+  const b1 = w.T('adminBankMeta', {}).cay[0].bai;
+  w.de(maCua(w, { bai: [b1] }));
+  const r = w.plan(0); assert.strictEqual(r.ma.length, 0); assert.strictEqual(r.boQua.trongDe, 12);
+});
+t('Soát S-4: mở đề không có câu nào đã tắt thì không đọc trang KetQuaLuyenTap', () => {
+  const w = world(bo(12, 0, 0)), ma = maCua(w);
+  w.dua(ma.slice(0, 8)); w.T('adminPracticeToggle', { maKho: [ma[0]], bat: 'KHONG' });
+  const kq = w.g._sheets.KetQuaLuyenTap._data(), cot = kq[0].indexOf('Chi tiết (JSON)');
+  assert.ok(cot >= 0); kq.push(kq[0].map((_, i) => (i === cot ? JSON.stringify([{ q: ma[0] }]) : i ? '' : 'LT1')));
+  const mo = (ds) => { const e = w.de(ds), id = e.id || e.exam && e.exam.id || e.examId; w.g._resetStats(); const d = w.T('adminGetExam', { examId: id }); return [d.daLuyen.length, w.g._stats.cells.KetQuaLuyenTap || 0]; };
+  assert.deepStrictEqual(mo(ma.slice(1, 10)), [7, 0]);
+  const co = mo(ma.slice(0, 10)); assert.strictEqual(co[0], 8); assert.ok(co[1] > 0);
+});
+t('Soát S-5, S-6: mã trùng mà hàng đầu bị loại, hoặc trống mã câu → không nằm mãi trong danh sách cần đưa', () => {
+  const x = K.row({ phan: 1, dapAn: '' }), y = K.row({ phan: 1, dapAn: 'A' }), z = K.row({ phan: 1, dapAn: 'A' }); y[0] = x[0]; z[0] = '';
+  const w = world([x, y, z].concat(bo(3, 0, 0)));
+  assert.strictEqual(w.T('adminBankList', { filter: {}, page: 1, size: 20 }).tongDua, 3);
+  const r = w.plan(0); assert.strictEqual(r.ma.length, 3); w.dua(r.ma); assert.strictEqual(w.plan(0).ma.length, 0);
+});
+t('Soát S-8: ma trận lọc "Chưa ở luyện tập" bỏ cả bản giống hệt câu đang ở luyện tập', () => {
+  const w = world([0, 1].flatMap((bai) => Array.from({ length: 5 }, (_, i) => K.row({ phan: 1, dapAn: 'A', bai, noiDung: 'Câu trùng số ' + i }))));
+  w.dua(maCua(w, { bai: [w.T('adminBankMeta', {}).cay[0].bai] }));
+  const m = w.T('adminBankMatrix', { luyenTap: 'CHUA', so: { TN: 3, DS: 0, TL: 0 } }); assert.strictEqual(m.maKho.length, 0); assert.strictEqual(m.thieu.TN, 3);
+});
 t('Chỉ giáo viên gọi được; phần trăm sai bị từ chối; không ghi gì', () => {
   const w = world(bo(5, 0, 0));
   assert.strictEqual(w.g.call('adminPracticePlan', { token: w.sTok, filter: {} }).ok, false);

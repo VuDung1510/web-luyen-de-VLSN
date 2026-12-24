@@ -450,7 +450,7 @@
       ov.innerHTML = `<div class="modal ${opts.wide ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div>`;
       document.body.appendChild(ov);
       const truoc = document.activeElement; // Pha 16 (K-6): giữ focus trong hộp, đóng thì trả focus về nút đã mở
-      const FOC = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+      const FOC = 'a[href],summary,button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
       const focs = () => Array.from(ov.querySelectorAll(FOC)).filter((x) => !x.hidden && x.offsetParent !== null);
       const close = (v) => {
         ov.remove(); document.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', onDi); resolve(v);

@@ -102,7 +102,7 @@ Bấm lại nhiều lần **không ăn dần** vào phần để dành: số c�
 
 ## Kỹ thuật
 - `APP_VERSION` 1.23.0, thêm cờ `deDanh` vào `FEATURES`. Không đổi `SCHEMA`, không thêm khóa `CaiDat`.
-- Lệnh mới `adminPracticePlan {filter, tiLe}` (chỉ giáo viên, **chỉ đọc**): trả `{ bang:{<mức %>:{dua,deDanh,thieu:[{bai,phan,can,con}]}}, boQua:{daCo,daTat,trongDe}, dangBat, toiDa }`. Không gửi `tiLe`: trả đủ năm mức để hộp chọn đổi số ngay. Có `tiLe`: thêm `ma:[maKho]` cần đưa vào. Ghi vẫn qua `adminPracticeSync` theo lô 100 câu như cũ. `tiLe` ngoài 0–50 thì báo lỗi.
+- Lệnh mới `adminPracticePlan {filter, tiLe}` (chỉ giáo viên, **chỉ đọc**): trả `{ bang:{<mức %>:{dua,deDanh,thieu:[{lop,chuong,bai,phan,can,con}]}}, boQua:{daCo,daTat,trongDe}, dangBat, toiDa }`. Không gửi `tiLe`: trả đủ năm mức để hộp chọn đổi số ngay. Có `tiLe`: thêm `ma:[maKho]` cần đưa vào. Ghi vẫn qua `adminPracticeSync` theo lô 100 câu như cũ. `tiLe` ngoài 0–50 thì báo lỗi.
 - Chọn câu theo mã băm của `maKho` (không ngẫu nhiên), nên số xem trước khớp số đưa thật.
 - `adminBankList`, `adminBankSource` trả thêm `luyenTap: 'CO' | 'TAT' | ''` cho mỗi câu; `adminBankMatrix`, `adminBankSource` trả thêm `daLuyen: {TN,DS,TL}`; `adminBankToQuestions`, `adminGetExam` trả thêm `daLuyen: [maKho]`; `adminBankList` trả `tongDua` (số câu của bộ lọc khi không xét ô Luyện tập). Dùng `poolIndex_()` đã có đệm.
 - Bộ lọc `f.luyenTap` nằm trong `bankFilter_`; `adminPracticePlan` bỏ qua khóa này.
@@ -137,3 +137,5 @@ Bấm lại nhiều lần **không ăn dần** vào phần để dành: số c�
 2. Ngân hàng → lọc lớp 12, một chương → "Đưa cả … câu vào luyện tập" → chọn phần trăm. Làm lần lượt từng chương.
 
 *Sửa đặc tả ngày 24/12/2026 (lúc làm): nói rõ số để dành tính trên cả bài dù lọc hẹp, cách chia theo mức độ, chữ của nhãn, dữ liệu lệnh `adminPracticePlan`. Không đổi điều thầy đã chốt.*
+
+*Sửa đặc tả ngày 24/12/2026 (sau soát code): câu giống hệt câu trong đề chưa đóng cũng để yên; câu giống hệt nằm ở hai bài thì giữ cả hai khi bài nào còn thiếu; ma trận lọc "Chưa ở luyện tập" bỏ cả câu học sinh có thể đã gặp (bản giống hệt, câu đã tắt mà từng có em luyện); nhãn của câu giống hệt chỉ hiện lúc vừa lấy từ kho, lưu đề rồi mở lại thì chỉ câu đang hoặc từng ở luyện tập mới có nhãn.*
