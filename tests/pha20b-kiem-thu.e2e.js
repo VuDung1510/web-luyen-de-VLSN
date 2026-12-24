@@ -356,7 +356,7 @@ async function d4(S) {
   check('TC-20.14 Cần nhắc: em từng có ngày học, sai hết thì còn trong danh sách, đúng 1 câu thì rời', con && !(await nhac(cu)));
   const moi = await em(S, 'Nhắc Mới'), truoc = await nhac(moi); await nop(B, moi, de, bai(KHONG));
   checkLoi('KT-4', 'Cần nhắc: em chưa có ngày học nào, nộp bài sai hết thì vẫn còn trong danh sách', truoc && await nhac(moi), 'em rời danh sách dù chưa có ngày học');
-  await toi(p, B, '#/thanh-tich/chuoi', '#stHero'); check('TC-20.14 "Cách giữ chuỗi" ghi đúng ít nhất 1 câu', /đúng ít nhất 1 câu/.test(await chu(p, '.gm-st-rule')));
+  await toi(p, B, '#/thanh-tich/lich', '#clCach'); check('TC-20.14 "Cách tính ngày học và giữ chuỗi" ghi đúng ít nhất 1 câu', /đúng ít nhất 1 câu/.test(await p.$eval('#clCach', (e) => e.textContent)));
   await p.context().close();
 }
 

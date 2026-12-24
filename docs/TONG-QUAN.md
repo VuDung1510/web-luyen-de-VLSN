@@ -47,7 +47,7 @@ Trình duyệt ──► GitHub Pages (index.html, admin.html, assets/) ──�
 ```
 
 - **Đáp án chỉ nằm trong Google Sheet.** Máy chủ chấm điểm; trình duyệt không nhận đáp án trước khi nộp.
-- Sheet **"web luyện đề"** có 24 trang tính (danh sách đủ kèm giải thích ở `README.md`). Nhóm chính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap`, `KetQuaLuyenTap`, `SoTay`, `CongThuc` (máy chủ 1.10.0 thêm `SoatCau`, `BaoLoiCau`; game hóa 1.14.3 thêm `ThanhTich`, `NhatKyXP`, `LoiThoai`, `LoiNhac`, `Nhom`, `CoVu`; Pha 14–19 thêm `HuyHieu`, `HoiDap`, `NhomPhong`, `ThuongDiem`, `KyThi`, `ThiThu`, `ThuThach`). Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
+- Sheet **"web luyện đề"** có 25 trang tính (danh sách đủ kèm giải thích ở `README.md`). Nhóm chính: `HocSinh`, `DeThi`, `CauHoi`, `KetQua`, `CaiDat`, `LuyenTap`, `KetQuaLuyenTap`, `SoTay`, `CongThuc` (máy chủ 1.10.0 thêm `SoatCau`, `BaoLoiCau`; game hóa 1.14.3 thêm `ThanhTich`, `NhatKyXP`, `LoiThoai`, `LoiNhac`, `Nhom`, `CoVu`; Pha 14–19 thêm `HuyHieu`, `HoiDap`, `NhomPhong`, `ThuongDiem`, `KyThi`, `ThiThu`, `ThuThach`; Pha 23 thêm `CuonLich`). Không đổi tên trang tính, hàng tiêu đề, cột Mã HS / Mã đề.
 - **Ngân hàng câu hỏi** là một Sheet riêng, "KHO CÂU HỎI VẬT LÝ", kèm thư mục hình "02. HÌNH VẼ". Máy chủ chỉ đọc kho (khi tạo đề, khi soát câu), rồi chép câu sang `CauHoi`; không bao giờ ghi vào kho. Kho do dự án Cowork "Kho đề" nhập và gắn nhãn.
 - Máy chủ nhớ tạm dữ liệu 60 giây; sửa thẳng trên Sheet thì web thấy chậm nhất sau 60 giây.
 - `assets/js/config.js` chứa URL máy chủ. `common.js` gồm hàm dùng chung: gọi máy chủ, hiển thị công thức KaTeX. `so-tay.js` (Sổ tay) và `admin-ngan-hang.js` (Ngân hàng, Pool, Soát câu) tách khỏi `app.js` / `admin.js` ngày 23/12/2026.

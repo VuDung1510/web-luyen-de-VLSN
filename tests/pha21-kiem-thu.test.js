@@ -94,7 +94,7 @@ console.log('Pha 21 — kiểm thử độc lập (máy chủ):');
 
 tc('1', 'bài 70/12/18, để dành 30% → đưa 49/8/13, để dành 21/4/5; xem trước = ghi thật', (chk, log) => {
   const rows = bai([70, 12, 18]), w = world(rows);
-  chk('cờ deDanh, phiên bản 1.23.0', () => { const c = ok(w.g.call('publicConfig')); assert(c.features.includes('deDanh'), J(c.features)); assert.strictEqual(c.version, '1.23.0'); });
+  chk('cờ deDanh, phiên bản hiện hành', () => { const c = ok(w.g.call('publicConfig')); assert(c.features.includes('deDanh'), J(c.features)); assert.strictEqual(c.version, require('./version').APP_VERSION); });
   w.g._resetStats();
   const xem = ok(w.A('adminPracticePlan', { filter: {} }));
   chk('không gửi tiLe: đủ 5 mức, không có ma', () => { eq(Object.keys(xem.bang).map(Number).sort((a, b) => a - b), [0, 20, 30, 40, 50], 'các mức'); assert(!xem.ma, 'không được trả ma'); });

@@ -638,7 +638,7 @@ t('K-F3 trang tính cũ: thiếu sheet ThuongDiem và cột nenTen — xét Đ�
   const w = world();
   const b = w.hs();
   nhom(w, [b]);
-  w.g._sheets.ThanhTich._data().forEach((r) => r.splice(r.length - 1, 1));
+  { const d = w.g._sheets.ThanhTich._data(), cot = d[0].indexOf('Nền tên (JSON)'); d.forEach((r) => r.splice(cot)); }
   delete w.g._sheets.ThuongDiem;
   clearCache(w.g);
   const e = w.makeExam({ ketThuc: w.now() + 30 * MIN });

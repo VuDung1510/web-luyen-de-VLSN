@@ -178,9 +178,9 @@ function finish(browser) {
   check('G-5 kết quả 390 px không tràn ngang', await noOverflow(A));
   await A.evaluate(() => { const e = document.getElementById('tdRes'); if (e) e.scrollIntoView({ block: 'center' }); });
   await shot(A, 'g5-tui-day.jpg');
-  await go(A, '#/thanh-tich/chuoi', '.gm-st-facts');
-  const facts = await txt(A, '.gm-st-facts');
-  check('G-5 Chuỗi ngày: "Thẻ giữ lửa: 3 …" (không 4)', /Thẻ giữ lửa: 3/.test(facts) && !/Thẻ giữ lửa: 4/.test(facts), facts);
+  await go(A, '#/thanh-tich/lich', '#clCach'); // Pha 23: trang Chuỗi ngày gộp vào Lịch
+  const facts = (await txt(A, '#clChuoi')) + ' | ' + (await txt(A, '#clCach'));
+  check('G-5 Lịch: thẻ giữ lửa 3/3 (không 4), nói rõ 1 thẻ thưởng', /3\/3 ?thẻ giữ lửa/.test(facts) && /thêm 1 thẻ thưởng Bứt phá/.test(facts), facts);
 
   // bạn cùng lớp: B 8,5 (Đỉnh), C 8,0 (không)
   await lamHook(B.id, KT3, [1, 2, 3]);

@@ -9,6 +9,7 @@
 //   CACHE_MS=20          chi phí giả mỗi lần gọi CacheService (gas-shim).
 //   BANK=0               không gắn kho câu hỏi giả (mặc định: máy chủ mới có kho giả tests/fixtures/kho-gia.js,
 //                        KHO_CAU_HOI_ID đã điền sẵn; BANK_ROWS=3000 dùng kho lớn tự sinh thay cho kho chuẩn).
+//   BO_CO=cuonLich      giả máy chủ chưa có tính năng đó: bỏ cờ khỏi FEATURES và bỏ các lệnh API trùng tên (Pha 23: thử hai trang cũ Chuỗi ngày, Thử thách).
 //   COMPAT_BANK=1        (kiểm thử Pha 8) gắn kho giả cả khi SERVER_COMPAT (vd 1.8.0 đã có Ngân hàng).
 //   SETTINGS_JSON='{…}'  (kiểm thử Pha 8) ghi thẳng các khóa vào CaiDat (vd CHO_BAO_LOI=KHONG).
 //   KHO_SOAT=1           (Pha 8) kho giả có thêm các hàng cho tab Soát câu (đủ 5 lý do loại, cặp nghi trùng, ghi chú cần kiểm tra).
@@ -48,6 +49,10 @@ if ((!COMPAT || process.env.COMPAT_BANK === '1') && process.env.BANK !== '0') {
   kho = K.install(g, process.env.BANK_ROWS ? { rows: K.bigRows(+process.env.BANK_ROWS, { hinh: true }), missingImages: 0 }
     : process.env.KHO_SOAT === '1' ? { rows: K.reviewRows().rows } : {});
 }
+(process.env.BO_CO || '').split(',').filter(Boolean).forEach((c) => {
+  g.FEATURES = g.FEATURES.filter((f) => f !== c);
+  Object.keys(g.ROUTES).forEach((r) => { if (r.indexOf(c) === 0) delete g.ROUTES[r]; });
+});
 if (!COMPAT) {
   // Pha 4: bật luyện tập và đưa sẵn câu kho giả vào pool (giáo viên làm việc này ở tab Ngân hàng)
   const K = require('./fixtures/kho-gia');

@@ -5,12 +5,12 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 25/12/2026 (đặc tả Pha 23 cuốn lịch)
+Cập nhật lần cuối: 25/12/2026 (làm Pha 23 cuốn lịch)
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 23 cuốn lịch của em (đặc tả `docs/spec/pha-23-cuon-lich.md`) | `claude/sau-pha-20` | phiên mở 24/12 | Chờ thầy duyệt đặc tả, trả lời Q1–Q4; chưa viết mã |
+| Pha 23 cuốn lịch của em (đặc tả `docs/spec/pha-23-cuon-lich.md`) | `claude/sau-pha-20` | phiên mở 24/12 | Thầy duyệt đặc tả 25/12. Đã viết mã và bài thử; đang soát code, kiểm thử độc lập, khách hàng dùng thử |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -31,7 +31,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Lưu ý khi làm giao diện
-- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=25`).
+- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=26`).
 
 ## Máy chủ Apps Script
 - Bản trong `main`: **1.23.0** (giao diện mới chạy được với 1.22.0, chỉ chưa có phần để dành câu). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
@@ -42,7 +42,6 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.
 - Thử nút Sửa câu sai bằng tài khoản học sinh (`docs/VIEC-GIAO-VIEN.md`).
 - Pha 22: tắt "Xếp hạng XP tuần" ở Cài đặt (C5, `docs/VIEC-GIAO-VIEN.md`).
-- Pha 23 cuốn lịch: duyệt đặc tả, trả lời Q1–Q4 (ghi chú, hạn đề trên lịch, gộp hai trang, xem lịch của bạn).
 - Đưa thêm câu vào kho luyện tập (nút "Đưa cả … câu vào luyện tập", thử một bài trước).
 - Duyệt nháp 51 công thức Lớp 12 (Google Sheet "Nháp CongThuc Lớp 12 (chờ thầy duyệt)" trên Drive) rồi dán vào trang `CongThuc`; kỳ thi giữ 12/06 hay đổi sang 11/06/2027.
 - Cho phép hay không: xóa 21 nhánh cũ trên GitHub (đều đã nằm hết trong `main`).

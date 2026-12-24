@@ -94,7 +94,7 @@ t('Cấu hình: phiên bản hiện hành, features "thuThach", trang ThuThach, 
   const w = world();
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('thuThach')); eq(p.version, require('./version').APP_VERSION); eq(p.thuThach, true);
-  eq(w.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Thử thách (JSON)');
+  eq(w.g._sheets.ThanhTich._data()[0].slice(-2)[0], 'Thử thách (JSON)');
   same(w.g._sheets.ThuThach._data()[0], ['Mã', 'Lớp', 'Loại', 'Mốc', 'Từ ngày', 'Đến ngày', 'Sĩ số lúc mở', 'Lời hứa của thầy', 'Trạng thái', 'Đạt lúc', 'Mở lúc']);
   assert.match(err(w.gv('adminSaveSettings', { settings: { THU_THACH_NGAY: '40' } })), /3 đến 31/);
   assert.match(err(w.gv('adminSaveSettings', { settings: { THU_THACH_XP_LOP: '500' } })), /0 đến 200/);
@@ -276,8 +276,8 @@ t('TC-19.7 lớp không có thử thách: nộp bài chỉ thêm một lần đ�
   const s = ok(w.call('practiceStart', { kieu: 'TU_TAO', so: { TN: 6 }, phut: 10 })), a = {}; payload(s.attemptToken).qids.forEach((m, i) => { a[i + 1] = w.dung(m); });
   w.g._tua(300e3); w.xoa(); w.g._resetStats(); ok(w.g.call('submitExam', { token: w.a.tok, attemptToken: s.attemptToken, answers: a }));
   eq(w.g._stats.reads.ThuThach, 1); eq(w.g._stats.writes.ThuThach, undefined); eq(w.g._stats.writes.ThanhTich, 1);
-  const x = world({ em: 2 }); delete x.g._sheets.ThuThach; x.g._sheets.ThanhTich._data().forEach((r) => r.pop()); x.xoa();
-  eq(x.me().tt.lop, null); eq(x.lam(x.a).xp.tt.thang.ngay, 1); x.mo({}); x.lam(x.a); eq(x.me().tt.lop.tong, 1); eq(x.g._sheets.ThanhTich._data()[0].slice(-1)[0], 'Thử thách (JSON)');
+  const x = world({ em: 2 }); delete x.g._sheets.ThuThach; x.g._sheets.ThanhTich._data().forEach((r) => r.splice(r.length - 2, 2)); x.xoa();
+  eq(x.me().tt.lop, null); eq(x.lam(x.a).xp.tt.thang.ngay, 1); x.mo({}); x.lam(x.a); eq(x.me().tt.lop.tong, 1); eq(x.g._sheets.ThanhTich._data()[0].slice(-2)[0], 'Thử thách (JSON)');
 });
 
 t('Thử thách mới hết hạn chưa đạt: thử thách cũ (đã đạt, chưa tới ngày kết thúc) không hiện lại', () => {

@@ -111,7 +111,9 @@ mainHex.forEach((h) => { if (!oldNorm.has(h)) allowHex.add(h); });
 allowHex.add('#dde3ec'); // 21/11/2026: giáo viên yêu cầu bớt chói ở chế độ tối — --text tối #e7ebf3 → #dde3ec (đặc tả Pha 5, mục sửa cuối)
 const allowRgbaRe = [/^rgba\(16,24,40,/, /^rgba\(0,0,0,/, /^rgba\(245,158,11,\.12\)$/, /^rgba\(10,15,30,\.45\)$/];
 const badHex = []; const badRgba = [];
+const TRANH = ['assets/js/cuon-lich.js']; // Pha 23: tranh, nhãn dán, giấy, mực của cuốn lịch là hình vẽ thầy đã duyệt bản mẫu 25/12/2026, không phải màu giao diện
 for (const [f, t] of Object.entries(SRC)) {
+  if (TRANH.includes(f)) continue;
   (t.match(HEX_RE) || []).forEach((h) => { if (!allowHex.has(normHex(h))) badHex.push(f + ':' + h); });
   (t.match(RGBA_RE) || []).forEach((h) => { const n = normRgba(h); if (!allowRgbaRe.some((re) => re.test(n)) && !mainRgba.has(n)) badRgba.push(f + ':' + h); });
 }

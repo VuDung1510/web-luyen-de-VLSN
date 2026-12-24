@@ -727,7 +727,7 @@
           if (window.ExamTools) window.ExamTools.clearDraft();
           leaveExamUi();
           // Dữ liệu cũ của trang chủ / lịch sử / thống kê không còn đúng: xóa rồi làm mới ngầm
-          App.cacheDel('home', 'ketqua', 'stats', 'practice', 'notebook', 'nuocRut');
+          App.cacheDel('home', 'ketqua', 'stats', 'practice', 'notebook', 'nuocRut', 'cuonLich');
           homeInflight = null;
           // thẻ kho lấy SAU khi xóa: nếu đăng xuất / đổi tài khoản trước khi dữ liệu về thì không cất (R-1)
           const tok = App.cacheToken();
@@ -1151,6 +1151,11 @@
     const my = App.currentView();
     $app.innerHTML = loadingHtml();
     if (!(await xpGuard()) || App.currentView() !== my) return;
+    if (/^(chuoi|thu-thach)$/.test(arg) && App.has('cuonLich')) { // Pha 23: hai trang cũ gộp vào Lịch
+      history.replaceState(null, '', '#/thanh-tich/lich' + (location.hash.split('/')[3] === 'lop' ? '/lop' : '')); arg = 'lich';
+    }
+    let lichGoi = null, lichFile = null;
+    if (arg === 'lich' && App.has('cuonLich')) { lichFile = lichTai(); lichFile.catch(() => {}); lichGoi = api('cuonLich'); lichGoi.catch(() => {}); } // gọi song song với xpMe cho nhanh
     let x;
     try { x = await api('xpMe'); } catch (e) { if (App.currentView() === my) $app.innerHTML = errorBox(e); return; }
     if (App.currentView() !== my) return;
@@ -1159,6 +1164,7 @@
     if (x.tt && x.tt.moiNhan) tcPopup(x); // Pha 19: vừa nhận thưởng ở đây thì chúc mừng luôn (trang chủ sau đó có thể đã sang thử thách mới)
     if (arg === 'chon') return renderPick(x);
     tcLop = tcOn() && x.tt ? x.tt.lop : null; // Pha 19
+    if (arg === 'lich') { if (lichOn(x) && lichGoi) return renderLich(x, my, lichFile, lichGoi); history.replaceState(null, '', '#/thanh-tich'); } // Pha 23
     if (arg === 'chuoi') { if (stOn(x)) return renderStTab(x); history.replaceState(null, '', '#/thanh-tich'); }
     if (arg === 'nhom') { if (nhOn()) return renderNhTab(x, my); history.replaceState(null, '', '#/thanh-tich'); }
     if (arg === 'huy-hieu') { if (hhOn()) return renderHhTab(x, my, location.hash.split('/')[3] || ''); history.replaceState(null, '', '#/thanh-tich'); }
@@ -1547,7 +1553,7 @@
     const c = t.tt === 'DAT'
       ? `Đã đạt ${xpInt(t.muc)} ${TC_DV[t.loai]}!${!t.daNhan && tcNhan(t) && tcConHan(t) ? ` Góp thêm ${xpInt(tcNhan(t))} ${TC_DVN[t.loai]} để nhận +${xpInt(t.xp)} XP` : ''}`
       : `${xpInt(t.tong)}/${xpInt(t.muc)} ${TC_DV[t.loai]} · em góp ${xpInt(t.cuaEm)}`;
-    return hangHtml({ id: 'tcHome', href: '#/thanh-tich/thu-thach/lop', truoc: hangIc('🎯'), b: 'Thử thách lớp ' + esc(t.lop), s: c });
+    return hangHtml({ id: 'tcHome', href: `#/thanh-tich/${lichOn(x) ? 'lich' : 'thu-thach'}/lop`, truoc: hangIc('🎯'), b: 'Thử thách lớp ' + esc(t.lop), s: c });
   }
   const tcHua = (t) => (t.loiHua ? `<div class="gm-tc-hua"><span aria-hidden="true">🤝</span><div><b>Lời hứa của thầy:</b> ${esc(t.loiHua)}</div></div>` : '');
   /** Khung chúc mừng lớp đạt mốc: mỗi thử thách hiện một lần trên máy này (góp đủ sau thì hiện thêm một lần khi nhận XP). */
@@ -1575,7 +1581,7 @@
     if (!v || !tcOn()) return '';
     const out = [], h = v.thang, t = v.lop;
     if (h && h.muc && ((h.moi || []).length || (h.ke && h.ke - h.ngay === 1))) {
-      const small = !h.ke ? `🎫 Em có tem tháng ${tcThang(h.th)}!` : h.ke === h.muc ? `Còn ${xpInt(h.ke - h.ngay)} ngày học nữa là có tem tháng.` : `Còn ${xpInt(h.ke - h.ngay)} ngày học nữa là tới mốc ${xpInt(h.ke)}.`;
+      const small = !h.ke ? (App.has('cuonLich') ? `Tờ lịch tháng ${tcThang(h.th)} của em có dấu ĐẠT!` : `🎫 Em có tem tháng ${tcThang(h.th)}!`) : h.ke === h.muc ? `Còn ${xpInt(h.ke - h.ngay)} ngày học nữa là ${App.has('cuonLich') ? 'tờ lịch có dấu ĐẠT' : 'có tem tháng'}.` : `Còn ${xpInt(h.ke - h.ngay)} ngày học nữa là tới mốc ${xpInt(h.ke)}.`;
       out.push(`<div class="gm-td-line bp" id="tcResThang"><span class="f" aria-hidden="true">🗓️</span><div class="t"><b>${xpInt(h.ngay)}/${xpInt(h.muc)} ngày học trong tháng ${+h.th.slice(5)}</b><small>${small}</small></div></div>`);
     }
     if (t) {
@@ -1755,7 +1761,7 @@
     else if (c.trangThai === 'khep') { cls += ' off'; t = '🔥 Nhóm lửa lại'; tip = 'Ngọn lửa cũ đã tắt. Một đề nhanh là nhóm lại ngọn lửa mới'; }
     else if (c.trangThai === 'cuoi') { cls += ' warn'; t = `🔥 ${so} · học hôm nay`; tip = `Hôm nay là ngày cuối giữ chuỗi ${so} ngày: nộp một bài làm nghiêm túc để giữ`; }
     else { if (!c.homNay) cls += ' off'; t = `🔥 ${so} ngày`; tip = c.homNay ? `Chuỗi ${so} ngày học — hôm nay em đã học` : `Chuỗi ${so} ngày học — hôm nay em chưa học`; }
-    return `<a class="${cls}" id="stPill" href="#/thanh-tich/chuoi" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(t)}${c.trangThai === 'cuoi' ? '<i class="gm-st-xg"> để giữ</i>' : ''}</a>`; // đặc tả: "học hôm nay để giữ"; màn hẹp bỏ "để giữ"
+    return `<a class="${cls}" id="stPill" href="#/thanh-tich/${lichOn(x) ? 'lich' : 'chuoi'}" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(t)}${c.trangThai === 'cuoi' ? '<i class="gm-st-xg"> để giữ</i>' : ''}</a>`; // đặc tả: "học hôm nay để giữ"; màn hẹp bỏ "để giữ"
   }
   const stKhepKey = () => 'ld_st_khep_' + ((user && user.id) || ''); // kiểm thử G-K1: máy dùng chung
   const stLuc = (s) => { const m = /^(\d{2})\/(\d{2})\/\d{4} (\d{2}):(\d{2})/.exec(String(s || '')); return m ? `${m[3]}:${m[4]} ngày ${m[1]}/${m[2]}` : ''; };
@@ -1810,7 +1816,34 @@
       else if (con > 0 && con <= 3) more = `Kỷ lục của em: ${xpInt(c.kyLuc)} ngày. Còn ${xpInt(con)} ngày nữa là phá kỷ lục.`;
       else if (c.kyLuc > so) more = `Kỷ lục của em: ${xpInt(c.kyLuc)} ngày.`;
     }
-    return `<div class="gm-st-line" id="stRes"><span class="f" aria-hidden="true">${f}</span><div>${b}${more ? `<div class="muted small">${more}</div>` : ''}</div></div>`;
+    return `<div class="gm-st-line" id="stRes"><span class="f" aria-hidden="true">${f}</span><div>${b}${more ? `<div class="muted small">${more}</div>` : ''}${App.has('cuonLich') ? '<a class="gm-st-go" id="stLich" href="#/thanh-tich/lich">Dán nhãn lên lịch →</a>' : ''}</div></div>`;
+  }
+  /* ---------- Pha 23: cuốn lịch — docs/spec/pha-23-cuon-lich.md; mã ở assets/js/cuon-lich.js, chỉ tải khi mở trang ---------- */
+  function lichOn(x) { return stOn(x) && App.has('cuonLich'); }
+  let lichDangTai = null;
+  const LICH_PHONG = 'https://fonts.googleapis.com/css2?family=Phudu:wght@500..900&family=Mali:wght@600;700&family=Pacifico&family=Baloo+2:wght@700;800&display=swap';
+  /** Tải mã, giao diện và phông của lịch (cùng số ?v= với app.js). Hỏng thì lần mở sau tải lại. */
+  function lichTai() {
+    if (App.cuonLich) return Promise.resolve();
+    if (lichDangTai) return lichDangTai;
+    const goc = (document.querySelector('script[src*="assets/js/app.js"]') || {}).src || 'assets/js/app.js';
+    const them = (tag, o) => new Promise((xong, loi) => {
+      const e = Object.assign(document.createElement(tag), o);
+      e.onload = xong; e.onerror = () => { e.remove(); loi(new Error('Không tải được trang Lịch. Kiểm tra mạng rồi thử lại.')); };
+      document.head.appendChild(e);
+    });
+    them('link', { rel: 'stylesheet', href: LICH_PHONG }).catch(() => {}); // thiếu phông thì dùng phông của web, không chờ
+    lichDangTai = Promise.all([them('link', { rel: 'stylesheet', href: goc.replace('/js/app.js', '/css/cuon-lich.css') }), them('script', { src: goc.replace('app.js', 'cuon-lich.js') })])
+      .then(() => { lichDangTai = null; }, (e) => { lichDangTai = null; throw e; });
+    return lichDangTai;
+  }
+  async function renderLich(x, my, file, goi) {
+    $app.innerHTML = `<h1>Thành tích</h1>${nvTabsHtml(x, 'lich')}${loadingHtml()}`;
+    try {
+      await file;
+      if (App.currentView() !== my) return;
+      await App.cuonLich({ $app, api, esc, store, toast, uid: (user && user.id) || '', tabsHtml: (v) => nvTabsHtml(v, 'lich'), lamDeNut, lopCard: tcLopCard, popup: tcPopup }).mo(x, () => goi);
+    } catch (e) { if (App.currentView() === my && !e.auth) $app.innerHTML = `<h1>Thành tích</h1>${nvTabsHtml(x, 'lich')}${errorBox(e)}`; }
   }
   const ST_LOAI = { h: ['hoc', 'có học'], t: ['the', 'dùng thẻ giữ lửa'], n: ['nghi', 'nghỉ chung'], l: ['', 'không học'], f: ['sau', ''], '': ['', ''] };
   /** #/thanh-tich/chuoi: số chuỗi, kỷ lục, thẻ, lịch 4 tuần, cách giữ chuỗi. */
@@ -2822,11 +2855,12 @@
       <button class="btn btn-primary" style="width:100%" data-hhclose data-hhfocus>Xem bộ sưu tập</button></div>`);
   }
 
-  /** Thanh thẻ "Nhân vật | Chuỗi ngày | Thử thách | Huy hiệu" của mục Thành tích. */
+  /** Thanh thẻ "Nhân vật | Lịch | Huy hiệu" của mục Thành tích (máy chủ trước 1.24.0: Chuỗi ngày, Thử thách thay cho Lịch). */
   function nvTabsHtml(x, on) {
-    const tabs = [['nhanVat', '#/thanh-tich', 'Nhân vật']];
-    if (stOn(x)) tabs.push(['chuoi', '#/thanh-tich/chuoi', 'Chuỗi ngày']); // Pha 12
-    if (tcOn() && x.tt) tabs.push(['tc', '#/thanh-tich/thu-thach', 'Thử thách']); // Pha 19
+    const tabs = [['nhanVat', '#/thanh-tich', 'Nhân vật']], lich = lichOn(x);
+    if (lich) tabs.push(['lich', '#/thanh-tich/lich', 'Lịch']); // Pha 23: thay hai thẻ Chuỗi ngày và Thử thách
+    if (!lich && stOn(x)) tabs.push(['chuoi', '#/thanh-tich/chuoi', 'Chuỗi ngày']); // Pha 12
+    if (!lich && tcOn() && x.tt) tabs.push(['tc', '#/thanh-tich/thu-thach', 'Thử thách']); // Pha 19
     if (hhOn()) tabs.push(['huyHieu', '#/thanh-tich/huy-hieu', 'Huy hiệu' + (hhMoiN && on !== 'huyHieu' ? ' <i class="gm-hh-dot" aria-hidden="true"></i>' : '')]); // Pha 14
     if (tabs.length < 2) return '';
     return `<div class="gm-tabs" role="tablist">${tabs.map(([k, href, ten]) =>

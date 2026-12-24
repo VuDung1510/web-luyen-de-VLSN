@@ -1,6 +1,6 @@
 # Pha 23 — Cuốn lịch của em
 
-**Trạng thái: chờ giáo viên duyệt (viết 25/12/2026).** Chưa viết mã.
+**Trạng thái: giáo viên duyệt 25/12/2026, chốt Q1–Q4 theo đề xuất.**
 
 Nguồn: gói C, mục C3. Thầy xem bản mẫu hai lượt, ngày 25/12/2026 chốt "làm cuốn lịch thật".
 Bản mẫu là chuẩn giao diện: `docs/spec/mau/c3-cuon-lich.html`.
@@ -17,14 +17,14 @@ Bản mẫu là chuẩn giao diện: `docs/spec/mau/c3-cuon-lich.html`.
 |---|---|
 | M6 hứng thú, thói quen | Trực tiếp: học một ngày thì lịch có thêm một dấu và một nhãn. |
 | M5 dễ dùng | Hai mục gộp thành một. |
-| M7 ôn trước kỳ thi | Hạn nộp đề và ngày thi hiện ngay trên lịch (nếu thầy chọn Q2). |
+| M7 ôn trước kỳ thi | Hạn nộp đề và ngày thi hiện ngay trên lịch . |
 
 Khớp 3/7. Không phục vụ trực tiếp M1–M4.
 
 **Rủi ro:** em mải trang trí thay vì làm bài. Cách chặn: nhãn chỉ có thêm khi nộp bài nghiêm túc; trang trí không cho XP; khi hôm nay em chưa học, khung trên cùng của trang luôn là nút Làm đề nhanh.
 
-## Câu hỏi cho thầy
-| | Câu hỏi | Đề xuất |
+## Câu hỏi đã chốt (25/12/2026)
+| | Câu hỏi | Chốt |
 |---|---|---|
 | Q1 | Ai đọc được ghi chú trên lịch? | **Web không hiện ghi chú cho ai khác**, kể cả trang quản trị. Nhưng ghi chú nằm trong Google Sheet của thầy, nên ai mở Sheet vẫn đọc được. Vì vậy trang của em ghi "Bạn bè không thấy ghi chú này", không ghi "chỉ mình em thấy" như bản mẫu. |
 | Q2 | Lịch có tự hiện hạn nộp đề thầy giao và ngày thi tốt nghiệp không? | **Có.** Em khỏi phải tự ghi, và có lý do mở lịch thường xuyên. |

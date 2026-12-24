@@ -95,7 +95,7 @@ async function suaTrenUi(p) {
 }
 
 async function mayMoi(browser) {
-  S = await moMayChu(PORT, { HS_MAU: '9', BANK_ROWS: '300' }); daTua = 0; await den('2027-01-19');
+  S = await moMayChu(PORT, { HS_MAU: '9', BANK_ROWS: '300', BO_CO: 'cuonLich' }); daTua = 0; await den('2027-01-19');
   const hs = (await hook('hs')).filter((x) => x.pin !== '?'), [a, b, c, d] = hs.filter((x) => x.lop === '12A1'), k2 = hs.filter((x) => x.lop === '12A2')[0];
   if (!d || !k2) throw new Error('Cần HS_MAU ≥ 9');
   for (const k of ['CHO_THANH_TICH', 'BAT_SO_TAY', 'CHO_NHIEM_VU']) await hook('set?k=' + k + '&v=CO');
