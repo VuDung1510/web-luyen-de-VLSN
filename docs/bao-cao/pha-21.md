@@ -2,7 +2,7 @@
 
 Mục tiêu khớp: **M4 (chính)** đánh giá đúng năng lực · M3 luyện đề chân thật · M1 vẫn đủ câu để luyện.
 
-Đặc tả: `docs/spec/pha-21-de-danh-cau.md` (thầy duyệt 24/12/2026, chốt Q1–Q5 theo đề xuất). Nhánh `claude/sau-pha-20`, **chờ thầy duyệt báo cáo và cho gộp `main`**.
+Đặc tả: `docs/spec/pha-21-de-danh-cau.md` (thầy duyệt 24/12/2026, chốt Q1–Q5 theo đề xuất). Nhánh `claude/sau-pha-20`, **thầy duyệt báo cáo 25/12/2026, gộp `main` bằng PR #18**.
 
 ## Tóm tắt (cho giáo viên)
 1. **Hộp chọn phần trăm:** Ngân hàng → "Đưa cả … câu vào luyện tập" hỏi thầy muốn để dành bao nhiêu (mặc định 30%), có bảng số câu trước khi bấm. Máy chia riêng từng bài, từng phần. Bấm lại nhiều lần không ăn dần vào phần để dành.
@@ -39,4 +39,4 @@ Ba điểm này sửa sau lượt dùng thử; kiểm bằng `tests/pha21.e2e.js
 Đề mới tạo từ Ngân hàng đang mặc định **hiện lời giải ngay sau khi nộp** và **không giới hạn số lần làm**. Thầy quên đổi thì em nộp trước có thể chuyền lời giải cho em nộp sau, câu để dành cũng thành câu lộ. Đề xuất: đề loại Kiểm tra mặc định hiện lời giải sau khi đóng đề, làm 1 lần; thầy vẫn đổi được từng đề. Chưa làm, chờ thầy.
 
 ## Việc giáo viên cần làm
-Dán Code.gs 1.23.0 theo `docs/VIEC-GIAO-VIEN.md` sau khi gộp `main`. Không cần chạy `setup`.
+Dán Code.gs 1.23.0 theo `docs/VIEC-GIAO-VIEN.md`. Không cần chạy `setup`.

@@ -232,3 +232,4 @@ Mỗi pha 3 vai độc lập: người làm, người soát code, người kiể
 - 24/12/2026 — Claude Code: giáo viên duyệt bốn điểm thêm của Pha 20, cho gộp vào main (PR #16). Còn chờ: giáo viên dán Code.gs 1.22.0.
 - 24/12/2026 — Claude Code: giáo viên duyệt ba điểm khách hàng góp ý (nút Để sau ở bài luyện chưa trả lời; trang kết quả đưa Sổ tay lên ngay dưới điểm; hộp biệt danh không tự bật, mục 4), cho gộp vào main (PR #17). Chỉ giao diện.
 - 24/12/2026 — Claude Code: giáo viên xác nhận máy chủ thật đang chạy Code.gs 1.22.0; duyệt đặc tả Pha 21 Để dành câu cho đề kiểm tra, chốt Q1–Q5 theo đề xuất (mục 5). Bắt đầu làm, Code.gs 1.23.0.
+- 25/12/2026 — Claude Code: giáo viên duyệt báo cáo Pha 21 (để dành câu cho đề kiểm tra), cho gộp vào main (PR #18). Còn chờ: giáo viên dán Code.gs 1.23.0; mặc định của đề Kiểm tra mới (hiện lời giải sau khi đóng, làm 1 lần) chưa chốt.

@@ -1,6 +1,6 @@
 # Việc giáo viên cần làm
 
-## Pha 21 (để dành câu cho đề kiểm tra): dán Code.gs **1.23.0** — CHỜ gộp vào `main`
+## Pha 21 (để dành câu cho đề kiểm tra): dán Code.gs **1.23.0** — đã gộp `main` 25/12/2026, **chờ thầy dán**
 
 Bản này không thêm trang tính, cột hay cài đặt nào nên không cần chạy `setup`. Chưa dán thì web chạy như cũ.
 
