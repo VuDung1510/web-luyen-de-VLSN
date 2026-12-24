@@ -420,10 +420,12 @@ async function runNew(browser) {
   await submitUI(page);
   const sc = await page.$eval('.score-ring b', (e) => e.textContent);
   const noteRe = /trộn thứ tự phương án[^\n]*theo thứ tự (của )?đề gốc|Thứ tự phương án hiện theo đề gốc/i; // lời văn đặc tả là ý, chấp nhận câu tương đương
+  const moHet = async () => { const b = await page.$('#rvDetail.gon [data-rvfilter="all"]'); if (b) await b.click(); }; // Pha 20 mục D: ghi chú nằm cùng chi tiết từng câu, bấm mới mở
+  await moHet();
   const mainTxt = await page.$eval('main', (e) => e.innerText);
   const note1 = noteRe.test(mainTxt);
   const lastId = (await api(base, 'adminResults', { token: T }))[0].id;
-  await page.goto(base + '/#/ket-qua/' + lastId); await page.waitForSelector('.score-ring', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(800);
+  await page.goto(base + '/#/ket-qua/' + lastId); await page.waitForSelector('.score-ring', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(800); await moHet();
   const note2 = noteRe.test(await page.$eval('main', (e) => e.innerText));
   const note = note1 && note2;
   verdict('TC-9.9', sc === '10', 'học sinh làm đề trộn qua giao diện, chọn theo nội dung → điểm ' + sc + '; thứ tự hiển thị ' + JSON.stringify(optsTxt.map((q) => q.map((s) => s.split(':')[1]).join('/'))));

@@ -103,7 +103,7 @@ async function routeCdn(page) {
   }
   await page.click(COMPAT ? '[data-rvfilter="wrong"]' : '[data-showwrong]'); // nút trong khung mục tiêu chỉ có ở máy chủ mới
   await page.waitForTimeout(300);
-  const shown = await page.$$eval('#rvDetail .q:not(.hidden)', (e) => e.length);
+  const shown = await page.$$eval('#rvDetail .q', (e) => e.filter((q) => q.offsetParent).length); // số câu thấy được trên màn hình
   if (shown !== 3) errors.push('Lọc câu sai: hiện ' + shown + ' câu (mong đợi 3)');
 
   // Đổi PIN

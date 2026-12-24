@@ -149,7 +149,7 @@ function finish(browser) {
 
   // ---------- 3. Bạn lớp khác nhập mã ----------
   await tabNhom(pA);
-  await pA.click('#nhTaoBtn'); await pA.waitForSelector('#nhTaoCard');
+  await pA.click('#nhTaoBtn'); await pA.waitForSelector('#nhTaoCard'); await pA.click('#nhTenKhac');
   await pA.click('[data-nhten="Photon"]'); await pA.click('#nhTaoOk');
   await pA.waitForSelector('#nhCard');
   const ma = (await pA.textContent('#nhMa')).trim();

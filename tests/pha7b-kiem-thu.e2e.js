@@ -203,13 +203,15 @@ async function runNew(browser) {
     // TC-7.9
     const why = await page.evaluate(() => {
       const c = document.getElementById('nbResult'); if (!c) return null;
-      const items = [...c.querySelectorAll('.nb-why-item')].map((it) => ({ k: it.dataset.key, on: [...it.querySelectorAll('[aria-pressed="true"]')].map((b) => b.dataset.whyma), chips: it.querySelectorAll('[data-whyma]').length }));
+      const items = []; let motCau = true; // Pha 20: hỏi từng câu một → đi hết các câu rồi quay lại câu đầu
+      for (let it; (it = c.querySelector('.nb-why-item')) && items.length < 20; c.querySelector('[data-why="sau"]').click()) { motCau = motCau && c.querySelectorAll('.nb-why-item').length === 1; items.push({ k: it.dataset.key, on: [...it.querySelectorAll('[aria-pressed="true"]')].map((b) => b.dataset.whyma), chips: it.querySelectorAll('[data-whyma]').length }); }
+      for (let i = items.length; i > 0; i--) c.querySelector('[data-why="truoc"]').click();
       const score = document.querySelector('.score-ring'); const overlay = !!document.querySelector('.modal-backdrop, .modal.show');
-      return { items, below: score && (score.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) > 0, overlay, txt: c.textContent.replace(/\s+/g, ' ').slice(0, 200) };
+      return { items, motCau, below: score && (score.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) > 0, overlay, txt: c.textContent.replace(/\s+/g, ' ').slice(0, 200) };
     });
     const resUrl = page.url();
     const it3 = why && why.items.find((x) => /#3$/.test(x.k));
-    verdict('TC-7.9', why && why.items.length === 3 && why.items.every((x) => x.chips === 6) && it3 && it3.on.join() === 'SOT' && why.below && !why.overlay,
+    verdict('TC-7.9', why && why.motCau && why.items.length === 3 && why.items.every((x) => x.chips === 6) && it3 && it3.on.join() === 'SOT' && why.below && !why.overlay,
       `nộp đề 3 câu sai: thẻ "Em sai vì sao?" trong trang kết quả (dưới điểm, không che) có ${why && why.items.length} câu, mỗi câu 6 chip; câu bỏ trống chọn sẵn ${JSON.stringify(it3 && it3.on)}`);
     await shot(page, '03-em-sai-vi-sao-1280', { fullPage: true });
     // "Lỗi này em đã mắc n lần"
@@ -225,8 +227,9 @@ async function runNew(browser) {
     const openBtn = await page.$('#nbResult [data-why="open"]');
     if (openBtn) { await openBtn.click(); await page.waitForTimeout(600); }
     const reopened = await visibleWhy(page);
-    verdict('TC-7.9', afterSkip === 0 && afterReload === 0 && !!openBtn && reopened === 3, `"Bỏ qua" → ẩn (${afterSkip}); tải lại không hiện lại (${afterReload}); nút "Phân loại lỗi" mở lại ${reopened} câu`);
+    verdict('TC-7.9', afterSkip === 0 && afterReload === 0 && !!openBtn && reopened === 1, `"Bỏ qua" → ẩn (${afterSkip}); tải lại không hiện lại (${afterReload}); nút "Phân loại lỗi" mở lại (mỗi lần hiện ${reopened} câu)`);
     // Lưu: chọn Đọc sai đề cho câu 1 → notebookTag
+    for (let i = 0; i < 5 && !(await page.$('#nbResult .nb-why-item[data-key$="#1"]')); i++) await page.click('#nbResult [data-why="sau"]');
     await page.click('#nbResult .nb-why-item[data-key$="#1"] [data-whyma="DOC_DE"]');
     await page.click('#nbWhySave'); await page.waitForTimeout(900);
     const nbd = await api(srv.base, 'notebook', { token: S.st });
@@ -430,7 +433,7 @@ async function runNew(browser) {
       await p2.goto(srv.base + resUrl.slice(resUrl.indexOf('#'))); await p2.waitForSelector('.score-ring'); await p2.waitForTimeout(900);
       const btn = await p2.$('#nbResult [data-why="open"]'); if (btn) { await btn.click(); await p2.waitForTimeout(500); }
       await shot(p2, '12-ket-qua-so-tay-' + tag, { fullPage: true });
-      const okRes = (await visibleWhy(p2)) === 3 && (await noHScroll(p2));
+      const okRes = (await visibleWhy(p2)) === 1 && (await noHScroll(p2));
       await p2.goto(srv.base + '/#/so-tay'); await p2.waitForSelector('#nbSplit'); await p2.waitForTimeout(600);
       for (const ma of ['SOT', 'TINH_TOAN']) { const b = await p2.$(`#nbBook [data-nbfix="${ma}"]`); if (b) { await b.click(); await p2.waitForTimeout(700); } }
       const rc = await ruleCheck(p2);
@@ -478,6 +481,12 @@ async function runNew(browser) {
       verdict('TC-7.16', !inModal && !inPage, 'luyện tập (có lỗi đỏ): không hiện hộp "Điều cần nhớ", vào bài ngay');
       await p4.click('#btnSubmit'); await p4.click('[data-close="ok"]'); await p4.waitForSelector('.score-ring', { timeout: 15000 }); await p4.waitForTimeout(1000);
       const n = await visibleWhy(p4);
+      // Pha 20 mục D: khung hỏi từng câu, sang tới câu Phần II rồi mới xem dấu "?"
+      for (let i = 0; i < 12 && dsStt != null; i++) {
+        const dau = await p4.$eval('#nbResult .nb-why-item', (e) => e.textContent.trim()).catch(() => '');
+        if (!dau || dau.startsWith('Câu ' + dsStt + '.')) break;
+        await p4.click('#nbResult [data-why="sau"]');
+      }
       const ask = await p4.evaluate(() => [...document.querySelectorAll('#nbResult .nb-chip')].filter((b) => /\?/.test(getComputedStyle(b, '::after').content) || /\?/.test(getComputedStyle(b, '::before').content) || /\?/.test(b.textContent) || b.classList.contains('ask')).length);
       verdict('TC-7.9', n > 0, `trang kết quả luyện tập cũng có thẻ "Em sai vì sao?" (${n} câu)`);
       if (dsStt != null) verdict('TC-7.9', ask >= 1, `câu Phần II sai đúng 1 ý (máy đoán chưa chắc): chip có dấu "?" — ${ask} chip`);

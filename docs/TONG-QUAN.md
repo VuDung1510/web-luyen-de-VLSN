@@ -1,7 +1,7 @@
 # Tổng quan dự án — Web luyện đề VLSN
 
 Bản tóm tắt cho **người cộng tác mới** (và Claude của họ). Đọc file này sau `CLAUDE.md`; chi tiết nằm ở các tài liệu liệt kê ở mục 5.
-Cập nhật: 24/12/2026. Trạng thái: đã xong Pha 0–19, trang thật đang chạy, máy chủ Code.gs **1.20.4** (dán 23/12/2026). Pha 20 (dọn giao diện học sinh, Code.gs **1.21.0**) xong trên nhánh, chờ gộp `main` và dán. Bản 1.20.4 gồm Pha 8 Soát câu, Pha 9 Phòng thi và game hóa Pha 10–19 (cả ba đợt A, B, C). Tiến độ hiện tại xem `docs/TRANG-THAI.md`.
+Cập nhật: 24/12/2026. Trạng thái: đã xong Pha 0–19, trang thật đang chạy, máy chủ Code.gs **1.20.4** (dán 23/12/2026). Pha 20 (dọn giao diện học sinh) đã gộp `main` 24/12/2026; bốn điểm thầy duyệt thêm (Code.gs **1.22.0**) cũng đã gộp cùng ngày, chờ thầy dán. Bản 1.20.4 gồm Pha 8 Soát câu, Pha 9 Phòng thi và game hóa Pha 10–19 (cả ba đợt A, B, C). Tiến độ hiện tại xem `docs/TRANG-THAI.md`.
 
 ## 1. Dự án là gì
 
@@ -20,6 +20,7 @@ Web luyện đề Vật lý THPT của hệ thống **Vật Lý Siêu Nhẩm (VL
 - Chưa đạt mục tiêu thì web động viên và gợi ý **đề tương tự**.
 - **Báo lỗi câu này** (Pha 8, máy chủ 1.10.0) ở trang xem đáp án: tối đa 10 lần/ngày/em, giáo viên tắt được bằng `CHO_BAO_LOI`.
 - **Trang chủ** (Pha 20) luôn có đúng một nút chính: làm tiếp bài dở, đề thầy giao đóng sớm nhất, hoặc đề nhanh. Menu 5 mục: Trang chủ, Luyện tập, Sổ tay, Nhóm, Kết quả; đổi PIN và đăng xuất nằm trong nút tên. Đặc tả `docs/spec/pha-20-don-giao-dien.md`.
+- **Trang kết quả** một bài: nút xem lời giải câu chưa đúng ngay dưới điểm, hỏi "Em sai vì sao?" từng câu, phần chi tiết gập lại (trang của thầy vẫn hiện đủ).
 - **Kết quả**: 3 tab Bài đã làm (đề thi và bài luyện chung một danh sách), Tiến bộ, Xếp hạng; có ô "Yếu nhất" kèm nút ôn chương đó.
 - **Luyện tập** (khi giáo viên bật): **Sửa câu sai** một nút (5 câu, 7 phút; máy chủ 1.21.0), đề nhanh 10 phút, tự tạo đề theo bài. Kết quả luyện tập không tính vào bảng xếp hạng.
 - **Sổ tay** (Pha 7, máy chủ 1.8.0; đã lên trang thật 02/12/2026): mọi câu đã sai, phân loại lỗi ("Sai ngoo" / "Hổng kiến thức"), màu đỏ–vàng–xanh theo mức đã khắc phục. Có **đề khắc phục** tạo từ chính câu đã sai (cần bật Luyện tập và pool có câu). Đặc tả `docs/spec/pha-7-so-tay.md`, trang mẫu `docs/spec/mau-so-tay.html`.

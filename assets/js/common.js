@@ -602,12 +602,14 @@
     return it.score > 0 ? 'part' : 'wrong';
   }
 
+  /** Số câu chưa đúng xem được lời giải ở trang kết quả; 0 thì trang không có nút "Xem lời giải…". */
+  const nutLoiGiai = (v) => (v.reveal && !v.giuDiem ? (v.items || []).filter((it) => itemStatus(it) !== 'ok' && !it.an && !it.go).length : 0);
+
   /* ---------- khung "Mục tiêu" ---------- */
   function goalHtml(v, opts) {
     const g = v.goal;
     if (!g) return '';
-    const pct = Math.max(3, Math.min(100, Math.round(v.diem / g.mucTieu * 100)));
-    const nWrong = (v.items || []).filter((it) => itemStatus(it) !== 'ok').length;
+    const pctChu = Math.max(0, Math.min(100, Math.round(v.diem / g.mucTieu * 100))), pct = Math.max(3, pctChu); // thanh luôn thấy được, chữ ghi đúng
     if (g.dat) {
       const next = Math.min(10, Math.ceil((v.diem + 0.5) * 2) / 2);
       const msg = g.chenh >= 1.5 ? `Em đã vượt xa mục tiêu! Lần sau hãy thử thách bản thân với mục tiêu <b>${fmtNum(next)}</b> điểm.`
@@ -626,13 +628,9 @@
     let plan = '';
     if (!opts.showName && v.luyenTap) {
       // bài luyện tập (Pha 4): không gợi ý đề thi; mời luyện tiếp
-      const steps = [];
-      if (nWrong) steps.push(`<button class="btn btn-sm" data-showwrong>📖 Xem lời giải ${nWrong} câu chưa đúng</button>`);
-      steps.push('<a class="btn btn-sm" href="#/luyen-tap">🔁 Luyện tiếp</a>');
-      plan = `<h3 style="margin-top:16px">Kế hoạch để đạt mục tiêu</h3><div class="row">${steps.join('')}</div>`;
+      plan = '<div class="row" style="margin-top:12px"><a class="btn btn-sm" href="#/luyen-tap">🔁 Luyện tiếp</a></div>';
     } else if (!opts.showName) {
       const steps = [];
-      if (v.reveal && nWrong) steps.push(`<button class="btn btn-sm" data-showwrong>📖 Xem lời giải ${nWrong} câu chưa đúng</button>`);
       if (g.lamLai) steps.push(`<a class="btn btn-sm" href="#/lam-bai/${encodeURIComponent(v.examId)}">🔁 Làm lại đề này</a>`);
       const sug = (g.goiY || []).map((x) => `<a class="sug" href="#/lam-bai/${encodeURIComponent(x.id)}">
           <b>${esc(x.tieuDe)}</b><span class="small">${esc(x.lyDo)}</span>
@@ -644,12 +642,13 @@
     }
     return `<div class="card goal-card goal-miss"><div class="goal-head"><span class="goal-ic">💪</span><div>
       <h2>Chưa đạt mục tiêu — còn thiếu ${fmtNum(gap)} điểm</h2><div>Mục tiêu <b>${fmtNum(g.mucTieu)}</b> · Đạt <b>${fmtNum(v.diem)}</b></div></div></div>
-      <div class="goal-bar" role="img" aria-label="Đạt ${pct}% mục tiêu"><i style="width:${pct}%"></i><span>${pct}% mục tiêu</span></div>
+      <div class="goal-bar" role="img" aria-label="Đạt ${pctChu}% mục tiêu"><i style="width:${pct}%"></i><span>${pctChu}% mục tiêu</span></div>
       <p style="margin:10px 0 0">${cheer}</p>${prog}${plan}</div>`;
   }
 
   /* ---------- khung "Nhận xét" chia mục ---------- */
-  function reviewSummaryHtml(v) {
+  /** gon: trang của học sinh — chỉ để lại điểm từng phần và các câu cần xem lại, phần nhận xét chữ nằm trong mục gập (them). */
+  function reviewSummaryHtml(v, gon, them) {
     const items = v.items || [];
     // 1) Kết quả từng phần
     const parts = {};
@@ -698,20 +697,44 @@
         <div class="fb-sec"><h3 class="warn-h">! Cần cải thiện</h3>${warn.length ? list(warn, 'warn') : '<div class="muted small">Không có điểm yếu đáng kể.</div>'}</div></div>`;
     }
     const tipHtml = tips.length ? `<div class="fb-sec"><h3>➜ Lời khuyên</h3>${list(tips, 'tip')}</div>` : '';
+    const phan = `<div class="fb-sec"><h3>Kết quả từng phần</h3><div class="part-cards">${partCards}</div></div>`;
+    if (gon) return `<div class="card">${phan}${review}</div><details class="card kq-gap" id="rvThem"><summary>Nhận xét và điểm theo chủ đề</summary>${cols}${tipHtml}${them || ''}</details>`;
     return `<div class="card"><h2>Nhận xét</h2>
-      <div class="fb-sec"><h3>Kết quả từng phần</h3><div class="part-cards">${partCards}</div></div>
+      ${phan}
       ${review}${cols}${tipHtml}</div>`;
+  }
+
+  let dangCuon = null; // { el, t }: chỗ em vừa bấm để cuộn tới, giuCho dùng khi trang chèn thêm khung giữa lúc cuộn
+  function cuonToi(el) {
+    dangCuon = { el, t: Date.now() };
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  /** Chèn thêm khung vào giữa trang (chen) mà không đẩy lệch chỗ em đang đọc; moc = phần tử đứng ngay trước chỗ chèn. */
+  function giuCho(moc, chen) {
+    const goc = document.documentElement, sau = moc.nextElementSibling;
+    const cuon = dangCuon && dangCuon.el.isConnected && Date.now() - dangCuon.t < 1500 ? dangCuon.el : null;
+    const qua = moc.getBoundingClientRect().bottom < 0, cu = sau ? sau.getBoundingClientRect().top : 0;
+    if (!cuon && !(qua && sau)) return chen();
+    goc.style.overflowAnchor = 'none'; // tự bù một lần, trình duyệt khỏi bù thêm lần nữa
+    chen();
+    const toi = () => cuon.scrollIntoView({ behavior: 'instant', block: 'start' });
+    if (cuon) { toi(); requestAnimationFrame(() => requestAnimationFrame(toi)); } // lần hai: phần cuộn mượt đang dở còn trôi thêm vài khung hình
+    else window.scrollBy({ top: sau.getBoundingClientRect().top - cu, behavior: 'instant' });
+    setTimeout(() => { goc.style.overflowAnchor = ''; }, 300);
   }
 
   // Bấm chip "Câu x" → cuộn tới câu đó; lọc "Chỉ câu sai"
   document.addEventListener('click', (e) => {
     const j = e.target.closest('[data-jump]');
     if (j) {
-      const f = document.querySelector('[data-rvfilter="all"]');
-      if (f && !f.classList.contains('active')) f.click();
       const el = document.getElementById('rv-' + j.dataset.jump);
+      // trang của học sinh đang thu gọn: chỉ mở các câu chưa đúng (câu cần tới nằm trong đó); còn lại mở tất cả
+      const gon = !!document.querySelector('#rvDetail.gon'), sai = document.querySelector('[data-rvfilter="wrong"]');
+      const an = !el || !el.offsetParent;
+      const f = gon && sai && el && el.dataset.status !== 'ok' ? sai : gon || an ? document.querySelector('[data-rvfilter="all"]') : null;
+      if (f) f.click();
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        cuonToi(el);
         el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
       }
       return;
@@ -720,16 +743,26 @@
       const w = document.querySelector('[data-rvfilter="wrong"]');
       if (w) w.click();
       const d = document.getElementById('rvDetail');
-      if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (d) { cuonToi(d); const h = d.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
       return;
     }
     const r = e.target.closest('[data-rvfilter]');
     if (r) {
       const only = r.dataset.rvfilter === 'wrong';
-      r.parentElement.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === r));
-      document.querySelectorAll('#rvDetail .q[data-status]').forEach((q) => q.classList.toggle('hidden', only && q.dataset.status === 'ok'));
+      const d = document.getElementById('rvDetail');
+      const hs = d && d.dataset.hs === '1'; // trang của học sinh: chỉ ẩn trên màn hình, bản in vẫn đủ câu
+      if (d) { d.classList.remove('gon'); d.classList.toggle('loc-sai', hs && only); }
+      r.parentElement.querySelectorAll('button').forEach((b) => { b.classList.toggle('active', b === r); b.setAttribute('aria-pressed', String(b === r)); });
+      document.querySelectorAll('#rvDetail .q[data-status]').forEach((q) => q.classList.toggle('hidden', !hs && only && q.dataset.status === 'ok'));
     }
   });
+
+  // In / Lưu PDF: mở các mục đang gập để bản in đủ nội dung, in xong gập lại
+  let gapMo = [];
+  if (window.addEventListener) { // chạy ngoài trình duyệt (kiểm thử Node) thì không có
+    window.addEventListener('beforeprint', () => { gapMo = [...document.querySelectorAll('.kq-gap:not([open])')]; gapMo.forEach((d) => { d.open = true; }); });
+    window.addEventListener('afterprint', () => { gapMo.forEach((d) => { d.open = false; }); gapMo = []; });
+  }
 
   /** Pha 9: "Rời trang N lần · m:ss" (chỉ phản hồi cho giáo viên mới có roiTrang); N = 0 hoặc không có → ''. */
   function leaveText(r) {
@@ -740,6 +773,8 @@
 
   function resultHtml(v, opts) {
     opts = opts || {};
+    // Trang của học sinh gọn hơn trang của thầy (opts.showName): nút xem lời giải ngay dưới điểm, phần chi tiết thu lại, bấm mới mở
+    const gon = !opts.showName, nXem = gon ? nutLoiGiai(v) : 0;
     const giu = !!v.giuDiem; // Pha 18: bài thi thử chưa tính, còn làm lại được → không hiện điểm, câu đúng / sai
     const p = Math.round((v.diem || 0) * 10);
     const ring = giu ? 'var(--border)' : v.diem >= 8 ? 'var(--good)' : v.diem < 5 ? 'var(--bad)' : 'var(--primary)';
@@ -753,24 +788,27 @@
           <span class="badge">Đúng ${v.soCauDung}/${v.tongCau} câu</span>${opts.showName ? `<span class="badge">${fmtNum(v.diemGoc)}/${fmtNum(v.diemToiDa)} điểm gốc</span>` : ''}</div>`}
         <div class="muted small">Thời gian làm: ${esc(v.thoiGianLam)} · Nộp lúc ${esc(v.nopLuc)}${v.ghiChu ? ' · <b>' + esc(v.ghiChu) + '</b>' : ''}</div>
         ${v.roiTrang != null ? `<div class="small" id="leaveInfo">${v.roiTrang > 0 ? `<span class="badge badge-bad">${esc(leaveText(v))}</span>` : '<span class="muted">Không rời trang làm bài lần nào</span>'}</div>` : ''}
+        ${nXem ? `<button class="btn btn-primary btn-block no-print kq-xem" data-showwrong>📖 Xem lời giải ${nXem} câu chưa đúng</button>` : ''}
+        ${gon && !v.reveal ? `<div class="notice small kq-xem" id="rvNote">${esc(v.revealNote)}</div>` : ''}
         ${opts.actions || ''}
       </div></div></div>`;
-    if (!giu) h += goalHtml(v, opts) + reviewSummaryHtml(v);
     const b = v.breakdown || {};
-    if (!giu) h += `<div class="grid grid-2 section-gap">
+    const theo = `<div class="grid grid-2 section-gap">
       <div class="card"><h3>Theo chủ đề</h3>${barsHtml(b.byTopic)}</div>
       <div class="card"><h3>Theo mức độ & dạng câu</h3>${barsHtml(b.byLevel)}<div style="height:14px"></div>${barsHtml(b.byType)}</div></div>`;
-    h += '<div class="section-gap" id="rvDetail">';
+    if (!giu) h += goalHtml(v, opts) + (gon ? reviewSummaryHtml(v, true, theo) : reviewSummaryHtml(v) + theo);
+    h += `<div class="section-gap${gon && v.reveal ? ' gon' : ''}"${gon ? ' data-hs="1"' : ''} id="rvDetail">`;
     if (v.reveal) {
       const nWrong = giu ? 0 : v.items.filter((it) => itemStatus(it) !== 'ok').length;
-      h += `<div class="card-title"><h2>Chi tiết bài làm</h2>${nWrong ? `<div class="seg no-print" role="group" aria-label="Lọc câu">
-        <button class="active" data-rvfilter="all">Tất cả (${v.items.length})</button><button data-rvfilter="wrong">Chỉ câu sai (${nWrong})</button></div>` : ''}</div>`;
+      h += `<div class="card-title"><h2>Chi tiết bài làm</h2>${nWrong || gon ? `<div class="seg no-print" role="group" aria-label="${gon ? 'Mở câu để xem' : 'Lọc câu'}">
+        <button${gon ? ' aria-pressed="false"' : ' class="active"'} data-rvfilter="all">Tất cả (${v.items.length})</button>${nWrong ? `<button${gon ? ' aria-pressed="false"' : ''} data-rvfilter="wrong">${gon ? 'Câu chưa đúng' : 'Chỉ câu sai'} (${nWrong})</button>` : ''}</div>` : ''}</div>`;
       if (v.tronPA) h += '<div class="notice small" id="tronPANote" style="margin-bottom:12px">Đề này trộn thứ tự phương án A–D khi làm bài. Phần xem lại hiện theo thứ tự của đề gốc.</div>';
       h += v.items.map(questionReviewHtml).join('');
     } else {
-      h += `<h2>Chi tiết bài làm</h2><div class="notice">${esc(v.revealNote)}</div>${v.tronPA ? '<div class="notice small" id="tronPANote" style="margin-top:8px">Đề này trộn thứ tự phương án A–D khi làm bài. Cột "Trả lời" ghi theo thứ tự của đề gốc.</div>' : ''}<div class="table-wrap section-gap"><table><thead><tr><th>Câu</th><th>Dạng</th><th>Chủ đề</th><th>Trả lời${v.tronPA ? ' (theo đề gốc)' : ''}</th></tr></thead><tbody>` +
+      const bang = `${v.tronPA ? '<div class="notice small" id="tronPANote" style="margin-top:8px">Đề này trộn thứ tự phương án A–D khi làm bài. Cột "Trả lời" ghi theo thứ tự của đề gốc.</div>' : ''}<div class="table-wrap section-gap"><table><thead><tr><th>Câu</th><th>Dạng</th><th>Chủ đề</th><th>Trả lời${v.tronPA ? ' (theo đề gốc)' : ''}</th></tr></thead><tbody>` +
         v.items.map((it) => `<tr><td>${it.stt}</td><td>${TYPES[it.loai] || ''}</td><td>${esc(it.chuDe || '')}</td><td>${esc(it.loai === 'DS' ? String(it.answer || '').replace(/D/g, 'Đ') : it.answer || '—')}</td></tr>`).join('') +
         '</tbody></table></div>';
+      h += gon ? `<details class="card kq-gap" id="rvBang"><summary>Câu trả lời của em</summary>${bang}</details>` : `<h2>Chi tiết bài làm</h2><div class="notice">${esc(v.revealNote)}</div>${bang}`;
     }
     return h + '</div>';
   }
@@ -873,7 +911,7 @@
   const App = {
     CFG, store, api, has, leaveText, canTry, savePub, pubFresh, cached, cacheGet, cacheSet, cacheDel, cacheToken, clearCache, setCacheScope, newView, currentView, viewIs, skeletonHtml,
     esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, mathReady, toast, modal, confirmBox, loadingHtml, withBusy, taiLaiBanMoi, docGio,
-    renderGoogleButton, resultHtml, feedbackHtml, barsHtml, questionReviewHtml, chart, cssVar, downloadCsv, scoreClass, gradeName,
+    renderGoogleButton, resultHtml, nutLoiGiai, giuCho, feedbackHtml, barsHtml, questionReviewHtml, chart, cssVar, downloadCsv, scoreClass, gradeName,
     LEVELS, TYPES, PARTS, PRACTICE_KIEU, tokenKey: 'ld_token',
     setAuthErrorHandler(fn) { onAuthError = fn; }
   };

@@ -748,7 +748,7 @@
       const tt = v.thiThu && nrOn(); // Pha 18: đề thi thử về trang Nước rút
       const ve = store.get(NR_VE, null), veTT = !tt && nrOn() && ve && ve.id !== v.id && Date.now() - ve.luc < 6 * 3600000 ? ve.id : '';
       const acts = `<div class="row no-print" style="margin-top:12px">${veTT ? `<a class="btn" id="nrVeKq" href="#/ket-qua/${encodeURIComponent(veTT)}">← Kết quả thi thử</a>` : ''}<a class="btn" href="${tt ? '#/nuoc-rut' : '#/luyen-tap'}">← ${tt ? 'Nước rút' : 'Luyện tập'}</a>
-        <a class="btn btn-primary" href="#/luyen-tap" id="btnMorePractice">Luyện tiếp</a>
+        <a class="btn${App.nutLoiGiai(v) ? '' : ' btn-primary'}" href="#/luyen-tap" id="btnMorePractice">Luyện tiếp</a>
         <button class="btn" onclick="window.print()">In / Lưu PDF</button></div>`;
       setNav('practice');
       $app.innerHTML = App.resultHtml(v, { actions: acts });
@@ -940,7 +940,7 @@
     if (!t || !tdOn()) return '';
     const L = (cls, f, b, more) => `<div class="gm-td-line${cls ? ' ' + cls : ''}"><span class="f" aria-hidden="true">${f}</span><div class="t"><b>${b}</b>${more || ''}</div></div>`;
     const out = [];
-    if (t.luot2) out.push(L('', 'ℹ️', 'Lượt 2 không tính thưởng điểm cao', '<small>Chỉ lượt đầu của đề Kiểm tra được xét Đỉnh và Bứt phá.</small>'));
+    if (t.luot2) out.push(L('', 'ℹ️', 'Làm lại không tính thưởng điểm cao', '<small>Chỉ lượt đầu của đề Kiểm tra được xét Đỉnh và Bứt phá.</small>'));
     if (t.khong) {
       const ly = { ROI_TRANG: 'Bài này rời trang từ 3 lần', NOP_MUON: 'Bài nộp sau lúc bảng xếp hạng mở', QUA_GIO: 'Bài nộp quá giờ làm bài',
         IT_CAU: 'Bài làm dưới nửa số câu', IT_GIO: 'Bài nộp trước 1/3 thời gian làm bài' }[t.khong] || 'Bài chưa đạt mức làm nghiêm túc';
@@ -1203,12 +1203,16 @@
     const label = (c) => c.ma === 'DUNG' ? `${c.so} câu đúng` : c.ma === 'KHAC_PHUC' ? `Khắc phục ${c.so} câu trong Sổ tay`
       : c.ma === 'GHI_CHU' ? `Ghi chú ${c.so} câu sai` : c.ma === 'NV_DU' ? '★ Xong hết nhiệm vụ hôm nay' : c.ma === 'THANG_MOC' ? `🗓️ Mốc ${((x.tt && x.tt.thang && x.tt.thang.moi) || []).map(xpInt).join(', ') || 'tháng trước:'} ngày học trong tháng`.replace('tháng trước: ngày học trong tháng', 'ngày học của tháng trước') : (XP_TEN[c.ma] || c.ma);
     const why = [];
-    if (x.ngayKhong && App.has('chuoi')) why.push(`Bài này chưa tính ngày học 🔥 và XP làm đề: cần làm ít nhất ${xpInt(x.ngayKhong.cau)} câu và ở lại từ ${xpInt(x.ngayKhong.phut)} phút.`);
+    if (x.ngayKhong && App.has('chuoi')) why.push(`Bài này chưa tính ngày học 🔥 và XP làm đề: cần làm ít nhất ${xpInt(x.ngayKhong.cau)} câu${App.has('chuoiDung') ? ', đúng ít nhất 1 câu' : ''} và ở lại từ ${xpInt(x.ngayKhong.phut)} phút.`);
     else if (x.lyDo === 'IT_CAU' || x.lyDo === 'IT_GIO') why.push('Làm ít nhất nửa số câu và dùng 1/3 thời gian để nhận XP.');
     if (x.tt && x.tt.nhanh && tcOn()) why.push(`${xpInt(x.tt.nhanh.so)} câu em vừa sửa chưa góp cho thử thách của lớp: cần ở lại từ ${xpInt(x.tt.nhanh.phut)} phút.`);
     if (x.lyDo === 'IT_DUNG') why.push(`Đúng từ ${xpInt(x.canDung)} câu trở lên mới nhận ${v.luyenTap ? '+10 XP luyện tập' : '+20 XP nộp đề'}.`);
     if (x.lyDo === 'HET_LUOT_DE') why.push('Em đã nhận XP ở 2 lượt đầu của đề này.');
     if (x.chuoiKhong && App.has('chuoi')) why.push(`Bài này chưa tính ngày học 🔥: đúng dưới 1/3 thì cần làm ít nhất ${xpInt(x.chuoiKhong.cau)} câu và ở lại ${xpInt(x.chuoiKhong.phut)} phút.`);
+    if (x.chuoiSai && App.has('chuoi')) {
+      const c = x.chuoiSai, lam = (v.items || []).filter((it) => it.answer && !/^_+$/.test(String(it.answer))).length; // chỉ nói điều em còn thiếu
+      why.push('Bài này chưa tính ngày học 🔥: cần đúng ít nhất 1 câu' + (v.diem > 0 ? ' (câu Đúng/Sai phải đúng đủ 4 ý)' : '') + (c.cau > lam ? `, làm từ ${xpInt(c.cau)} câu` : '') + (c.phut * 60 > (+v.thoiGianGiay || 0) ? `, ở lại từ ${xpInt(c.phut)} phút` : '') + '.');
+    }
     if (x.mucTieuSan != null) why.push(`Đặt mục tiêu từ ${fmtNum(x.mucTieuSan)} điểm trở lên để nhận +15 XP.`);
     if ((x.hetLuot || []).indexOf('LUYEN') >= 0) why.push('Hôm nay em đã nhận XP của đủ 5 đề luyện tập' + (nvOn() ? ' — đề luyện từ đề thứ 6 không tính XP và không tính nhiệm vụ ngày. Mai làm tiếp nhé.' : '.'));
     if ((x.hetLuot || []).indexOf('KHAC_PHUC') >= 0) why.push('Hôm nay em đã nhận XP khắc phục đủ 20 câu.');
@@ -1221,13 +1225,13 @@
     card.id = 'gmXp';
     card.innerHTML = `<h3>${tong ? 'Em nhận được <span id="gmXpTong">+' + xpInt(tong) + ' XP</span>' : 'XP bài này <span id="gmXpTong">+0</span>'}</h3>
       ${cong.length ? `<ul class="gm-rows">${xpRowsHtml(cong, x, label)}</ul>` : ''}
-      ${why.map((t) => `<p class="gm-why">${esc(t)}</p>`).join('')}
+      ${why.map((t) => `<p class="gm-why${/^Bài này chưa tính ngày học/.test(t) ? ' ro' : ''}">${esc(t)}</p>`).join('')}
       ${tdResHtml(x)}${nvResHtml(x)}${stResHtml(x)}${nhResHtml(x)}${tcResHtml(x)}${hhResHtml(x)}
       ${cau ? `<div class="gm-hero" style="margin-top:10px"><div class="art" style="width:64px;height:64px">${x.nhanVat ? NV.img(h, x.capSau, 64, '') : '<span class="gm-gift" style="width:64px;height:64px">?</span>'}</div>
         <div class="gm-say" id="gmXpSay">${esc(cau)}${x.nhanVat ? ` <span class="muted small">— ${esc(NV.tenCap(h, x.capSau))}</span>` : ''}</div></div>` : ''}
       <div class="gm-sub" style="margin-top:8px"><span>Tổng ${xpInt(x.sau)} XP · cấp ${x.capSau}</span><span>Hôm nay +${xpInt(x.homNay)} XP</span></div>
       ${!x.nhanVat ? '<div style="margin-top:8px"><a href="#/thanh-tich/chon">Chọn bạn đồng hành →</a></div>' : ''}
-      ${nvNextHtml(x) || (wrong && notebookAllowed() && !v.luyenTap ? '<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> <a href="#/so-tay">Mở Sổ tay</a> — ' + (v.reveal ? 'sửa mỗi câu sai được +5 XP.' : 'câu sai đã lưu ở đó, đề đóng là em sửa được.') + '</div>' : '')}`;
+      ${nvNextHtml(x) || (wrong && notebookAllowed() && !v.luyenTap ? '<div class="small" style="margin-top:8px"><b>Tiếp theo:</b> <a href="#/so-tay">Mở Sổ tay</a> — ' + 'câu sai đã lưu ở đó, đề đóng là em sửa được.' + '</div>' : '')}`;
     if (x.nv || x.nhom || x.tt) { App.cacheDel('home'); homeInflight = null; }
     const goal = $app.querySelector('.goal-card');
     const after = goal || $app.querySelector('.card');
@@ -1745,7 +1749,7 @@
       <div class="card"><b>4 tuần gần đây</b><div class="gm-st-cal" id="stCal">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((t) => `<div class="h">${t}</div>`).join('')}${cells}</div>
         <div class="gm-st-leg"><span><i class="hoc"></i>Có học</span><span><i class="the"></i>🧊 Dùng thẻ</span><span><i class="nghi"></i>Nghỉ chung</span><span><i></i>Không học</span></div></div>
       <div class="card"><b>Cách giữ chuỗi</b><ul class="gm-st-rule">
-        <li><b>Ngày học</b> = ngày em nộp ít nhất một bài làm nghiêm túc (đề thi hoặc đề luyện, làm từ nửa số câu và từ 1/3 thời gian). Chỉ đăng nhập hay chỉ ghi chú Sổ tay thì chưa tính.</li>
+        <li><b>Ngày học</b> = ngày em nộp ít nhất một bài làm nghiêm túc (đề thi hoặc đề luyện, làm từ nửa số câu và từ 1/3 thời gian${App.has('chuoiDung') ? ', đúng ít nhất 1 câu' : ''}). Chỉ đăng nhập hay chỉ ghi chú Sổ tay thì chưa tính.</li>
         <li>Lỡ <b>1–${lo} ngày</b> liền: chuỗi đứng yên, không mất.</li>
         <li>Lỡ từ <b>ngày thứ ${lo + 1}</b>: mỗi ngày tự dùng 1 <b>thẻ giữ lửa</b> 🧊. Mỗi thứ Hai được 1 thẻ, giữ tối đa ${xpInt(c.theToiDa || 2)} thẻ.</li>
         <li>Hết thẻ mà vẫn lỡ thì lửa tắt, chuỗi về 0. Kỷ lục vẫn giữ.</li>
@@ -1843,14 +1847,26 @@
       const form = document.getElementById('nhForm');
       const tao = document.getElementById('nhTaoBtn'), vao = document.getElementById('nhVaoBtn');
       if (tao) tao.onclick = () => {
-        let sel = (v.tenDs || []).find((t) => !t.dung);
-        sel = sel ? sel.ten : '';
+        // 6 tên gợi ý, lấy ngẫu nhiên trong các tên còn trống (cả lớp tạo nhóm cùng lúc thì ít trùng); "Tên khác" mở đủ danh sách
+        const trong = (v.tenDs || []).filter((t) => !t.dung);
+        for (let i = trong.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [trong[i], trong[j]] = [trong[j], trong[i]]; }
+        const goiY = trong.slice(0, 6);
+        let sel = goiY.length ? goiY[0].ten : '', het = trong.length <= 6;
         const paint = () => {
-          form.innerHTML = `<div class="card" id="nhTaoCard"><b>Chọn tên nhóm</b><div class="muted small">Tên lấy từ danh sách Vật lý. Tên mờ là lớp em đã có nhóm dùng.</div>
-            <div class="gm-nh-names" role="radiogroup" aria-label="Tên nhóm">${(v.tenDs || []).map((t) => `<button type="button" role="radio" data-nhten="${esc(t.ten)}" aria-checked="${t.ten === sel}" class="${t.ten === sel ? 'on' : ''}"${t.dung ? ' disabled' : ''}>${esc(t.ten)}</button>`).join('')}</div>
+          form.innerHTML = `<div class="card" id="nhTaoCard"><b>Chọn tên nhóm</b>${het && (v.tenDs || []).length > goiY.length ? '<div class="muted small">Tên mờ là lớp em đã có nhóm dùng.</div>' : ''}
+            <div class="gm-nh-names" role="radiogroup" aria-label="Tên nhóm">${(het ? v.tenDs || [] : goiY).map((t) => `<button type="button" role="radio" data-nhten="${esc(t.ten)}" aria-checked="${t.ten === sel}" class="${t.ten === sel ? 'on' : ''}"${t.dung ? ' disabled' : ''}>${esc(t.ten)}</button>`).join('')}</div>
+            ${het ? '' : '<button type="button" class="linklike gm-nh-khac" id="nhTenKhac">Xem tên khác</button>'}
             <button class="btn btn-primary" style="width:100%" id="nhTaoOk"${sel ? '' : ' disabled'}>${sel ? `Tạo nhóm "${esc(sel)}"` : 'Chọn một tên'}</button></div>`;
           form.querySelectorAll('[data-nhten]').forEach((b) => { b.onclick = () => { sel = b.dataset.nhten; paint(); const f = form.querySelector('[data-nhten].on'); if (f) f.focus(); }; });
-          form.querySelector('#nhTaoOk').onclick = (e) => run(e.currentTarget, async () => { const r = await api('nhomTao', { ten: sel }); toast('Đã tạo nhóm. Gửi mã mời cho bạn nhé.', 'ok'); return r; });
+          const khac = form.querySelector('#nhTenKhac');
+          if (khac) khac.onclick = () => { het = true; paint(); const f = form.querySelector('[data-nhten].on'); if (f) f.focus(); };
+          form.querySelector('#nhTaoOk').onclick = (e) => run(e.currentTarget, async () => {
+            const r = await api('nhomTao', { ten: sel }).catch((err) => { // bạn khác vừa lấy tên này: làm mờ tên, chờ em chọn tên khác
+              const t = trong.find((k) => k.ten === sel);
+              if (t && /tên/i.test(err.message)) { t.dung = true; sel = ''; setTimeout(paint, 0); }
+              throw err;
+            });
+            toast('Đã tạo nhóm. Gửi mã mời cho bạn nhé.', 'ok'); return r; });
         };
         paint();
         form.scrollIntoView({ block: 'nearest' });
@@ -1888,11 +1904,15 @@
         ${mt.doiDuoc ? `<div class="gm-nh-chon"><span class="small muted">Chọn loại:</span><div class="seg" role="group" aria-label="Loại mục tiêu tuần">${Object.keys(NH_LOAI).map((k) => `<button type="button" data-nhmt="${k}" class="${k === mt.loai ? 'active' : ''}" aria-pressed="${k === mt.loai}" title="Cả nhóm ${xpInt((mt.mucTheo || {})[k] || (v.heSo || {})[k] * (mt.n || n))} ${esc(NH_LOAI[k])}">${esc(NH_LOAI_NGAN[k][0].toUpperCase() + NH_LOAI_NGAN[k].slice(1))}</button>`).join('')}</div></div>
         <div class="gm-nh-hint">💡 Câu Sổ tay: cùng sửa câu sai — giúp lên điểm nhất.</div>` : ''}${mt.ngayTinh && mt.ngayTinh < 7 ? `<div class="gm-nh-hint">Tuần đầu của nhóm: mức tính theo ${xpInt(mt.ngayTinh)} ngày còn lại.</div>` : ''}</div>` : '';
     const feed = (v.ganDay || []).length ? `<div class="card" id="nhFeed"><div class="gm-nh-h"><b>Gần đây</b></div><ul class="gm-nh-feed">${v.ganDay.slice(0, 5).map((f) => `<li>${esc(f.t)}<span>${esc(nhNgay(f.ngay, f.gio))}</span></li>`).join('')}</ul></div>` : '';
+    const maCard = `<div class="card" id="nhMaCard"><div class="gm-nh-h"><b>Mã mời</b><span>${n >= (v.toiDa || 4) ? 'nhóm đã đủ ' + xpInt(v.toiDa || 4) + ' bạn' : 'gửi cho bạn cùng lớp'}</span></div>
+        <div class="gm-nh-code"><b id="nhMa">${esc(v.ma)}</b><span style="display:flex;gap:6px"><button class="btn btn-sm" id="nhChep">Chép mã</button><button class="btn btn-sm" id="nhDoiMa" title="Đổi mã khi mã đã lộ ra ngoài">Đổi mã</button></span></div></div>`;
+    // Việc cần làm ngay nằm liền dưới tên nhóm: chưa có bạn → gửi mã mời; có bạn → hẹn làm đề chung
+    const dau = n < 2 ? maCard : phOn() ? `<div id="phZone"><div class="card gm-hd-phong gm-ph-cho">${loadingHtml('Đang tải phòng học chung…')}</div></div>` : '';
     $app.innerHTML = head + `<div class="card" id="nhCard"><div class="gm-nh-h"><h2 style="margin:0">👥 ${esc(v.ten)}</h2><span>${esc(v.lop)} · ${xpInt(n)} bạn</span></div>${tiles}</div>
+      ${dau}
       <div class="card" id="nhBan"><div class="gm-nh-h"><b>Bạn trong nhóm</b>${n >= 2 ? `<span>còn ${xpInt(v.coVuCon)} lượt cổ vũ</span>` : ''}</div><ul class="gm-nh-mem" id="nhMem">${mem}</ul></div>
-      ${goal}${feed}${hdOn() || phOn() ? '<div id="hdZone"><div class="card">' + loadingHtml('Đang tải phần học cùng nhau…') + '</div></div>' : ''}
-      <div class="card" id="nhMaCard"><div class="gm-nh-h"><b>Mã mời</b><span>${n >= (v.toiDa || 4) ? 'nhóm đã đủ ' + xpInt(v.toiDa || 4) + ' bạn' : 'gửi cho bạn cùng lớp'}</span></div>
-        <div class="gm-nh-code"><b id="nhMa">${esc(v.ma)}</b><span style="display:flex;gap:6px"><button class="btn btn-sm" id="nhChep">Chép mã</button><button class="btn btn-sm" id="nhDoiMa" title="Đổi mã khi mã đã lộ ra ngoài">Đổi mã</button></span></div></div>
+      ${goal}${feed}${n >= 2 && hdOn() ? '<div id="hdZone"><div class="card">' + loadingHtml('Đang tải phần hỏi đáp…') + '</div></div>' : ''}
+      ${n < 2 ? '' : maCard}
       <div class="gm-nh-foot"><span>🔒 Bạn trong nhóm không thấy điểm của nhau.</span>
         ${v.roiDuoc ? '<button class="linklike" id="nhRoi">Rời nhóm</button>' : '<span>Tuần này em đã đổi nhóm.</span>'}</div>`;
     document.getElementById('nhChep').onclick = async () => {
@@ -1963,7 +1983,7 @@
     const e = h.ds[0], f = HD_ICON[e.loai] || '🙋';
     const go = e.loai === 'HEN' ? ['#/nhom', 'Xem lời hẹn →'] : e.loai === 'PHONG_XP' ? ['#/phong/' + encodeURIComponent(e.id), 'Xem so sánh →']
       : e.loai === 'NHO' ? ['#/hoi-dap/' + encodeURIComponent(e.id), 'Giảng giúp →'] : ['#/hoi-dap/' + encodeURIComponent(e.id), 'Xem →'];
-    const LOI = { NHO: 'Bạn trong nhóm đang chờ em giảng.', CHUA_HIEU: 'Giảng thêm hoặc theo dõi cùng bạn nhé.', GIANG: 'Đọc lời giảng, hiểu rồi thì bấm "Hiểu rồi".', HEN: 'Nhận lời để bạn biết em sẽ làm cùng.' };
+    const LOI = { NHO: 'Bạn trong nhóm đang chờ em giảng.', CHUA_HIEU: 'Giảng thêm hoặc theo dõi cùng bạn nhé.', GIANG: 'Đọc lời giảng, hiểu rồi thì bấm "Hiểu rồi".', HEN: 'Mở trang Nhóm để nhận lời, tới giờ thì vào làm.' };
     const them = (LOI[e.loai] || '') + (h.moi > 1 ? ` Còn ${xpInt(h.moi - 1)} việc mới khác trong nhóm.` : ''); // khách hàng Pha 16: lời báo đúng ngữ cảnh
     return `<div class="card gm-st-note gm-nh-note gm-hd-note" id="stNote" role="status"><span class="f" aria-hidden="true">${f}</span><div><b>${esc(e.text)}</b>
       <p>${(e.loai === 'HIEU' || e.loai === 'PHONG_XP') && e.xp ? 'XP đã cộng vào tổng XP của em.' : e.loai === 'HIEU' ? 'Cảm ơn em đã giảng cho bạn.' : esc(them.trim())}</p><a class="gm-st-go" href="${go[0]}">${go[1]}</a></div>
@@ -2407,22 +2427,23 @@
       : x.chuaHieu ? '<span class="gm-hd-tag chua">Chưa hiểu</span>' : !x.soGiang && !x.tu.toi ? '<span class="btn btn-sm" aria-hidden="true">Giảng</span>' : '';
     return `<li><a class="gm-hd-li" href="#/hoi-dap/${encodeURIComponent(x.id)}"><span class="f" aria-hidden="true">${HD_TT_ICON(x)}</span><div class="t"><b>${t}${x.moi ? '<span class="gm-hd-dot" aria-hidden="true"></span><span class="sr-only"> (có lời mới)</span>' : ''}</b><span>${sub}</span></div>${r}</a></li>`;
   }
-  /** Ba khối Pha 16 dưới thẻ Nhóm: phòng học chung, hỏi đáp, câu cả nhóm hay sai. */
+  /** Pha 16 trên trang Nhóm: phòng học chung (#phZone, ngay dưới tên nhóm); hỏi đáp và câu cả nhóm hay sai (#hdZone). */
   async function hdNhomZone(my, x, v0) {
-    const z = document.getElementById('hdZone');
-    if (!z) return;
+    const zP = document.getElementById('phZone'), z = document.getElementById('hdZone');
+    if (!zP && !z) return;
+    const con = () => (zP || z).isConnected;
+    const ghi = (p, h) => { if (zP) zP.innerHTML = p; if (z) z.innerHTML = h; };
     let v = v0;
     if (!v) {
-      try { v = await api('hoiDapNhom'); } catch (e) { if (App.currentView() === my && z.isConnected) z.innerHTML = `<div class="card muted small">Chưa tải được phần học cùng nhau: ${esc(e.message)}</div>`; return; }
-      if (App.currentView() !== my || !z.isConnected) return;
+      try { v = await api('hoiDapNhom'); } catch (e) { const loi = `<div class="card muted small">Chưa tải được phần học cùng nhau: ${esc(e.message)}</div>`; if (App.currentView() === my && con()) ghi(loi, zP ? '' : loi); return; }
+      if (App.currentView() !== my || !con()) return;
       if (hdMoiN) { hdMoiN = 0; hhDot(hhMoiN); App.cacheDel('home'); homeInflight = null; } // máy chủ đã ghi "đã xem"
     }
-    if (!v.coNhom || v.n < 2) { z.innerHTML = ''; return; }
+    if (!v.coNhom || v.n < 2) { ghi('', ''); return; }
     (v.phongXp || []).forEach((p) => toast(`Cả nhóm làm xong đề chung · +${xpInt(p.xp)} XP "Học cùng nhau"!`, 'ok'));
     v.phongXp = [];
     let h = '';
-    if (v.phong && v.phongView) h += phCardHtml(v.phongView, v);
-    if (v.hoiDap && v.ds) {
+    if (z && v.hoiDap && v.ds) {
       const ds = v.ds, mo = z.dataset.all === '1';
       h += `<div class="card" id="hdList"><div class="gm-hd-sec"><h3>🙋 Hỏi đáp của nhóm</h3>${ds.length > 5 && !mo ? `<button class="btn btn-sm" id="hdAll">Tất cả (${xpInt(v.tong)})</button>` : ''}</div>
         ${ds.length ? `<ul class="gm-hd-list">${(mo ? ds : ds.slice(0, 5)).map(hdItemHtml).join('')}</ul>`
@@ -2435,18 +2456,20 @@
           : '<div class="muted small">Chưa có câu nào từ 2 bạn cùng đang sai. 👍</div>'}
         <div class="muted small" style="margin-top:6px">Không ghi tên bạn nào sai. Câu của đề đang mở không hiện ở đây.</div></div>`;
     }
-    z.innerHTML = h;
-    math(z);
+    ghi(v.phong && v.phongView ? phCardHtml(v.phongView, v) : '', h);
+    if (z) math(z);
+    const tim = (sel) => [zP, z].map((k) => k && k.querySelector(sel)).find(Boolean), timHet = (sel) => [zP, z].reduce((ds, k) => ds.concat(k ? [...k.querySelectorAll(sel)] : []), []);
     const redo = (pv) => { if (pv) v.phongView = pv; App.cacheDel('home'); homeInflight = null; hdNhomZone(my, x, v); };
-    const henBtn = z.querySelector('#phHenBtn'), csBtn = z.querySelector('#hdChungBtn'), all = z.querySelector('#hdAll');
-    if (henBtn) henBtn.onclick = () => phHenDlg(henBtn, v, 'BAI', (pv) => { redo(pv); const f = document.querySelector('#phCard .btn'); if (f) f.focus(); });
-    if (csBtn) csBtn.onclick = () => phHenDlg(csBtn, v, 'CHUNG_SAI', (pv) => { redo(pv); const f = document.querySelector('#phCard .btn'); if (f) f.focus(); });
+    const xongHen = (pv) => { redo(pv); const c = document.getElementById('phCard'); if (!c) return; const f = c.querySelector('.btn:not([disabled])'); if (f) f.focus({ preventScroll: true }); c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+    const henBtn = tim('#phHenBtn'), csBtn = tim('#hdChungBtn'), all = tim('#hdAll');
+    if (henBtn) henBtn.onclick = () => phHenDlg(henBtn, v, 'BAI', xongHen);
+    if (csBtn) csBtn.onclick = () => phHenDlg(csBtn, v, 'CHUNG_SAI', xongHen);
     if (all) all.onclick = () => { z.dataset.all = '1'; hdNhomZone(my, x, v); const f = z.querySelector('#hdList li a'); if (f) f.focus(); };
-    z.querySelectorAll('[data-phnhan]').forEach((b) => { b.onclick = () => withBusy(b, async () => { try { redo(await api('phongNhanLoi', { id: b.dataset.phnhan })); toast('Đã nhận lời. Đúng giờ vào làm nhé!', 'ok'); } catch (e) { toast(e.message, 'err'); } }); });
-    z.querySelectorAll('[data-phhuy]').forEach((b) => {
+    timHet('[data-phnhan]').forEach((b) => { b.onclick = () => withBusy(b, async () => { try { redo(await api('phongNhanLoi', { id: b.dataset.phnhan })); toast('Đã nhận lời. Đúng giờ vào làm nhé!', 'ok'); } catch (e) { toast(e.message, 'err'); } }); });
+    timHet('[data-phhuy]').forEach((b) => {
       b.onclick = async () => { if (await confirmBox('Hủy lời hẹn?', 'Cả nhóm sẽ không làm đề chung này nữa.', 'Hủy hẹn')) withBusy(b, async () => { try { redo(await api('phongHuy', { id: b.dataset.phhuy })); toast('Đã hủy lời hẹn.', 'ok'); } catch (e) { toast(e.message, 'err'); } }); };
     });
-    z.querySelectorAll('[data-phlam]').forEach((b) => { b.onclick = () => startPhong(b, b.dataset.phlam); });
+    timHet('[data-phlam]').forEach((b) => { b.onclick = () => startPhong(b, b.dataset.phlam); });
   }
 
   /* ---------- Pha 14: Huy hiệu — docs/spec/pha-14-huy-hieu.md, mẫu docs/spec/mau/pha-14.html ---------- */
@@ -3000,7 +3023,7 @@
     }
     $app.innerHTML = h;
     const w = document.getElementById('ptSua');
-    if (w) w.onclick = () => startPractice(w, Object.assign({}, sua.body));
+    if (w) w.onclick = () => startPractice(w, Object.assign({}, sua.body), { noGoal: true });
     if (!total) return;
 
     const chosen = () => [...document.querySelectorAll('.pt-bai:checked')].map((x) => x.value);
@@ -3045,6 +3068,8 @@
   /** Hỏi mục tiêu điểm (có "Bỏ qua") rồi gọi practiceStart và vào làm bài. */
   async function startPractice(btn, body, opt) {
     opt = opt || {}; // Pha 18: { action: 'thiThuStart', noGoal: true }
+    // Nút "Sửa câu sai" (ON_NHANH: tên cũ của mẫu này) vào làm ngay: chỉ 5 câu, không hỏi mục tiêu (thầy chốt 24/12/2026)
+    if (/^(SUA_CAU|ON_NHANH)$/.test(body.mau)) opt.noGoal = true;
     if (vuongBaiDo()) return;
     if (App.has('goal') && !opt.noGoal) {
       const g = await goalDialog();

@@ -125,6 +125,12 @@ function leakIn(text) {
 }
 async function startPracticeVia(page, clickSel, goal) {
   await page.click(clickSel);
+  if (clickSel === '#ptSua') { // Pha 20 mục D: nút Sửa câu sai vào làm ngay, không hỏi mục tiêu
+    await page.waitForSelector('#btnSubmit', { timeout: 15000 });
+    verdict('Sửa câu sai (giao diện)', !(await page.$('.modal')), 'vào thẳng bài, không hỏi mục tiêu');
+    await page.waitForTimeout(LAT + 400);
+    return;
+  }
   await page.waitForSelector('.modal', { timeout: 10000 });
   await page.waitForTimeout(150);
   if (goal) { await page.click(`.modal [data-goal="${goal}"]`); await page.click('#ptGoalOk'); } else await page.click('#ptGoalSkip');

@@ -131,6 +131,8 @@ function finish(browser) {
   await shot(page, '01-chua-co-nhom.png', true);
   await page.click('#nhTaoBtn');
   await page.waitForSelector('#nhTaoCard');
+  check('Pha 20: tạo nhóm chỉ hiện 6 tên gợi ý, chọn sẵn một tên', (await page.$$('[data-nhten]')).length === 6 && (await page.$$('[data-nhten].on')).length === 1);
+  await page.click('#nhTenKhac');
   check('TC-13.21 lưới 30 tên Vật lý, nút cao ≥ 44 px', (await page.$$('[data-nhten]')).length === 30 && (await page.$eval('[data-nhten]', (b) => b.getBoundingClientRect().height)) >= 44);
   await page.click('[data-nhten="Lực hấp dẫn"]');
   check('TC-13.21 chọn tên → nút ghi tên', /Tạo nhóm "Lực hấp dẫn"/.test(await page.textContent('#nhTaoOk')));

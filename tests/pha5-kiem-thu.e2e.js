@@ -354,6 +354,8 @@ async function tour(browser, o) {
   await page.click('[data-close="ok"]');
   await page.waitForSelector('.score-ring', { timeout: 20000 });
   await step('ket-qua', 600);
+  const moHet = await page.$('#rvDetail.gon [data-rvfilter="all"]'); // Pha 20 mục D: chi tiết từng câu đang thu, bấm mới mở
+  if (moHet) { await moHet.click(); await step('ket-qua-chi-tiet', 300); }
   if (o.checks) {
     await footerCheck(page, `${o.tag} trang kết quả`);
     const right = await styleOf(page, '.opt.right .key', ['background-color', 'color']);

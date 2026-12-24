@@ -57,6 +57,24 @@ Giữ "Sai ngoo" vì là tên thầy đã chốt (QUYET-DINH mục 5).
 ## B2. Mục lục kho
 Chia thành nhiều khối đệm, mỗi khối dưới ngưỡng; thiếu một khối thì đọc lại kho. Kho 13 000 câu đã đủ đáp án: mở danh sách lần hai không đọc lại Sheet kho (TC-8.13).
 
+## D. Bốn điểm thầy duyệt sau báo cáo (24/12/2026, Code.gs 1.22.0)
+**D1. Nút Sửa câu sai không hỏi mục tiêu điểm (M3, M5).** Nút ở trang chủ, Luyện tập, Sổ tay vào làm ngay. Đề thi, đề nhanh, tự tạo đề, "Ôn lỗi này" vẫn hỏi như cũ.
+
+**D2. Trang kết quả của học sinh (M1, M3, M5).** Từ trên xuống:
+1. Điểm, rồi nút chính "Xem lời giải N câu chưa đúng". Đề chưa cho xem đáp án: thay nút bằng lời báo khi nào xem được.
+2. Mục tiêu, XP, Sổ tay như cũ. "Em sai vì sao?" hỏi **từng câu**: chọn lý do là sang câu kế, có Câu trước, Bỏ qua câu này, Để sau; lưu được ở bất kỳ câu nào sau khi đã chọn. Rời trang mà chưa bấm Lưu thì web tự lưu; mất mạng thì nhớ trên máy, mở lại bài là chọn tiếp. "Xem lời giải" trong khung có nút quay lại ở câu đó.
+3. Kết quả từng phần và các câu cần xem lại.
+4. Gập, bấm mới mở: "Nhận xét và điểm theo chủ đề"; chi tiết từng câu (Tất cả / Câu chưa đúng); bảng "Câu trả lời của em" của đề chưa cho xem đáp án.
+
+Bản in vẫn đủ mọi phần. Trang kết quả bên thầy giữ nguyên.
+
+**D3. Trang Nhóm (M5, M6).** Phòng học chung nằm ngay dưới tên nhóm. Nhóm mới có một mình em thì Mã mời nằm ở chỗ đó. Tạo nhóm chỉ hiện 6 tên còn trống, lấy ngẫu nhiên; "Xem tên khác" mở đủ danh sách.
+
+**D4. Ngày học cần đúng ít nhất 1 câu (M4, M6).** Áp dụng cho đề thi và bài luyện, cộng thêm vào luật cũ (nửa số câu, 1/3 thời gian; bài luyện đúng dưới 1/3 thì 80% số câu và 1/2 thời gian). "Đúng" là đúng trọn câu, như số "Đúng N/M câu" ở trang kết quả; câu Đúng/Sai được một phần điểm không tính. Kéo theo: lửa nhóm, thử thách tháng, danh sách Cần nhắc đều dùng chung ngày học này.
+- Máy chủ: cờ `chuoiDung`; bài sai hết trả `xp.chuoiSai` (`{cau, phut}` với bài luyện, `{}` với đề thi), chỉ khi hôm nay em chưa có ngày học. Trang kết quả ghi lý do, chỉ nêu điều em còn thiếu. Em chưa từng có ngày học mà chỉ nộp bài sai hết thì vẫn nằm trong danh sách Cần nhắc.
+- Máy chủ cũ: luật cũ, trang "Cách giữ chuỗi" giữ câu chữ cũ.
+- Không tính lại các ngày đã qua.
+
 ## Nghiệm thu
 | Mã | Kiểm |
 |---|---|
@@ -70,3 +88,7 @@ Chia thành nhiều khối đệm, mỗi khối dưới ngưỡng; thiếu một
 | TC-20.8 | Không còn chữ cấm ở A7 trên trang học sinh |
 | TC-20.9 | B1: đếm đúng san/cho/tuongTu; đề đang mở không lộ câu; máy chủ 1.20.4 vẫn chạy |
 | TC-20.10 | B2: TC-8.13 đạt; thiếu một khối thì tự đọc lại; dữ liệu khớp bản không đệm |
+| TC-20.11 | D1: Sửa câu sai vào thẳng bài ở cả ba chỗ, máy chủ mới và cũ; bài khác vẫn hỏi mục tiêu |
+| TC-20.12 | D2: đề 28 câu dài ≤ 6 màn; nút lời giải trong màn đầu; hỏi lý do từng câu; bản in đủ; trang của thầy không đổi |
+| TC-20.13 | D3: 6 tên gợi ý; Mã mời hoặc Phòng học chung ngay dưới tên nhóm, nút hẹn trong màn đầu |
+| TC-20.14 | D4: sai hết thì chưa tính ngày học và có lý do; đúng 1 câu thì tính; máy chủ cũ giữ câu chữ cũ |

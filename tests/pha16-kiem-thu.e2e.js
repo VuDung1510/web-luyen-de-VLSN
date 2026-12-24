@@ -238,11 +238,11 @@ async function tabWalk(page, n, sel, shift) {
   await shot(pB, 'kt16-03-chuoi-dai-390.jpg', true);
   await go(pB, '#/thanh-tich/nhom', '#hdZone #hdList');
   check('G-4b thẻ Nhóm (có câu hỏi dài) 390 px không tràn ngang', await noOverflow(pB), await pB.evaluate(() => document.documentElement.scrollWidth));
-  const hN = await minH(pB, '#hdZone button:not([disabled]), #hdZone a.btn, #hdZone .gm-hd-li');
+  const hN = await minH(pB, '#phZone button:not([disabled]), #phZone a.btn, #hdZone button:not([disabled]), #hdZone a.btn, #hdZone .gm-hd-li');
   check('G-4c thẻ Nhóm: nút / dòng câu hỏi cao ≥ 44 px', hN.every((x) => x[0] >= 44), JSON.stringify(hN.filter((x) => x[0] < 44)));
 
   // ---------- G-5 hộp hẹn bằng bàn phím ----------
-  await go(A, '#/thanh-tich/nhom', '#hdZone #phCard');
+  await go(A, '#/thanh-tich/nhom', '#phZone #phCard');
   const henSel = (await A.$('#hdChungBtn')) ? '#hdChungBtn' : '#phHenBtn';
   await A.focus(henSel);
   await A.keyboard.press('Enter');
@@ -327,7 +327,7 @@ async function tabWalk(page, n, sel, shift) {
   check('G-7c chế độ tối: ô soạn nền tối chữ sáng', !!ta && ta[0].match(/\d+/g).slice(0, 3).every((v) => +v < 100) && ta[1].match(/\d+/g).slice(0, 3).every((v) => +v > 150), JSON.stringify(ta));
   await shot(dk, 'kt16-06-toi-cau-hoi.jpg', true);
   await go(dk, '#/thanh-tich/nhom', '#hdZone #hdList');
-  const cr2 = await contrast(dk, '#hdZone b, #hdZone .muted, #hdZone .gm-hd-tag, #hdZone .gm-hd-n, #hdZone .gm-hd-li span, #hdZone h3');
+  const cr2 = await contrast(dk, '#phZone b, #phZone .muted, #phZone h3, #hdZone b, #hdZone .muted, #hdZone .gm-hd-tag, #hdZone .gm-hd-n, #hdZone .gm-hd-li span, #hdZone h3');
   const thap2 = cr2.filter((x) => x.ratio < 4.5);
   check('G-7d chế độ tối: thẻ Nhóm (3 khối) tương phản ≥ 4,5', !thap2.length, JSON.stringify(thap2.slice(0, 5)));
   await shot(dk, 'kt16-07-toi-the-nhom.jpg', true);

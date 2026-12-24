@@ -36,6 +36,7 @@ Code.gs **1.13.0** (Pha 11 đã dùng tới 1.12.3), dán ở đợt A.
 
 9. (10/12/2026) Thầy đổi tên: chữ hiển thị "chuỗi đã khép" → **"lửa đã tắt"** ("Ngọn lửa N ngày đã tắt", "🔥 Nhóm lửa lại", "Vừa tắt lửa N ngày"). Tên trong code (`khep`, `KHEP`) giữ nguyên. Code.gs 1.13.2.
 10. (10/12/2026) Thầy chốt sau báo cáo pha: (a) bài luyện đúng < 1/3 chỉ tính ngày học khi làm ≥ 80% số câu và ≥ 1/2 thời gian (`chuoiHocLuyen_`, trả `chuoiKhong {cau, phut}` để trang kết quả ghi lý do); đề thi giữ luật cũ; (b) "N ngày chưa học" đếm tới hôm qua; (c) em đã học lại thì rời Cần nhắc "vừa tắt lửa"; (d) ô "lửa đã tắt" ở lại tới khi bấm × hoặc học lại; (e) bài luyện chưa nghiêm túc / đúng < 1/3 không có câu thoại khen. Code.gs 1.13.3.
+11. (24/12/2026) Thầy chốt sau báo cáo Pha 20: ngày học cần **đúng ít nhất 1 câu**, cả đề thi lẫn bài luyện. Code.gs 1.22.0, chi tiết ở `pha-20-don-giao-dien.md` mục D4.
 
 ## Phạm vi
 **Làm:**

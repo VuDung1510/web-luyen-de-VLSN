@@ -154,13 +154,14 @@ async function mayMoi(browser) {
     await p.evaluate(() => { const k = Object.keys(localStorage).concat(Object.keys(sessionStorage)).find((x) => /^ld_c_.*_notebook$/.test(x)); const st = localStorage.getItem(k) ? localStorage : sessionStorage; const v = JSON.parse(st.getItem(k)); v.t -= 36e5; v.d.suaCau = { san: 0, cho: 0, mai: 3, tuongTu: false }; st.setItem(k, JSON.stringify(v)); location.hash = '#/bang-xep-hang'; });
     await p.waitForTimeout(200); await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('#homeSuaSo');
     check('TC-20.9 số câu lưu từ hôm trước được cập nhật lại', await p.waitForFunction(() => /làm được ngay/.test(document.getElementById('homeSuaSo').textContent), null, { timeout: 8000 }).then(() => true, () => false), await chu(p, '#homeSuaSo'));
-    await p.dblclick('#homeSua'); await p.waitForSelector('#ptGoalSkip');
+    await toi(p, B, '#/luyen-tap', '#ptQuick'); p.gui.length = 0;
+    await p.click('#ptQuick'); await p.waitForSelector('#ptGoalSkip');
     await p.goBack(); await p.waitForTimeout(300);
-    check('Bấm Back khi hộp mục tiêu đang mở: hộp đóng theo, không đè lên màn khác', !(await p.$('.overlay')) && !p.gui.some((x) => x.action === 'practiceStart' && x.mau === 'SUA_CAU'));
+    check('Bấm Back khi hộp mục tiêu đang mở: hộp đóng theo, không đè lên màn khác', !(await p.$('.overlay')) && !p.gui.some((x) => x.action === 'practiceStart'));
     await toi(p, B, '#/', '#homeSuaSo'); await p.waitForFunction(() => document.getElementById('homeSua').dataset.suacau);
     p.gui.length = 0;
-    await p.dblclick('#homeSua');
-    await p.waitForSelector('#ptGoalSkip'); await p.click('#ptGoalSkip'); await p.waitForSelector('.timer');
+    await p.dblclick('#homeSua'); await p.waitForSelector('.timer');
+    check('Câu hỏi 1: Sửa câu sai vào làm ngay, không hỏi mục tiêu điểm', !(await p.$('#ptGoal')) && !('mucTieu' in (p.gui.find((x) => x.action === 'practiceStart') || {})));
     const g1 = p.gui.find((x) => x.action === 'practiceStart') || {};
     check('TC-20.9 bấm Sửa câu sai ở trang chủ là vào làm luôn: 5 câu, 7 phút', g1.kieu === 'KHAC_PHUC' && g1.mau === 'SUA_CAU' && p.gui.filter((x) => x.action === 'practiceStart').length === 1 && (await p.$$('.q')).length === 5 && /^(7:00|07:00|0?6:5\d)$/.test(await chu(p, '#timer')), JSON.stringify([g1.kieu, g1.mau, await chu(p, '#timer')]));
     await p.click('#btnSubmit'); await p.click('[data-close="ok"]'); await p.waitForSelector('.score-ring');
@@ -279,14 +280,14 @@ async function may1204(browser) {
     check('[1.20.4] ô Sửa câu sai ghi đúng số câu Luyện tập cho sửa, bấm sang trang Luyện tập', soSua > 0 && (await chu(p, '#homeSuaSo')) === soSua + ' câu làm được ngay' && !(await p.$('#homeSua[data-suacau]')), await chu(p, '#homeSuaSo'));
     await p.click('#homeSua'); await p.waitForSelector('#ptSua');
     p.gui.length = 0;
-    await p.click('#ptSua'); await p.waitForSelector('#ptGoalSkip'); await p.click('#ptGoalSkip'); await p.waitForSelector('.timer');
+    await p.click('#ptSua'); await p.waitForSelector('.timer');
     const g = p.gui.find((x) => x.action === 'practiceStart') || {};
     check('[1.20.4] nút Sửa câu gọi đúng kiểu máy chủ cũ hiểu (CAU_SAI)', g.kieu === 'CAU_SAI' && (await p.$$('.q')).length === s.questions.length, JSON.stringify(g.kieu));
     await p.click('#btnSubmit'); await p.click('[data-close="ok"]'); await p.waitForSelector('.score-ring');
     await toi(p, B, '#/so-tay', '#nbSplit'); p.gui.length = 0;
     const nb = await p.$('[data-nbstart="ON_NHANH"]');
     check('[1.20.4] Sổ tay: một nút, dùng mẫu cũ ON_NHANH', !!nb && !(await p.$('[data-nbstart="SUA_CAU"], [data-nbstart="MUOI_CAU"]')));
-    if (nb) { await nb.click(); await p.waitForSelector('#ptGoalSkip'); await p.click('#ptGoalSkip'); await p.waitForSelector('.timer'); check('[1.20.4] bấm vào làm được', (await p.$$('.q')).length === 5); await p.click('#btnSubmit'); await p.click('[data-close="ok"]'); await p.waitForSelector('.score-ring'); }
+    if (nb) { await nb.click(); await p.waitForSelector('.timer'); check('[1.20.4] bấm vào làm được', (await p.$$('.q')).length === 5); await p.click('#btnSubmit'); await p.click('[data-close="ok"]'); await p.waitForSelector('.score-ring'); }
     const loi = [];
     for (const h of MAN) { await toi(p, B, h); if (!(await khongTran(p)) || (await chu(p, 'main')).length < 20 || await p.$('.toast.err')) loi.push(h); }
     check('[1.20.4] 12 màn đều mở được, không lỗi, không tràn ngang', !loi.length, loi.join());

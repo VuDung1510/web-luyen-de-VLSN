@@ -345,13 +345,18 @@ t('E thời gian ở biên (đề 30 phút): 9 phút không tính; 10 phút (đ�
   assert.strictEqual(r1.xp.chuoi && r1.xp.chuoi.so, 1);
 });
 
-t('E đề thi đủ câu, đủ giờ nhưng đúng < 1/3 (bấm bừa, IT_DUNG) → [quan sát] có tính ngày học không?', () => {
+t('E đề thi đủ câu, đủ giờ: sai hết → chưa tính ngày học, có lý do; đúng 1 câu (< 1/3) → tính (thầy chốt 24/12/2026)', () => {
   const w = world();
   const eid = w.makeExam();
   const r = w.exam(eid, { dung: 0 });
   assert.strictEqual(r.xp.lyDo, 'IT_DUNG');
-  // Đặc tả §1: ngày học = xpSerious_ trả '' → đề thi bấm bừa đủ câu đủ giờ vẫn là ngày học (khác đề luyện: IT_DUNG không tính).
-  assert.ok(r.xp.chuoi && r.xp.chuoi.so === 1, 'theo đặc tả §1 (xpSerious_) bài thi này là ngày học');
+  assert.strictEqual(r.xp.chuoi, undefined, 'sai hết thì chưa phải ngày học');
+  assert.ok(r.xp.chuoiSai, 'báo lý do cho em');
+  const r1 = w.exam(eid, { dung: 1 });
+  assert.strictEqual(r1.xp.lyDo, 'IT_DUNG');
+  assert.strictEqual(r1.xp.chuoi.so, 1, 'đúng 1 câu là đủ');
+  const r2 = w.exam(eid, { dung: 0 });
+  assert.strictEqual(r2.xp.chuoiSai, undefined, 'hôm nay đã có ngày học thì không nhắc');
 });
 
 t('E lượt 3, 4 cùng đề (HET_LUOT_DE, 0 XP) là bài đầu ngày → tính ngày học, có dòng chuỗi', () => {
