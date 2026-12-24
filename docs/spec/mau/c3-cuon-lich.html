@@ -6,21 +6,21 @@
 <meta name="claude:search" content="Bản mẫu tương tác của một cuốn lịch để bàn cho học sinh. Mỗi ngày học được khoanh một vòng mực và một nhãn dán để kéo thả trang trí; đổi tranh tháng, màu giấy, kiểu chữ, màu mực, ghi chú từng ngày, thẻ đóng dấu 21 ô và bộ bìa các tháng. Số tháng cỡ lớn đứng sau cảnh vẽ, cả trang đổi màu theo tranh.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Phudu:wght@500..900&family=Playpen+Sans:wght@500..800&family=Pacifico&family=Baloo+2:wght@800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Phudu:wght@500..900&family=Mali:wght@600;700&family=Pacifico&family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--sf:light-dark(#fffdf8,#1b202c);--sf2:light-dark(#f3eee3,#2a3140);--tx:light-dark(#241f2b,#f1eee6);--mu:light-dark(#655d6b,#b3afbd);--bd:light-dark(#e2d9c8,#3d4557);--ac:#ffc63d;--nen:#232a63;--sang:#fff3d6;--dam:"Phudu","Be Vietnam Pro",sans-serif;--tay:"Playpen Sans","Patrick Hand",cursive}
+:root{color-scheme:light dark;--sf:light-dark(#fffdf8,#1b202c);--sf2:light-dark(#f3eee3,#2a3140);--tx:light-dark(#241f2b,#f1eee6);--mu:light-dark(#655d6b,#b3afbd);--bd:light-dark(#e2d9c8,#3d4557);--ac:#ffc63d;--nen:#232a63;--sang:#fff3d6;--dam:"Phudu","Be Vietnam Pro",sans-serif;--tron:"Baloo 2","Be Vietnam Pro",sans-serif;--tay:Mali,"Patrick Hand",cursive}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--nen);color:#fff;font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;transition:background-color .5s}
 .phong{background:radial-gradient(900px 620px at 24% 6%,#ffffff2e,#fff0 70%)}
-h1,h2,h3{font-family:var(--dam);line-height:1.08;margin:0;font-weight:800}
+h1,h2,h3{font-family:var(--tron);line-height:1.15;margin:0;font-weight:800}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ac);outline-offset:3px}
 .rong{max-width:1140px;margin:0 auto;padding-inline:max(16px,3vw)}
 main{padding-block:26px 34px;display:grid;gap:26px 44px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){main{grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:start}.dau{grid-column:1/-1}}
 .dau{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between}
-.dau h1{font-size:clamp(2.1rem,6.4vw,3.1rem);font-weight:900;color:var(--sang)}
+.dau h1{font-size:clamp(2.3rem,7vw,3.4rem);line-height:1;color:var(--sang)}
 .chuoi{display:flex;gap:18px;align-items:end;font-size:.95rem}
 .chuoi div{line-height:1.2}.chuoi b{display:block;font:800 1.7rem/1 var(--dam);color:var(--sang)}
 .chuoi .lua{display:flex;gap:6px;align-items:end}.chuoi svg{width:40px;height:40px;flex:none}
@@ -38,11 +38,11 @@ main{padding-block:26px 34px;display:grid;gap:26px 44px;grid-template-columns:mi
 svg{display:block}.tranh svg,.bia svg,.can svg{width:100%;height:100%}
 .chuT .soT{font:900 158px var(--dam)}.chuT .thT{font:700 25px var(--tay)}.chuT .thN{font-weight:500;font-size:19px}
 .chuT.but .soT{font:400 146px Pacifico,cursive}.chuT.but .thT{font:400 27px Pacifico,cursive}
-.chuT.viet .soT{font:800 142px var(--tay)}
-.chuT.tron .soT{font:800 176px "Baloo 2",sans-serif}.chuT.tron .thT{font:800 28px "Baloo 2",sans-serif}
+.chuT.viet .soT{font:700 142px var(--tay)}
+.chuT.tron .soT{font:800 176px var(--tron)}.chuT.tron .thT{font:800 28px var(--tron)}
 .luoi{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:1.6cqw 2.4cqw 3cqw;border-radius:0 0 12px 12px}
 .luoi.oly{background-image:linear-gradient(#5b8fd62b 1px,#0000 1px),linear-gradient(90deg,#5b8fd62b 1px,#0000 1px);background-size:2.72cqw 2.72cqw;background-position:2.4cqw 1.6cqw}
-.luoi>b{font:800 max(13px,3.7cqw)/1 var(--dam);text-align:center;padding:1.6cqw 0 1.4cqw;color:var(--muc2);opacity:.78}
+.luoi>b{font:800 max(14px,3.9cqw)/1 var(--tron);text-align:center;padding:1.6cqw 0 1.4cqw;color:var(--muc2);opacity:.78}
 .luoi>b.cn{color:var(--do);opacity:1}
 .o{position:relative;aspect-ratio:1/1.16;border:0;background:none;padding:0;border-top:1.5px solid var(--ke);border-radius:0}
 .o .so{position:absolute;top:.9cqw;left:50%;transform:translateX(-50%);width:8.8cqw;height:7.6cqw;display:grid;place-items:center;z-index:1;font:700 max(17px,5cqw)/1 var(--dam)}
@@ -66,13 +66,13 @@ svg{display:block}.tranh svg,.bia svg,.can svg{width:100%;height:100%}
 .dh{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
 .nut{min-height:48px;border-radius:14px;border:2px solid #ffffff5e;background:#ffffff1c;color:#fff;padding:0 18px;font-weight:600}
 .nut:hover:not(:disabled){background:#ffffff30}.nut:disabled{opacity:.4;cursor:default}
-.nut.ch{background:var(--ac);border-color:var(--ac);color:#33220a;font:800 1.1rem/1.2 var(--tay)}.nut.ch:hover:not(:disabled){background:#ffd566}
+.nut.ch{background:var(--ac);border-color:var(--ac);color:#33220a;font:800 1.25rem/1.1 var(--tron)}.nut.ch:hover:not(:disabled){background:#ffd566}
 .to-giay .nut{border-color:var(--bd);background:var(--sf2);color:var(--tx)}.to-giay .nut.ch{background:var(--ac);border-color:var(--ac);color:#33220a}
 .cc{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.cc .nut{flex:1 1 72px;padding:0 8px}
 
 /* bên cạnh: những tờ giấy */
 .to-giay{background:var(--sf);color:var(--tx);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 18px 30px -20px #000b;position:relative}
-.to-giay h2,.to-giay h3,.ke h2{font-family:var(--tay);font-weight:800;line-height:1.25}.to-giay h2{font-size:1.4rem;margin-bottom:6px}.to-giay p{margin:6px 0 12px}.nho{font-size:.92rem;color:var(--mu)}
+.to-giay h2{font-size:1.6rem;margin-bottom:4px}.to-giay p{margin:6px 0 12px}.nho{font-size:.92rem;color:var(--mu)}
 .bang::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:24px;margin-left:-48px;background:repeating-linear-gradient(115deg,#ffc63d 0 9px,#ffe08a 9px 18px);transform:rotate(-2.500deg);opacity:.95}
 .rgn{width:100%}
 .tem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.9fr);gap:7px 6px;align-items:center;margin:12px 0 14px}
@@ -91,19 +91,19 @@ svg{display:block}.tranh svg,.bia svg,.can svg{width:100%;height:100%}
 .can{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .can button{border:0;border-radius:12px;padding:0;overflow:hidden;background:var(--sf2);text-align:left;font-size:.93rem;font-weight:600;line-height:1.3}
 .can [aria-pressed=true],.hang [aria-pressed=true]{outline:3.500px solid #e79a00;outline-offset:2px}.can span{display:block;padding:8px 11px 10px}.can small{font-weight:500;color:var(--mu);font-size:.82rem}.can svg{height:auto;aspect-ratio:400/250}.can button:disabled svg{filter:grayscale(1) opacity(.45)}
-.to-giay h3{font-size:1.12rem;margin:0}
+.to-giay h3{font-size:1.25rem;margin:0}
 .hang{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
 .hang button{width:50px;height:50px;border-radius:14px;border:1.500px solid var(--bd);padding:0;background:var(--sf)}
-.hang button.r{width:auto;min-width:72px;padding:0 12px;font-size:1.7rem;line-height:1}.hang svg{width:100%;height:100%}
+.hang button.r{width:auto;min-width:62px;padding:0 9px;font-size:1.7rem;line-height:1}.hang svg{width:100%;height:100%}
 .chip{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.chip button{min-height:44px;border-radius:12px;border:1.500px solid var(--bd);background:var(--sf2);padding:0 14px;font:600 .95rem var(--tay)}
 input[type=text]{width:100%;min-height:50px;border:0;border-bottom:2.500px solid var(--tx);background:var(--sf2);border-radius:8px 8px 0 0;padding:0 12px;font:600 17px var(--tay)}
 .thanh{height:14px;border-radius:9px;background:var(--sf2);margin:10px 0 8px;overflow:hidden}.thanh i{display:block;height:100%;border-radius:9px;background:#e79a00}
-.lop{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.to-giay .lop h2{font-size:1.15rem}
+.lop{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.to-giay .lop h2{font-size:1.3rem}
 details{font-size:.95rem}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}ul{margin:4px 0 8px;padding-left:20px}li{margin:6px 0}
 
 /* bộ bìa cả năm học */
 .ke{background:#0000003d;padding-block:28px 34px}
-.ke h2{font-size:1.6rem;color:var(--sang)}.ke p{margin:4px 0 16px}
+.ke h2{font-size:1.85rem;color:var(--sang)}.ke p{margin:4px 0 16px}
 .bias{display:flex;gap:14px;overflow-x:auto;padding:6px 6px 12px;margin-inline:-6px;scroll-snap-type:x proximity;scroll-padding:6px}
 .bia{flex:0 0 196px;scroll-snap-align:start;border:0;padding:0;background:none;color:#fff;text-align:left;font-weight:600;font-size:.93rem}
 .bia div{border-radius:10px;overflow:hidden;aspect-ratio:400/250;box-shadow:0 10px 18px -10px #000c}
@@ -155,8 +155,8 @@ const N={
  congthuc:['pV = nRT','<rect x="4" y="18" width="56" height="28" rx="6" fill="#1f5b3b"/><path d="M4 40h56v0a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#17462d"/><text x="32" y="36" font-size="13" font-weight="700" text-anchor="middle" fill="#fdfbe8" font-family="Be Vietnam Pro,sans-serif">pV=nRT</text>'],
  trasua:['Trà sữa','<path d="M37 2l5 1-4 15h-5z" fill="#ef5b53"/><path d="M14 20h36l-5 38a5 5 0 0 1-5 4H24a5 5 0 0 1-5-4z" fill="#e9c39b"/><path d="M38 20h12l-5 38a5 5 0 0 1-5 4h-6c4-12 6-27 4-42z" fill="#cf9d6d"/><path d="M11 15h42v7H11z" fill="#fff"/><path d="M40 15h13v7H40z" fill="#dfe6ea"/><g fill="#4a2c1c"><circle cx="25" cy="55" r="3.400"/><circle cx="33" cy="56" r="3.400"/><circle cx="40" cy="53" r="3.400"/><circle cx="29" cy="48" r="3.400"/><circle cx="37" cy="46" r="3.400"/></g><circle cx="26" cy="33" r="2" fill="#5a3216"/><circle cx="37" cy="33" r="2" fill="#5a3216"/><path d="M28 37q3.500 4 7 0" stroke="#5a3216" stroke-width="2" fill="none" stroke-linecap="round"/>'],
  maytinh:['Máy tính','<rect x="13" y="3" width="38" height="58" rx="6" fill="#33415c"/><path d="M42 3h3a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6h-3z" fill="#232e45"/><rect x="18" y="9" width="28" height="14" rx="2" fill="#cfe8c9"/><text x="43" y="20" font-size="11" font-weight="700" text-anchor="end" fill="#26352a" font-family="Be Vietnam Pro,sans-serif">9,75</text><g fill="#f1f4f8"><rect x="18" y="29" width="7" height="6" rx="1.500"/><rect x="28.500" y="29" width="7" height="6" rx="1.500"/><rect x="18" y="38" width="7" height="6" rx="1.500"/><rect x="28.500" y="38" width="7" height="6" rx="1.500"/><rect x="18" y="47" width="7" height="6" rx="1.500"/><rect x="28.500" y="47" width="7" height="6" rx="1.500"/></g><rect x="39" y="29" width="7" height="6" rx="1.500" fill="#ff9a2e"/><rect x="39" y="38" width="7" height="15" rx="1.500" fill="#ef5b53"/>'],
- colen:['Cố lên!','<path d="M3 24l58-9 1 26-58 9z" fill="#ff6a3d"/><path d="M4 42l58-9v8l-58 9z" fill="#d6481f"/><text x="33" y="38" font-size="19" font-weight="900" text-anchor="middle" fill="#fff" font-family="Phudu,sans-serif" transform="rotate(-9 33 33)">Cố lên!</text>'],
- dinh:['Quá đỉnh','<path d="M32 3l7 7 10-2 2 10 9 5-4 9 4 9-9 5-2 10-10-2-7 7-7-7-10 2-2-10-9-5 4-9-4-9 9-5 2-10 10 2z" fill="#6a45d1"/><text x="32" y="31" font-size="16" font-weight="900" text-anchor="middle" fill="#ffd93d" font-family="Phudu,sans-serif">Quá</text><text x="32" y="46" font-size="16" font-weight="900" text-anchor="middle" fill="#fff" font-family="Phudu,sans-serif">đỉnh</text>']};
+ colen:['Cố lên!','<path d="M3 24l58-9 1 26-58 9z" fill="#ff6a3d"/><path d="M4 42l58-9v8l-58 9z" fill="#d6481f"/><text x="33" y="38" font-size="18" font-weight="800" text-anchor="middle" fill="#fff" style="font-family:var(--tron)" transform="rotate(-9 33 33)">Cố lên!</text>'],
+ dinh:['Quá đỉnh','<path d="M32 3l7 7 10-2 2 10 9 5-4 9 4 9-9 5-2 10-10-2-7 7-7-7-10 2-2-10-9-5 4-9-4-9 9-5 2-10 10 2z" fill="#6a45d1"/><text x="32" y="31" font-size="17" font-weight="800" text-anchor="middle" fill="#ffd93d" style="font-family:var(--tron)">Quá</text><text x="32" y="46" font-size="17" font-weight="800" text-anchor="middle" fill="#fff" style="font-family:var(--tron)">đỉnh</text>']};
 /* ---- tranh tháng 400×250: mỗi tranh có lớp sau, số tháng đứng giữa, lớp trước che chân số ---- */
 const R=(s)=>()=>(s=(s*16807)%2147483647)/2147483647,f1=(x)=>+x.toFixed(1);
 const gr=(id,...c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.map((x,i)=>{const[a,o]=[].concat(x);return `<stop offset="${f1(i/(c.length-1)*100)}%" stop-color="${a}"${o==null?'':` stop-opacity="${o}"`}/>`}).join('')}</linearGradient>`;
@@ -179,7 +179,7 @@ const T={
  <path d="M318 250l8-66 18-22 34-8 22 6v90z" fill="#5c3550"/><path d="M360 157l18-3 22 6v90h-30c6-30 4-62-10-93z" fill="#3f2440"/><path d="M349 158l5-62h18l5 62z" fill="#fff6e6"/><path d="M364 96h8l5 62h-9z" fill="#d9c4b8"/><path d="M352.500 114h20l1.300 14h-22.500zM350.200 140h25l1.400 14h-27.500z" fill="#e2483f"/><path d="M365 114h7.500l1.300 14h-8zM366.500 140h8.700l1.400 14h-9.300z" fill="#b0312f"/><path d="M351 88h24v8h-24z" fill="#3f2440"/><path d="M355 76h16v12h-16z" fill="#ffe27a"/><path d="M352 76l11-10 11 10z" fill="#e2483f"/><path d="M355 82L300 66v30z" fill="#fff3b0" opacity=".5"/>
  <path d="M172 184h54l-9 15h-37z" fill="#7a2f35"/><path d="M196 199h21l9-15h-26z" fill="#5c2230"/><path d="M198 124v56h-32z" fill="#fffaf0"/><path d="M203 132v48h24z" fill="#ffcf9a"/><path d="M200 118v66" stroke="#4a2230" stroke-width="2.400"/><path d="M200 118l12 4-12 4z" fill="#e2483f"/>
  <path d="${w(202,44,16,10)}V250H-10z" fill="#1d6d80"/><path d="${w(202,44,16,10)}" stroke="#ffd9b8" stroke-width="2" fill="none" opacity=".75"/><path d="${w(218,54,20,30)}V250H-30z" fill="#12536a"/><path d="${w(218,54,20,30)}" stroke="#e9fbff" stroke-width="2.600" fill="none"/><path d="${w(238,66,24,14)}V250H-14z" fill="#0b3b51"/><path d="${w(238,66,24,14)}" stroke="#bfeaf0" stroke-width="2.200" fill="none"/>`}],
- lab:['Phòng thí nghiệm',0,'#6d3f1f','#fdfbe8',()=>`<defs>${gr('l1','#28604c','#1a4637')}${gr('l2','#c98246','#8f5429')}</defs><rect width="400" height="250" fill="#e9b872"/><path d="M0 0h400v210H0z" fill="#a5672f"/><path d="M8 0h384v202H8z" fill="url(#l1)"/><path d="M30 0L190 202H90L0 60V0z" fill="#fff" opacity=".035"/><g fill="none" stroke="#e9f3e6" stroke-width="2" stroke-linecap="round" opacity=".85"><path d="M206 44h100M206 20v48"/><path d="M206 44q12-34 24 0t24 0 24 0 24 0" stroke="#ffd36b" stroke-width="2.800"/><path d="M330 16h50M355 16l-20 50"/><path d="M355 16v44" stroke-dasharray="3 5"/><path d="M340 50q8 5 15 3" stroke="#8fd0ff"/></g><circle cx="333" cy="70" r="7" fill="#ff8f77"/><g fill="#e9f3e6" font-family="Playpen Sans,cursive" font-weight="600"><text x="218" y="92" font-size="17">f = 1 / T</text><text x="306" y="104" font-size="17">E = mc²</text></g>`,
+ lab:['Phòng thí nghiệm',0,'#6d3f1f','#fdfbe8',()=>`<defs>${gr('l1','#28604c','#1a4637')}${gr('l2','#c98246','#8f5429')}</defs><rect width="400" height="250" fill="#e9b872"/><path d="M0 0h400v210H0z" fill="#a5672f"/><path d="M8 0h384v202H8z" fill="url(#l1)"/><path d="M30 0L190 202H90L0 60V0z" fill="#fff" opacity=".035"/><g fill="none" stroke="#e9f3e6" stroke-width="2" stroke-linecap="round" opacity=".85"><path d="M206 44h100M206 20v48"/><path d="M206 44q12-34 24 0t24 0 24 0 24 0" stroke="#ffd36b" stroke-width="2.800"/><path d="M330 16h50M355 16l-20 50"/><path d="M355 16v44" stroke-dasharray="3 5"/><path d="M340 50q8 5 15 3" stroke="#8fd0ff"/></g><circle cx="333" cy="70" r="7" fill="#ff8f77"/><g fill="#e9f3e6" font-family="Mali,cursive" font-weight="600"><text x="218" y="92" font-size="17">f = 1 / T</text><text x="306" y="104" font-size="17">E = mc²</text></g>`,
  ()=>{const m=['#f0483e','#ff9a2e','#ffd93d','#4cc46a','#3aa7e8','#6a5be0'];return `<path d="M0 204h400v46H0z" fill="url(#l2)"/><path d="M0 204h400v5H0z" fill="#e2a366"/><path d="M0 224h400M0 238h400" stroke="#7a4420" stroke-width="1" opacity=".5"/>
  <path d="M150 176L247 160" stroke="#fff" stroke-width="5" stroke-linecap="round"/>${m.map((c,i)=>`<path d="M262 ${157+i*2}L400 ${150+i*10}v10L262 ${159+i*2}z" fill="${c}"/>`).join('')}
  <path d="M254 126l44 78h-88z" fill="#d8f0f5" opacity=".72"/><path d="M254 126l44 78h-30z" fill="#8fc6d6" opacity=".7"/><path d="M254 126l44 78h-88z" fill="none" stroke="#fff" stroke-width="2.600" stroke-linejoin="round"/><path d="M247 160L262 158" stroke="#fff" stroke-width="3" opacity=".8"/>
@@ -209,12 +209,12 @@ const M={luc:['#12793f','#6fe0a0','xanh lục'],lam:['#2358d0','#9cc0ff','xanh l
 /* dấu ngày học, khung 60×50, ba nét khác nhau cho giống tay khoanh */
 const VK=['M36 7C22 2 7 9 6 24s14 21 28 19 23-11 20-23S36 3 18 9','M22 6C10 9 5 18 8 29s17 17 30 13 19-16 14-26S32 2 15 9','M42 8C28 1 10 6 7 20s10 24 26 24 24-12 21-24S34 1 24 6'];
 const D={khoanh:['Khoanh bút',(c,i)=>`<path d="${VK[i%3]}" fill="none" stroke="${c}" stroke-width="3.200" stroke-linecap="round"/>`],to:['Tô kín',(c)=>`<path d="M30 4c14-1 23 8 23 20S44 45 30 45 7 37 7 24 16 5 30 4z" fill="${c}"/>`],gach:['Bút dạ quang',(c,i)=>`<path d="M8 ${27-i%3}L52 ${22+i%3}" stroke="${c}" stroke-width="25" opacity=".3"/><path d="M8 ${33-i%3}L52 ${29+i%3}" stroke="${c}" stroke-width="11" opacity=".2"/>`],lua:['Ngọn lửa',(c)=>`<path d="M32-4c2 9 21 14 21 30a23 20 0 0 1-46 0c0-9 7-11 9-18 4 2 5 4 6 7 6-5 10-11 10-19z" fill="${c}" opacity=".32"/>`]};
-const C={phich:['Áp phích','font:900 1.7rem var(--dam)'],but:['Bút lông','font:400 1.5rem Pacifico,cursive'],viet:['Viết tay','font:800 1.5rem var(--tay)'],tron:['Tròn trịa','font:800 1.8rem "Baloo 2",sans-serif']};
+const C={phich:['Áp phích','font:900 1.7rem var(--dam)'],but:['Bút lông','font:400 1.5rem Pacifico,cursive'],viet:['Viết tay','font:700 1.5rem var(--tay)'],tron:['Tròn trịa','font:800 1.8rem var(--tron)']};
 const dauH=(k,c,i=0,them='')=>`<svg class="dau-h${them}" viewBox="0 0 60 50" aria-hidden="true" style="--ng:${(i*37)%11-5}deg">${D[k][1](c,i)}</svg>`;
 
 /* ---- dữ liệu mẫu ---- */
 const mau=()=>({nay:'2026-12-25',xem:'2026-12',hoc:{'2026-11':[2,3,6,7,10,11,13,14,17,18,20,21,24,25,27,28],'2026-12':[1,2,4,5,7,8,9,11,12,14,15,16,18,19,21,22,23,24]},
- ghi:{'2026-12-10':'KT 15 phút','2026-12-17':'Học thêm','2026-12-28':'Thi học kì','2026-12-31':'Ôn Bài 9','2027-01-05':'KT 45 phút','2026-11-20':'Tặng hoa cô'},
+ ghi:{'2026-12-10':'KT 15 phút','2026-12-17':'Học thêm','2026-12-28':'Thi học kỳ','2026-12-31':'Ôn Bài 9','2027-01-05':'KT 45 phút','2026-11-20':'Tặng hoa cô'},
  to:{'2026-11':{tranh:'bien',giay:'kem',mau:'cam',dau:'to',chu:'but',nhan:[['trasua',52,18,14,10],['meo',24,79,14,-6],['colen',58,79,19,5],['sao',50,159,12,12],['tim',78,159,13,-8]]},
  '2026-12':{tranh:'dem',giay:'oly',mau:'luc',dau:'khoanh',chu:'phich',nhan:[['tenlua',57,17,15,28],['colen',34,56,20,-4],['trasua',10,79,13,-9],['hanhtinh',63,144,13,-8],['bongden',77,144,11,8],['dinh',90,144,14,10]]},
  '2027-01':{tranh:'doi',giay:'troi',mau:'lam',dau:'khoanh',chu:'tron',nhan:[]}},kho:4,ngoai:4,thuong:''});
@@ -222,7 +222,7 @@ const LK='c3-lich-3';let S;
 try{S=JSON.parse(localStorage.getItem(LK));if(!S){const c=JSON.parse(localStorage.getItem('c3-lich-2'));
  /* bản mẫu trước: tranh thấp hơn 8,75% bề ngang; chỉ giữ khi thầy đã tự trang trí */
  if(c&&c.to&&JSON.stringify(c.to['2026-12'].nhan)!=='[["tenlua",38,24,17,24],["hanhtinh",62,14,14,-8],["nguyentu",87,44,14,10],["lua",10,69,9,0],["bongden",90,119,11,12],["congthuc",73,120,16,-7]]'){for(const t of Object.values(c.to)){t.nhan.forEach((x)=>{if(x[2]>53)x[2]+=8.75});t.chu='phich';if(t.giay==='trang')t.giay='oly'}S=c}}}catch(e){}
-if(!S||!S.to)S=mau();
+if(!S||!S.to)S=mau();for(const k in S.ghi)if(S.ghi[k]==='Thi học kì')S.ghi[k]='Thi học kỳ';
 let tt=false,chon=-1,ngay='',tab='nhan',lui=[],tbT,vua='';
 const luu=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
 const p2=(n)=>String(n).padStart(2,'0'),so=(th)=>new Date(Date.UTC(+th.slice(0,4),+th.slice(5),0)).getUTCDate(),cong=(th,k)=>{const d=new Date(Date.UTC(+th.slice(0,4),+th.slice(5)-1+k,1));return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)};
@@ -242,39 +242,39 @@ function ve(lat){
  to.className='to'+(tt?' trangtri':'')+(lat?' lat':'');
  to.style.cssText=`--giay:${g[1]};--giay2:${g[2]};--muc2:${g[3]};--ke:${g[4]};--butbi:${g[5]};--do:${g[6]};--muc:${cc};--nguoc:${toiMau?'#1f2430':'#fff'}`;
  to.innerHTML=`<div class="tranh">${bia(th)}</div>${h.length>=21?`<svg class="dat" viewBox="0 0 100 100" role="img" aria-label="Dấu đạt 21 ngày học"><circle cx="50" cy="50" r="47" fill="#fffdf4"/><path d="M50 4l7 5 8-3 5 7 9 0 2 8 8 3-1 9 6 6-4 8 4 8-6 6 1 9-8 3-2 8-9 0-5 7-8-3-7 5-7-5-8 3-5-7-9 0-2-8-8-3 1-9-6-6 4-8-4-8 6-6-1-9 8-3 2-8 9 0 5-7 8 3z" fill="#c8321f"/><circle cx="50" cy="48" r="33" fill="none" stroke="#fffdf4" stroke-width="2"/><text x="50" y="56" font-size="29" font-weight="900" text-anchor="middle" fill="#fffdf4" font-family="Phudu,sans-serif">ĐẠT</text><text x="50" y="70" font-size="11" font-weight="700" text-anchor="middle" fill="#ffe08a" font-family="Phudu,sans-serif">${h.length} ngày</text></svg>`:''}
- <div class="luoi${t.giay==='oly'?' oly':''}">${['Hai','Ba','Tư','Năm','Sáu','Bảy','CN'].map((x,i)=>`<b${i>5?' class="cn"':''}>${x}</b>`).join('')}${'<span></span>'.repeat(dem)}${Array.from({length:n},(_,i)=>{const d=th+'-'+p2(i+1),co=h.includes(i+1),gh=S.ghi[d],nay=d===S.nay;return `<button class="o${co?' h':''}${co&&t.dau==='to'?' kin':''}${(dem+i)%7===6?' cn':''}${nay?' nay':''}${nay&&!co?' cho':''}${d>S.nay?' sau':''}${d===ngay&&!tt?' chon':''}" data-d="${d}" aria-label="Ngày ${vn(d)}${nay?', hôm nay':''}${co?', đã học':''}${gh?', ghi chú: '+esc(gh):''}">${co?dauH(t.dau,cc,i,d===vua?' ve':''):nay?`<svg class="dau-h" viewBox="0 0 60 50" aria-hidden="true"><path d="${VK[0]}" fill="none" stroke="${cc}" stroke-width="2.600" stroke-dasharray="5 6" stroke-linecap="round"/></svg>`:''}<span class="so">${i+1}</span>${gh?`<em>${esc(gh)}</em>`:nay&&!co?'<em>khoanh em đi!</em>':''}</button>`}).join('')}</div>
+ <div class="luoi${t.giay==='oly'?' oly':''}">${['Hai','Ba','Tư','Năm','Sáu','Bảy','CN'].map((x,i)=>`<b${i>5?' class="cn"':''}>${x}</b>`).join('')}${'<span></span>'.repeat(dem)}${Array.from({length:n},(_,i)=>{const d=th+'-'+p2(i+1),co=h.includes(i+1),gh=S.ghi[d],nay=d===S.nay;return `<button class="o${co?' h':''}${co&&t.dau==='to'?' kin':''}${(dem+i)%7===6?' cn':''}${nay?' nay':''}${nay&&!co?' cho':''}${d>S.nay?' sau':''}${d===ngay&&!tt?' chon':''}" data-d="${d}" aria-label="Ngày ${vn(d)}${nay?', hôm nay':''}${co?', đã học':''}${gh?', ghi chú: '+esc(gh):''}">${co?dauH(t.dau,cc,i,d===vua?' ve':''):nay?`<svg class="dau-h" viewBox="0 0 60 50" aria-hidden="true"><path d="${VK[0]}" fill="none" stroke="${cc}" stroke-width="2.600" stroke-dasharray="5 6" stroke-linecap="round"/></svg>`:''}<span class="so">${i+1}</span>${gh?`<em>${esc(gh)}</em>`:nay&&!co?'<em>Đến lượt em!</em>':''}</button>`}).join('')}</div>
  ${t.nhan.map((x,i)=>`<button class="nhan${i===chon?' on':''}" data-i="${i}" ${tt?'':'tabindex="-1"'} aria-label="Nhãn ${N[x[0]][0]}" style="left:${x[1]}cqw;top:${x[2]}cqw;width:${x[3]}cqw;transform:translate(-50%,-50%) rotate(${x[4]}deg)">${hinh(x[0])}</button>`).join('')}`;
  vua='';
- $('cc').hidden=!(tt&&chon>=0);$('bTT').textContent=tt?'Xong, cất đồ':'Trang trí lịch';
+ $('cc').hidden=!(tt&&chon>=0);$('bTT').textContent=tt?'Trang trí xong':'Trang trí lịch';
  $('bTr').disabled=th<='2026-11';$('bSau').disabled=th>='2027-01';
- $('chuoi').innerHTML=`<div class="lua">${hinh('lua')}<div><b>${chuoi()}</b>ngày chuỗi học</div></div><div><b>${Math.max(31,chuoi())}</b>kỷ lục</div><div><b>2/2</b>thẻ giữ lửa</div>`;
+ $('chuoi').innerHTML=`<div class="lua">${hinh('lua')}<div><b>${chuoi()}</b>chuỗi ngày học</div></div><div><b>${Math.max(31,chuoi())}</b>kỷ lục</div><div><b>2/2</b>thẻ giữ lửa</div>`;
  $('thuTxt').textContent=`Bản mẫu, số liệu giả. Hôm nay trong bản mẫu là ${vn(S.nay)}/${S.nay.slice(0,4)}. Bấm “Làm đề nhanh” thì coi như em vừa nộp một bài.`;
  $('bMai').disabled=S.nay>='2027-01-31';
  ben();ke();luu();
 }
 function ke(){
  const ds=[...Array(8)].map((_,i)=>cong('2026-11',i)),xong=ds.filter((x)=>hoc(x).length>=21).length;
- $('keTxt').textContent=`${ds.length} tờ từ nay tới kỳ thi tốt nghiệp.${xong?` ${xong} tờ đã có dấu ĐẠT.`:' Tờ nào đủ 21 ngày học thì có dấu ĐẠT.'}`;
+ $('keTxt').textContent=`${ds.length} tờ, từ tháng 11 tới tháng thi tốt nghiệp.${xong?` ${xong} tờ đã có dấu ĐẠT.`:' Tờ nào đủ 21 ngày học thì có dấu ĐẠT.'}`;
  $('bias').innerHTML=ds.map((x)=>x<='2027-01'?`<button class="bia" data-th="${x}" aria-current="${x===S.xem}"><div>${bia(x)}</div><span>${x>thNay()?'Trang trí trước':`${hoc(x).length} ngày học`}</span></button>`:`<div class="bia trong"><div>${+x.slice(5)}</div><span>${x==='2027-06'?'Tháng thi':'Chưa mở'}</span></div>`).join('');
 }
 function ben(){
  const th=S.xem,t=toi(th),b=$('ben');
  if(tt){
   const m=maxMoc();
-  b.innerHTML=`<div class="to-giay bang"><div class="tab" role="tablist">${[['nhan','Nhãn dán'],['tranh','Tranh'],['giay','Giấy và chữ']].map(([k,v])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${v}</button>`).join('')}</div>${
+  b.innerHTML=`<div class="to-giay bang"><div class="tab" role="tablist">${[['nhan','Nhãn dán'],['tranh','Tranh'],['giay','Giấy, chữ']].map(([k,v])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${v}</button>`).join('')}</div>${
   tab==='nhan'?`<h2>${S.kho?`Em còn ${S.kho} nhãn`:'Hết nhãn rồi'}</h2><p class="nho">${S.kho?'Bấm một nhãn để dán, rồi kéo tới chỗ em thích.':'Học thêm một ngày là có thêm một nhãn. Gỡ nhãn cũ ra cũng dùng lại được.'}</p><div class="kho">${Object.keys(N).map((k)=>`<button data-nhan="${k}" aria-label="Dán ${N[k][0]}" title="${N[k][0]}"${S.kho?'':' disabled'}>${hinh(k)}</button>`).join('')}</div>`
-  :tab==='tranh'?`<h2>Tranh của tháng</h2><p class="nho">Đổi tranh thì cả căn phòng đổi màu theo.</p><div class="can">${Object.keys(T).map((k)=>`<button data-tranh="${k}" aria-pressed="${t.tranh===k}"${m<T[k][1]?' disabled':''}>${ve1(k)}<span>${T[k][0]}${m<T[k][1]?`<br><small>Mở khi một tháng đủ ${T[k][1]} ngày học</small>`:''}</span></button>`).join('')}</div>`
+  :tab==='tranh'?`<h2>Tranh của tháng</h2><p class="nho">Đổi tranh thì cả trang đổi màu theo.</p><div class="can">${Object.keys(T).map((k)=>`<button data-tranh="${k}" aria-pressed="${t.tranh===k}"${m<T[k][1]?' disabled':''}>${ve1(k)}<span>${T[k][0]}${m<T[k][1]?`<br><small>Mở khi một tháng đủ ${T[k][1]} ngày học</small>`:''}</span></button>`).join('')}</div>`
   :`<h3>Kiểu chữ số tháng</h3><div class="hang">${Object.keys(C).map((k)=>`<button class="r" data-chu="${k}" aria-pressed="${(t.chu||'phich')===k}" aria-label="${C[k][0]}" title="${C[k][0]}" style='${C[k][1]}'>${+th.slice(5)}</button>`).join('')}</div><h3>Giấy</h3><div class="hang">${Object.keys(G).map((k)=>`<button data-giay="${k}" aria-pressed="${t.giay===k}" aria-label="${G[k][0]}" title="${G[k][0]}" style="background:${k==='oly'?'linear-gradient(#5b8fd666 1px,#0000 1px) 0 0/10px 10px,linear-gradient(90deg,#5b8fd666 1px,#0000 1px) 0 0/10px 10px,':''}${G[k][1]}"></button>`).join('')}</div><h3>Màu mực</h3><div class="hang">${Object.keys(M).map((k)=>`<button data-mau="${k}" aria-pressed="${t.mau===k}" aria-label="Mực ${M[k][2]}" title="${M[k][2]}" style="background:${M[k][0]}"></button>`).join('')}</div><h3>Cách đánh dấu ngày học</h3><div class="hang" style="margin-bottom:6px">${Object.keys(D).map((k)=>`<button data-dau="${k}" aria-pressed="${t.dau===k}" aria-label="${D[k][0]}" title="${D[k][0]}" style="background:#fffef9;padding:5px">${dauH(k,M[t.mau][0]).replace('class="dau-h"','')}</button>`).join('')}</div>`}
   <div class="cc" style="margin:16px 0 0"><button class="nut" id="bLui"${lui.length?'':' disabled'}>Hoàn tác</button></div></div>`;
   return}
  const h=hoc(th).length,ke=[7,14,21].find((x)=>x>h),nayTh=th===thNay();let nd='';
  if(ngay&&ngay.slice(0,7)===th){const co=daHoc(ngay),q=+ngay.slice(8),bai=1+q%2;
-  nd=`<div class="to-giay bang"><h2>Ngày ${vn(ngay)}</h2><p>${co?`Em đã nộp <b>${bai} bài</b> nghiêm túc và sửa <b>${q%5+1} câu</b> trong Sổ tay.`:ngay>S.nay?'Ngày sắp tới. Ghi việc cần nhớ để lịch nhắc em.':ngay===S.nay?'Hôm nay em chưa học. Một đề nhanh 10 phút là đủ.':'Ngày này em nghỉ.'}</p><label for="iGhi" class="nho">Ghi chú, chỉ mình em thấy</label><input type="text" id="iGhi" maxlength="24" placeholder="Ví dụ: KT Bài 9" value="${esc(S.ghi[ngay]||'')}"><div class="chip">${['KT 15 phút','Thi học kì','Ôn Sổ tay'].map((x)=>`<button data-ghi="${x}">${x}</button>`).join('')}</div></div>`}
- else if(nayTh&&S.thuong===S.nay)nd=`<div class="to-giay bang"><h2>Xong ngày ${vn(S.nay)}! Chọn nhãn thưởng</h2><p class="nho">Bấm một nhãn, em được dán ngay cạnh ngày hôm nay.</p><div class="kho">${['colen','dinh','trasua','sao','tenlua','tim','maytinh','meo','khicau','set'].map((k)=>`<button data-thuong="${k}" aria-label="Dán ${N[k][0]}" title="${N[k][0]}">${hinh(k)}</button>`).join('')}</div></div>`;
- else if(nayTh&&!daHoc(S.nay))nd=`<div class="to-giay bang"><h2>Ngày ${vn(S.nay)} đang chờ em khoanh</h2><p>Làm một đề nhanh 10 phút là em được khoanh ngày này và chọn một nhãn dán.</p><button class="nut ch rgn" id="bNop">Làm đề nhanh</button></div>`;
+  nd=`<div class="to-giay bang"><h2>Ngày ${vn(ngay)}</h2><p>${co?`Em đã nộp <b>${bai} bài</b> nghiêm túc và sửa <b>${q%5+1} câu</b> trong Sổ tay.`:ngay>S.nay?'Ngày sắp tới. Ghi việc cần nhớ để lịch nhắc em.':ngay===S.nay?'Hôm nay em chưa học. Một đề nhanh 10 phút là đủ.':'Ngày này em nghỉ.'}</p><label for="iGhi" class="nho">Ghi chú, chỉ mình em thấy</label><input type="text" id="iGhi" maxlength="24" placeholder="Ví dụ: KT Bài 9" value="${esc(S.ghi[ngay]||'')}"><div class="chip">${['KT 15 phút','Thi học kỳ','Ôn Sổ tay'].map((x)=>`<button data-ghi="${x}">${x}</button>`).join('')}</div></div>`}
+ else if(nayTh&&S.thuong===S.nay)nd=`<div class="to-giay bang"><h2>Xong ngày ${vn(S.nay)}! Chọn nhãn thưởng</h2><p class="nho">Bấm một nhãn để dán vào ngày hôm nay.</p><div class="kho">${['colen','dinh','trasua','sao','tenlua','tim','maytinh','meo','khicau','set'].map((k)=>`<button data-thuong="${k}" aria-label="Dán ${N[k][0]}" title="${N[k][0]}">${hinh(k)}</button>`).join('')}</div></div>`;
+ else if(nayTh&&!daHoc(S.nay))nd=`<div class="to-giay bang"><h2>Hôm nay ${vn(S.nay)}, đến lượt em!</h2><p>Làm một đề nhanh 10 phút, em được khoanh ngày này và chọn một nhãn dán.</p><button class="nut ch rgn" id="bNop">Làm đề nhanh</button></div>`;
  const cot=Array.from({length:3},(_,r)=>{const m=[7,14,21][r],k=['doi','hoa','cucquang'][r];return Array.from({length:7},(_,i)=>{const s=r*7+i+1;return s<=h?`<span class="co" aria-label="Đã có dấu ${s}"><svg viewBox="0 0 24 24"><path d="M4 13l5.500 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:`<span class="${s===h+1?'tiep':''}">${s}</span>`}).join('')+`<figure class="${h>=m?'co':''}" title="Tranh ${T[k][0]}">${ve1(k)}</figure>`}).join('');
- b.innerHTML=nd+`<div class="to-giay"><h2>${h?`${h} dấu trong tháng ${+th.slice(5)}`:`Thẻ dấu tháng ${+th.slice(5)}`}</h2><p class="nho">Mỗi ngày học một dấu, không cần liền nhau. Kín một hàng là mở một tranh mới.</p><div class="tem">${cot}</div><p style="margin:0">${th>thNay()?'Tháng này chưa tới. Em chọn tranh và ghi trước ngày kiểm tra được rồi.':ke?`Thêm <b>${ke-h} ngày học</b> nữa là em mở tranh <b>${T[{7:'doi',14:'hoa',21:'cucquang'}[ke]][0]}</b> và được +${{7:20,14:30,21:50}[ke]} XP${ke===21?', kèm dấu ĐẠT':''}.`:'Em đã lấp kín cả thẻ và có dấu ĐẠT của tháng.'}</p></div>
- <div class="to-giay"><div class="lop"><h2>Thử thách lớp 12A1</h2><b>137/200 câu</b></div><div class="thanh"><i style="width:68.500%"></i></div><p class="nho" style="margin:0 0 6px">Cả lớp cùng sửa câu sai. Em góp 6 câu, còn 11 ngày.</p><details><summary>Cách tính ngày học và giữ chuỗi</summary><ul><li>Nộp ít nhất một bài nghiêm túc thì ngày đó là ngày học, và em có một nhãn dán.</li><li>Lỡ 1–2 ngày liền: chuỗi đứng yên. Từ ngày thứ 3, mỗi ngày dùng một thẻ giữ lửa.</li><li>Nhãn chưa dán để dành được, không mất khi sang tháng.</li></ul></details></div>`;
+ b.innerHTML=nd+`<div class="to-giay"><h2>${h?`${h} dấu trong tháng ${+th.slice(5)}`:`Thẻ đóng dấu tháng ${+th.slice(5)}`}</h2><p class="nho">Mỗi ngày học một dấu, không cần liền nhau. Đủ một hàng là mở được một tranh mới.</p><div class="tem">${cot}</div><p style="margin:0">${th>thNay()?'Tháng này chưa tới. Em chọn tranh và ghi trước ngày kiểm tra được rồi.':ke?`Thêm <b>${ke-h} ngày học</b> nữa là em mở tranh <b>${T[{7:'doi',14:'hoa',21:'cucquang'}[ke]][0]}</b> và được +${{7:20,14:30,21:50}[ke]} XP${ke===21?', kèm dấu ĐẠT':''}.`:'Em đã đủ cả thẻ và có dấu ĐẠT của tháng.'}</p></div>
+ <div class="to-giay"><div class="lop"><h2>Thử thách lớp 12A1</h2><b>137/200 câu</b></div><div class="thanh"><i style="width:68.500%"></i></div><p class="nho" style="margin:0 0 6px">Cả lớp cùng sửa câu sai. Em góp 6 câu, còn 11 ngày.</p><details><summary>Cách tính ngày học và giữ chuỗi</summary><ul><li>Nộp ít nhất một bài nghiêm túc thì ngày đó được tính là ngày học và em có một nhãn dán.</li><li>Lỡ 1–2 ngày liền: chuỗi đứng yên. Từ ngày thứ 3, mỗi ngày dùng một thẻ giữ lửa.</li><li>Nhãn chưa dán để dành được, không mất khi sang tháng.</li></ul></details></div>`;
 }
 /* ---- thao tác ---- */
 $('lx').innerHTML='<i></i>'.repeat(14);
@@ -283,7 +283,7 @@ const doi=(th)=>{S.xem=th;chon=-1;ngay='';ve(true)};
 $('bTr').onclick=()=>doi(cong(S.xem,-1));$('bSau').onclick=()=>doi(cong(S.xem,1));
 $('bias').onclick=(e)=>{const b=e.target.closest('[data-th]');if(b){doi(b.dataset.th);$('to').scrollIntoView({block:'center',behavior:'smooth'})}};
 $('bTT').onclick=()=>{tt=!tt;chon=-1;ngay='';ve();if(tt&&innerWidth<900)$('bTT').scrollIntoView({block:'start',behavior:'smooth'})};
-const nop=()=>{const th=thNay();(S.hoc[th]=hoc(th)).push(+S.nay.slice(8));S.hoc[th].sort((a,b)=>a-b);S.kho++;S.xem=th;S.thuong=S.nay;tt=false;ngay='';vua=S.nay;ve();lenTren();const n=hoc(th).length;bao([7,14,21].includes(n)?`Đủ ${n} ngày học! Em mở được tranh mới.`:'Đã khoanh ngày hôm nay. Em chọn một nhãn thưởng nhé.')};
+const nop=()=>{const th=thNay();(S.hoc[th]=hoc(th)).push(+S.nay.slice(8));S.hoc[th].sort((a,b)=>a-b);S.kho++;S.xem=th;S.thuong=S.nay;tt=false;ngay='';vua=S.nay;ve();lenTren();const n=hoc(th).length;bao([7,14,21].includes(n)?`Đủ ${n} ngày học! Em mở được tranh mới.`:'Đã khoanh ngày hôm nay. Em chọn một nhãn thưởng nhé!')};
 $('bMai').onclick=()=>{S.nay=lech(S.nay,1);S.xem=thNay();S.thuong='';ngay='';chon=-1;ve()};
 $('bLai').onclick=()=>{S=mau();tt=false;chon=-1;ngay='';lui=[];ve(true)};
 $('to').addEventListener('click',(e)=>{const o=e.target.closest('.o');if(!o||tt)return;ngay=ngay===o.dataset.d?'':o.dataset.d;ve();if(ngay&&innerWidth<900)$('ben').scrollIntoView({block:'nearest',behavior:'smooth'})});
@@ -299,7 +299,7 @@ $('cc').onclick=(e)=>{const v=e.target.dataset.v,t=toi(S.xem),x=t.nhan[chon];if(
 const danMoi=(k,x,y,w)=>{const t=toi(S.xem);nho();S.kho--;t.nhan.push([k,x,y,w,Math.round(Math.random()*24-12)])};
 $('ben').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,t=toi(S.xem);
  if(b.id==='bNop')nop();
- else if(d.thuong){const o=document.querySelector('.o.nay').getBoundingClientRect(),q=$('to').getBoundingClientRect(),w=q.width/100;danMoi(d.thuong,(o.left+o.width/2-q.left)/w,(o.top+o.height*.8-q.top)/w,10.5);S.thuong='';ve();document.querySelector('.nhan:last-of-type').classList.add('moi');lenTren();bao(`Đã dán ${N[d.thuong][0]}. Bấm “Trang trí lịch” để kéo tới chỗ khác.`)}
+ else if(d.thuong){const o=document.querySelector('.o.nay').getBoundingClientRect(),q=$('to').getBoundingClientRect(),w=q.width/100;danMoi(d.thuong,(o.left+o.width/2-q.left)/w,(o.top+o.height*.8-q.top)/w,10.5);S.thuong='';ve();document.querySelector('.nhan:last-of-type').classList.add('moi');lenTren();bao(`Đã dán nhãn “${N[d.thuong][0]}”. Bấm “Trang trí lịch” để kéo tới chỗ khác.`)}
  else if(d.tab){tab=d.tab;ben()}
  else if(d.nhan){danMoi(d.nhan,46+Math.random()*16,26+Math.random()*10,15);chon=t.nhan.length-1;ve();document.querySelector('.nhan.on').classList.add('moi');lenTren()}
  else if(d.tranh||d.giay||d.mau||d.dau||d.chu){nho();for(const k of['tranh','giay','mau','dau','chu'])if(d[k])t[k]=d[k];ve();lenTren()}
