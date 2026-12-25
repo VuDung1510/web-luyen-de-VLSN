@@ -616,6 +616,8 @@ textarea.todo { background: #fff3b0; border-color: #e0b100; }
 .nb-fcard { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; display: grid; gap: 4px; }
 .nb-nick { font-family: var(--font-head); font-weight: 800; font-size: 1.1rem; color: var(--primary); }
 .nb-ct { font-size: 1.15rem; overflow-x: auto; }
+.nb-chu { font-size: .9rem; } .nb-chu b { color: var(--muted); font-weight: 600; font-size: .84rem; }
+.nb-chu ul { margin: 2px 0 6px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 3px 18px; } .nb-chu li { overflow-wrap: anywhere; }
 .nb-fcard dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; font-size: .84rem; }
 .nb-fcard dt { color: var(--muted); font-weight: 600; }
 .nb-fcard dd { margin: 0; }

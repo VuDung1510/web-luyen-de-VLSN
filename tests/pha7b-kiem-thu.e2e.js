@@ -139,7 +139,7 @@ async function ruleCheck(page) {
 const TL = (n, dapAn, x) => Object.assign({ loai: 'TL', phan: 3, noiDung: `Câu trả lời ngắn tự soạn số ${n}: tính đại lượng y.`, dapAn: String(dapAn), saiSo: '0', chuDe: 'Chủ đề thử', chuong: 'Chương III. Thử', bai: 'Bài 14. Thử', loiGiai: `Lời giải tự soạn câu ${n}.` }, x || {});
 const TN = (n, dapAn, x) => Object.assign({ loai: 'TN', phan: 1, noiDung: `Câu trắc nghiệm tự soạn số ${n}: chọn phát biểu đúng.`, A: 'Phương án một', B: 'Phương án hai', C: 'Phương án ba', D: 'Phương án bốn', dapAn, chuDe: 'Chủ đề thử', chuong: 'Chương I. Thử', bai: 'Bài 4. Thử', loiGiai: `Lời giải tự soạn câu ${n}.` }, x || {});
 const BAI_CT = 'Bài 7. Thử công thức';
-const CONG_THUC = [{ 'Mã bài': BAI_CT, 'Tên công thức': 'Định luật thử', 'Công thức': 'F = m a', 'Tên gợi nhớ': 'Ép bằng ma', 'Phạm vi áp dụng': 'Hệ quy chiếu quán tính', 'Dấu hiệu sử dụng': 'Có lực và gia tốc', 'Bật': 'CO' }];
+const CONG_THUC = [{ 'Mã bài': BAI_CT, 'Tên công thức': 'Định luật thử', 'Công thức': 'F = m a', 'Tên gợi nhớ': 'Ép bằng ma', 'Phạm vi áp dụng': 'Hệ quy chiếu quán tính', 'Dấu hiệu sử dụng': 'Có lực và gia tốc', 'Bật': 'CO', 'Chú thích': '$F$: hợp lực (N); $m$: khối lượng (kg); $a$: gia tốc (m/s²)' }];
 const KW_TEXT = 'Vật nhỏ không chuyển động lúc đầu; kết quả làm tròn đến hai chữ số, quãng đường 5 cm, có vôn kế phụ.';
 const B_BIRTH = '03/04/2008';
 async function seed(base, pw) {
@@ -390,6 +390,8 @@ async function runNew(browser) {
     await page.reload(); await page.waitForSelector('#nbSplit .nb-item'); await page.waitForTimeout(500);
     await page.click(`.nb-row[data-nbopen="${S.K}#1"]`); await page.waitForTimeout(1200);
     const ct1 = await page.evaluate((k) => { const t = document.querySelector(`.nb-item[data-key="${k}"] .nb-tool`); return t ? { txt: t.textContent.replace(/\s+/g, ' '), katex: !!t.querySelector('.katex'), big: (() => { const e = [...t.querySelectorAll('*')].find((x) => x.childElementCount === 0 && /Ép bằng ma/.test(x.textContent)); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; })(), body: parseFloat(getComputedStyle(document.body).fontSize) } : null; }, S.K + '#1');
+    const chu = await page.evaluate((k) => [...document.querySelectorAll(`.nb-item[data-key="${k}"] .nb-chu li`)].map((x) => ({ t: x.textContent, k: x.querySelectorAll('.katex').length })), S.K + '#1');
+    verdict('TC-7.14', chu.length === 3 && chu.every((x) => x.k === 1) && /khối lượng \(kg\)/.test(chu[1].t), `thẻ công thức có Chú thích, mỗi đại lượng một dòng: ${chu.length} dòng`);
     verdict('TC-7.14', ct1 && /Ép bằng ma/.test(ct1.txt) && /quán tính/.test(ct1.txt) && /lực và gia tốc/.test(ct1.txt) && ct1.katex && ct1.big >= 1.1 * ct1.body, `bài có CongThuc: tên gợi nhớ chữ to (${ct1 && ct1.big}px, chữ thường ${ct1 && ct1.body}px), công thức KaTeX (${ct1 && ct1.katex}), phạm vi, dấu hiệu`);
     await shot(page, '06-the-cong-thuc-1280');
     await page.click(`.nb-row[data-nbopen="${S.K}#2"]`); await page.waitForTimeout(1200);

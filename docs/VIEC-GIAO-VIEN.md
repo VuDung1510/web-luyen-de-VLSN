@@ -1,5 +1,13 @@
 # Việc giáo viên cần làm
 
+## Chú thích trong thẻ công thức: dán Code.gs **1.25.0**
+
+Thẻ công thức trong Sổ tay có thêm phần Chú thích giải thích từng đại lượng kèm đơn vị. Trang `CongThuc` trên Sheet thật đã có sẵn cột "Chú thích" cho 51 công thức, nên **không cần chạy `setup`**. Chưa dán thì web chạy như cũ, thẻ chưa có phần này.
+
+- ☐ **Tiện ích mở rộng → Apps Script**: xóa hết code cũ, dán `apps-script/Code.gs` của `main`, 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `'1.25.0'`.
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
+- Tự thêm hoặc sửa chú thích: mỗi đại lượng cách nhau dấu chấm phẩy, kí hiệu đặt giữa hai dấu `$`, ví dụ `$P$: công suất (W); $t$: thời gian (s)`.
+
 ## Pha 23 (cuốn lịch của em): ☑ thầy đã dán Code.gs **1.24.0** và chạy `setup` 25/12/2026
 
 Claude đã kiểm máy chủ (1.24.0, có cờ `cuonLich`) và Sheet thật (có trang `CuonLich`, cột "Ngày học theo tháng (JSON)" ở `ThanhTich`).

@@ -22,7 +22,7 @@
  * Máy chủ chỉ ĐỌC kho và thư mục hình của kho; câu được chọn được chép sang CauHoi, hình được chép sang thư mục web.
  */
 
-var APP_VERSION = '1.24.0';
+var APP_VERSION = '1.25.0';
 /** Tính năng máy chủ này hỗ trợ. Giao diện bật/tắt nút theo danh sách này (không so số phiên bản). */
 var FEATURES = ['changePin', 'goal', 'bootstrap', 'cache', 'bank', 'practice', 'notebook', 'review', 'reportQ', 'shuffleOptions', 'leaveCount', 'takenCount', 'xp', 'nhiemVu', 'chuoi', 'nhom', 'huyHieu', 'loaiDe', 'hoiDap', 'thuongDiem', 'nuocRut', 'thuThach', 'suaCau', 'chuoiDung', 'deDanh', 'cuonLich'];
 var TZ = 'Asia/Ho_Chi_Minh';
@@ -86,7 +86,8 @@ var SCHEMA = {
   ],
   CongThuc: [
     ['bai', 'Mã bài'], ['ten', 'Tên công thức'], ['congThuc', 'Công thức'], ['tenGoiNho', 'Tên gợi nhớ'],
-    ['phamVi', 'Phạm vi áp dụng'], ['dauHieu', 'Dấu hiệu sử dụng'], ['bat', 'Bật']
+    ['phamVi', 'Phạm vi áp dụng'], ['dauHieu', 'Dấu hiệu sử dụng'], ['bat', 'Bật'],
+    ['chuThich', 'Chú thích'] // giải thích từng đại lượng và đơn vị, cách nhau dấu chấm phẩy; kí hiệu đặt trong $…$
   ],
   // Pha 8: soát câu — mỗi mã câu tối đa 1 hàng (trạng thái rỗng = đã bỏ dấu); file kho không bao giờ bị ghi
   SoatCau: [
@@ -4874,7 +4875,7 @@ function nbFormulas_(q, bai) {
     if (!rb) return false;
     return fold_(rb) === b || (code && code.indexOf(rb + '-') === 0);
   }).map(function (r) {
-    return { ten: str_(r.ten), congThuc: str_(r.congThuc), tenGoiNho: str_(r.tenGoiNho), phamVi: str_(r.phamVi), dauHieu: str_(r.dauHieu) };
+    return { ten: str_(r.ten), congThuc: str_(r.congThuc), tenGoiNho: str_(r.tenGoiNho), phamVi: str_(r.phamVi), dauHieu: str_(r.dauHieu), chuThich: str_(r.chuThich) };
   });
 }
 
