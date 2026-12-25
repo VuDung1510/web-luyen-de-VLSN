@@ -37,12 +37,12 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=28`).
 
 ## Máy chủ Apps Script
-- Bản trong `main`: **1.25.0** (chưa dán thì thẻ công thức chưa có Chú thích, còn lại như cũ). Ghi chú cũ của 1.24.0: (giao diện mới chạy được với 1.23.0: khi đó Thành tích vẫn hiện hai trang Chuỗi ngày và Thử thách, chưa có Lịch). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
-- Bản đang chạy thật: **1.24.0**, thầy dán và chạy `setup` 25/12/2026; Claude đã gọi thẳng máy chủ xác nhận (đúng phiên bản, có cờ `cuonLich`), Sheet có trang `CuonLich` và cột thứ 27 của `ThanhTich`. Từ 25/12 môi trường Default mở `script.google.com` và `script.googleusercontent.com`: tự kiểm bằng `curl -sL <API_URL trong assets/js/config.js>` (chỉ đọc), không cần nhờ thầy xem số nữa.
+- Bản trong `main`: **1.25.0** (giao diện mới chạy được với 1.23.0: khi đó Thành tích vẫn hiện hai trang Chuỗi ngày và Thử thách, chưa có Lịch). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
+- Bản đang chạy thật: **1.25.0**, thầy dán 25/12/2026; Claude đã gọi thẳng máy chủ xác nhận đúng phiên bản, đủ tính năng. Sheet có trang `CuonLich` và cột thứ 27 của `ThanhTich`. Từ 25/12 môi trường Default mở `script.google.com` và `script.googleusercontent.com`: tự kiểm bằng `curl -sL <API_URL trong assets/js/config.js>` (chỉ đọc), không cần nhờ thầy xem số nữa.
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 24/12, vẫn 10): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` có 51 công thức Lớp 12 (thầy duyệt, Claude điền 25/12) kèm cột Chú thích; kỳ thi đã khai 12/06/2027 (đọc 24/12; Bộ dự kiến thi 11–12/6/2027).
 
 ## Chờ thầy
-- Dán Code.gs 1.25.0, triển khai Phiên bản mới, chạy `kiemTraSauTrienKhai` (không cần `setup`; `docs/VIEC-GIAO-VIEN.md` mục đầu).
+- Xem thẻ công thức có Chú thích trong Sổ tay bằng tài khoản học sinh.
 - Thử cuốn lịch bằng tài khoản học sinh trên web thật (`docs/VIEC-GIAO-VIEN.md` mục đầu).
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.
 - Thử nút Sửa câu sai bằng tài khoản học sinh (`docs/VIEC-GIAO-VIEN.md`).
