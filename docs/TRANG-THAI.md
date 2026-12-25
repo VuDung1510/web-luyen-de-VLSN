@@ -5,16 +5,17 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 25/12/2026 (Pha 22 bớt phần trò chơi, bản mẫu cuốn lịch C3)
+Cập nhật lần cuối: 25/12/2026 (gộp Pha 23 cuốn lịch)
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Chờ thầy: cuốn lịch C3 làm thật hay không; nháp công thức Lớp 12 | `claude/sau-pha-20` (đã gộp hết vào `main`) | phiên mở 24/12 | Không có việc dở. Việc mới: mở nhánh mới từ `main` |
+| (không có việc đang làm) | | | |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
 ## Đã gộp vào main gần đây
+- PR #21 (25/12): Pha 23 cuốn lịch của em (đặc tả `docs/spec/pha-23-cuon-lich.md`, báo cáo `docs/bao-cao/pha-23.md`); Code.gs 1.24.0.
 - PR #20 (25/12): Pha 22 bớt phần trò chơi (đặc tả `docs/spec/pha-22-bot-tro-choi.md`, báo cáo `docs/bao-cao/pha-22.md`); chỉ giao diện, không dán Code.gs.
 - PR #19 (25/12): đề Kiểm tra mới mặc định làm 1 lần, lời giải hiện sau khi đóng đề; chỉ giao diện.
 - PR #18 (25/12): Pha 21 để dành câu cho đề kiểm tra (đặc tả `docs/spec/pha-21-de-danh-cau.md`, báo cáo `docs/bao-cao/pha-21.md`); Code.gs 1.23.0.
@@ -31,18 +32,18 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - PR #6 `giao-dien-tong-vatly` (đổi tông màu) — đang mở, chờ thầy quyết.
 
 ## Lưu ý khi làm giao diện
-- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=25`).
+- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=26`).
 
 ## Máy chủ Apps Script
-- Bản trong `main`: **1.23.0** (giao diện mới chạy được với 1.22.0, chỉ chưa có phần để dành câu). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
+- Bản trong `main`: **1.24.0** (giao diện mới chạy được với 1.23.0: khi đó Thành tích vẫn hiện hai trang Chuỗi ngày và Thử thách, chưa có Lịch). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
 - Bản đang chạy thật: **1.23.0**, thầy dán 25/12/2026; Claude đã gọi thẳng máy chủ xác nhận (đúng phiên bản, có cờ `deDanh`). Từ 25/12 môi trường Default mở `script.google.com` và `script.googleusercontent.com`: tự kiểm bằng `curl -sL <API_URL trong assets/js/config.js>` (chỉ đọc), không cần nhờ thầy xem số nữa.
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 24/12, vẫn 10): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 10 câu; `CongThuc` trống; kỳ thi đã khai 12/06/2027 (đọc 24/12; Bộ dự kiến thi 11–12/6/2027).
 
 ## Chờ thầy
+- **Dán Code.gs 1.24.0** (Pha 23, `docs/VIEC-GIAO-VIEN.md` mục đầu); dán xong Claude gọi máy chủ kiểm phiên bản và cờ `cuonLich`.
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.
 - Thử nút Sửa câu sai bằng tài khoản học sinh (`docs/VIEC-GIAO-VIEN.md`).
 - Pha 22: tắt "Xếp hạng XP tuần" ở Cài đặt (C5, `docs/VIEC-GIAO-VIEN.md`).
-- C3 cuốn lịch học sinh tự trang trí: thầy thấy ổn, đã vẽ lại chữ, tranh, giao diện (bản mẫu `docs/spec/mau/c3-cuon-lich.html`, có trên trang artifact riêng của thầy); quyết có làm thật không, thầy có xem được ghi chú ngày của em không. Làm thật thì phải sửa máy chủ.
 - Đưa thêm câu vào kho luyện tập (nút "Đưa cả … câu vào luyện tập", thử một bài trước).
 - Duyệt nháp 51 công thức Lớp 12 (Google Sheet "Nháp CongThuc Lớp 12 (chờ thầy duyệt)" trên Drive) rồi dán vào trang `CongThuc`; kỳ thi giữ 12/06 hay đổi sang 11/06/2027.
 - Cho phép hay không: xóa 21 nhánh cũ trên GitHub (đều đã nằm hết trong `main`).

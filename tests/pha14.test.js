@@ -107,7 +107,7 @@ t('Cấu hình: features có "huyHieu", phiên bản hiện hành, cột cuối 
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('huyHieu'));
   assert.strictEqual(p.version, require('./version').APP_VERSION);
-  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-5)[0], 'Huy hiệu (JSON)');
+  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-6)[0], 'Huy hiệu (JSON)');
   assert.deepStrictEqual(w.g._sheets.HuyHieu._data()[0], ['Mã', 'Biểu tượng', 'Tên', 'Cách mở', 'Bật']);
   const hh = w.table('HuyHieu');
   assert.strictEqual(hh.length, 99);
@@ -549,13 +549,13 @@ t('TC-14.14 bài nộp: không thêm hàng nào, ThanhTich ghi một lần (cùn
 t('TC-14.15 Sheet cũ thiếu cột huyHieu / trang HuyHieu vẫn chạy; lần ghi đầu thêm cột; setup tạo đủ; kiemTraSauTrienKhai báo đúng', () => {
   const w = world();
   const tt = w.g._sheets.ThanhTich._data();
-  tt.forEach((r) => r.splice(r.length - 1, 1));
+  const cot = tt[0].indexOf('Huy hiệu (JSON)'); tt.forEach((r) => r.splice(cot)); // bỏ cột huyHieu và mọi cột thêm sau nó
   delete w.g._sheets.HuyHieu;
   clearCache(w.g); w.g.__MEMO();
   const e = w.makeExam();
   const r = w.exam(e);
   assert.ok(w.moi(r).includes('de1'));
-  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-5)[0], 'Huy hiệu (JSON)');
+  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-6)[0], 'Huy hiệu (JSON)');
   const k0 = w.g.kiemTraSauTrienKhai();
   assert.ok(k0.dong.some((d) => /Thiếu trang tính "HuyHieu"/.test(d)), k0.dong.join('\n'));
   w.g.setup();

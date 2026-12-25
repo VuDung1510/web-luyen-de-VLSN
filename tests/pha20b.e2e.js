@@ -265,8 +265,8 @@ async function mayMoi(browser) {
     check('TC-20.13 nút "Hẹn giờ làm đề chung" trọn trong màn đầu', h.chu === 'Hẹn giờ làm đề chung' && h.day <= 844, JSON.stringify(h));
     check('TC-20.13 không tràn ngang', await khongTran(p));
     await shot(p, '08-nhom-hai-ban');
-    await toi(p, B, '#/thanh-tich/chuoi', '#stHero');
-    check('TC-20.14 Cách giữ chuỗi ghi "đúng ít nhất 1 câu"', /đúng ít nhất 1 câu/.test(await chu(p, 'main')));
+    await toi(p, B, '#/thanh-tich/lich', '#clCach');
+    check('TC-20.14 Cách giữ chuỗi ghi "đúng ít nhất 1 câu"', /đúng ít nhất 1 câu/.test(await p.$eval('#clCach', (e) => e.textContent)));
   } finally { srv.proc.kill(); }
 }
 

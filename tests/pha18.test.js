@@ -126,7 +126,7 @@ t('Cấu hình: phiên bản hiện hành, features "nuocRut", trang KyThi / Thi
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('nuocRut'));
   assert.strictEqual(p.version, require('./version').APP_VERSION);
-  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-2)[0], 'Nước rút (JSON)');
+  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-3)[0], 'Nước rút (JSON)');
   assert.deepStrictEqual(w.g._sheets.KyThi._data()[0], ['Mã', 'Tên kỳ thi', 'Ngày thi', 'Lớp / khối áp dụng', 'Số ngày nước rút', 'Bật', 'Tạo lúc']);
   assert.strictEqual(w.g._sheets.ThiThu._data()[0][0], 'Mã đề');
   const cd = Object.fromEntries(w.table('CaiDat').map((r) => [r['Khóa'], r['Giá trị']]));
@@ -483,13 +483,13 @@ t('TC-18.9 nộp bài thường không đọc thêm trang KyThi / ThiThu; chưa 
   // trang tính cũ
   const x = world();
   delete x.g._sheets.KyThi; delete x.g._sheets.ThiThu;
-  x.g._sheets.ThanhTich._data().forEach((r) => r.splice(r.length - 1, 1));
+  { const d = x.g._sheets.ThanhTich._data(), cot = d[0].indexOf('Nước rút (JSON)'); d.forEach((r) => r.splice(cot)); }
   clearCache(x.g);
   assert.strictEqual(x.me().nr, undefined);
   x.ky(30);
   const nr = x.me().nr;
   assert.ok(nr && nr.thiThu, 'tự tạo trang khi ghi lần đầu');
-  assert.strictEqual(x.g._sheets.ThanhTich._data()[0].slice(-2)[0], 'Nước rút (JSON)');
+  assert.strictEqual(x.g._sheets.ThanhTich._data()[0].slice(-3)[0], 'Nước rút (JSON)');
   const k = x.g.kiemTraSauTrienKhai();
   assert.strictEqual(k.loi, 0, k.dong.join('\n'));
 });

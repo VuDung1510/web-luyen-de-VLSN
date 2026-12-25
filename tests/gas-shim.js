@@ -11,7 +11,7 @@ const CACHE_MAX_BYTES = 100 * 1024; // CacheService: tối đa 100 KB mỗi giá
 const CACHE_MAX_TTL = 21600;        // tối đa 6 giờ
 
 function makeSheet(name, env, tag) {
-  let data = [];
+  let data = [], soCot = 26; // trang tính mới có 26 cột (A–Z); ghi quá cột cuối thì Apps Script báo lỗi
   const formats = {};
   // tag: id của bảng tính ngoài (vd kho câu hỏi mở bằng openById) → mọi lần ghi đếm thêm vào stats.extWrites[tag]
   const wrote = () => {
@@ -34,6 +34,8 @@ function makeSheet(name, env, tag) {
       return Math.max(m, c);
     }, 0),
     getMaxRows: () => Math.max(1000, data.length),
+    getMaxColumns: () => Math.max(soCot, sh.getLastColumn()),
+    insertColumnsAfter: (c, n) => { wrote(); soCot = sh.getMaxColumns() + n; return sh; },
     getDataRange: () => {
       env.stats.reads[name] = (env.stats.reads[name] || 0) + 1;
       const range = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), Math.max(sh.getLastColumn(), 1));
@@ -65,6 +67,7 @@ function makeSheet(name, env, tag) {
         },
         setValues: (vals) => {
           if (vals.length !== nr || vals.some(row => row.length !== nc)) throw new Error(`setValues: kích thước sai (${vals.length}x${vals[0] && vals[0].length} vs ${nr}x${nc})`);
+          if (c - 1 + nc > sh.getMaxColumns()) throw new Error('The coordinates of the range are outside the dimensions of the sheet.');
           wrote();
           for (let i = 0; i < nr; i++) {
             data[r - 1 + i] = data[r - 1 + i] || [];
@@ -92,6 +95,7 @@ function makeSheet(name, env, tag) {
     insertRows: () => { wrote(); return sh; },
     insertRowBefore: () => { wrote(); return sh; },
     insertColumns: () => { wrote(); return sh; },
+    _datCot: (n) => { soCot = n; },
     _setData: (rows) => { data = rows.map((r) => r.slice()); },
     _formats: () => Object.assign({}, formats), // định dạng số đã đặt, khóa "hàng,cột" của ô đầu vùng (Pha 6)
     setFrozenRows: () => {}

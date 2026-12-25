@@ -24,18 +24,20 @@ const LOC = args.filter((a) => !a.startsWith('--'));
 const HAN_MS = 10 * 60000;
 
 // Bộ giao diện không tự bật máy chủ: cần dev-server với các biến sau.
+// BO_CO=cuonLich: giả máy chủ trước 1.24.0, để hai trang Chuỗi ngày và Thử thách (chỉ còn hiện với máy chủ cũ) vẫn được thử.
 const MAY_CHU = {
   'e2e.js': {}, 'bank.e2e.js': {}, 'docx.e2e.js': {}, 'pha1-r1.e2e.js': {}, 'pha10.e2e.js': {}, 'pha11.e2e.js': {},
   'pha8.e2e.js': { KHO_SOAT: '1' },
-  'pha12.e2e.js': { HS_MAU: '20' }, 'pha12-kiem-thu.e2e.js': { HS_MAU: '20' },
+  'pha12.e2e.js': { HS_MAU: '20', BO_CO: 'cuonLich' }, 'pha12-kiem-thu.e2e.js': { HS_MAU: '20', BO_CO: 'cuonLich' },
   'pha13.e2e.js': { HS_MAU: '20' }, 'pha13-kiem-thu.e2e.js': { HS_MAU: '20' },
   'pha14.e2e.js': { HS_MAU: '20' }, 'pha14-kiem-thu.e2e.js': { HS_MAU: '20' },
   'pha15.e2e.js': { HS_MAU: '20' },
   'pha16.e2e.js': { HS_MAU: '8' }, 'pha16-kiem-thu.e2e.js': { HS_MAU: '8' },
   'pha17.e2e.js': { HS_MAU: '8' }, 'pha17-kiem-thu.e2e.js': { HS_MAU: '8' },
   'pha18.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' }, 'pha18-kiem-thu.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' },
-  'pha19.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' },
-  'pha22.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' },  'pha22-kiem-thu.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' }
+  'pha19.e2e.js': { HS_MAU: '8', BANK_ROWS: '600', BO_CO: 'cuonLich' },
+  'pha22.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' },  'pha22-kiem-thu.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' },
+  'pha23.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' }, 'pha23-kiem-thu.e2e.js': { HS_MAU: '8', BANK_ROWS: '600' }
 };
 const CAN_LIBS = ['docx.test.js', 'pha3-kiem-thu.test.js', 'pha6b-hinh-kiem-thu.test.js'];
 

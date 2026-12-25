@@ -1,9 +1,19 @@
 # Việc giáo viên cần làm
 
+## Pha 23 (cuốn lịch của em): dán Code.gs **1.24.0** MỘT LẦN (đã gộp vào `main`, PR #21)
+
+Chưa dán thì web vẫn chạy như cũ, với hai mục Chuỗi ngày và Thử thách.
+
+- ☐ Sao lưu Google Sheet (**Tệp → Tạo bản sao**).
+- ☐ **Tiện ích mở rộng → Apps Script**: xóa hết code cũ, dán `apps-script/Code.gs` của `main`, 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `'1.24.0'`.
+- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi xem trang quản trị → **Cài đặt**: "Phiên bản máy chủ 1.24.0".
+- Không cần chạy `setup`. Trang tính `CuonLich` và cột "Ngày học theo tháng (JSON)" ở cuối trang `ThanhTich` tự tạo khi có em dùng. Thầy không sửa tay hai chỗ này.
+- Ghi chú trên lịch của các em nằm trong trang `CuonLich`: web không hiện cho ai khác, nhưng ai mở được Google Sheet thì đọc được.
+
 ## Pha 22 (bớt phần trò chơi): một công tắc, KHÔNG dán lại Code.gs
 
 - ☐ Ẩn xếp hạng XP tuần (C5): trang quản trị → **Cài đặt** → "Xếp hạng XP tuần" → **Tắt** → Lưu. Muốn hiện lại thì chọn Bật.
-- ☐ Xem bản mẫu cuốn lịch (C3) rồi cho biết có làm thật không.
+- ☑ (25/12/2026) Xem bản mẫu cuốn lịch (C3): thầy chốt làm thật, thành Pha 23.
 
 ## Pha 21 (để dành câu cho đề kiểm tra): dán Code.gs **1.23.0** — ĐÃ XONG, thầy báo đã dán và kiểm tra 25/12/2026
 
@@ -35,7 +45,7 @@ Giao diện mới chạy được ngay với máy chủ 1.20.4, nên gộp `main
 Pha 18 Nước rút trước kỳ thi đặt số **1.19.5**; Pha 19 Thử thách tháng, thử thách lớp đặt số **1.20.4**; thầy chỉ dán **bản cuối của đợt**. Bản đợt C đã gồm cả đợt B: nếu thầy chưa dán 1.18.3 thì dán thẳng bản đợt C. Trước khi dán, web chạy như cũ (không có thẻ Nước rút, không có mục Thử thách).
 
 - ☑ (23/12/2026, bản 1.20.4) Dán `apps-script/Code.gs` của `main`, 💾 **Lưu**, chạy **`setup`** (chạy lại an toàn). Sau khi chạy:
-  - (Pha 18) có thêm 2 trang tính `KyThi` (kỳ thi thầy khai) và `ThiThu` (đề thi thử hằng tuần máy ghép, mỗi tuần mỗi khối một dòng) — tổng cộng 24 trang tính của web (tính cả trang Pha 19 bên dưới); trang `ThanhTich` có thêm cột cuối "Nước rút (JSON)" (máy tự ghi); trang `CaiDat` có thêm `CHO_NUOC_RUT` (CO), `NUOC_RUT_SO_NGAY` (30), `THI_THU_SO_PHUT` (50), `THI_THU_CHUONG` (trống = mọi chương của khối trong kho luyện tập); 6 huy hiệu bộ "Về đích" được thêm vào trang `HuyHieu`.
+  - (Pha 18) có thêm 2 trang tính `KyThi` (kỳ thi thầy khai) và `ThiThu` (đề thi thử hằng tuần máy ghép, mỗi tuần mỗi khối một dòng) — tổng cộng 25 trang tính của web (tính cả trang Pha 19 bên dưới và `CuonLich` của Pha 23); trang `ThanhTich` có thêm cột cuối "Nước rút (JSON)" (máy tự ghi); trang `CaiDat` có thêm `CHO_NUOC_RUT` (CO), `NUOC_RUT_SO_NGAY` (30), `THI_THU_SO_PHUT` (50), `THI_THU_CHUONG` (trống = mọi chương của khối trong kho luyện tập); 6 huy hiệu bộ "Về đích" được thêm vào trang `HuyHieu`.
   - (Pha 19) có thêm trang tính `ThuThach` (thử thách lớp thầy mở; máy ghi, thầy mở và sửa ở trang quản trị, không sửa tay); trang `ThanhTich` có thêm cột cuối "Thử thách (JSON)"; trang `CaiDat` có thêm `CHO_THU_THACH` (CO), `THU_THACH_NGAY` (21), `THU_THACH_XP_LOP` (50); 3 huy hiệu bộ "Thử thách" được thêm vào trang `HuyHieu`.
 - ☑ (23/12/2026) **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi chạy `kiemTraSauTrienKhai`.
 - ☑ (đã khai: tốt nghiệp THPT 2027, ngày 12/06/2027, khối 12) (Pha 18) Trang quản trị → **Cài đặt** → khung **Kỳ thi**: khai kỳ thi tốt nghiệp (tên, ngày thi, khối 12) và các kỳ khác nếu muốn; đọc cảnh báo kho thiếu câu (Phần nào chưa đủ cho các đề thi thử). Cần bật **Luyện tập** để học sinh làm đề thi thử.

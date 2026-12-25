@@ -78,6 +78,8 @@
     if (!data.ok) {
       const msg = String(data.error || 'Lỗi không xác định');
       if (/^AUTH:/.test(msg)) {
+        const cua = opts.tokenKey !== false && store.get(opts.tokenKey || App.tokenKey);
+        if (payload.token && payload.token !== cua && action !== 'logout') { const er = new Error(msg.replace(/^AUTH:\s*/, '')); er.auth = true; throw er; } // Pha 23: phiên cũ (đã đăng xuất, đổi người) hết hạn thì không đăng xuất người đang dùng
         clearCache();
         if (onAuthError) onAuthError(msg.replace(/^AUTH:\s*/, ''));
         const err = new Error(msg.replace(/^AUTH:\s*/, ''));

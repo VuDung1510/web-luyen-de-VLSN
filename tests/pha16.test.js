@@ -82,7 +82,7 @@ t('Cấu hình: 1.17.x, features "hoiDap", trang HoiDap/NhomPhong, cột hdXem, 
   const p = ok(w.g.call('publicConfig'));
   assert.ok(p.features.includes('hoiDap'));
   assert.match(p.version, /^1\.(1[789]|2\d)\./);
-  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-4)[0], 'Xem hỏi đáp lúc');
+  assert.strictEqual(w.g._sheets.ThanhTich._data()[0].slice(-5)[0], 'Xem hỏi đáp lúc');
   assert.deepStrictEqual(w.g._sheets.HoiDap._data()[0].slice(0, 5), ['Mã', 'Lúc', 'Mã nhóm', 'Từ (mã HS / GV)', 'Mã câu hỏi gốc']);
   assert.ok(w.g._sheets.NhomPhong._data()[0].includes('Giờ làm'));
   const cd = Object.fromEntries(w.table('CaiDat').map((r) => [r['Khóa'], r['Giá trị']]));

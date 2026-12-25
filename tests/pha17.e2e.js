@@ -229,9 +229,9 @@ function finish(browser) {
   check('Chọn lại Bình minh → tên em có nền', !!(await A.$('#theTen .gm-td-nen.nen-binhMinh')));
   check('Nhân vật 390 px không tràn ngang', await noOverflow(A));
   await shot(A, 's5-nhan-vat-nen-ten.png');
-  await go(A, '#/thanh-tich/chuoi', '.gm-st-facts');
-  const facts = await A.textContent('.gm-st-facts');
-  check('Chuỗi ngày: thẻ giữ lửa ghi đúng (vượt 2 thì ghi "thẻ thưởng Bứt phá")', /Thẻ giữ lửa: (3 \(1 thẻ thưởng Bứt phá\)|[0-2]\/2)/.test(facts), facts);
+  await go(A, '#/thanh-tich/lich', '#clCach'); // Pha 23: trang Chuỗi ngày gộp vào Lịch
+  const facts = (await A.textContent('#clChuoi')) + ' | ' + (await A.textContent('#clCach'));
+  check('Lịch: thẻ giữ lửa ghi đúng (vượt 2 thì ghi "thẻ thưởng Bứt phá")', /3\/3thẻ giữ lửa.*thêm 1 thẻ thưởng Bứt phá/.test(facts) || (/[0-2]\/2thẻ giữ lửa/.test(facts) && !/thẻ thưởng Bứt phá/.test(facts)), facts);
 
   // ---------- Nhóm, XP tuần, chế độ tối (màn 6) ----------
   const K = await newPage(browser, 'm', true);

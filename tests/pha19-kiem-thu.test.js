@@ -377,7 +377,7 @@ t('K19-E1 (TC-19.7) Sheet dựng bằng Code.gs 1.19.5 có bài và XP: trước
   assert.ok(!w.g._sheets.ThanhTich._data()[0].includes(TT)); let m = w.me(em); eq(m.xp, xp); eq(m.tt.lop, null); eq(m.tt.thang.ngay, 1); w.lam(em); assert.ok(w.me(em).xp > xp); w.khop(em); ok(gv('adminThuThach', {}));
   w.g.setup(); ok(gv('adminSaveSettings', { settings: { THU_THACH_NGAY: '15' } })); w.g.setup(); w.xoaHet();
   const cd = w.g._sheets.CaiDat._data().map((r) => r[0]); ['CHO_THU_THACH', 'THU_THACH_NGAY', 'THU_THACH_XP_LOP'].forEach((k) => eq(cd.filter((x) => x === k).length, 1, k)); eq(w.me(em).tt.thang.muc, 15);
-  eq(w.g._sheets.ThuThach._data().length, 1); const td = w.g._sheets.ThanhTich._data()[0]; eq(td.filter((x) => x === TT).length, 1); eq(td[td.length - 1], TT); w.khop(em);
+  eq(w.g._sheets.ThuThach._data().length, 1); const td = w.g._sheets.ThanhTich._data()[0]; eq(td.filter((x) => x === TT).length, 1); eq(td[td.length - 2], TT); w.khop(em);
   ok(gv('adminThuThachLuu', { tc: { lop: '12A1', loai: 'BAI', muc: 10, den: '20/01/2027' } })); w.lam(em); eq(w.me(em).tt.lop.tong, 1); const soDong = w.bang('ThuThach').length; w.g.setup(); w.xoaHet(); eq(w.bang('ThuThach').length, soDong); eq(w.me(em).tt.lop.tong, 1);
 });
 t('K19-E2 (TC-19.7) lớp không có thử thách: nộp bài luyện đọc / ghi như bản 1.19.5, chỉ thêm một lần đọc trang ThuThach; mở trang chủ cũng vậy, không ghi', () => {

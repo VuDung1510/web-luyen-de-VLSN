@@ -13,7 +13,7 @@ Thầy duyệt 25/12/2026. Khớp mục tiêu **M5** (gọn, dễ hiểu), **M6*
 
 **C2. Bỏ trang Nhiệm vụ.** Dòng nhiệm vụ ở trang chủ mở một hộp: các việc hôm nay, lý do, nút làm ngay, Đổi 1 nhiệm vụ, Xem Thành tích (có huy hiệu mới thì là Xem huy hiệu mới; bấm thẳng nhãn "Huy hiệu mới" ở trang chủ vẫn tới trang Huy hiệu). Địa chỉ cũ `#/thanh-tich/nhiem-vu` về trang chủ và mở hộp đó. Còn nhiệm vụ thì chữ đậm của dòng là "Nhiệm vụ hôm nay", tên nhân vật là chữ nhỏ; bấm ảnh nhân vật thì tới Thành tích. Xong hết nhiệm vụ thì cả dòng dẫn tới Thành tích. Em chưa chọn bạn đồng hành: bấm dòng "Nhiệm vụ hôm nay" mở hộp, bấm chỗ khác thì đi chọn bạn đồng hành. Mùa nước rút: thẻ Nước rút có nút Đổi 1 nhiệm vụ.
 
-**C3. Cuốn lịch học sinh tự trang trí.** Mới có bản mẫu `docs/spec/mau/c3-cuon-lich.html`, chờ thầy xem. Chưa làm vào web.
+**C3. Cuốn lịch học sinh tự trang trí.** Mới có bản mẫu `docs/spec/mau/c3-cuon-lich.html`, thầy đã duyệt. Làm thật ở Pha 23 (`docs/spec/pha-23-cuon-lich.md`).
 
 **C4. Thu gọn huy hiệu và 10 cấp.** Trang Huy hiệu hiện huy hiệu mới mở (không có thì 3 cái mở gần đây) và tối đa 3 cái gần mở (cùng một thang như lên cấp 5, 8, 10 thì chỉ lấy mốc gần nhất); cả bộ sưu tập nằm trong mục bấm mở. Trang Nhân vật hiện cấp đang ở và cấp sau; cả 10 cấp nằm trong mục bấm mở.
 
