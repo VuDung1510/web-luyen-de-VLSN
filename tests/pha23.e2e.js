@@ -142,9 +142,12 @@ const nhanTo = (p) => p.$$eval('.cl-to .cl-nhan', (a) => a.map((e) => e.getAttri
     await p.keyboard.press('Escape'); check(`${t}: Escape đóng chi tiết ngày`, !(await p.$('#clNgay')));
     await p.click('#clTT'); for (const k of ['nhan', 'tranh', 'giay']) { await p.click(`[data-tab="${k}"]`); await nho('trang trí ' + k); check(`${t}: thẻ ${k} không tràn`, await tran(p)); await shot(p, `lich-${k}-${t}.png`); }
     if (w < 900) {
-      await p.click('[data-tab="nhan"]'); await cho(p, 700); const y = await p.evaluate(() => scrollY);
+      await p.click('[data-tab="nhan"]'); // ảnh cả trang ở trên có thể cắt ngang lúc đang cuộn: tắt, bật lại chế độ trang trí rồi mới đo
+      await p.click('#clXong'); await cho(p, 300); await p.click('#clTT');
+      const toiLich = await p.waitForFunction(() => { const r = document.querySelector('.cl-to').getBoundingClientRect(); return r.top >= 40 && r.top <= innerHeight * 0.35; }, null, { timeout: 5000 }).then(() => true, () => false);
+      check(`${t}: bấm Trang trí thì trang tới tờ lịch`, toiLich); await cho(p, 700);
       const thay = () => p.evaluate(() => { const h = innerHeight, a = document.querySelector('.cl-on').getBoundingClientRect(), b = document.querySelector('.cl-ben').getBoundingClientRect(), k = document.querySelector('[data-nhan="sao"]').getBoundingClientRect(); return a.top > 60 && a.bottom < b.top + 2 && Math.abs(b.bottom - h) < 2 && k.bottom < h; });
-      await p.click('[data-nhan="sao"]'); await cho(p, 600); const t1 = await thay(); await p.click('[data-nhan="lua"]'); await cho(p, 600);
+      await p.click('[data-nhan="sao"]'); await cho(p, 600); const t1 = await thay(), y = await p.evaluate(() => scrollY); await p.click('[data-nhan="lua"]'); await cho(p, 600);
       check(`${t}: dán hai nhãn liền, trang đứng yên, thấy cả nhãn trên lịch lẫn bảng nhãn`, t1 && await thay() && Math.abs(await p.evaluate(() => scrollY) - y) < 2, JSON.stringify([t1, y, await p.evaluate(() => scrollY)]));
       await p.click('#clXong'); check(`${t}: nút Trang trí xong trong bảng nhãn lưu lại`, await xongLuu(p)); await p.click('#clTT');
     }

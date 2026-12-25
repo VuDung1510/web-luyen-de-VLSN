@@ -33,7 +33,10 @@ Cả 6 lỗi vừa đã sửa (kẹt ở tháng cũ, bản đọc về trễ là
 ## Kiểm thử độc lập (`tests/pha23-kiem-thu.test.js`, `.e2e.js`)
 Máy chủ 23/23 đạt ngay lượt đầu. Giao diện lượt đầu 205 kiểm tra trượt 19, gom thành 15 lỗi (4 lỗi quan trọng nhất trùng với soát code). **Đã sửa cả 15**, chạy lại 206/206 đạt. Kịch bản KT-4 được viết lại vì cách sửa là khóa nút Trang trí tới khi có bản mới nhất; điều kiện "không mất nhãn nào" giữ nguyên.
 
-@@DUBO@@
+## Chạy lại mọi bộ kiểm thử
+Hai lượt, mỗi lượt 103 bộ:
+- Sau khi sửa lỗi của soát code và kiểm thử: 102 đạt, 1 lỗi đã biết từ trước (TC-5.1).
+- Sau khi sửa theo góp ý khách hàng: 101 đạt, 1 lỗi đã biết, 1 trượt là `pha23.e2e` (đo vị trí cuộn khi trang còn đang cuộn). Đây là lỗi của cách đo, không sửa mã web. Đã tách thành hai phép kiểm rõ hơn, chạy lại bốn lượt cùng lúc đều đạt 77/77.
 
 ## Khách hàng dùng thử (`pha-23-khach-hang.md`)
 Chấm **M5 3 điểm, M6 4 điểm, M7 3 điểm**; M1–M4 không chạm tới. Kết luận: dùng được nhưng nên sửa. Đã sửa sau lượt dùng thử:
