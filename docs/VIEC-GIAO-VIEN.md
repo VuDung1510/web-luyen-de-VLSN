@@ -1,14 +1,13 @@
 # Việc giáo viên cần làm
 
-## Pha 23 (cuốn lịch của em): dán Code.gs **1.24.0** MỘT LẦN (đã gộp vào `main`, PR #21)
+## Pha 23 (cuốn lịch của em): ☑ thầy đã dán Code.gs **1.24.0** và chạy `setup` 25/12/2026
 
-Chưa dán thì web vẫn chạy như cũ, với hai mục Chuỗi ngày và Thử thách.
+Claude đã kiểm máy chủ (1.24.0, có cờ `cuonLich`) và Sheet thật (có trang `CuonLich`, cột "Ngày học theo tháng (JSON)" ở `ThanhTich`).
 
-- ☐ Sao lưu Google Sheet (**Tệp → Tạo bản sao**).
-- ☐ **Tiện ích mở rộng → Apps Script**: xóa hết code cũ, dán `apps-script/Code.gs` của `main`, 💾 **Lưu**. Ctrl+F tìm `APP_VERSION`: phải thấy `'1.24.0'`.
-- ☐ **Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai**, rồi xem trang quản trị → **Cài đặt**: "Phiên bản máy chủ 1.24.0".
-- Không cần chạy `setup`. Trang tính `CuonLich` và cột "Ngày học theo tháng (JSON)" ở cuối trang `ThanhTich` tự tạo khi có em dùng. Thầy không sửa tay hai chỗ này.
+- ☐ Thử bằng một tài khoản học sinh: nộp một bài, vào **Thành tích → Lịch**, xem ngày được khoanh, XP có tăng, dán thử một nhãn rồi mở lại xem còn không.
+- Thầy không sửa tay trang `CuonLich` và cột "Ngày học theo tháng (JSON)".
 - Ghi chú trên lịch của các em nằm trong trang `CuonLich`: web không hiện cho ai khác, nhưng ai mở được Google Sheet thì đọc được.
+- Lần sau dán Code.gs mới có thêm trang hoặc cột: chạy `setup` một lần rồi `kiemTraSauTrienKhai`, nếu không hàm kiểm tra sẽ báo đỏ. Nhật ký của `setup` in mật khẩu quản trị, đừng chụp gửi.
 
 ## Pha 22 (bớt phần trò chơi): một công tắc, KHÔNG dán lại Code.gs
 
@@ -120,7 +119,7 @@ Giáo viên đã dán Code.gs 1.8.0 ngày 02/12/2026 (bản sao lưu "web luyệ
 - ☑ **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai** (URL giữ nguyên).
 - ☑ Chạy **`kiemTraSauTrienKhai`**: không có dòng ❌. Trang quản trị → **Cài đặt** → khung **Dữ liệu**: "Phiên bản máy chủ" là **1.8.0**; trong khung Chung có ô **Mục Sổ tay cho học sinh** (Bật).
 - ☑ Trang học sinh (F5 một lần): đăng nhập Học Sinh Mẫu, thấy mục **Sổ tay** trên thanh menu; bấm vào thấy các câu từng làm sai.
-- ☐ (Khi rảnh) Nhập dần trang tính `CongThuc`: mỗi hàng một công thức — *Mã bài* (ghi đúng tên bài như cột Bài của câu, hoặc mã bài như `L12C1B02`, viết đủ hai chữ số), *Tên công thức*, *Công thức* (LaTeX), *Tên gợi nhớ*, *Phạm vi áp dụng*, *Dấu hiệu sử dụng*, *Bật* = `CO`. Bản nháp 51 công thức Lớp 12 (25/12/2026): Google Sheet "Nháp CongThuc Lớp 12 (chờ thầy duyệt)" trên Drive của thầy; thầy sửa ngay trong đó, rồi chép từ hàng 2 dán vào ô A2 của trang `CongThuc`.
+- ☑ Trang tính `CongThuc` đã có 51 công thức Lớp 12 (thầy duyệt 25/12/2026, Claude điền). Muốn thêm hoặc sửa công thức: mỗi hàng một công thức — *Mã bài* (ghi đúng tên bài như cột Bài của câu, hoặc mã bài như `L12C1B02`, viết đủ hai chữ số), *Tên công thức*, *Công thức* (LaTeX), *Tên gợi nhớ*, *Phạm vi áp dụng*, *Dấu hiệu sử dụng*, *Bật* = `CO`. Bản nháp 51 công thức Lớp 12 (25/12/2026): Google Sheet "Nháp CongThuc Lớp 12 (chờ thầy duyệt)" trên Drive của thầy; thầy sửa ngay trong đó, rồi chép từ hàng 2 dán vào ô A2 của trang `CongThuc`.
 - ☐ Muốn tạm tắt Sổ tay: **Cài đặt → Mục Sổ tay cho học sinh = Tắt** (hoặc `BAT_SO_TAY` = `KHONG`).
 
 ---

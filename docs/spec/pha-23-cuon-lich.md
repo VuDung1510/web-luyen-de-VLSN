@@ -48,12 +48,12 @@ Chuỗi sắp mất, đã tắt, đang đứng yên: câu báo như trang Chuỗ
 ### 2. Ngày trên lịch
 | Loại ngày | Hiển thị |
 |---|---|
-| Đã học | dấu theo kiểu em chọn (khoanh, tô kín, dạ quang, ngọn lửa) |
-| Dùng thẻ giữ lửa | dấu nhỏ màu xanh nhạt |
+| Đã học | dấu theo kiểu em chọn (khoanh, tô kín, dạ quang, ngọn lửa); mọi ngày cùng một nét, một cỡ, một chỗ |
+| Dùng thẻ giữ lửa | vòng khoanh xanh da trời, chữ "giữ lửa" |
 | Nghỉ chung | số ngày mờ, chữ "nghỉ" |
 | Hôm nay chưa học | vòng nét đứt, chữ "Đến lượt em!" |
-| Có hạn nộp đề hoặc ngày thi (Q2) | chữ nhỏ màu đỏ, khác màu bút ghi chú của em; bấm vào thấy tên đề |
-| Có ghi chú | chữ viết tay, tối đa 24 ký tự |
+| Có hạn nộp đề hoặc ngày thi (Q2) | chữ viết tay trên nền đỏ, khác ghi chú của em; bấm vào thấy tên đề |
+| Có ghi chú | chữ viết tay tô bút dạ quang vàng, tối đa 24 ký tự; ô hiện hai dòng, bấm vào thấy đủ |
 
 Một ngày vừa có hạn nộp vừa có ghi chú thì ô hiện hạn nộp, bấm vào thấy cả hai. Máy đọc màn hình đọc đủ các loại này. Dấu thẻ giữ lửa chỉ nhớ được trong 42 ngày gần nhất; dấu ngày đã học thì nhớ cả năm.
 

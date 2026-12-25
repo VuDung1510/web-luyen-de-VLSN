@@ -82,6 +82,14 @@ const nhanTo = (p) => p.$$eval('.cl-to .cl-nhan', (a) => a.map((e) => e.getAttri
     check('chưa học hôm nay: khung việc có nút Làm đề nhanh, ô hôm nay ghi "Hạn nộp" (đề có hạn hôm nay)', /đến lượt em/.test(await chu(p, '#clHomNay')) && await p.$('#clHomNay a.btn') && /Hạn nộp/.test(await chu(p, '.cl-nay')), await chu(p, '.cl-nay'));
     await p.click('.cl-nay'); check('bấm ngày có hạn: thấy tên đề, dẫn vào làm bài', (await p.getAttribute('#clNgay .cl-dsHan a', 'href').catch(() => '')) === '#/lam-bai/' + de.id, await chu(p, '#clNgay'));
     check('ngày đã học và ngày dùng thẻ đọc được bằng máy đọc màn hình', (await docThu(p)) === true, JSON.stringify(await docThu(p)));
+    // tờ lịch đều nhau: vòng khoanh cùng nét, cùng cỡ, cùng chỗ trong ô; ô ngày bằng nhau; chữ dưới ngày không chờm sang tuần dưới
+    const deu = await p.evaluate(() => {
+      const mot = (a) => new Set(a).size === 1, r = (e) => e.getBoundingClientRect(), dau = [...document.querySelectorAll('.cl-dau-h')], o = [...document.querySelectorAll('.cl-o')];
+      return { so: dau.length, net: mot(dau.map((e) => e.querySelector('path').getAttribute('d'))), cho: mot(dau.map((e) => { const a = r(e), b = r(e.parentNode); return [a.left - b.left, a.top - b.top, a.width, a.height].map((v) => v.toFixed(0)).join(); })),
+        o: mot(o.map((e) => r(e).width.toFixed(0) + 'x' + r(e).height.toFixed(0))), chu: mot(o.map((e) => { const c = getComputedStyle(e.querySelector('.cl-so')); return c.fontSize + c.fontWeight + c.fontFamily; })),
+        vua: [...document.querySelectorAll('.cl-o em')].every((e) => r(e).bottom <= r(e.parentNode).bottom + 1), hang: document.querySelectorAll('.cl-luoi > span, .cl-luoi > .cl-o').length % 7 };
+    });
+    check('vòng khoanh, ô ngày, số ngày đều nhau; chữ dưới ngày nằm gọn trong ô', deu.so > 2 && deu.net && deu.cho && deu.o && deu.chu && deu.vua && deu.hang === 0, JSON.stringify(deu));
     // ghi chú
     await p.fill('#clGhi', 'Quà <b>cô</b> & "me"'); await p.keyboard.press('Enter');
     check('TC-23.8 ghi chú lưu được', await xongLuu(p), await chu(p, '#clLuu'));

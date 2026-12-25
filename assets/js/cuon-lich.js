@@ -18,9 +18,9 @@
    set:['Tia sét','<circle cx="32" cy="32" r="26" fill="#3a5bbf"/><path d="M58 32a26 26 0 0 1-40 22A30 30 0 0 0 50 13a26 26 0 0 1 8 19z" fill="#2a4497"/><path d="M36 9L18 35h12l-4 20 20-27H33z" fill="#ffd34d"/>'],
    khicau:['Khí cầu','<path d="M32 4c13 0 20 9 20 19S42 41 38 46H26C22 41 12 33 12 23S19 4 32 4z" fill="#ef5b53"/><path d="M32 4c6 0 9 9 9 19s-4 18-6 23h-6c-2-5-6-13-6-23S26 4 32 4z" fill="#ffd77a"/><path d="M44 8c5 4 8 9 8 15 0 10-10 18-14 23h-3c4-6 12-17 9-38z" fill="#c43e3a"/><path d="M27 46l1 7M37 46l-1 7" stroke="#6b4a2f" stroke-width="2"/><rect x="26" y="52" width="12" height="9" rx="2" fill="#a56a35"/>'],
    song:['Sóng','<rect x="6" y="14" width="52" height="36" rx="8" fill="#12343b"/><path d="M11 32c4-17 9-17 13 0s9 17 13 0 9-17 13 0" fill="none" stroke="#5ff0c0" stroke-width="3.6" stroke-linecap="round"/><path d="M10 32h44" stroke="#3d7078" stroke-width="1.6" stroke-dasharray="3 3"/>'],
-   meo:['Mèo Schrödinger','<path d="M12 34h40v22H12z" fill="#c98c4c"/><path d="M36 34h16v22H36z" fill="#a86f34"/><path d="M18 36V14l8 7h12l8-7v22z" fill="#3c4152"/><circle cx="26" cy="28" r="3.4" fill="#ffd34d"/><path d="M35 26l5 5M40 26l-5 5" stroke="#ffd34d" stroke-width="2.4" stroke-linecap="round"/><path d="M8 34h48v6H8z" fill="#e0a663"/><text x="32" y="53" font-size="10" font-weight="700" text-anchor="middle" fill="#5d3a14" font-family="Phudu,sans-serif">50%</text>'],
+   meo:['Mèo Schrödinger','<path d="M12 34h40v22H12z" fill="#c98c4c"/><path d="M36 34h16v22H36z" fill="#a86f34"/><path d="M18 36V14l8 7h12l8-7v22z" fill="#3c4152"/><circle cx="26" cy="28" r="3.4" fill="#ffd34d"/><path d="M35 26l5 5M40 26l-5 5" stroke="#ffd34d" stroke-width="2.4" stroke-linecap="round"/><path d="M8 34h48v6H8z" fill="#e0a663"/><text x="32" y="53" font-size="10" font-weight="700" text-anchor="middle" fill="#5d3a14" style="font-family:var(--dam)">50%</text>'],
    sao:['Ngôi sao','<path d="M32 4l8.500 18 19.500 2.500-14.500 13.500 4 19.500L32 48l-17.500 9.500 4-19.500L4 24.500 23.500 22z" fill="#ffc933"/><path d="M32 4l8.500 18 19.500 2.500-14.500 13.500 4 19.500L32 48z" fill="#f0a516"/><circle cx="26" cy="31" r="2.500" fill="#6b4100"/><circle cx="38" cy="31" r="2.500" fill="#6b4100"/><path d="M27 37q5 5 10 0" stroke="#6b4100" stroke-width="2.500" fill="none" stroke-linecap="round"/>'],
-   tim:['Số 10','<circle cx="32" cy="32" r="26" fill="#fff" stroke="#d93a35" stroke-width="4"/><text x="32" y="42" font-size="28" font-weight="800" text-anchor="middle" fill="#d93a35" font-family="Phudu,sans-serif">10</text><path d="M14 52q18 8 36 0" stroke="#d93a35" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+   tim:['Số 10','<circle cx="32" cy="32" r="26" fill="#fff" stroke="#d93a35" stroke-width="4"/><text x="32" y="42" font-size="28" font-weight="800" text-anchor="middle" fill="#d93a35" style="font-family:var(--dam)">10</text><path d="M14 52q18 8 36 0" stroke="#d93a35" stroke-width="3" fill="none" stroke-linecap="round"/>'],
    congthuc:['pV = nRT','<rect x="4" y="18" width="56" height="28" rx="6" fill="#1f5b3b"/><path d="M4 40h56v0a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#17462d"/><text x="32" y="36" font-size="13" font-weight="700" text-anchor="middle" fill="#fdfbe8" font-family="Be Vietnam Pro,sans-serif">pV=nRT</text>'],
    trasua:['Trà sữa','<path d="M37 2l5 1-4 15h-5z" fill="#ef5b53"/><path d="M14 20h36l-5 38a5 5 0 0 1-5 4H24a5 5 0 0 1-5-4z" fill="#e9c39b"/><path d="M38 20h12l-5 38a5 5 0 0 1-5 4h-6c4-12 6-27 4-42z" fill="#cf9d6d"/><path d="M11 15h42v7H11z" fill="#fff"/><path d="M40 15h13v7H40z" fill="#dfe6ea"/><g fill="#4a2c1c"><circle cx="25" cy="55" r="3.400"/><circle cx="33" cy="56" r="3.400"/><circle cx="40" cy="53" r="3.400"/><circle cx="29" cy="48" r="3.400"/><circle cx="37" cy="46" r="3.400"/></g><circle cx="26" cy="33" r="2" fill="#5a3216"/><circle cx="37" cy="33" r="2" fill="#5a3216"/><path d="M28 37q3.500 4 7 0" stroke="#5a3216" stroke-width="2" fill="none" stroke-linecap="round"/>'],
    maytinh:['Máy tính','<rect x="13" y="3" width="38" height="58" rx="6" fill="#33415c"/><path d="M42 3h3a6 6 0 0 1 6 6v46a6 6 0 0 1-6 6h-3z" fill="#232e45"/><rect x="18" y="9" width="28" height="14" rx="2" fill="#cfe8c9"/><text x="43" y="20" font-size="11" font-weight="700" text-anchor="end" fill="#26352a" font-family="Be Vietnam Pro,sans-serif">9,75</text><g fill="#f1f4f8"><rect x="18" y="29" width="7" height="6" rx="1.500"/><rect x="28.500" y="29" width="7" height="6" rx="1.500"/><rect x="18" y="38" width="7" height="6" rx="1.500"/><rect x="28.500" y="38" width="7" height="6" rx="1.500"/><rect x="18" y="47" width="7" height="6" rx="1.500"/><rect x="28.500" y="47" width="7" height="6" rx="1.500"/></g><rect x="39" y="29" width="7" height="6" rx="1.500" fill="#ff9a2e"/><rect x="39" y="38" width="7" height="15" rx="1.500" fill="#ef5b53"/>'],
@@ -77,11 +77,12 @@
   /* giấy: tên, nền, mép, chữ, kẻ, bút ghi chú, màu Chủ nhật */
   const G={oly:['Ô ly','#fffef9','#e6e0d2','#2a2633','#c9d6ea','#2447a8','#c9302c'],kem:['Kem','#fdf3dc','#eadbb8','#3a2c18','#e8d6ae','#2447a8','#c2410c'],hong:['Hồng phấn','#fde4e8','#f0c6cf','#42202a','#f1c4ce','#7d2562','#b3243a'],bacha:['Bạc hà','#dcf5e7','#bfe2cf','#17382a','#bce0cd','#1f4f96','#b8361c'],troi:['Xanh trời','#deedfc','#bfd8f2','#1a2c48','#bdd6f0','#6f3412','#b8322c'],dem:['Giấy đen','#1f2430','#12161f','#f6f1e4','#3d4557','#ffd98a','#ff9a86']};
   const M={luc:['#12793f','#6fe0a0','xanh lục'],lam:['#2358d0','#9cc0ff','xanh lam'],cam:['#d2470f','#ffa873','cam'],tim:['#7440c8','#d0b0ff','tím']};
-  /* dấu ngày học, khung 60×50, ba nét khác nhau cho giống tay khoanh */
-  const VK=['M36 7C22 2 7 9 6 24s14 21 28 19 23-11 20-23S36 3 18 9','M22 6C10 9 5 18 8 29s17 17 30 13 19-16 14-26S32 2 15 9','M42 8C28 1 10 6 7 20s10 24 26 24 24-12 21-24S34 1 24 6'];
-  const DAU={khoanh:['Khoanh bút',(c,i)=>`<path d="${VK[i%3]}" fill="none" stroke="${c}" stroke-width="3.200" stroke-linecap="round"/>`],to:['Tô kín',(c)=>`<path d="M30 4c14-1 23 8 23 20S44 45 30 45 7 37 7 24 16 5 30 4z" fill="${c}"/>`],gach:['Bút dạ quang',(c,i)=>`<path d="M8 ${27-i%3}L52 ${22+i%3}" stroke="${c}" stroke-width="25" opacity=".3"/><path d="M8 ${33-i%3}L52 ${29+i%3}" stroke="${c}" stroke-width="11" opacity=".2"/>`],lua:['Ngọn lửa',(c)=>`<path d="M32-4c2 9 21 14 21 30a23 20 0 0 1-46 0c0-9 7-11 9-18 4 2 5 4 6 7 6-5 10-11 10-19z" fill="${c}" opacity=".32"/>`]};
-  const C={phich:['Áp phích','900 1.7rem var(--dam)'],but:['Bút lông','400 1.5rem Pacifico,cursive'],viet:['Viết tay','700 1.5rem var(--tay)'],tron:['Tròn trịa','800 1.8rem var(--tron)']};
-  const dauH=(k,c,i=0,them='')=>`<svg class="cl-dau-h${them}" viewBox="0 0 60 50" aria-hidden="true" style="--ng:${(i*37)%11-5}deg">${DAU[k][1](c,i)}</svg>`;
+  /* dấu ngày học, khung 60×50. Mọi ngày dùng chung MỘT nét khoanh, không xoay, để cả tờ lịch đều nhau; hôm nay (nét đứt) và ngày dùng thẻ cũng theo nét này. */
+  const VK='M40 7C25 1 7 8 6 24.500S18 44 32 44s23-9 22-21S38 3 19 8.500';
+  const DAU={khoanh:['Khoanh bút',(c)=>`<path d="${VK}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`],to:['Tô kín',(c)=>`<path d="M31 4c14-1 23 8 23 20S45 44 31 44 6 37 6 24 17 5 31 4z" fill="${c}"/>`],gach:['Bút dạ quang',(c)=>`<path d="M8 26L52 22" stroke="${c}" stroke-width="25" opacity=".3"/><path d="M8 32L52 29" stroke="${c}" stroke-width="11" opacity=".2"/>`],lua:['Ngọn lửa',(c)=>`<path d="M32-4c2 9 21 14 21 30a23 20 0 0 1-46 0c0-9 7-11 9-18 4 2 5 4 6 7 6-5 10-11 10-19z" fill="${c}" opacity=".32"/>`]};
+  /* bốn kiểu chữ số tháng, đều là chữ viết tay (mã giữ nguyên như Code.gs) */
+  const C={phich:['Bút dạ','400 1.7rem Sriracha,cursive'],but:['Bút lông','400 1.5rem Pacifico,cursive'],viet:['Bút bi','400 1.9rem "Patrick Hand",cursive'],tron:['Tròn trịa','700 1.6rem Mali,cursive']};
+  const hinhDau=(trong,them='')=>`<svg class="cl-dau-h${them}" viewBox="0 0 60 50" aria-hidden="true">${trong}</svg>`;
 
   /* ================= 2. TRANG LỊCH ================= */
   const THUONG = ['colen', 'dinh', 'trasua', 'sao', 'tenlua', 'tim', 'maytinh', 'meo', 'khicau', 'set']; // nhãn mời dán sau khi học xong
@@ -230,12 +231,12 @@
 
       /* ---- vẽ ---- */
       const bia = (th) => { const t = toi(th); return ve1(t.t, th).replace('class="cl-chuT"', `class="cl-chuT cl-${t.c}"`); };
-      const nhanO = (d) => { // chữ nhỏ dưới số ngày: hạn nộp → ghi chú → đến lượt em → nghỉ
+      const nhanO = (d) => { // chữ nhỏ dưới số ngày: hạn nộp → ghi chú → đến lượt em → giữ lửa → nghỉ
         const h = hanChinh(d), o = T0(d.slice(0, 7));
-        if (h) return `<em class="cl-han">${h.loai === 'THI' ? 'Ngày thi' : 'Hạn nộp'}</em>`;
-        if (D.ghi[d]) return `<em>${esc(D.ghi[d])}</em>`;
-        if (d === nay() && !daHoc(d)) return '<em>Đến lượt em!</em>';
-        return bit(o.nghi, +d.slice(8)) ? '<em class="cl-mo">nghỉ</em>' : '';
+        if (h) return `<em class="cl-han"><i>${h.loai === 'THI' ? 'Ngày thi' : 'Hạn nộp'}</i></em>`;
+        if (D.ghi[d]) return `<em><i>${esc(D.ghi[d])}</i></em>`;
+        if (d === nay() && !daHoc(d)) return '<em class="cl-luot"><i>Đến lượt em!</i></em>';
+        return bit(o.the, +d.slice(8)) && !daHoc(d) ? '<em class="cl-mo">giữ lửa</em>' : bit(o.nghi, +d.slice(8)) ? '<em class="cl-mo">nghỉ</em>' : '';
       };
       const docO = (d) => {
         const o = T0(d.slice(0, 7)), n = +d.slice(8), h = hanNgay(d);
@@ -247,17 +248,17 @@
         const lech = (new Date(th + '-01T00:00:00Z').getUTCDay() + 6) % 7;
         goc.style.setProperty('--nen', T[t.t][2]); goc.style.setProperty('--sang', T[t.t][3]);
         to.className = 'cl-to' + (tt ? ' cl-trangtri' : '');
-        Object.entries({ '--giay': g[1], '--giay2': g[2], '--muc2': g[3], '--ke': g[4], '--butbi': g[5], '--do': g[6], '--muc': cc, '--nguoc': toiMau ? '#1f2430' : '#fff' }).forEach(([k, v]) => to.style.setProperty(k, v));
+        Object.entries({ '--giay': g[1], '--giay2': g[2], '--muc2': g[3], '--ke': g[4], '--butbi': g[5], '--do': g[6], '--muc': cc, '--nguoc': toiMau ? '#1f2430' : '#fff', '--daq': toiMau ? '#5b4a14' : '#ffe873' }).forEach(([k, v]) => to.style.setProperty(k, v));
         const cell = (i) => {
           const d = th + '-' + p2(i + 1), co = bit(o.hoc, i + 1), la = d === nay();
           const cls = ['cl-o', co && 'cl-h', co && t.d === 'to' && 'cl-kin', (lech + i) % 7 === 6 && 'cl-cn', la && 'cl-nay', la && !co && 'cl-doi', bit(o.nghi, i + 1) && !co && 'cl-nghi', d > nay() && 'cl-sau', d === ngay && !tt && 'cl-chon'].filter(Boolean).join(' ');
-          const hinhO = co ? dauH(t.d, cc, i, d === vua ? ' cl-ve' : '')
-            : la ? `<svg class="cl-dau-h" viewBox="0 0 60 50" aria-hidden="true"><path d="${VK[0]}" fill="none" stroke="${cc}" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/></svg>`
-              : bit(o.the, i + 1) ? '<svg class="cl-dau-h" viewBox="0 0 60 50" aria-hidden="true"><circle cx="30" cy="24" r="19" fill="#7cc7ee" opacity=".38"/></svg>' : '';
+          const hinhO = co ? hinhDau(DAU[t.d][1](cc), d === vua ? ' cl-ve' : '')
+            : la ? hinhDau(`<path d="${VK}" fill="none" stroke="${cc}" stroke-width="3" stroke-dasharray="6 6.500" stroke-linecap="round"/>`)
+              : bit(o.the, i + 1) ? hinhDau(`<path d="${VK}" fill="#7cc7ee3d" stroke="#4fa9d8" stroke-width="3" stroke-linecap="round"/>`) : '';
           return `<button type="button" class="${cls}" data-d="${d}"${tt ? ' tabindex="-1"' : ''} aria-label="${esc(docO(d))}"${d === ngay ? ' aria-pressed="true"' : ''}>${hinhO}<span class="cl-so">${i + 1}</span>${nhanO(d)}</button>`;
         };
         to.innerHTML = `<div class="cl-tranh">${bia(th)}</div>${o.dat ? DAT : ''}
-          <div class="cl-luoi${t.g === 'oly' ? ' cl-oly' : ''}">${['Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy', 'CN'].map((k, i) => `<b${i > 5 ? ' class="cl-cn"' : ''}>${k}</b>`).join('')}${'<span></span>'.repeat(lech)}${Array.from({ length: n }, (_, i) => cell(i)).join('')}</div>
+          <div class="cl-luoi${t.g === 'oly' ? ' cl-oly' : ''}">${['Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy', 'CN'].map((k, i) => `<b${i > 5 ? ' class="cl-cn"' : ''}>${k}</b>`).join('')}${'<span></span>'.repeat(lech)}${Array.from({ length: n }, (_, i) => cell(i)).join('')}${'<span></span>'.repeat((7 - (lech + n) % 7) % 7)}</div>
           ${t.n.map((k, i) => `<button type="button" class="cl-nhan${i === chon ? ' cl-on' : ''}" data-i="${i}" ${tt ? '' : 'tabindex="-1" aria-hidden="true"'} aria-label="Nhãn ${esc(N[k[0]][0])}" style="left:${u(k[1])};top:${u(k[2])};width:${u(k[3])};transform:translate(-50%,-50%) rotate(${k[4]}deg)">${hinh(k[0])}</button>`).join('')}`;
       }
       /** Vẽ lại, giữ chỗ đang chọn bằng bàn phím. */
@@ -304,7 +305,7 @@
             : `<div class="cl-gc"><h3>Kiểu chữ số tháng</h3><div class="cl-hang">${Object.keys(C).map((c) => `<button type="button" class="cl-r" data-chu="${c}" aria-pressed="${t.c === c}" aria-label="${C[c][0]}" title="${C[c][0]}" style='font:${C[c][1]}'>${+xem.slice(5)}</button>`).join('')}</div>
             <h3>Giấy</h3><div class="cl-hang">${Object.keys(G).map((c) => `<button type="button" data-giay="${c}" aria-pressed="${t.g === c}" aria-label="${G[c][0]}" title="${G[c][0]}" style="background:${c === 'oly' ? 'linear-gradient(#5b8fd666 1px,#0000 1px) 0 0/10px 10px,linear-gradient(90deg,#5b8fd666 1px,#0000 1px) 0 0/10px 10px,' : ''}${G[c][1]}"></button>`).join('')}</div>
             <h3>Màu mực</h3><div class="cl-hang">${Object.keys(M).map((c) => `<button type="button" data-mau="${c}" aria-pressed="${t.m === c}" aria-label="Mực ${M[c][2]}" title="${M[c][2]}" style="background:${M[c][0]}"></button>`).join('')}</div>
-            <h3>Cách đánh dấu ngày học</h3><div class="cl-hang">${Object.keys(DAU).map((c) => `<button type="button" data-dau="${c}" aria-pressed="${t.d === c}" aria-label="${DAU[c][0]}" title="${DAU[c][0]}"><svg viewBox="0 0 60 50" aria-hidden="true">${DAU[c][1](M[t.m][0], 0)}</svg></button>`).join('')}</div></div>`;
+            <h3>Cách đánh dấu ngày học</h3><div class="cl-hang">${Object.keys(DAU).map((c) => `<button type="button" data-dau="${c}" aria-pressed="${t.d === c}" aria-label="${DAU[c][0]}" title="${DAU[c][0]}"><svg viewBox="0 0 60 50" aria-hidden="true">${DAU[c][1](M[t.m][0])}</svg></button>`).join('')}</div></div>`;
         return `<div class="cl-giay cl-bang"><div class="cl-tab" role="group" aria-label="Chọn phần trang trí">${[['nhan', 'Nhãn dán'], ['tranh', 'Tranh'], ['giay', 'Giấy, chữ']].map(([c, v]) => `<button type="button" aria-pressed="${tab === c}" data-tab="${c}">${v}</button>`).join('')}</div>${muc}
           <div class="cl-cuoi"><button type="button" class="cl-nut" id="clLui"${lui.length ? '' : ' disabled'}>Hoàn tác</button><button type="button" class="cl-nut cl-ch" id="clXong">Trang trí xong</button></div></div>`;
       }
