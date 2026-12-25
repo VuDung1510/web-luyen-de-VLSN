@@ -51,6 +51,17 @@ Mục 1 và 2 có bài thử tự động; mục 3 và 4 chưa có bài thử ri
 - Chọn bừa cả đề rồi để máy chạy đủ 5 phút, đúng 3/10 câu, vẫn được khoanh ngày. Luật ngày học này có từ trước, mỗi ngày chỉ được một nhãn.
 - Trang chủ và Menu không có chữ "Lịch"; em tới bằng nhãn chuỗi ngày 🔥 hoặc Thành tích.
 
+## Chỉnh lại giao diện theo góp ý của thầy (25/12/2026, sau khi gộp)
+Thầy góp ý: cách khoanh không giống nhau, chữ dưới ngày chưa nổi bật, làm theo hướng chữ viết tay. Khớp M6, M5. Chỉ sửa giao diện, **không đổi Code.gs**.
+- Mọi ngày dùng chung một nét khoanh, cùng cỡ, cùng vị trí, không xoay. Hôm nay và ngày dùng thẻ giữ lửa cũng theo nét đó. Số ngày cùng độ đậm. Kẻ ô ly khớp với ô ngày.
+- Cả trang lịch dùng chữ viết tay: Patrick Hand (số ngày, ghi chú), Sriracha (số tháng, tiêu đề). Bốn kiểu chữ số tháng đều là chữ viết tay; lựa chọn em đã lưu vẫn dùng được. Chữ hướng dẫn dài và nút phụ giữ phông của web để dễ đọc.
+- Chữ dưới ngày to hơn (điện thoại từ khoảng 11 lên 13 px), tô bút dạ quang: vàng là ghi chú, đỏ là hạn nộp và ngày thi, cam là "Đến lượt em!".
+- Nhãn đã dán vẫn nằm ở ngày cũ (chiều cao ô chỉ lệch chưa tới 1%).
+
+![Lịch viết tay](anh/pha-23/lich-viet-tay.jpg)
+
+Kiểm tra: bốn bộ thử của lịch đạt hết (15, 23, 78, 206 mục), có thêm bài thử tự động cho việc các ngày phải đều nhau và chữ nằm gọn trong ô.
+
 ## Chưa kiểm được
 - Tự thêm cột 27 trên Google Sheet thật: mới thử trên máy chủ giả. Thầy dán xong em sẽ gọi máy chủ kiểm lại phiên bản; XP thì xem sau khi có em nộp bài đầu tiên.
 - iPhone, Safari và kéo nhãn bằng tay trên máy thật.

@@ -119,7 +119,7 @@ Giáo viên đã dán Code.gs 1.8.0 ngày 02/12/2026 (bản sao lưu "web luyệ
 - ☑ **Triển khai → Quản lý các bản triển khai → ✏ Chỉnh sửa → Phiên bản: Phiên bản mới → Triển khai** (URL giữ nguyên).
 - ☑ Chạy **`kiemTraSauTrienKhai`**: không có dòng ❌. Trang quản trị → **Cài đặt** → khung **Dữ liệu**: "Phiên bản máy chủ" là **1.8.0**; trong khung Chung có ô **Mục Sổ tay cho học sinh** (Bật).
 - ☑ Trang học sinh (F5 một lần): đăng nhập Học Sinh Mẫu, thấy mục **Sổ tay** trên thanh menu; bấm vào thấy các câu từng làm sai.
-- ☐ (Khi rảnh) Nhập dần trang tính `CongThuc`: mỗi hàng một công thức — *Mã bài* (ghi đúng tên bài như cột Bài của câu, hoặc mã bài như `L12C1B02`, viết đủ hai chữ số), *Tên công thức*, *Công thức* (LaTeX), *Tên gợi nhớ*, *Phạm vi áp dụng*, *Dấu hiệu sử dụng*, *Bật* = `CO`. Bản nháp 51 công thức Lớp 12 (25/12/2026): Google Sheet "Nháp CongThuc Lớp 12 (chờ thầy duyệt)" trên Drive của thầy; thầy sửa ngay trong đó, rồi chép từ hàng 2 dán vào ô A2 của trang `CongThuc`.
+- ☑ Trang tính `CongThuc` đã có 51 công thức Lớp 12 (thầy duyệt 25/12/2026, Claude điền). Muốn thêm hoặc sửa công thức: mỗi hàng một công thức — *Mã bài* (ghi đúng tên bài như cột Bài của câu, hoặc mã bài như `L12C1B02`, viết đủ hai chữ số), *Tên công thức*, *Công thức* (LaTeX), *Tên gợi nhớ*, *Phạm vi áp dụng*, *Dấu hiệu sử dụng*, *Bật* = `CO`. Bản nháp 51 công thức Lớp 12 (25/12/2026): Google Sheet "Nháp CongThuc Lớp 12 (chờ thầy duyệt)" trên Drive của thầy; thầy sửa ngay trong đó, rồi chép từ hàng 2 dán vào ô A2 của trang `CongThuc`.
 - ☐ Muốn tạm tắt Sổ tay: **Cài đặt → Mục Sổ tay cho học sinh = Tắt** (hoặc `BAT_SO_TAY` = `KHONG`).
 
 ---

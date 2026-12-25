@@ -1821,7 +1821,7 @@
   /* ---------- Pha 23: cuốn lịch — docs/spec/pha-23-cuon-lich.md; mã ở assets/js/cuon-lich.js, chỉ tải khi mở trang ---------- */
   function lichOn(x) { return stOn(x) && App.has('cuonLich'); }
   let lichDangTai = null, lichDaTai = false;
-  const LICH_PHONG = 'https://fonts.googleapis.com/css2?family=Phudu:wght@500..900&family=Mali:wght@600;700&family=Pacifico&family=Baloo+2:wght@700;800&display=swap';
+  const LICH_PHONG = 'https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Sriracha&family=Pacifico&family=Mali:wght@700&display=swap';
   /** Tải mã, giao diện và phông của lịch (cùng số ?v= với app.js). Hỏng thì lần mở sau tải lại. */
   function lichTai() {
     if (lichDaTai) return Promise.resolve();
