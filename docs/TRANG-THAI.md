@@ -10,11 +10,12 @@ Cập nhật lần cuối: 25/12/2026 (chỉnh giao diện cuốn lịch, điề
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Chỉnh giao diện cuốn lịch theo góp ý của thầy (nét khoanh đều nhau, chữ viết tay) | `claude/sau-pha-20` | phiên mở 24/12 | Đã sửa, đã kiểm thử, đã đẩy; chỉ giao diện. **Chờ thầy cho mở PR và gộp `main`** |
+| (không có việc đang làm) | | | |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
 ## Đã gộp vào main gần đây
+- PR #22 (25/12): cuốn lịch khoanh đều nhau, chữ viết tay, chữ dưới ngày nổi bật; chỉ giao diện, không dán Code.gs.
 - PR #21 (25/12): Pha 23 cuốn lịch của em (đặc tả `docs/spec/pha-23-cuon-lich.md`, báo cáo `docs/bao-cao/pha-23.md`); Code.gs 1.24.0.
 - PR #20 (25/12): Pha 22 bớt phần trò chơi (đặc tả `docs/spec/pha-22-bot-tro-choi.md`, báo cáo `docs/bao-cao/pha-22.md`); chỉ giao diện, không dán Code.gs.
 - PR #19 (25/12): đề Kiểm tra mới mặc định làm 1 lần, lời giải hiện sau khi đóng đề; chỉ giao diện.
