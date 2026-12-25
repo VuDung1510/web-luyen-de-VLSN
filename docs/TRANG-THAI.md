@@ -49,5 +49,5 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Pha 22: tắt "Xếp hạng XP tuần" ở Cài đặt (C5, `docs/VIEC-GIAO-VIEN.md`).
 - Đưa thêm câu vào kho luyện tập (nút "Đưa cả … câu vào luyện tập", thử một bài trước).
 - Kỳ thi giữ 12/06 hay đổi sang 11/06/2027 (trang `KyThi`).
-- Cho phép hay không: xóa 21 nhánh cũ trên GitHub (đều đã nằm hết trong `main`).
+- Xóa 21 nhánh cũ: thầy đã cho phép 25/12, nhưng phiên cloud bị từ chối quyền xóa nhánh (403). Thầy tự xóa ở trang Branches trên GitHub; giữ lại `main` và `claude/sau-pha-20`. Đã kiểm lại 25/12: cả 21 nhánh đều nằm hết trong `main`.
 - PR #6 (đổi tông màu): quyết gộp hay đóng.
