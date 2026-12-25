@@ -97,22 +97,32 @@
   const chep = (o) => JSON.parse(JSON.stringify(o));
   const u = (n) => `calc(var(--u) * ${n})`; // 1 = 1% bề ngang tờ lịch
 
+  let roiTruoc = null; // trang Lịch mở trước mà chưa đóng (app.js vẽ lại không qua đổi địa chỉ)
   App.cuonLich = function (ctx) {
-    const { $app, api, esc, store, toast, uid, tabsHtml, lamDeNut, lopCard, popup } = ctx;
-    const NHAP = 'ld_lich_nhap_' + uid, THUONG_KEY = 'ld_lich_thuong_' + uid;
+    const { $app, esc, store, toast, uid, token, tabsHtml, lamDeNut, lopCard, popup } = ctx;
+    // Luôn gửi bằng phiên của em đã mở trang này: em đăng xuất hay bạn khác đăng nhập ở tab bên cạnh thì không ghi nhầm người.
+    const api = (a, b, o) => ctx.api(a, Object.assign({ token }, b), o);
+    const NHAP = 'ld_lich_nhap_' + uid, THUONG_KEY = 'ld_lich_thuong_' + uid, MO_KEY = 'ld_lich_mo_' + uid;
 
     function mo(x, goi) {
-      let D = null, xem = '', tt = false, chon = -1, ngay = '', tab = 'nhan', lui = [], dangGui = null, keo = false, xong = false;
-      const luuCu = store.get(NHAP, null);
-      const nhap = { to: (luuCu && luuCu.to) || {}, ghi: (luuCu && luuCu.ghi) || {} }; // phần chưa gửi được lên máy chủ
+      if (roiTruoc) roiTruoc();
+      let D = null, moiVe = false, tuChon = false, xem = '', tt = false, chon = -1, ngay = '', tab = 'nhan', lui = [], dangGui = null, keo = false, xong = false, gioAn = '';
+      const ngayVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+      /* Phần chưa gửi được lên máy chủ: nhap.to[tháng], nhap.ghi[ngày] = { moi, goc, gui } — bản mới, bản trên máy chủ lúc em bắt đầu sửa,
+       * bản đã gửi mà chưa biết kết quả. Mở lại trang chỉ gửi tiếp khi máy chủ vẫn còn giữ goc hoặc gui; đã khác thì máy khác sửa sau, bỏ bản nháp. */
+      const docNhap = () => { const o = store.get(NHAP, null) || {}; return { to: o.to || {}, ghi: o.ghi || {} }; };
+      const nhap = docNhap();
+      const may = { to: {}, ghi: {} }; // bản đang có trên máy chủ
+      const chuoi = JSON.stringify;
       $app.innerHTML = `<h1>Thành tích</h1>${tabsHtml(x)}<div class="cl" id="cl"><div class="cl-dau"><h2>Cuốn lịch của em</h2><div class="cl-chuoi" id="clChuoi"></div></div>
+        <section class="cl-viec" id="clViec" hidden></section>
         <section class="cl-trai" aria-label="Tờ lịch tháng"><div class="cl-khung"><div class="cl-chan"></div><div class="cl-lx" aria-hidden="true">${'<i></i>'.repeat(14)}</div><div class="cl-to" id="clTo"><div class="cl-cho">Đang mở lịch…</div></div></div>
           <div class="cl-cc" id="clCc" hidden><button type="button" class="cl-nut" data-v="xoay">Xoay</button><button type="button" class="cl-nut" data-v="to">To hơn</button><button type="button" class="cl-nut" data-v="nho">Nhỏ lại</button><button type="button" class="cl-nut" data-v="go">Gỡ ra</button></div>
           <div class="cl-dh"><button type="button" class="cl-nut" id="clTruoc" aria-label="Tháng trước" disabled>Trước</button><button type="button" class="cl-nut cl-ch" id="clTT" disabled>Trang trí lịch</button><button type="button" class="cl-nut" id="clSau" aria-label="Tháng sau" disabled>Sau</button></div>
           <p class="cl-luu" id="clLuu" role="status"></p></section>
         <section class="cl-ben" id="clBen"></section>
         <section class="cl-ke" id="clKe" aria-label="Bộ lịch năm học" hidden><h2>Bộ lịch năm học của em</h2><p id="clKeTxt"></p><div class="cl-bias" id="clBias"></div></section></div>`;
-      const goc = document.getElementById('cl'), $ = (i) => document.getElementById(i), to = $('clTo'), ben = $('clBen');
+      const goc = document.getElementById('cl'), $ = (i) => document.getElementById(i), to = $('clTo'), ben = $('clBen'), viec = $('clViec');
       const doCo = () => { const w = to.clientWidth; if (w) to.style.setProperty('--u', w / 100 + 'px'); };
       doCo();
       const ro = window.ResizeObserver ? new ResizeObserver(doCo) : null;
@@ -129,58 +139,93 @@
       const hanNgay = (d) => D.han.filter((h) => h.ngay === d);
       const hanChinh = (d) => (d < nay() ? null : hanNgay(d).find((h) => h.loai === 'THI') || hanNgay(d).find((h) => !h.xong) || null);
       const mucTranh = (k) => MO_TRANH.indexOf(k) + 1; // 0 = có sẵn
-      const chuaNhan = () => daHoc(nay()) && con() > 0 && store.get(THUONG_KEY, '') !== nay();
+      const chuaNhan = () => moiVe && daHoc(nay()) && con() > 0 && store.get(THUONG_KEY, '') !== nay();
 
       /* ---- lưu ---- */
       const baoLuu = (t) => { const e = $('clLuu'); if (e && goc.isConnected) e.textContent = t; };
       const coNhap = () => Object.keys(nhap.to).length + Object.keys(nhap.ghi).length > 0;
-      const ghiNhap = () => { if (coNhap()) store.set(NHAP, nhap); else store.del(NHAP); };
-      const nhapTo = (th) => { nhap.to[th] = chep(toi(th)); ghiNhap(); baoLuu(''); };
-      const guiNot = () => { if (coNhap()) gui({ keepalive: true, retries: 0 }); };
+      /** Ghi một mục nháp xuống máy; đọc lại kho trước để không xóa mục của tab khác. */
+      const ghiNhap = (loai, k) => {
+        const o = docNhap();
+        if (nhap[loai][k]) o[loai][k] = nhap[loai][k]; else delete o[loai][k];
+        if (Object.keys(o.to).length + Object.keys(o.ghi).length) store.set(NHAP, o); else store.del(NHAP);
+      };
+      const themNhap = (loai, k, moi) => { const c = nhap[loai][k]; nhap[loai][k] = { moi, goc: c ? c.goc : may[loai][k] || '', gui: c ? c.gui : undefined }; ghiNhap(loai, k); };
+      const nhapTo = (th) => { themNhap('to', th, chep(toi(th))); baoLuu(''); };
+      const goiGui = () => {
+        const ds = Object.keys(nhap.to).map((th) => ({ thang: th, to: chep(nhap.to[th].moi) })), ghi = {};
+        Object.keys(nhap.ghi).forEach((d) => { ghi[d] = nhap.ghi[d].moi; });
+        if (Object.keys(ghi).length) { if (ds.length) ds[0].ghi = ghi; else ds.push({ ghi }); }
+        ds.forEach((g) => {
+          if (g.to) { nhap.to[g.thang].gui = chuoi(g.to); ghiNhap('to', g.thang); }
+          Object.keys(g.ghi || {}).forEach((d) => { nhap.ghi[d].gui = g.ghi[d]; ghiNhap('ghi', d); });
+        });
+        return ds;
+      };
+      /** Rời trang, ẩn tab: gửi hết, kể cả chữ đang gõ dở; đang có lượt lưu chạy thì gửi thêm ngay, không chờ. */
+      const guiNot = () => {
+        const o = $('clGhi');
+        if (o && !o.disabled && ngay && goc.isConnected) luuGhi(ngay, o.value, true);
+        if (!coNhap() || !moiVe) return;
+        if (dangGui) goiGui().forEach((g) => api('cuonLichLuu', g, { keepalive: true }).catch(() => {}));
+        else gui({ keepalive: true });
+      };
       /** Gửi phần chưa lưu, mỗi lần một tờ. Đang gửi mà em sửa tiếp thì phần sửa sau vẫn nằm trong bản nháp và được gửi lượt kế. */
       function gui(opts) {
-        if (dangGui || !coNhap() || !D) return dangGui || Promise.resolve();
-        const ds = Object.keys(nhap.to).map((th) => ({ thang: th, to: chep(nhap.to[th]) }));
-        const ghi = Object.keys(nhap.ghi).length ? Object.assign({}, nhap.ghi) : null;
-        if (ghi) { if (ds.length) ds[0].ghi = ghi; else ds.push({ ghi }); }
+        if (dangGui || !coNhap() || !moiVe) return dangGui || Promise.resolve();
+        const ds = goiGui();
         baoLuu('Đang lưu…');
         dangGui = (async () => {
           let bo = 0;
           for (const g of ds) {
             let r;
             try { r = await api('cuonLichLuu', g, opts); } catch (e) {
-              if (g.to && /chưa mở/.test(e.message)) { delete nhap.to[g.thang]; if (g.ghi) ds.push({ ghi: g.ghi }); continue; } // tờ đã ra ngoài năm học: bỏ bản nháp
+              if (g.to && /chưa mở/.test(e.message)) { delete nhap.to[g.thang]; ghiNhap('to', g.thang); if (g.ghi) ds.push({ ghi: g.ghi }); continue; } // tờ đã ra ngoài năm học: bỏ bản nháp
               throw e;
             }
-            if (g.to && JSON.stringify(nhap.to[g.thang]) === JSON.stringify(g.to)) {
-              delete nhap.to[g.thang];
-              if (r.boNhan) { D.to[g.thang] = r.to; bo += r.boNhan; }
+            if (g.to) {
+              const n = nhap.to[g.thang];
+              may.to[g.thang] = chuoi(r.to);
+              if (n && chuoi(n.moi) === chuoi(g.to)) {
+                delete nhap.to[g.thang];
+                if (r.boNhan) { D.to[g.thang] = r.to; bo += r.boNhan; }
+              } else if (n) n.goc = may.to[g.thang];
+              ghiNhap('to', g.thang);
             }
             Object.keys(g.ghi || {}).forEach((d) => {
-              if (nhap.ghi[d] !== g.ghi[d]) return;
-              delete nhap.ghi[d];
-              if (r.ghi && r.ghi[d]) D.ghi[d] = r.ghi[d]; else delete D.ghi[d];
+              const n = nhap.ghi[d], co = (r.ghi && r.ghi[d]) || '';
+              may.ghi[d] = co;
+              if (n && n.moi === g.ghi[d]) {
+                delete nhap.ghi[d];
+                if (co) D.ghi[d] = co; else delete D.ghi[d];
+              } else if (n) n.goc = co;
+              ghiNhap('ghi', d);
             });
             D.tong = r.tong;
           }
-          ghiNhap();
           App.cacheDel('cuonLich');
           if (!coNhap()) baoLuu('Đã lưu.');
           if (bo) { toast(`Em hết nhãn nên ${bo} nhãn dán sau cùng chưa giữ được.`); if (goc.isConnected && !keo) { chon = -1; ve(); } }
         })().then(() => { dangGui = null; if (coNhap() && !tt) return gui(opts); return undefined; }, (e) => {
-          dangGui = null; ghiNhap();
+          dangGui = null;
           if (e.auth) return;
           baoLuu('Chưa lưu được. Phần em vừa sửa vẫn giữ trên máy này, mở lại Lịch là máy tự gửi.');
         });
+        App.lichDangLuu = dangGui; // mở lại Lịch ngay thì chờ lượt lưu này xong rồi mới đọc
         return dangGui;
       }
+      const an = () => { // ẩn tab thì gửi; mở lại tab mà đã sang ngày khác thì tải lại trang Lịch
+        if (document.visibilityState === 'hidden') { gioAn = ngayVN(); guiNot(); } else if (gioAn && gioAn !== ngayVN() && goc.isConnected) window.dispatchEvent(new Event('hashchange'));
+      };
       const roi = () => { // rời trang Lịch
         if (xong) return;
-        xong = true;
+        xong = true; if (roiTruoc === roi) roiTruoc = null;
+        document.removeEventListener('visibilitychange', an);
         window.removeEventListener('hashchange', roi); window.removeEventListener('pagehide', guiNot);
         if (ro) ro.disconnect(); else window.removeEventListener('resize', doCo);
         guiNot();
       };
+      roiTruoc = roi; document.addEventListener('visibilitychange', an);
       window.addEventListener('hashchange', roi); window.addEventListener('pagehide', guiNot);
 
       /* ---- vẽ ---- */
@@ -205,7 +250,7 @@
         Object.entries({ '--giay': g[1], '--giay2': g[2], '--muc2': g[3], '--ke': g[4], '--butbi': g[5], '--do': g[6], '--muc': cc, '--nguoc': toiMau ? '#1f2430' : '#fff' }).forEach(([k, v]) => to.style.setProperty(k, v));
         const cell = (i) => {
           const d = th + '-' + p2(i + 1), co = bit(o.hoc, i + 1), la = d === nay();
-          const cls = ['cl-o', co && 'cl-h', co && t.d === 'to' && 'cl-kin', (lech + i) % 7 === 6 && 'cl-cn', la && 'cl-nay', la && !co && 'cl-doi', d > nay() && 'cl-sau', d === ngay && !tt && 'cl-chon'].filter(Boolean).join(' ');
+          const cls = ['cl-o', co && 'cl-h', co && t.d === 'to' && 'cl-kin', (lech + i) % 7 === 6 && 'cl-cn', la && 'cl-nay', la && !co && 'cl-doi', bit(o.nghi, i + 1) && !co && 'cl-nghi', d > nay() && 'cl-sau', d === ngay && !tt && 'cl-chon'].filter(Boolean).join(' ');
           const hinhO = co ? dauH(t.d, cc, i, d === vua ? ' cl-ve' : '')
             : la ? `<svg class="cl-dau-h" viewBox="0 0 60 50" aria-hidden="true"><path d="${VK[0]}" fill="none" stroke="${cc}" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/></svg>`
               : bit(o.the, i + 1) ? '<svg class="cl-dau-h" viewBox="0 0 60 50" aria-hidden="true"><circle cx="30" cy="24" r="19" fill="#7cc7ee" opacity=".38"/></svg>' : '';
@@ -222,9 +267,9 @@
         const c = D.chuoi;
         $('clChuoi').innerHTML = `<div class="cl-lua">${hinh('lua')}<div><b>${+c.so || 0}</b>chuỗi ngày học</div></div><div><b>${+c.kyLuc || 0}</b>kỷ lục</div><div><b>${+c.theCon || 0}/${Math.max(+c.theToiDa || 2, +c.theCon || 0)}</b>thẻ giữ lửa</div>`;
         $('clCc').hidden = !(tt && chon >= 0);
-        const bt = $('clTT'); bt.disabled = false; bt.textContent = tt ? 'Trang trí xong' : 'Trang trí lịch';
+        const bt = $('clTT'); bt.disabled = !moiVe; bt.textContent = tt ? 'Trang trí xong' : 'Trang trí lịch';
         $('clTruoc').disabled = xem <= D.dau; $('clSau').disabled = xem >= D.sua;
-        if (tim) { const f = goc.querySelector(tim); if (f && f !== document.activeElement && !f.disabled) f.focus({ preventScroll: true }); }
+        if (tim) { const f = [tim, tt && '.cl-nhan', '#clTT'].map((q) => q && goc.querySelector(q)).find((e) => e && !e.disabled && !e.closest('[hidden]')); if (f && f !== document.activeElement) f.focus({ preventScroll: true }); }
       }
       function veKe() {
         const ds = []; for (let th = D.dau; th <= D.cuoi && ds.length < 13; th = cong(th, 1)) ds.push(th);
@@ -233,46 +278,59 @@
         $('clKeTxt').textContent = dat ? `${dat} tờ đã có dấu ĐẠT.` : 'Tháng nào đủ ngày học thì tờ lịch đó có dấu ĐẠT.';
         const b = $('clBias'), cu = b.scrollLeft, dau = !b.firstChild;
         b.innerHTML = ds.map((th) => (th <= D.sua
-          ? `<button type="button" class="cl-bia" data-th="${th}"${th === xem ? ' aria-current="true"' : ''} aria-label="Tháng ${+th.slice(5)}/${th.slice(0, 4)}"><div aria-hidden="true">${bia(th)}</div><span>${th > thNay() ? 'Trang trí trước' : `${dem(T0(th).hoc)} ngày học${T0(th).dat ? ' · ĐẠT' : ''}`}</span></button>`
+          ? `<button type="button" class="cl-bia" data-th="${th}"${th === xem ? ' aria-current="true"' : ''} aria-label="Tháng ${+th.slice(5)}/${th.slice(0, 4)}"><div aria-hidden="true">${bia(th)}</div><span>${th > thNay() ? (thi.includes(th) ? 'Tháng thi, trang trí trước' : 'Trang trí trước') : `${dem(T0(th).hoc)} ngày học${T0(th).dat ? ' · ĐẠT' : ''}`}</span></button>`
           : `<div class="cl-bia cl-trong"><div>${+th.slice(5)}</div><span>${thi.includes(th) ? 'Tháng thi' : 'Chưa mở'}</span></div>`)).join('');
         const la = dau && b.querySelector('[aria-current]');
         b.scrollLeft = la ? Math.max(0, la.offsetLeft - b.offsetLeft - 44) : cu;
       }
-      function veBen() { ben.innerHTML = tt ? bangTrangTri() : khungViec() + (chuaMoc() ? '' : theDau()) + lop() + cachTinh(); }
+      let tabVe = '';
+      function veBen() {
+        const cuonX = ben.querySelector('.cl-ngang'), x0 = cuonX ? cuonX.scrollLeft : 0;
+        const v = tt ? '' : khungViec(); viec.innerHTML = v; viec.hidden = !v;
+        goc.classList.toggle('cl-tt', tt);
+        ben.innerHTML = tt ? bangTrangTri() : (ngay && ngay.slice(0, 7) === xem ? ngayHtml(ngay) : '') + (chuaMoc() ? '' : theDau()) + lop() + cachTinh();
+        const m = ben.querySelector('.cl-ngang'); if (m && tabVe === tab) m.scrollLeft = x0;
+        tabVe = tab;
+        goc.style.setProperty('--day', ben.offsetHeight + 'px');
+      }
 
       /* ---- cột bên: trang trí ---- */
       function bangTrangTri() {
-        const t = toi(xem), k = con();
-        const muc = tab === 'nhan' ? `<h3 class="cl-t">${k ? `Em còn ${k} nhãn` : 'Hết nhãn rồi'}</h3><p class="cl-nho">${k ? 'Bấm một nhãn để dán, rồi kéo tới chỗ em thích.' : 'Học thêm một ngày là có thêm một nhãn. Gỡ nhãn cũ ra cũng dùng lại được.'}</p>
-            <div class="cl-kho">${Object.keys(N).map((c) => `<button type="button" data-nhan="${c}" aria-label="Dán ${esc(N[c][0])}" title="${esc(N[c][0])}"${k ? '' : ' disabled'}>${hinh(c)}</button>`).join('')}</div>`
-          : tab === 'tranh' ? `<h3 class="cl-t">Tranh của tháng</h3><p class="cl-nho">Đổi tranh thì cả trang đổi màu theo.</p><div class="cl-can">${Object.keys(T).map((c) => { const khoa = mucTranh(c) > D.mo;
-            return `<button type="button" data-tranh="${c}" aria-pressed="${t.t === c}"${khoa ? ' disabled' : ''}>${ve1(c)}<span>${T[c][0]}${khoa ? `<small>Mở khi một tháng đạt mốc ${mucTranh(c)} (thường là ${7 * mucTranh(c)} ngày học)</small>` : ''}</span></button>`; }).join('')}</div>`
-            : `<h3>Kiểu chữ số tháng</h3><div class="cl-hang">${Object.keys(C).map((c) => `<button type="button" class="cl-r" data-chu="${c}" aria-pressed="${t.c === c}" aria-label="${C[c][0]}" title="${C[c][0]}" style='font:${C[c][1]}'>${+xem.slice(5)}</button>`).join('')}</div>
+        const t = toi(xem), k = con(), moc = T0(thNay()).moc;
+        const muc = tab === 'nhan' ? `<h3 class="cl-t">${k ? `Em còn ${k} nhãn` : 'Hết nhãn rồi'}</h3><p class="cl-nho cl-an">${k ? 'Bấm một nhãn để dán, rồi kéo tới chỗ em thích.' : 'Học thêm một ngày là có thêm một nhãn. Gỡ nhãn cũ ra cũng dùng lại được.'}</p>
+            <div class="cl-kho cl-ngang">${Object.keys(N).map((c) => `<button type="button" data-nhan="${c}" aria-label="Dán ${esc(N[c][0])}" title="${esc(N[c][0])}"${k ? '' : ' disabled'}>${hinh(c)}</button>`).join('')}</div>`
+          : tab === 'tranh' ? `<h3 class="cl-t cl-an">Tranh của tháng</h3><p class="cl-nho cl-an">Đổi tranh thì cả trang đổi màu theo.</p><div class="cl-can cl-ngang">${Object.keys(T).map((c) => { const khoa = mucTranh(c) > D.mo;
+            return `<button type="button" data-tranh="${c}" aria-pressed="${t.t === c}"${khoa ? ' disabled' : ''}>${ve1(c)}<span>${T[c][0]}${khoa ? ` <small>Mở khi một tháng đạt mốc ${mucTranh(c)}${moc[mucTranh(c) - 1] ? ` (tháng này là ${moc[mucTranh(c) - 1]} ngày học)` : ''}</small>` : ''}</span></button>`; }).join('')}</div>`
+            : `<div class="cl-gc"><h3>Kiểu chữ số tháng</h3><div class="cl-hang">${Object.keys(C).map((c) => `<button type="button" class="cl-r" data-chu="${c}" aria-pressed="${t.c === c}" aria-label="${C[c][0]}" title="${C[c][0]}" style='font:${C[c][1]}'>${+xem.slice(5)}</button>`).join('')}</div>
             <h3>Giấy</h3><div class="cl-hang">${Object.keys(G).map((c) => `<button type="button" data-giay="${c}" aria-pressed="${t.g === c}" aria-label="${G[c][0]}" title="${G[c][0]}" style="background:${c === 'oly' ? 'linear-gradient(#5b8fd666 1px,#0000 1px) 0 0/10px 10px,linear-gradient(90deg,#5b8fd666 1px,#0000 1px) 0 0/10px 10px,' : ''}${G[c][1]}"></button>`).join('')}</div>
             <h3>Màu mực</h3><div class="cl-hang">${Object.keys(M).map((c) => `<button type="button" data-mau="${c}" aria-pressed="${t.m === c}" aria-label="Mực ${M[c][2]}" title="${M[c][2]}" style="background:${M[c][0]}"></button>`).join('')}</div>
-            <h3>Cách đánh dấu ngày học</h3><div class="cl-hang">${Object.keys(DAU).map((c) => `<button type="button" data-dau="${c}" aria-pressed="${t.d === c}" aria-label="${DAU[c][0]}" title="${DAU[c][0]}"><svg viewBox="0 0 60 50" aria-hidden="true">${DAU[c][1](M[t.m][0], 0)}</svg></button>`).join('')}</div>`;
-        return `<div class="cl-giay cl-bang"><div class="cl-tab" role="tablist">${[['nhan', 'Nhãn dán'], ['tranh', 'Tranh'], ['giay', 'Giấy, chữ']].map(([c, v]) => `<button type="button" role="tab" aria-selected="${tab === c}" data-tab="${c}">${v}</button>`).join('')}</div>${muc}
-          <button type="button" class="cl-nut" id="clLui" style="margin-top:16px"${lui.length ? '' : ' disabled'}>Hoàn tác</button></div>`;
+            <h3>Cách đánh dấu ngày học</h3><div class="cl-hang">${Object.keys(DAU).map((c) => `<button type="button" data-dau="${c}" aria-pressed="${t.d === c}" aria-label="${DAU[c][0]}" title="${DAU[c][0]}"><svg viewBox="0 0 60 50" aria-hidden="true">${DAU[c][1](M[t.m][0], 0)}</svg></button>`).join('')}</div></div>`;
+        return `<div class="cl-giay cl-bang"><div class="cl-tab" role="group" aria-label="Chọn phần trang trí">${[['nhan', 'Nhãn dán'], ['tranh', 'Tranh'], ['giay', 'Giấy, chữ']].map(([c, v]) => `<button type="button" aria-pressed="${tab === c}" data-tab="${c}">${v}</button>`).join('')}</div>${muc}
+          <div class="cl-cuoi"><button type="button" class="cl-nut" id="clLui"${lui.length ? '' : ' disabled'}>Hoàn tác</button><button type="button" class="cl-nut cl-ch" id="clXong">Trang trí xong</button></div></div>`;
       }
       /* ---- cột bên: việc của em ---- */
+      /** Ô hôm nay đã có nhãn (em nhận nhãn thưởng ở máy khác) thì không mời chọn lần nữa. */
+      const coNhanHomNay = () => {
+        const o = to.querySelector('.cl-nay').getBoundingClientRect(), q = to.getBoundingClientRect(), w = q.width / 100;
+        return toi(xem).n.some((k) => { const a = q.left + k[1] * w, b = q.top + k[2] * w; return a > o.left && a < o.right && b > o.top && b < o.bottom + o.height * 0.15; });
+      };
       function khungViec() {
         const d = nay();
-        if (ngay && ngay.slice(0, 7) === xem) return ngayHtml(ngay);
         if (xem !== thNay()) return '';
-        if (chuaNhan()) return `<div class="cl-giay cl-bang" id="clThuong"><h3 class="cl-t">Xong ngày ${vn(d)}! Chọn nhãn thưởng</h3><p class="cl-nho">Bấm một nhãn để dán vào ngày hôm nay. Em còn ${con()} nhãn.</p><div class="cl-kho">${THUONG.map((k) => `<button type="button" data-thuong="${k}" aria-label="Dán ${esc(N[k][0])}" title="${esc(N[k][0])}">${hinh(k)}</button>`).join('')}</div><button type="button" class="cl-nut" id="clDeSau" style="margin-top:12px">Để sau</button></div>`;
+        if (chuaNhan() && !coNhanHomNay()) return `<div class="cl-giay cl-bang" id="clThuong"><h3 class="cl-t">Xong ngày ${vn(d)}! Chọn nhãn thưởng</h3><p class="cl-nho">Bấm một nhãn để dán vào ngày hôm nay. Em còn ${con()} nhãn.</p><div class="cl-kho">${THUONG.map((k) => `<button type="button" data-thuong="${k}" aria-label="Dán ${esc(N[k][0])}" title="${esc(N[k][0])}">${hinh(k)}</button>`).join('')}</div><button type="button" class="cl-nut" id="clDeSau" style="margin-top:12px">Để sau</button></div>`;
         const nr = x.nr || {};
         if (daHoc(d) || nr.homThi || nr.nghi || nr.conNgay === 1) return '';
         const c = D.chuoi;
         const cau = c.trangThai === 'cuoi' ? `Hôm nay là ngày cuối giữ chuỗi <b>${+c.so} ngày</b>. ` : c.trangThai === 'khep' ? `Ngọn lửa ${c.khep ? +c.khep.so + ' ngày ' : ''}đã tắt, kỷ lục <b>${+c.kyLuc} ngày</b> vẫn là của em. ` : +c.lo > 0 ? `Em đã lỡ ${+c.lo} ngày, chuỗi vẫn giữ. ` : '';
-        return `<div class="cl-giay cl-bang" id="clHomNay"><h3 class="cl-t">Hôm nay ${vn(d)}, đến lượt em!</h3><p>${cau}Nộp một bài làm nghiêm túc là em được khoanh ngày này và có thêm một nhãn dán.</p>${lamDeNut()}</div>`;
+        return `<div class="cl-giay cl-bang" id="clHomNay"><h3 class="cl-t">Hôm nay ${vn(d)}, đến lượt em!</h3><p>${cau}Nộp một bài làm nghiêm túc là em được khoanh ngày này và có thêm một nhãn dán.${D.ghi[d] ? ` Em có ghi cho hôm nay: <b>${esc(D.ghi[d])}</b>.` : ''}</p>${lamDeNut()}</div>`;
       }
       function ngayHtml(d) {
         const o = T0(d.slice(0, 7)), n = +d.slice(8), h = hanNgay(d);
-        const cau = bit(o.hoc, n) ? 'Em đã học ngày này.' : bit(o.the, n) ? 'Em nghỉ ngày này và đã dùng một thẻ giữ lửa.' : d === nay() ? 'Hôm nay em chưa học.' : bit(o.nghi, n) ? 'Ngày nghỉ chung, không tính là lỡ chuỗi.' : d > nay() ? 'Ngày sắp tới. Ghi việc cần nhớ để lịch nhắc em.' : 'Ngày này em không có bài làm nào.';
+        const cau = bit(o.hoc, n) ? 'Em đã học ngày này.' : bit(o.the, n) ? 'Em nghỉ ngày này và đã dùng một thẻ giữ lửa.' : d === nay() ? 'Hôm nay em chưa học.' : bit(o.nghi, n) ? 'Ngày nghỉ chung, không tính là lỡ chuỗi.' : d > nay() ? 'Ngày sắp tới. Em ghi việc cần nhớ vào đây.' : 'Ngày này em không có bài làm nào.';
         return `<div class="cl-giay cl-bang" id="clNgay"><div class="cl-hai"><h3 class="cl-t">Ngày ${vn(d)}</h3><button type="button" class="cl-nut cl-nho2" id="clDong">Đóng</button></div><p>${cau}</p>
           ${h.length ? `<ul class="cl-dsHan">${h.map((k) => `<li><b>${k.loai === 'THI' ? 'Ngày thi' : 'Hạn nộp'}:</b> ${k.loai === 'HAN' && k.mo && !k.xong ? `<a href="#/lam-bai/${encodeURIComponent(k.id)}">${esc(k.ten)}</a>` : esc(k.ten)}${k.xong ? ' (em đã nộp)' : ''}</li>`).join('')}</ul>` : ''}
-          <label for="clGhi">Ghi chú của em</label><input type="text" id="clGhi" maxlength="24" autocomplete="off" placeholder="Ví dụ: KT Bài 9" value="${esc(D.ghi[d] || '')}"><p class="cl-nho" style="margin:6px 0 0">Bạn bè không thấy ghi chú này.</p>
-          <div class="cl-chip">${['KT 15 phút', 'Thi học kỳ', 'Ôn Sổ tay'].map((k) => `<button type="button" data-ghi="${k}">${k}</button>`).join('')}</div></div>`;
+          <label for="clGhi">Ghi chú của em</label><input type="text" id="clGhi" autocomplete="off" placeholder="Ví dụ: KT Bài 9" value="${esc(D.ghi[d] || '')}"${moiVe ? '' : ' disabled'}><p class="cl-nho" style="margin:6px 0 0">Tối đa 24 ký tự. Bạn bè không thấy ghi chú này.</p>
+          <div class="cl-chip">${['KT 15 phút', 'Thi học kỳ', 'Ôn Sổ tay'].map((k) => `<button type="button" data-ghi="${k}"${moiVe ? '' : ' disabled'}>${k}</button>`).join('')}</div></div>`;
       }
       const chuaMoc = () => !T0(xem).muc; // tháng gần như nghỉ cả tháng: không có thẻ đóng dấu
       function theDau() {
@@ -282,14 +340,14 @@
           return Array.from({ length: cot }, (_, i) => { const s = tu + i + 1; return s > den ? '<i></i>' : s <= h ? '<span class="cl-co"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.500 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : `<span class="${s === h + 1 ? 'cl-tiep' : ''}">${s}</span>`; }).join('')
             + `<figure class="${coTranh ? 'cl-co' : ''}" title="Tranh ${T[k][0]}">${ve1(k)}</figure>`;
         }).join('');
-        const r = m.findIndex((v) => v > h), ke = r < 0 ? 0 : m[r], thieu = ke - h;
+        const r = o.dat ? -1 : m.findIndex((v) => v > h), ke = r < 0 ? 0 : m[r], thieu = ke - h;
         let conNgay = 0; // số ngày còn học được trong tháng
         if (xem === thNay()) for (let i = +nay().slice(8); i <= soNgay(xem); i++) if (!bit(o.nghi, i) && !(i === +nay().slice(8) && daHoc(nay()))) conNgay++;
-        const duoc = ke ? [D.mo > r ? '' : `mở tranh <b>${T[MO_TRANH[r]][0]}</b>`, D.xp ? `được <b>+${+D.xp[r]} XP</b>` : '', r === 2 ? 'có dấu <b>ĐẠT</b>' : ''].filter(Boolean).join(', ') : '';
+        const duoc = ke ? [D.mo > r ? '' : `mở tranh <b>${T[MO_TRANH[r]][0]}</b>`, D.xp && r >= (o.nhan || 0) ? `được <b>+${+D.xp[r]} XP</b>` : '', r === 2 ? 'có dấu <b>ĐẠT</b>' : ''].filter(Boolean).join(', ') : '';
         const cau = xem > thNay() ? 'Tháng này chưa tới. Em chọn tranh và ghi trước việc cần nhớ được rồi.'
           : !ke ? 'Em đã đủ cả thẻ và có dấu <b>ĐẠT</b> của tháng.'
             : xem < thNay() ? `Tháng ${th} em có ${h} ngày học.`
-              : conNgay >= thieu ? `Thêm <b>${thieu} ngày học</b> nữa là em ${duoc || 'tới mốc ' + ke}.` : 'Mỗi ngày học vẫn giữ lửa và có thêm một nhãn. Sang tháng mới, em bắt đầu thẻ mới.';
+              : conNgay >= thieu ? `Thêm <b>${thieu} ngày học</b> nữa là em ${duoc || 'đủ ' + ke + ' ngày'}.` : 'Mỗi ngày học vẫn giữ lửa và có thêm một nhãn. Sang tháng mới, em bắt đầu thẻ mới.';
         const nghi = dem(o.nghi);
         return `<div class="cl-giay" id="clThe"><h3 class="cl-t">${h ? `${h} dấu trong tháng ${th}` : `Thẻ đóng dấu tháng ${th}`}</h3><p class="cl-nho">Mỗi ngày học một dấu, không cần liền nhau.${o.giam ? ` Tháng này ${nghi ? `có ${nghi} ngày nghỉ` : 'ngắn'} nên chỉ cần ${o.muc} ngày.` : ''}</p>
           <div class="cl-tem${cot > 8 ? ' cl-hep' : ''}" style="grid-template-columns:repeat(${cot},minmax(0,1fr)) minmax(0,1.9fr)" role="img" aria-label="${h} trên ${o.muc} ngày học">${hang}</div><p style="margin:0">${cau}</p></div>`;
@@ -301,23 +359,24 @@
           <li><b>Ngày học</b> là ngày em nộp ít nhất một bài làm nghiêm túc: làm từ nửa số câu, từ 1/3 thời gian, đúng ít nhất 1 câu. Bài luyện đúng dưới 1/3 thì cần làm từ 80% số câu và ở lại từ nửa thời gian.</li>
           <li>Mỗi ngày học có một nhãn dán. Nhãn chưa dán để dành được, không mất khi sang tháng.</li>
           <li>Lỡ 1–${lo} ngày liền: chuỗi đứng yên. Từ ngày thứ ${lo + 1}, mỗi ngày tự dùng một thẻ giữ lửa. Mỗi thứ Hai được một thẻ, giữ tối đa ${+c.theToiDa || 2} thẻ.${+c.theCon > (+c.theToiDa || 2) ? ` Em đang có thêm ${+c.theCon - (+c.theToiDa || 2)} thẻ thưởng Bứt phá.` : ''}</li>
-          <li>Hết thẻ mà vẫn lỡ thì chuỗi về 0, kỷ lục vẫn giữ. Ngày nghỉ chung thầy đặt không tính là lỡ.</li>
+          <li>Số ngày lỡ nhiều hơn số thẻ đang có thì chuỗi về 0. Khi đó thẻ không bị trừ và kỷ lục vẫn giữ. Ngày nghỉ chung thầy đặt không tính là lỡ.</li>
           <li>Chuỗi và lịch không cộng vào điểm thật.</li></ul></details>`;
       }
 
       /* ---- thao tác ---- */
       const hep = () => window.innerWidth < 900, em = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
       const cuon = (e, block) => e && e.scrollIntoView({ block: block || 'start', behavior: em ? 'smooth' : 'auto' });
-      const lenTren = () => { if (hep()) cuon(to); };
+      /** Chỉ cuộn khi tờ lịch đang khuất: bấm nhãn liên tiếp thì trang đứng yên. */
+      const lenTren = () => { const r = to.getBoundingClientRect(); if (hep() && (r.top < 40 || r.top > window.innerHeight * 0.35)) cuon(to); };
       const nho = () => { lui.push(JSON.stringify([xem, toi(xem)])); if (lui.length > 30) lui.shift(); };
-      const doiThang = (th) => { xem = th; chon = -1; ngay = ''; ve(); to.classList.add('cl-lat'); };
+      const doiThang = (th) => { tuChon = true; xem = th; chon = -1; ngay = ''; ve(); to.classList.add('cl-lat'); };
       const danMoi = (k, a, b, w) => {
         if (con() < 1) return false;
         if (toi(xem).n.length >= TO_DA) { toast(`Mỗi tờ dán được tối đa ${TO_DA} nhãn.`); return false; }
         nho(); sua(xem).n.push([k, Math.round(a * 10) / 10, Math.round(b * 10) / 10, w, Math.round(Math.random() * 24 - 12)]); nhapTo(xem);
         return true;
       };
-      const luuGhi = (d, v) => { v = v.replace(/\s+/g, ' ').trim(); if (v === (D.ghi[d] || '')) return; if (v) D.ghi[d] = v; else delete D.ghi[d]; nhap.ghi[d] = v; ghiNhap(); gui(); };
+      const luuGhi = (d, v, khoan) => { v = v.replace(/\s+/g, ' ').trim(); if (v === (D.ghi[d] || '')) return; if (v) D.ghi[d] = v; else delete D.ghi[d]; themNhap('ghi', d, v); if (!khoan) gui(); };
       /** Đổi chữ ngay trong ô, không vẽ lại cả trang: em gõ xong bấm luôn sang chỗ khác thì cú bấm đó không mất. */
       const capO = (d) => { const o = to.querySelector(`[data-d="${d}"]`); if (!o) return; const e = o.querySelector('em'); if (e) e.remove(); o.insertAdjacentHTML('beforeend', nhanO(d)); o.setAttribute('aria-label', docO(d)); };
       goc.addEventListener('click', (e) => {
@@ -326,7 +385,7 @@
         const d = b.dataset;
         if (b.id === 'clTruoc') doiThang(cong(xem, -1));
         else if (b.id === 'clSau') doiThang(cong(xem, 1));
-        else if (b.id === 'clTT') { tt = !tt; chon = -1; ngay = ''; if (tt) lui = []; ve(); if (tt) { if (hep()) cuon(b); } else gui(); }
+        else if (b.id === 'clTT' || b.id === 'clXong') { tt = !tt; chon = -1; ngay = ''; if (tt) lui = []; ve(); if (tt) lenTren(); else { if (b.id === 'clXong') $('clTT').focus({ preventScroll: true }); gui(); } }
         else if (d.th) { doiThang(d.th); cuon(to, 'center'); }
         else if (d.d) { ngay = ngay === d.d ? '' : d.d; ve(); if (ngay && hep()) cuon($('clNgay'), 'nearest'); }
         else if (b.id === 'clDong') { const cu = ngay; ngay = ''; ve(); const o = to.querySelector(`[data-d="${cu}"]`); if (o) o.focus({ preventScroll: true }); }
@@ -338,7 +397,7 @@
           store.set(THUONG_KEY, nay()); ve(); const c = to.querySelectorAll('.cl-nhan'); c[c.length - 1].classList.add('cl-moi'); lenTren(); gui();
           toast(`Đã dán nhãn “${N[d.thuong][0]}”. Bấm “Trang trí lịch” để kéo tới chỗ khác.`);
         } else if (d.tab) { tab = d.tab; ve(); }
-        else if (d.nhan) { if (danMoi(d.nhan, 46 + Math.random() * 16, 26 + Math.random() * 10, 15)) { chon = toi(xem).n.length - 1; ve(); const c = to.querySelector('.cl-on'); if (c) c.classList.add('cl-moi'); lenTren(); } }
+        else if (d.nhan) { if (danMoi(d.nhan, [54, 72, 88, 40, 63, 80][toi(xem).n.length % 6] + Math.random() * 4, [22, 34, 46][toi(xem).n.length % 3] + Math.random() * 4, 15)) { chon = toi(xem).n.length - 1; ve(); const c = to.querySelector('.cl-on'); if (c) c.classList.add('cl-moi'); lenTren(); } }
         else if (d.tranh || d.giay || d.mau || d.dau || d.chu) { nho(); const t = sua(xem); [['tranh', 't'], ['giay', 'g'], ['mau', 'm'], ['dau', 'd'], ['chu', 'c']].forEach(([k, v]) => { if (d[k]) t[v] = d[k]; }); nhapTo(xem); ve(); lenTren(); }
         else if (b.id === 'clLui') { const [th, t] = JSON.parse(lui.pop()); D.to[th] = t; xem = th; chon = -1; nhapTo(th); ve(); }
         else if (d.v) {
@@ -352,10 +411,12 @@
           nhapTo(xem); ve();
         }
       });
+      const cat24 = (e) => { const o = e.target; if (o.id !== 'clGhi' || e.isComposing) return; const a = Array.from(o.value); if (a.length > 24) o.value = a.slice(0, 24).join(''); }; // maxlength đếm một biểu tượng thành hai ký tự
+      goc.addEventListener('input', cat24); goc.addEventListener('compositionend', cat24);
       goc.addEventListener('change', (e) => { if (e.target.id === 'clGhi' && ngay) { luuGhi(ngay, e.target.value); capO(ngay); } });
       goc.addEventListener('keydown', (e) => {
         if (e.target.id === 'clGhi' && e.key === 'Enter') { e.preventDefault(); luuGhi(ngay, e.target.value); capO(ngay); return; }
-        if (e.key === 'Escape' && ngay) { $('clDong').click(); return; }
+        if (e.key === 'Escape' && ngay) { if (!$('clGhi').disabled) luuGhi(ngay, $('clGhi').value); $('clDong').click(); return; }
         const v = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key], b = e.target.closest && e.target.closest('.cl-nhan');
         if (!tt || !b || !v) return;
         e.preventDefault(); chon = +b.dataset.i; nho();
@@ -383,18 +444,33 @@
       });
 
       /** Nhận dữ liệu (bản lưu trên máy, rồi bản mới của máy chủ). Phần em sửa mà chưa gửi thì đè lên trên. */
-      function nhanDuLieu(d) {
+      function nhanDuLieu(d, o) {
         d = chep(d);
-        Object.keys(nhap.to).forEach((th) => { if (th >= d.dau && th <= d.sua) d.to[th] = chep(nhap.to[th]); });
-        Object.keys(nhap.ghi).forEach((k) => { if (nhap.ghi[k]) d.ghi[k] = nhap.ghi[k]; else delete d.ghi[k]; });
-        if (D && (tt || keo)) { d.to[xem] = D.to[xem] || d.to[xem]; if (!d.to[xem]) delete d.to[xem]; }
-        const lan1 = !D; D = d;
-        if (lan1 || xem < D.dau || xem > D.sua) xem = thNay();
-        if (keo || (!lan1 && document.activeElement && document.activeElement.id === 'clGhi')) return;
+        if (!o.stale) {
+          moiVe = true; baoLuu('');
+          Object.keys(d.to).forEach((th) => { may.to[th] = chuoi(d.to[th]); });
+          Object.assign(may.ghi, d.ghi);
+          let bo = 0;
+          ['to', 'ghi'].forEach((l) => Object.keys(nhap[l]).forEach((k) => {
+            const n = nhap[l][k], c = may[l][k] || '';
+            if (c === n.goc || c === n.gui) return;
+            if (c !== (l === 'to' ? chuoi(n.moi) : n.moi)) bo++;
+            delete nhap[l][k]; ghiNhap(l, k);
+          }));
+          if (bo) toast('Lịch đã được sửa ở máy khác sau đó, nên máy này hiện bản mới nhất.');
+        } else baoLuu('Đang lấy bản mới nhất…');
+        Object.keys(nhap.to).forEach((th) => { if (th >= d.dau && th <= d.sua) d.to[th] = chep(nhap.to[th].moi); });
+        Object.keys(nhap.ghi).forEach((k) => { if (nhap.ghi[k].moi) d.ghi[k] = nhap.ghi[k].moi; else delete d.ghi[k]; });
+        D = d;
+        if (!tuChon || xem < D.dau || xem > D.sua) { if (xem && xem !== thNay()) ngay = ''; xem = thNay(); }
         ve({ vua: chuaNhan() ? nay() : '' });
+        if (moiVe && D.mo > (+store.get(MO_KEY, 0) || 0)) { store.set(MO_KEY, D.mo); toast(`Em mở được tranh mới: ${T[MO_TRANH[D.mo - 1]][0]}. Bấm “Trang trí lịch” rồi chọn Tranh để dùng.`); }
       }
-      return App.cached('cuonLich', goi, nhanDuLieu, {}).then((d) => {
-        if (!goc.isConnected) return;
+      let taiXong = false;
+      return App.cached('cuonLich', () => goi().then((d) => { taiXong = true; return d; }), nhanDuLieu, {}).then((d) => {
+        if (!goc.isConnected || !d) return;
+        if (!moiVe && taiXong) nhanDuLieu(d, { stale: false }); // bản mới y hệt bản lưu trên máy: chỉ cần mở khóa phần sửa
+        if (!moiVe) { baoLuu('Chưa có mạng nên em chỉ xem được lịch. Có mạng thì mở lại để trang trí.'); return; }
         if (location.hash.split('/')[3] === 'lop' && $('tcLop')) $('tcLop').scrollIntoView({ block: 'start' });
         if (d && d.tt && d.tt.lop) popup({ tt: { lop: d.tt.lop, moiNhan: d.tt.moiNhan } });
         gui();

@@ -211,4 +211,26 @@ t('TC-23.16: xóa học sinh thì hàng CuonLich của em đó mất, của bạ
   same(w.table('CuonLich').map((x) => x['Mã HS']), [w.em[0].id, w.em[2].id]);
 });
 
+t('Soát N1: trang ThanhTich của Sheet thật mới có 26 cột: máy chủ thêm cột rồi ghi, XP vẫn cộng', () => {
+  const w = world(), sh = w.g._sheets.ThanhTich;
+  sh._setData([sh._data()[0].slice(0, 26)]); sh._datCot(26); w.xoa();
+  w.lam(w.a);
+  const x = w.table('ThanhTich').find((r) => r['Mã HS'] === w.a.id);
+  eq(Object.keys(x).length, 27); assert.ok(w.me().xp > 0, 'XP'); same(w.bit(w.lich23(), '2026-12'), [1]);
+});
+
+t('Soát V3: chỉ khai thi học kỳ 1 trong tháng này thì lịch vẫn mở tới tháng 5 và trang trí được tháng sau', () => {
+  const w = world();
+  ok(w.gv('adminKyThi', { op: 'luu', ky: { ten: 'Thi học kỳ 1', ngay: '28/12/2026', lop: '12', soNgay: '' } }));
+  const x = w.lich23();
+  assert.ok(x.han.some((h) => h.loai === 'THI' && h.ngay === '2026-12-28')); same([x.cuoi, x.sua], ['2027-05', '2027-01']);
+});
+
+t('Soát nhẹ 4: đề thầy đóng trước hạn thì không còn hiện "Hạn nộp"', () => {
+  const w = world(), cau = [{ stt: 1, loai: 'TN', noiDung: 'x', A: '1', B: '2', C: '3', D: '4', dapAn: 'A', diem: 1 }];
+  const luu = (id, tt) => ok(w.gv('adminSaveExam', { exam: { id, tieuDe: 'Đóng sớm', trangThai: tt, thoiGian: 30, lop: '', ketThuc: '20/12/2026 21:00', hienLoiGiai: 'NGAY' }, questions: cau })).id;
+  const id = luu('', 'MO'); eq(w.lich23().han.filter((h) => h.ten === 'Đóng sớm').length, 1);
+  luu(id, 'DONG'); eq(w.lich23().han.filter((h) => h.ten === 'Đóng sớm').length, 0);
+});
+
 console.log(`\n${passed} bài đạt`);

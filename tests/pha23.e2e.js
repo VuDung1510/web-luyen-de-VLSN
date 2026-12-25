@@ -62,9 +62,9 @@ const nhanTo = (p) => p.$$eval('.cl-to .cl-nhan', (a) => a.map((e) => e.getAttri
 (async () => {
   const browser = await chromium.launch();
   await hook('tua?ms=' + (DAY - Date.now() % DAY)); // 07:00 giờ VN
-  const [A, B, C, D] = (await hook('hs')).filter((x) => x.lop === '12A1' && x.pin !== '?');
+  const hsDs = (await hook('hs')).filter((x) => x.pin !== '?'), [A, B, C, D] = hsDs.filter((x) => x.lop === '12A1'), [E, F, G] = hsDs.filter((x) => ![A, B, C, D].includes(x));
   for (const [k, v] of [['CHO_THANH_TICH', 'CO'], ['CHO_LUYEN_TAP', 'CO'], ['CHO_HUY_HIEU', 'CO'], ['CHO_THU_THACH', 'CO'], ['CHO_NHIEM_VU', 'KHONG']]) await hook(`set?k=${k}&v=${v}`);
-  for (const h of [A, B, C, D]) await hook(`xp?sid=${h.id}&xp=300&nhanVat=meo`);
+  for (const h of [A, B, C, D, E, F, G]) await hook(`xp?sid=${h.id}&xp=300&nhanVat=meo`);
   await hook(`ch?sid=${A.id}&so=3&max=9&the=1&hoc=-1,-2,-4&dung=-3`);
   await hook(`ch?sid=${B.id}&so=2&max=2&the=1&hoc=-1,-2`);
   await hook(`ch?sid=${D.id}&so=0&max=0&the=0&hoc=`);
@@ -122,6 +122,7 @@ const nhanTo = (p) => p.$$eval('.cl-to .cl-nhan', (a) => a.map((e) => e.getAttri
   const emB = async () => {
     await hook(`p16?m=lam&sid=${B.id}&de=${de.id}&phut=11`);
     const p = await moTrang(browser, 1280); await vao(p, B); await lich(p);
+    check('vừa học xong: khung nhãn thưởng nằm trên tờ lịch hoặc ngang hàng', await p.evaluate(() => document.getElementById('clThuong').getBoundingClientRect().top <= document.querySelector('.cl-to').getBoundingClientRect().top + 5));
     check('TC-23.1 vừa học xong: ô hôm nay có dấu, mời chọn nhãn thưởng', await p.$('.cl-nay.cl-h') && (await p.$$('[data-thuong]')).length === 10);
     check('nhãn thưởng: còn 7 nhãn (4 + 3 ngày)', /còn 7 nhãn/.test(await chu(p, '#clThuong')), await chu(p, '#clThuong'));
     await shot(p, 'lich-thuong-1280.png');
@@ -140,10 +141,58 @@ const nhanTo = (p) => p.$$eval('.cl-to .cl-nhan', (a) => a.map((e) => e.getAttri
     await nho('xem lịch'); await p.click('.cl-o:not(.cl-nay)'); await nho('chi tiết ngày'); await shot(p, `lich-ngay-${t}.png`);
     await p.keyboard.press('Escape'); check(`${t}: Escape đóng chi tiết ngày`, !(await p.$('#clNgay')));
     await p.click('#clTT'); for (const k of ['nhan', 'tranh', 'giay']) { await p.click(`[data-tab="${k}"]`); await nho('trang trí ' + k); check(`${t}: thẻ ${k} không tràn`, await tran(p)); await shot(p, `lich-${k}-${t}.png`); }
+    if (w < 900) {
+      await p.click('[data-tab="nhan"]'); await cho(p, 700); const y = await p.evaluate(() => scrollY);
+      const thay = () => p.evaluate(() => { const h = innerHeight, a = document.querySelector('.cl-on').getBoundingClientRect(), b = document.querySelector('.cl-ben').getBoundingClientRect(), k = document.querySelector('[data-nhan="sao"]').getBoundingClientRect(); return a.top > 60 && a.bottom < b.top + 2 && Math.abs(b.bottom - h) < 2 && k.bottom < h; });
+      await p.click('[data-nhan="sao"]'); await cho(p, 600); const t1 = await thay(); await p.click('[data-nhan="lua"]'); await cho(p, 600);
+      check(`${t}: dán hai nhãn liền, trang đứng yên, thấy cả nhãn trên lịch lẫn bảng nhãn`, t1 && await thay() && Math.abs(await p.evaluate(() => scrollY) - y) < 2, JSON.stringify([t1, y, await p.evaluate(() => scrollY)]));
+      await p.click('#clXong'); check(`${t}: nút Trang trí xong trong bảng nhãn lưu lại`, await xongLuu(p)); await p.click('#clTT');
+    }
     if (o.em) check('TC-23.14 giảm chuyển động: không có hiệu ứng', await p.$$eval('#cl *', (a) => a.every((e) => getComputedStyle(e).animationName === 'none')));
     await p.context().close();
   };
-  await Promise.all([emA(), emB(), co(360, { toi: true, em: true }, C)(), co(768, {}, D)(), co(1280, { toi: true }, C)()]);
+  /* ---- Soát code Pha 23: hai máy, hai em chung trình duyệt, đăng xuất giữa chừng ---- */
+  const nhapCu = (p, h) => p.evaluate((id) => localStorage.getItem('ld_lich_nhap_' + id), h.id);
+  const cham = (p, dk, ms) => p.route('**/exec', async (r) => { const t = r.request().postData() || ''; if (!dk.test(t)) return r.continue(); const res = await r.fetch().catch(() => null); await new Promise((k) => setTimeout(k, ms)); return res ? r.fulfill({ response: res }).catch(() => {}) : r.abort().catch(() => {}); });
+  const dan = async (p, ten) => { await p.click('[data-tab="nhan"]'); await p.click(`[data-nhan="${ten}"]`); await cho(p, 150); };
+  const emHaiMay = async () => {
+    const m1 = await moTrang(browser, 390), m2 = await moTrang(browser, 1280); await Promise.all([vao(m1, E), vao(m2, E)]);
+    // N2: máy 1 gửi được lúc đóng trang nhưng không kịp biết kết quả, rồi máy 2 sửa tiếp
+    await lich(m1); await m1.click('#clTT'); await dan(m1, 'meo');
+    await cham(m1, /cuonLichLuu/, 1500); await m1.goto('about:blank'); await cho(m1, 1800); await m1.unroute('**/exec');
+    await lich(m2); check('N2 đóng trang lúc đang trang trí vẫn gửi lên', (await nhanTo(m2)).length === 1, String((await nhanTo(m2)).length));
+    await m2.click('#clTT'); await dan(m2, 'sao'); await dan(m2, 'lua'); await m2.click('#clTT'); await xongLuu(m2);
+    await lich(m1); await cho(m1, 700); check('N2 máy cũ mở lại: hiện bản mới, không gửi đè bản nháp cũ', (await nhanTo(m1)).length === 3 && !(await nhapCu(m1, E)), String((await nhanTo(m1)).length));
+    await lich(m2); check('N2 máy chủ còn đủ 3 nhãn', (await nhanTo(m2)).length === 3, String((await nhanTo(m2)).length));
+    // N3: máy 1 còn bản lưu cũ, bản mới về chậm
+    await m2.click('#clTT'); await m2.focus('.cl-to .cl-nhan'); await m2.click('[data-v="go"]'); await m2.click('#clTT'); await xongLuu(m2);
+    await cham(m1, /"cuonLich"/, 2500); await m1.goto(BASE + '/#/thanh-tich/lich'); await m1.reload(); await m1.waitForSelector('.cl-luoi');
+    check('N3 chưa có bản mới nhất thì chưa cho trang trí, có báo', await m1.isDisabled('#clTT') && /Đang lấy bản mới nhất/.test(await chu(m1, '#clLuu')), await chu(m1, '#clLuu'));
+    await m1.waitForFunction(() => !document.getElementById('clTT').disabled, null, { timeout: 9000 }); check('N3 bản mới về thì hiện đúng 2 nhãn và mở khóa', (await nhanTo(m1)).length === 2, String((await nhanTo(m1)).length)); await m1.unroute('**/exec');
+    // bản mới giống hệt bản lưu trên máy: vẫn phải mở khóa
+    await lich(m1); check('bản lưu đã mới: vẫn mở khóa Trang trí', !(await m1.isDisabled('#clTT')));
+    // nhẹ 7: gỡ nhãn thì con trỏ không rơi về đầu trang; nhẹ 2: gõ ghi chú rồi tải lại ngay
+    await m1.click('#clTT'); await m1.focus('.cl-to .cl-nhan'); await m1.keyboard.press('Enter'); await m1.focus('[data-v="go"]'); await m1.keyboard.press('Enter'); await cho(m1, 150);
+    check('gỡ nhãn bằng bàn phím: chỗ chọn còn trong lịch', await m1.evaluate(() => !!document.activeElement.closest('#cl')), await m1.evaluate(() => document.activeElement.tagName)); await m1.click('#clTT'); await xongLuu(m1);
+    await m1.click('.cl-nay'); await m1.fill('#clGhi', 'KT Bài 9'); await m1.reload(); await m1.waitForSelector('.cl-luoi'); await cho(m1, 1200);
+    await lich(m2); await m2.click('.cl-nay'); check('gõ ghi chú rồi tải lại trang ngay: không mất chữ', (await m2.inputValue('#clGhi')) === 'KT Bài 9', await m2.inputValue('#clGhi'));
+    await m1.context().close(); await m2.context().close();
+  };
+  const emChungMay = async () => {
+    // N4: tab 1 của F, tab 2 cùng trình duyệt đăng nhập G
+    const p = await moTrang(browser, 390); await vao(p, F); await lich(p); await p.click('.cl-nay');
+    const q = await p.context().newPage(); await q.route(/fonts\.(googleapis|gstatic)\.com|accounts\.google\.com|cdnjs\.cloudflare\.com/, (r) => r.fulfill({ status: 200, body: '' }));
+    await q.goto(BASE + '/'); await q.waitForSelector('#homeMain'); await q.evaluate(() => { ['ld_token', 'ld_user'].forEach((k) => localStorage.removeItem(k)); }); await vao(q, G);
+    await p.bringToFront(); await p.fill('#clGhi', 'bí mật của F'); await p.keyboard.press('Enter'); await cho(p, 1200);
+    const k = await moTrang(browser, 390); await vao(k, F); await lich(k); await k.click('.cl-nay'); check('N4 ghi chú vào đúng lịch của em mở trang', (await k.inputValue('#clGhi')) === 'bí mật của F', await k.inputValue('#clGhi'));
+    await lich(q); await q.click('.cl-nay'); check('N4 em đăng nhập sau không nhận ghi chú của bạn', (await q.inputValue('#clGhi')) === '', await q.inputValue('#clGhi'));
+    // N5: đăng xuất khi đang trang trí
+    await k.click('#clTT'); await dan(k, 'sao'); await k.evaluate(() => document.getElementById('btnLogout').click()); await k.click('.overlay button:has-text("Đăng xuất")', { timeout: 5000 }); await k.waitForSelector('#pin'); await k.fill('#pin', '1'); await cho(k, 1500);
+    check('N5 đăng xuất: form đăng nhập không bị dựng lại', (await k.inputValue('#pin')) === '1' && !/hết hạn/.test(await chu(k, 'body')));
+    await vao(k, F); await lich(k); check('N5 đăng xuất: nhãn vừa dán đã lưu', (await nhanTo(k)).length === 1, String((await nhanTo(k)).length));
+    await k.context().close(); await p.context().close();
+  };
+  await Promise.all([emA(), emB(), emHaiMay(), emChungMay(), co(360, { toi: true, em: true }, C)(), co(768, {}, D)(), co(1280, { toi: true }, C)()]);
   await browser.close();
   console.log(results.join('\n'));
   console.log(errors.length ? `\nKHÔNG ĐẠT ${errors.length}:\n` + errors.join('\n') : `\n${results.length} mục đạt`);

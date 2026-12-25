@@ -264,10 +264,11 @@ function setup() {
     var lastCol = Math.max(sh.getLastColumn(), 1);
     var cur = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
     if (cur.every(function (c) { return c === ''; })) {
+      duCot_(sh, labels.length);
       sh.getRange(1, 1, 1, labels.length).setValues([labels]);
     } else {
       var missing = labels.filter(function (l) { return cur.indexOf(l) < 0; });
-      if (missing.length) sh.getRange(1, lastCol + 1, 1, missing.length).setValues([missing]);
+      if (missing.length) { duCot_(sh, lastCol + missing.length); sh.getRange(1, lastCol + 1, 1, missing.length).setValues([missing]); }
     }
     var nCol = sh.getLastColumn();
     var maxRows = sh.getMaxRows();
@@ -4937,6 +4938,7 @@ function createOptionalSheet_(name) {
   if (sh) return sh;
   sh = ss.insertSheet(name);
   var labels = SCHEMA[name].map(function (d) { return d[1]; });
+  duCot_(sh, labels.length);
   sh.getRange(1, 1, 1, labels.length).setValues([labels]).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff');
   sh.setFrozenRows(1);
   sh.getRange(1, 1, sh.getMaxRows(), labels.length).setNumberFormat('@');
@@ -5108,12 +5110,16 @@ function cell_(v) {
   return v;
 }
 
+/** Trang tính mới chỉ có 26 cột (A–Z): thêm cột trước khi ghi quá cột cuối, nếu không Apps Script báo lỗi "ngoài kích thước trang tính". */
+function duCot_(sh, n) { var co = sh.getMaxColumns(); if (co < n) sh.insertColumnsAfter(co, n - co); }
+
 function headerOf_(sh) {
   var header = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
   var defs = SCHEMA[sh.getName()];
   if (defs) {
     var missing = defs.map(function (d) { return d[1]; }).filter(function (l) { return header.indexOf(l) < 0; });
     if (missing.length) {
+      duCot_(sh, header.length + missing.length);
       sh.getRange(1, header.length + 1, 1, missing.length).setValues([missing]).setFontWeight('bold').setBackground('#1e3a8a').setFontColor('#ffffff');
       header = header.concat(missing);
     }
@@ -11144,7 +11150,7 @@ var CL_NHAN = ['nguyentu', 'namcham', 'nhietke', 'bongden', 'tenlua', 'loxo', 'h
 var CL_TANG = 4;         // nhãn tặng lúc đầu
 var CL_NHAN_TO = 40;     // nhãn tối đa mỗi tờ
 var CL_GHI_DAI = 24;
-var CL_GIU_THANG = 24;   // trang trí, ghi chú cũ hơn thì bỏ (ô Sheet tối đa 50.000 ký tự)
+var CL_GIU_THANG = 14;   // trang trí, ghi chú cũ hơn thì bỏ (ô Sheet tối đa 50.000 ký tự)
 
 function clThangCong_(th, n) { var p = th.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1 + n, 1)).toISOString().slice(0, 7); }
 function clBit_(n) { var c = 0; for (n = n >>> 0; n; n = n >>> 1) c += n & 1; return c; }
@@ -11205,8 +11211,8 @@ function clTo_(o, mo) {
   return { t: chon(o.t, CL_TRANH.slice(0, 3 + mo)), g: chon(o.g, CL_GIAY), m: chon(o.m, CL_MAU), d: chon(o.d, CL_DAU), c: chon(o.c, CL_CHU),
     n: (Array.isArray(o.n) ? o.n : []).slice(0, CL_NHAN_TO).map(clNhan_).filter(Boolean) };
 }
-/** Ghi chú một dòng, tối đa 24 ký tự (đếm theo ký tự nhìn thấy, không cắt đôi biểu tượng). */
-function clGhi_(v) { return Array.from(str_(v).normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, CL_GHI_DAI).join('').trim(); }
+/** Ghi chú một dòng, tối đa 24 ký tự, không cắt đôi biểu tượng. Dấu nối \u200d chỉ giữ khi đứng trước một biểu tượng (👨‍👩‍👧). */
+function clGhi_(v) { return Array.from(str_(v).normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b\u200c\u200e\u200f\u2028-\u202e\u2066-\u2069]+/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, CL_GHI_DAI).join('').replace(/\u200d(?!\p{Extended_Pictographic})/gu, '').trim(); }
 function clNgayDung_(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && +d.slice(5, 7) >= 1 && +d.slice(5, 7) <= 12 && +d.slice(8) >= 1 && +d.slice(8) <= tcNgayTrongThang_(d.slice(0, 7)); }
 
 /** Hàng CuonLich của em: { _row, to: {tháng: tờ}, ghi: {ngày: chữ} }. */
@@ -11225,7 +11231,8 @@ function clKhoang_(st, s, h, now) {
     .filter(function (k) { return k >= tu && k < nay; }).sort();
   var thi = nrKyDs_().filter(function (k) { return k.bat && nrApLop_(k, st.lop); }).map(function (k) { return k.ngay.slice(0, 7); })
     .filter(function (k) { return k >= nay && k <= den; }).sort();
-  var cuoi = thi.pop() || (nam + 1) + '-05';
+  var cuoi = thi.pop() || '', het = (nam + 1) + '-05'; // kỳ thi giữa năm (thi học kỳ) không làm lịch dừng sớm
+  if (cuoi < het) cuoi = het;
   if (cuoi < nay) cuoi = nay;
   var sau = clThangCong_(nay, 1);
   return { dau: co[0] || nay, cuoi: cuoi, sua: sau <= cuoi ? sau : nay };
@@ -11245,8 +11252,8 @@ function clHan_(st, k) {
     var t = parseDate_(e.ketThuc);
     if (!t) return;
     var d = dayOf_(t.getTime() - 1);
-    if (!trong(d)) return;
-    if (!xong) { xong = {}; readTable_('KetQua').forEach(function (r) { if (r.studentId === st.id) xong[r.examId] = 1; }); }
+    if (!trong(d) || (e.trangThai === 'DONG' && t.getTime() > Date.now())) return; // thầy đã đóng sớm: hạn cũ không còn đúng
+    if (!xong) { xong = {}; rowsWhere_('KetQua', 'studentId', st.id).forEach(function (r) { xong[r.examId] = 1; }); }
     out.push({ ngay: d, loai: 'HAN', id: str_(e.id), ten: str_(e.tieuDe), xong: xong[e.id] ? 1 : 0, mo: examStatus_(e).open ? 1 : 0 });
   });
   nrKyDs_().forEach(function (x) { if (x.bat && nrApLop_(x, st.lop) && trong(x.ngay)) out.push({ ngay: x.ngay, loai: 'THI', ten: x.ten || 'Ngày thi', xong: 0, mo: 0 }); });
@@ -11262,7 +11269,7 @@ function apiCuonLich_(req) {
   var s = xpState_(xpRowOf_(st.id, !!(tc && tc.moiNhan)), now), mo = clBac_(s), h = clHang_(st.id, mo), k = clKhoang_(st, s, h, now), dem = clDem_(s, h, k);
   var nghi = chuoiNghi_(), stt = chuoiState_(s.ch, now), thang = {};
   for (var th = k.dau; th <= k.sua; th = clThangCong_(th, 1)) {
-    var l = tcThangLuat_(th), o = { hoc: s.cl.th[th] || 0, the: 0, nghi: 0, muc: l.muc, moc: l.moc, giam: l.giam ? 1 : 0, dat: s.tt.tem.indexOf(th) >= 0 || (l.muc > 0 && clBit_(s.cl.th[th] || 0) >= l.muc) ? 1 : 0 };
+    var l = tcThangLuat_(th), o = { hoc: s.cl.th[th] || 0, the: 0, nghi: 0, muc: l.muc, moc: l.moc, giam: l.giam ? 1 : 0, nhan: s.tt.th[th] || 0, dat: s.tt.tem.indexOf(th) >= 0 || (l.muc > 0 && clBit_(s.cl.th[th] || 0) >= l.muc) ? 1 : 0 };
     for (var i = 1, n = tcNgayTrongThang_(th); i <= n; i++) {
       var d = th + '-' + ('0' + i).slice(-2);
       if (nghi[d]) o.nghi = o.nghi | (1 << (i - 1));

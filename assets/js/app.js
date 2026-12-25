@@ -1155,7 +1155,7 @@
       history.replaceState(null, '', '#/thanh-tich/lich' + (location.hash.split('/')[3] === 'lop' ? '/lop' : '')); arg = 'lich';
     }
     let lichGoi = null, lichFile = null;
-    if (arg === 'lich' && App.has('cuonLich')) { lichFile = lichTai(); lichFile.catch(() => {}); lichGoi = api('cuonLich'); lichGoi.catch(() => {}); } // gọi song song với xpMe cho nhanh
+    if (arg === 'lich' && App.has('cuonLich')) { lichFile = lichTai(); lichFile.catch(() => {}); lichGoi = Promise.resolve(App.lichDangLuu).then(() => api('cuonLich')); lichGoi.catch(() => {}); } // gọi song song với xpMe cho nhanh
     let x;
     try { x = await api('xpMe'); } catch (e) { if (App.currentView() === my) $app.innerHTML = errorBox(e); return; }
     if (App.currentView() !== my) return;
@@ -1820,11 +1820,11 @@
   }
   /* ---------- Pha 23: cuốn lịch — docs/spec/pha-23-cuon-lich.md; mã ở assets/js/cuon-lich.js, chỉ tải khi mở trang ---------- */
   function lichOn(x) { return stOn(x) && App.has('cuonLich'); }
-  let lichDangTai = null;
+  let lichDangTai = null, lichDaTai = false;
   const LICH_PHONG = 'https://fonts.googleapis.com/css2?family=Phudu:wght@500..900&family=Mali:wght@600;700&family=Pacifico&family=Baloo+2:wght@700;800&display=swap';
   /** Tải mã, giao diện và phông của lịch (cùng số ?v= với app.js). Hỏng thì lần mở sau tải lại. */
   function lichTai() {
-    if (App.cuonLich) return Promise.resolve();
+    if (lichDaTai) return Promise.resolve();
     if (lichDangTai) return lichDangTai;
     const goc = (document.querySelector('script[src*="assets/js/app.js"]') || {}).src || 'assets/js/app.js';
     const them = (tag, o) => new Promise((xong, loi) => {
@@ -1834,7 +1834,7 @@
     });
     them('link', { rel: 'stylesheet', href: LICH_PHONG }).catch(() => {}); // thiếu phông thì dùng phông của web, không chờ
     lichDangTai = Promise.all([them('link', { rel: 'stylesheet', href: goc.replace('/js/app.js', '/css/cuon-lich.css') }), them('script', { src: goc.replace('app.js', 'cuon-lich.js') })])
-      .then(() => { lichDangTai = null; }, (e) => { lichDangTai = null; throw e; });
+      .then(() => { lichDangTai = null; lichDaTai = true; }, (e) => { lichDangTai = null; throw e; });
     return lichDangTai;
   }
   async function renderLich(x, my, file, goi) {
@@ -1842,7 +1842,7 @@
     try {
       await file;
       if (App.currentView() !== my) return;
-      await App.cuonLich({ $app, api, esc, store, toast, uid: (user && user.id) || '', tabsHtml: (v) => nvTabsHtml(v, 'lich'), lamDeNut, lopCard: tcLopCard, popup: tcPopup }).mo(x, () => goi);
+      await App.cuonLich({ $app, api, esc, store, toast, uid: (user && user.id) || '', token: store.get(App.tokenKey), tabsHtml: (v) => nvTabsHtml(v, 'lich'), lamDeNut, lopCard: tcLopCard, popup: tcPopup }).mo(x, () => goi);
     } catch (e) { if (App.currentView() === my && !e.auth) $app.innerHTML = `<h1>Thành tích</h1>${nvTabsHtml(x, 'lich')}${errorBox(e)}`; }
   }
   const ST_LOAI = { h: ['hoc', 'có học'], t: ['the', 'dùng thẻ giữ lửa'], n: ['nghi', 'nghỉ chung'], l: ['', 'không học'], f: ['sau', ''], '': ['', ''] };

@@ -37,7 +37,7 @@ Khớp 3/7. Không phục vụ trực tiếp M1–M4.
 Từ trên xuống, trên điện thoại:
 1. **Một dòng số**: chuỗi ngày học, kỷ lục, thẻ giữ lửa.
 2. **Tờ lịch**: tranh, số tháng, các ngày, nhãn dán. Nút Trước, Trang trí lịch, Sau.
-3. **Khung việc**, chỉ hiện một trong ba: chưa học hôm nay thì "Hôm nay 25/12, đến lượt em!" và nút Làm đề nhanh; vừa học xong mà chưa nhận nhãn thì "Chọn nhãn thưởng"; đang bấm một ngày thì chi tiết ngày đó.
+3. **Khung việc** (trên điện thoại nằm **trên** tờ lịch, trên máy tính nằm cột bên phải), chỉ hiện một trong hai: chưa học hôm nay thì "Hôm nay 25/12, đến lượt em!" và nút Làm đề nhanh; vừa học xong mà chưa nhận nhãn thì "Chọn nhãn thưởng". Bấm một ngày thì chi tiết ngày đó hiện dưới tờ lịch. Đang trang trí trên điện thoại thì bảng nhãn nằm cố định ở đáy màn hình.
 4. **Thẻ đóng dấu** của tháng.
 5. **Thử thách lớp** đang mở (chỉ hiện khi có): giữ thông tin như trang Thử thách hiện nay, gồm lời hứa của thầy, phần em đã góp và nút hành động.
 6. **Bộ lịch năm học**: hàng tờ thu nhỏ.
@@ -55,7 +55,7 @@ Chuỗi sắp mất, đã tắt, đang đứng yên: câu báo như trang Chuỗ
 | Có hạn nộp đề hoặc ngày thi (Q2) | chữ nhỏ màu đỏ, khác màu bút ghi chú của em; bấm vào thấy tên đề |
 | Có ghi chú | chữ viết tay, tối đa 24 ký tự |
 
-Một ngày vừa có hạn nộp vừa có ghi chú thì ô hiện hạn nộp, bấm vào thấy cả hai. Máy đọc màn hình đọc đủ các loại này.
+Một ngày vừa có hạn nộp vừa có ghi chú thì ô hiện hạn nộp, bấm vào thấy cả hai. Máy đọc màn hình đọc đủ các loại này. Dấu thẻ giữ lửa chỉ nhớ được trong 42 ngày gần nhất; dấu ngày đã học thì nhớ cả năm.
 
 ### 3. Nhãn dán
 - Số nhãn còn = 4 nhãn tặng lúc đầu + tổng số ngày học − số nhãn đang dán. Gỡ nhãn ra thì dùng lại được. Nhãn không mất khi sang tháng.
@@ -70,7 +70,7 @@ Một ngày vừa có hạn nộp vừa có ghi chú thì ô hiện hạn nộp,
 
 ### 5. Các tờ lịch
 - Tờ đầu là tháng có ngày học đầu tiên của em. Em chưa học ngày nào thì là tháng này.
-- Tờ cuối là tháng thi của kỳ thi thầy khai cho khối đó. Khối chưa khai kỳ thi thì tới hết tháng 5.
+- Tờ cuối là tháng thi của kỳ thi thầy khai cho khối đó, sớm nhất là tháng 5 (kỳ thi học kỳ giữa năm không làm lịch dừng sớm). Khối chưa khai kỳ thi thì tới hết tháng 5.
 - Tháng sau được mở để trang trí và ghi trước. Tháng xa hơn chỉ hiện số tháng.
 
 ### 6. Ở các trang khác
@@ -90,7 +90,7 @@ Một ngày vừa có hạn nộp vừa có ghi chú thì ô hiện hạn nộp,
 Máy chủ kiểm lại khi lưu: tranh đã mở chưa, mã nhãn có thật không, số nhãn không vượt số em có, tọa độ và cỡ nằm trong tờ lịch, ghi chú ≤ 24 ký tự và không biến thành công thức trong Sheet, tháng nằm trong khoảng được mở.
 Xóa học sinh thì xóa cả hàng `CuonLich` của em đó.
 
-**Khi nào gửi về máy chủ:** bấm "Trang trí xong", đổi ghi chú, chọn nhãn thưởng, hoặc rời trang. Đang kéo thả thì chỉ giữ trong máy. Mất mạng: giữ bản nháp trong máy, báo "Chưa lưu được", tự gửi lại khi mở trang Lịch lần sau. Hai máy cùng sửa một tờ: bản lưu sau cùng được giữ.
+**Khi nào gửi về máy chủ:** bấm "Trang trí xong", đổi ghi chú, chọn nhãn thưởng, hoặc rời trang. Đang kéo thả thì chỉ giữ trong máy. Mất mạng: giữ bản nháp trong máy, báo "Chưa lưu được", tự gửi lại khi mở trang Lịch lần sau. Hai máy cùng sửa một tờ: bản lưu sau cùng được giữ; bản nháp cũ nằm trong máy không được đè bản mới hơn của máy khác. Trang hiện ngay bản lưu trong máy, nhưng nút Trang trí và ô ghi chú chỉ mở khi đã có bản mới nhất. Trang Lịch luôn lưu cho đúng em đã mở nó, kể cả khi bạn khác vừa đăng nhập cùng trình duyệt.
 
 ### 8. Tốc độ
 - Tranh, nhãn và mã của lịch nằm ở file riêng `assets/js/cuon-lich.js`, chỉ tải khi mở trang Lịch. Phông chữ riêng của lịch cũng vậy. Trang chủ và trang làm bài không nặng thêm.

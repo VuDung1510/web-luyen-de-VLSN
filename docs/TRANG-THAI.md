@@ -10,7 +10,7 @@ Cập nhật lần cuối: 25/12/2026 (làm Pha 23 cuốn lịch)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Pha 23 cuốn lịch của em (đặc tả `docs/spec/pha-23-cuon-lich.md`) | `claude/sau-pha-20` | phiên mở 24/12 | Thầy duyệt đặc tả 25/12. Đã viết mã và bài thử, đã đẩy. Tạm dừng 25/12 lúc 4h, làm tiếp 9h: soát code và kiểm thử độc lập (đã dừng giữa chừng, làm lại), khách hàng dùng thử, báo cáo; chưa chạy lại đủ mọi bộ kiểm thử |
+| Pha 23 cuốn lịch của em (đặc tả `docs/spec/pha-23-cuon-lich.md`) | `claude/sau-pha-20` | phiên mở 24/12 | Thầy duyệt đặc tả 25/12. Đã viết mã và bài thử, đã đẩy. Đã soát code, kiểm thử độc lập, khách hàng dùng thử và sửa hết lỗi nặng, vừa. Báo cáo `docs/bao-cao/pha-23.md`. **Chờ thầy cho mở PR và gộp `main`**, sau đó thầy dán Code.gs 1.24.0 |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
