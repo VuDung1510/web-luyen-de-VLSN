@@ -2,7 +2,7 @@
 
 Mục tiêu khớp: **M6 (chính)** giữ hứng thú và thói quen · M5 bớt hai trang · M7 thấy hạn nộp và ngày thi trên lịch.
 
-Đặc tả: `docs/spec/pha-23-cuon-lich.md` (thầy duyệt 25/12/2026, chốt Q1–Q4 theo đề xuất). Nhánh `claude/sau-pha-20`, **chưa gộp `main`, chờ thầy đồng ý**.
+Đặc tả: `docs/spec/pha-23-cuon-lich.md` (thầy duyệt 25/12/2026, chốt Q1–Q4 theo đề xuất). Nhánh `claude/sau-pha-20`, **thầy duyệt 25/12/2026, gộp `main` bằng PR #21**.
 
 ## Tóm tắt (cho giáo viên)
 1. **Thành tích → Lịch** thay hai trang Chuỗi ngày và Thử thách. Địa chỉ cũ tự dẫn về Lịch.

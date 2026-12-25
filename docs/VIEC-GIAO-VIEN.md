@@ -1,6 +1,6 @@
 # Việc giáo viên cần làm
 
-## Pha 23 (cuốn lịch của em): dán Code.gs **1.24.0** MỘT LẦN, sau khi thầy cho gộp vào `main`
+## Pha 23 (cuốn lịch của em): dán Code.gs **1.24.0** MỘT LẦN (đã gộp vào `main`, PR #21)
 
 Chưa dán thì web vẫn chạy như cũ, với hai mục Chuỗi ngày và Thử thách.
 
