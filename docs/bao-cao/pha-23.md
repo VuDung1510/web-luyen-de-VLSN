@@ -60,7 +60,7 @@ Thầy góp ý: cách khoanh không giống nhau, chữ dưới ngày chưa nổ
 
 ![Lịch viết tay](anh/pha-23/lich-viet-tay.jpg)
 
-Kiểm tra: bốn bộ thử của lịch đạt hết (15, 23, 78, 206 mục), có thêm bài thử tự động cho việc các ngày phải đều nhau và chữ nằm gọn trong ô.
+Kiểm tra: bốn bộ thử của lịch đạt hết (15, 23, 78, 206 mục), có thêm bài thử tự động cho việc các ngày phải đều nhau và chữ nằm gọn trong ô. Chạy lại đủ 103 bộ: 102 đạt, 1 lỗi đã biết (TC-5.1), không bộ nào trượt.
 
 ## Chưa kiểm được
 - Tự thêm cột 27 trên Google Sheet thật: mới thử trên máy chủ giả. Thầy dán xong em sẽ gọi máy chủ kiểm lại phiên bản; XP thì xem sau khi có em nộp bài đầu tiên.
