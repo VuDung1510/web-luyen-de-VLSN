@@ -310,8 +310,10 @@ App.soTay = function (ctx) {
   function nbFormulaCards(list, bai) {
     if (!list || !list.length) return `<div class="nb-fb">Thầy chưa nhập công thức cho bài "${esc(bai || '')}". Em ghi công thức đúng vào ô ghi chú bên dưới để nhớ.</div>`;
     const tex = (s) => (/\$/.test(s) ? s : '$' + s + '$');
+    // chú thích: mỗi đại lượng một dòng, trên Sheet cách nhau dấu chấm phẩy (máy chủ trước 1.25.0 chưa gửi phần này)
+    const chu = (s) => { const ds = String(s || '').split(';').map((v) => v.trim()).filter(Boolean); return ds.length ? `<div class="nb-chu"><b>Chú thích</b><ul>${ds.map((v) => `<li>${rich(v)}</li>`).join('')}</ul></div>` : ''; };
     return list.map((f) => `<div class="nb-fcard">${f.ten ? `<div class="muted small">${esc(f.ten)}</div>` : ''}
-      ${f.tenGoiNho ? `<div class="nb-nick">${esc(f.tenGoiNho)}</div>` : ''}<div class="nb-ct">${rich(tex(f.congThuc))}</div>
+      ${f.tenGoiNho ? `<div class="nb-nick">${esc(f.tenGoiNho)}</div>` : ''}<div class="nb-ct">${rich(tex(f.congThuc))}</div>${chu(f.chuThich)}
       <dl>${f.phamVi ? `<dt>Phạm vi</dt><dd>${esc(f.phamVi)}</dd>` : ''}${f.dauHieu ? `<dt>Dấu hiệu</dt><dd>${esc(f.dauHieu)}</dd>` : ''}</dl></div>`).join('');
   }
 

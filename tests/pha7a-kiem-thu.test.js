@@ -487,7 +487,7 @@ t('TC-7.8 Sheet cũ không có SoTay/CongThuc: notebook, notebookItem chạy; ch
   w.g._sheets.CongThuc._data().push(['Bài 3. Thử', 'Công thức thử', 'y=2x', 'Gợi nhớ thử', 'Phạm vi thử', 'Dấu hiệu thử', 'CO']);
   w.g.setup();
   assert.strictEqual(w.g._sheets.CongThuc._data().length, 2, 'setup lần 2 làm mất hàng CongThuc');
-  assert.strictEqual(w.g._sheets.CongThuc._data()[0].filter(Boolean).length, 7, 'setup lần 2 thêm cột trùng');
+  assert.strictEqual(w.g._sheets.CongThuc._data()[0].filter(Boolean).length, 8, 'setup lần 2 thêm cột trùng');
   clearCache(w.g);
   assert.strictEqual(nb(w).items.length, 2);
 });

@@ -282,7 +282,7 @@ t('Loại lỗi học sinh đã chọn (hàng SoTay) thắng máy đoán; ghi ch
   sh.push(['HS0002', keys[0], 'CONG_THUC', 'HS', '{}', '', '']); // của học sinh khác: bỏ qua
   sh.push(['HS0001', '_CHUNG', '', '', '', 'Ghi chú chung thử', '']);
   const ct = w.g._sheets.CongThuc._data();
-  ct.push([BAI, 'Chu kì con lắc đơn', 'T = 2\\pi\\sqrt{l/g}', 'Lờ trên Gờ dưới', 'Dao động nhỏ', 'Có chiều dài dây và g', 'CO']);
+  ct.push([BAI, 'Chu kì con lắc đơn', 'T = 2\\pi\\sqrt{l/g}', 'Lờ trên Gờ dưới', 'Dao động nhỏ', 'Có chiều dài dây và g', 'CO', '$T$: chu kì (s); $l$: chiều dài dây (m)']);
   ct.push([BAI, 'Công thức tắt', 'x', '', '', '', 'KHONG']);
   clearCache(w.g);
   const nb = w.nb();
@@ -294,6 +294,10 @@ t('Loại lỗi học sinh đã chọn (hàng SoTay) thắng máy đoán; ghi ch
   const its = w.item([byStt(nb, e, 1).key]);
   assert.strictEqual(its[0].congThuc.length, 1);
   assert.strictEqual(its[0].congThuc[0].tenGoiNho, 'Lờ trên Gờ dưới');
+  assert.strictEqual(its[0].congThuc[0].chuThich, '$T$: chu kì (s); $l$: chiều dài dây (m)');
+  // Sheet chưa có cột Chú thích (chưa chạy setup bản 1.25.0): vẫn chạy, phần này rỗng
+  const cot = ct[0].indexOf('Chú thích'); ct.forEach((r) => r.splice(cot, 1)); clearCache(w.g);
+  assert.strictEqual(w.item([byStt(nb, e, 1).key])[0].congThuc[0].chuThich, '');
 });
 
 t('Bài luyện tập: câu sai ở bài luyện có trong sổ tay (nguồn luyện tập), gộp với cùng mã câu ở đề thi; đề thi cập nhật thì sổ tay cập nhật ngay (không chờ đệm)', () => {

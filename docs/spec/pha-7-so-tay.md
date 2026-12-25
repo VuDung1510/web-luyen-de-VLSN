@@ -32,7 +32,7 @@ Mỗi học sinh có một nơi xem lại mọi câu đã làm sai, biết mình
 
 ### 2. Dữ liệu mới (chỉ thêm trang tính; `setup()` tạo, lần ghi đầu cũng tự tạo — `OPTIONAL_SHEETS`)
 - **`SoTay`**: `studentId` (Mã HS) · `key` (Khóa câu) · `loai` (Loại lỗi) · `nguon` (MAY / HS) · `chiTiet` (Chi tiết lỗi, JSON: đại lượng, đơn vị em dùng, đơn vị đúng…) · `ghiChu` (Ghi chú, ≤ 500 ký tự) · `capNhat`. Ghi chú chung của sổ tay dùng `key = _CHUNG`. Mỗi cặp (HS, key) tối đa 1 hàng; ghi theo luật `updateRow_` trong khóa (`00-quy-trinh` §6.5).
-- **`CongThuc`** (thầy hoặc Cowork nhập, máy chủ chỉ đọc): `bai` (Mã bài, ví dụ `L12C1B02`, viết đủ hai chữ số như mã câu trong kho, khớp cột Bài của câu) · `ten` (Tên công thức) · `congThuc` (LaTeX) · `tenGoiNho` (Tên gợi nhớ) · `phamVi` (Phạm vi áp dụng) · `dauHieu` (Dấu hiệu sử dụng) · `bat` (CO/KHONG).
+- **`CongThuc`** (thầy hoặc Cowork nhập, máy chủ chỉ đọc): `bai` (Mã bài, ví dụ `L12C1B02`, viết đủ hai chữ số như mã câu trong kho, khớp cột Bài của câu) · `ten` (Tên công thức) · `congThuc` (LaTeX) · `tenGoiNho` (Tên gợi nhớ) · `phamVi` (Phạm vi áp dụng) · `dauHieu` (Dấu hiệu sử dụng) · `bat` (CO/KHONG). Từ 1.25.0 có thêm `chuThich` (Chú thích): giải thích từng đại lượng kèm đơn vị, cách nhau dấu chấm phẩy, kí hiệu đặt trong `$…$`; trống thì thẻ không hiện phần này.
 - `CaiDat` thêm: `BAT_SO_TAY` (CO/KHONG, mặc định CO) và `TU_KHOA_DOC_SAI` (danh sách từ khóa cách nhau dấu `;`, có giá trị mặc định, xem §5.2).
 - `chiTiet` của bài nộp thêm `t` = số giây từ lúc bắt đầu tới lần sửa đáp án cuối của câu (máy khách gửi kèm khi nộp; máy chủ kiểm tra 0 ≤ t ≤ thời gian làm, sai thì bỏ). Bài cũ không có `t` vẫn đọc được. Bài khắc phục thêm `goc` = key câu sai gốc mà câu này nhằm sửa.
 
@@ -124,7 +124,7 @@ Mỗi học sinh có một nơi xem lại mọi câu đã làm sai, biết mình
 - **TC-7.11** Ghi chú câu và ghi chú chung lưu, tải lại vẫn còn; dài quá 500 ký tự bị cắt; ký tự HTML hiển thị nguyên văn (không chạy mã).
 - **TC-7.12** Công cụ đơn vị: chọn "chiều dài" hiện đủ thang km…nm, m tô đậm; câu lệch 10² hiện "lệch 10² lần"; chọn đúng đơn vị thì báo đúng.
 - **TC-7.13** Tập gạch từ khóa: câu chứa "không" và "làm tròn" thì sau "So sánh" hai từ này được tô; từ khóa thêm vào `TU_KHOA_DOC_SAI` có hiệu lực.
-- **TC-7.14** Thẻ công thức: bài có hàng `CongThuc` (`bat = CO`) hiện tên gợi nhớ, công thức KaTeX, phạm vi, dấu hiệu; bài không có thì hiện gợi ý tự ghi.
+- **TC-7.14** Thẻ công thức: bài có hàng `CongThuc` (`bat = CO`) hiện tên gợi nhớ, công thức KaTeX, chú thích từng đại lượng (từ 1.25.0), phạm vi, dấu hiệu; bài không có thì hiện gợi ý tự ghi.
 - **TC-7.15** Thời gian từng phần: đề 50 phút hiện 15/15/12/8; đề 25 phút co giãn đúng tỉ lệ; bài có `t` hiện thời gian thực tế từng phần. `t` âm hoặc lớn hơn thời gian làm bị máy chủ bỏ.
 - **TC-7.16** Trước khi làm đề thi khi có lỗi 🔴: nút Bắt đầu bị khóa tới khi tick "Em đã đọc". Không có lỗi 🔴/🟡 thì không hiện hộp. Luyện tập không hiện hộp.
 - **TC-7.17** Trang chủ có dải nhắc khi có lỗi 🔴; không có thì không hiện.

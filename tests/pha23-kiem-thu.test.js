@@ -217,7 +217,7 @@ t('TC-23.15: nộp bài: số lần đọc, ghi trang tính và gọi đệm b�
   try {
     const do1 = (codePath) => { const w = theGioi({ codePath }), id = moDe(w), ra = []; for (let i = 1; i <= 3; i++) { w.luc(`2026-12-0${i} 09:00`); ra.push(w.lam(w.a, { n: 30 }).st); } // làm đủ 30 câu của kho để số vùng đọc không đổi theo câu rút ngẫu nhiên
       w.g._resetStats(); nopDe(w, w.a, id); ra.push(J(w.g._stats)); return { v: w.g.APP_VERSION, ra: ra.map((s) => ({ doc: s.reads, vung: s.ranges, ghi: s.writes, dem: s.cacheCalls })) }; };
-    const cu = do1(f), moi = do1(); bang([cu.v, moi.v], ['1.23.0', '1.24.0']); bang(moi.ra, cu.ra); assert.ok(!JSON.stringify(moi.ra).includes('CuonLich') && Object.keys(moi.ra[0].ghi).length > 0);
+    const cu = do1(f), moi = do1(); bang(cu.v, '1.23.0'); bang(moi.ra, cu.ra); assert.ok(!JSON.stringify(moi.ra).includes('CuonLich') && Object.keys(moi.ra[0].ghi).length > 0);
   } finally { fs.unlinkSync(f); }
 });
 t('TC-23.16: xóa em giữa danh sách: hàng CuonLich đúng em đó mất, các em sau vẫn lưu tiếp đúng hàng', () => {
