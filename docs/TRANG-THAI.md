@@ -47,7 +47,8 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 25/12: 110): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 110 câu Lớp 12, đều là trắc nghiệm Phần I, 103 câu Chương I, 7 câu Chương II (chưa có Đúng/Sai, trả lời ngắn, Chương III, IV); `CongThuc` có 51 công thức Lớp 12 (thầy duyệt, Claude điền 25/12) kèm cột Chú thích; kỳ thi khai 11/06/2027 (thầy đổi từ 12/06 ngày 25/12; Bộ dự kiến thi 11–12/6/2027).
 
 ## Chờ thầy
-- Rà soát 28/12: xem thử trên điện thoại một đề có phân số và hình minh họa; sửa các câu hỏng chữ (`docs/bao-cao/ra-soat-28-12.md`, gấp nhất là đáp án câu `L12C1B03-P1-01967`).
+- Cho giám khảo của dự án Điều phối viên chấm web: câu lệnh ở `docs/bao-cao/ra-soat-28-12-de-bai-giam-khao.md`.
+- Rà soát 28/12: xem thử trên điện thoại một đề có phân số và hình minh họa; sửa các câu hỏng chữ (`docs/bao-cao/ra-soat-28-12.md`; đáp án câu `L12C1B03-P1-01967` Claude đã sửa).
 - Xem thẻ công thức có Chú thích trong Sổ tay bằng tài khoản học sinh.
 - Thử cuốn lịch bằng tài khoản học sinh trên web thật (`docs/VIEC-GIAO-VIEN.md` mục đầu).
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.

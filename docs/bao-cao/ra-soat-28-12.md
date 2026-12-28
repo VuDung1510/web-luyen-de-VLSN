@@ -35,7 +35,7 @@ Giao diện:
 Những chỗ này mất hoặc đảo chữ từ lúc đọc PDF, web không đoán được.
 
 **Kho luyện tập (mã câu):**
-- `L12C1B03-P1-01967`: **cột đáp án sai**, sửa trước tiên.
+- ☑ `L12C1B03-P1-01967`: cột đáp án sai, đã sửa A → C ở kho gốc và trang `LuyenTap` ngày 28/12 theo yêu cầu của thầy.
 - Phương án mất phân số hoặc lộn thứ tự, học sinh không đọc được: `L12C1B04-P1-01973`, `L12C1B04-P1-02491`, `L12C1B04-P1-04458`, `L12C1B03-P1-04461`, `L12C1B01-P1-04462`, `L12C1B04-P1-07961`.
 - Hai phương án trùng nhau: `L12C1B01-P1-06307`.
 - Đề thiếu chữ: `L12C1B02-P1-02484`. Lời giải lẫn chữ của nhóm khác: `L12C1B02-P1-07950`.
