@@ -5,12 +5,12 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 25/12/2026 (chú thích trong thẻ công thức)
+Cập nhật lần cuối: 28/12/2026 (rà soát chữ, kí hiệu, chỉ số)
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| (không có việc đang làm) | | | |
+| Rà soát chữ, kí hiệu, chỉ số toàn web (M3, M5); chỉ giao diện, không dán Code.gs | `claude/gallant-lovelace-b67gn9` | phiên 28/12 | Xong, đã đẩy nhánh, chưa mở PR; báo cáo `docs/bao-cao/ra-soat-28-12.md` |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -37,7 +37,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - 25/12: thầy đã xóa 21 nhánh cũ, chỉ còn `main` và `claude/sau-pha-20`. Phiên cloud không có quyền xóa nhánh (403): cần xóa thì nhờ thầy.
 
 ## Lưu ý khi làm giao diện
-- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=28`).
+- Đổi file trong `assets/` thì tăng số `?v=…` ở mọi dòng của cả `index.html` và `admin.html` (đang là `v=29` trên nhánh rà soát, `v=28` trên `main`).
 
 ## Máy chủ Apps Script
 - Bản trong `main`: **1.25.0** (giao diện mới chạy được với 1.23.0: khi đó Thành tích vẫn hiện hai trang Chuỗi ngày và Thử thách, chưa có Lịch). Cách dán: xem `docs/VIEC-GIAO-VIEN.md`.
@@ -45,6 +45,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 25/12: 110): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 110 câu Lớp 12, đều là trắc nghiệm Phần I, 103 câu Chương I, 7 câu Chương II (chưa có Đúng/Sai, trả lời ngắn, Chương III, IV); `CongThuc` có 51 công thức Lớp 12 (thầy duyệt, Claude điền 25/12) kèm cột Chú thích; kỳ thi khai 11/06/2027 (thầy đổi từ 12/06 ngày 25/12; Bộ dự kiến thi 11–12/6/2027).
 
 ## Chờ thầy
+- Rà soát 28/12: duyệt gộp nhánh `claude/gallant-lovelace-b67gn9`; chọn kí hiệu nghiêng hay đứng, phân số to hơn hay giữ; sửa các câu hỏng chữ (`docs/bao-cao/ra-soat-28-12.md`, gấp nhất là đáp án câu `L12C1B03-P1-01967`).
 - Xem thẻ công thức có Chú thích trong Sổ tay bằng tài khoản học sinh.
 - Thử cuốn lịch bằng tài khoản học sinh trên web thật (`docs/VIEC-GIAO-VIEN.md` mục đầu).
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.

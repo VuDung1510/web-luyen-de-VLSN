@@ -797,8 +797,7 @@ App.soTay = function (ctx) {
     if (nhap && nhap.id === v.id && !r.daPhanLoai) r.items.forEach((x) => { const ma = nhap.pick[x.key]; if (x.loi.nguon !== 'HS' && NB_PICK.includes(ma)) { st.pick[x.key] = ma; st.tay[x.key] = true; if (!nhap.sau) st.open = true; } }); // đã bấm "Để sau" thì giữ lựa chọn, không tự mở
     const snippet = (stt) => {
       const it = (v.items || []).find((q) => q.stt === stt);
-      const t = nbPlain(it && it.noiDung);
-      return t.length > 120 ? t.slice(0, 120) + '…' : t;
+      return App.richGon(it && it.noiDung, 140);
     };
     const card = document.createElement('div');
     card.className = 'card nb-result no-print';
@@ -810,7 +809,7 @@ App.soTay = function (ctx) {
     const cauHtml = (x, n) => {
       const it = (v.items || []).find((q) => q.stt === x.stt) || {};
       return `<div class="nb-why-dau"><h3 class="nb-why-h" id="nbWhyH" tabindex="-1">Em sai vì sao? <span class="muted small">${st.i + 1}/${n}</span></h3><button type="button" class="linklike nb-why-xem" data-why="skip">Để sau</button></div>
-          <div class="nb-why"><div class="nb-why-item" data-key="${esc(x.key)}"><div class="small"><b>Câu ${x.stt}.</b> ${esc(snippet(x.stt))}${x.lapLai ? '<span class="nb-rep">Lỗi lặp lại</span>' : ''}${v.reveal && !it.an && !it.go ? ` <button type="button" class="linklike nb-why-xem" data-jump="${x.stt}">Xem lời giải</button>` : ''}</div>
+          <div class="nb-why"><div class="nb-why-item" data-key="${esc(x.key)}"><div class="small"><b>Câu ${x.stt}.</b> ${snippet(x.stt)}${x.lapLai ? '<span class="nb-rep">Lỗi lặp lại</span>' : ''}${v.reveal && !it.an && !it.go ? ` <button type="button" class="linklike nb-why-xem" data-jump="${x.stt}">Xem lời giải</button>` : ''}</div>
             <div class="nb-chips">${NB_PICK.map((ma) => {
               const on = st.pick[x.key] === ma, ask = !st.pick[x.key] && x.loi.nguon === 'MAY' && x.loi.canHoi && x.loi.ma === ma;
               return `<button class="nb-chip${on ? ' on' : ''}${ask ? ' ask' : ''}" data-whyma="${ma}" aria-pressed="${on}"${ask ? ' title="Máy đoán"' : ''}><i class="nb-sw" style="background:${NB_LOAI[ma].mau}"></i>${esc(NB_LOAI[ma].ten)}</button>`;
@@ -830,6 +829,7 @@ App.soTay = function (ctx) {
         ${lap.length ? `<div class="nb-lap">${lap.map((x) => `Câu ${x.stt}: <b>${esc(NB_LOAI[x.loi.ma].ten)}</b>: lỗi này em đã mắc ${x.soCauLoai || 'nhiều'} lần.`).join('<br>')}</div>` : ''}`;
       if (st.open) h += st.i < r.items.length ? cauHtml(r.items[st.i], r.items.length) : hetHtml(r.items.length);
       card.innerHTML = h;
+      math(card);
     };
     if (st.open) st.i = Math.max(0, r.items.findIndex((x) => !cuaEm(x)));
     draw();

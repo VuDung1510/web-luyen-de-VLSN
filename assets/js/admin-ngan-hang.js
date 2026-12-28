@@ -7,6 +7,8 @@ App.nganHang = function (ctx) {
   const { esc, rich, math, toast, modal, confirmBox, loadingHtml, withBusy, store } = App;
   // mượn của admin.js (api ở đây là bản tự xóa dữ liệu đệm sau mỗi lần ghi)
   const { $app, api, errorBox } = ctx;
+  // tóm tắt câu do máy chủ cắt ở 160 kí tự, có thể cắt giữa công thức
+  const tomHtml = (t) => { const h = App.richGon(t); return h + (String(t || '').length >= 160 && !h.endsWith('…') ? ' …' : ''); };
 
   /* ================= NGÂN HÀNG CÂU HỎI (Pha 2) ================= */
   // Giỏ câu (chỉ mã câu, không có đáp án) giữ trong sessionStorage của tab quản trị.
@@ -152,7 +154,7 @@ App.nganHang = function (ctx) {
               <button class="btn btn-sm" data-view="${esc(x.maKho)}" ${x.loi ? 'data-bad="1"' : ''}>Xem đầy đủ</button>
               ${x.loi ? (sheetLink(m.link, x.hang) ? `<a class="btn btn-sm" target="_blank" rel="noopener" href="${esc(sheetLink(m.link, x.hang))}">Mở trong Sheet kho ↗</a>` : '')
                 : `<button class="btn btn-sm ${inCart.has(x.maKho) ? 'in-cart' : 'btn-primary'}" data-cart="${esc(x.maKho)}" data-loai="${x.loai}" data-phan="${x.phan}">${inCart.has(x.maKho) ? '✓ Trong giỏ' : '+ Giỏ'}</button>`}</div>
-            <div class="bank-tom">${rich(x.tom)}${x.tom.length >= 160 ? ' …' : ''}</div>
+            <div class="bank-tom">${tomHtml(x.tom)}</div>
             <div class="muted small">${esc(x.maKho)} · ${esc(x.bai)} · ${esc(x.nguon)} · ${esc(x.viTri)}</div></div>`).join('')
             : '<div class="card empty">Không có câu phù hợp bộ lọc.</div>'}
           ${pages > 1 ? `<div class="row pager" style="justify-content:center;margin:12px 0"><button class="btn btn-sm" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>← Trước</button>
@@ -504,7 +506,7 @@ App.nganHang = function (ctx) {
               ${x.dangThi ? '<span class="badge badge-exam" title="Câu nằm trong đề chưa đóng hoặc không công bố lời giải: học sinh chưa thấy">đang thi</span>' : ''}
               <span class="badge">${x.soLuot} lượt làm</span>${x.coHinh ? '<span class="badge">có hình</span>' : ''}
               <span class="spacer"></span><button class="btn btn-sm ${x.bat ? '' : 'btn-primary'}" data-toggle="${esc(x.maKho)}" data-to="${x.bat ? 'KHONG' : 'CO'}">${x.bat ? 'Tắt' : 'Bật'}</button></div>
-            <div class="bank-tom">${rich(x.tom)}</div>
+            <div class="bank-tom">${tomHtml(x.tom)}</div>
             <div class="muted small">${esc(x.maKho)} · Lớp ${x.lop || '?'} · ${esc(x.bai)}${x.bat ? '' : ' · <b>đang tắt</b>'}</div></div>`).join('') : '<div class="empty">Không có câu.</div>'}</div>
           ${pages > 1 ? `<div class="row pager" style="justify-content:center;margin:12px 0"><button class="btn btn-sm" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>← Trước</button>
             <span class="small">Trang ${page}/${pages}</span><button class="btn btn-sm" data-page="${page + 1}" ${page >= pages ? 'disabled' : ''}>Sau →</button></div>` : ''}</div>`;
@@ -668,7 +670,7 @@ App.nganHang = function (ctx) {
     const khongXem = (it) => !!(it && (it.go || it.khongCo || (it.chiTiet && (it.chiTiet.thieuMa || it.chiTiet.trungMa))));
     const qLine = (ma, hang, tom, tt, it) => `<div class="rv-q"><div class="small"><b>${ma ? esc(ma) : '<span class="muted">(chưa có mã câu)</span>'}</b>${hang ? ` · Hàng ${hang}` : ''} ${stBadge(tt, it)}
         ${daXoa(it) ? `<span class="badge badge-warn" data-daxoa="1">${daXoa(it)}</span>` : ''}</div>
-      <div class="bank-tom">${tom ? rich(tom) + (tom.length >= 160 ? ' …' : '') : `<i class="muted">${daXoa(it) ? '(không còn nội dung để xem)' : '(không có nội dung)'}</i>`}</div>
+      <div class="bank-tom">${tom ? tomHtml(tom) : `<i class="muted">${daXoa(it) ? '(không còn nội dung để xem)' : '(không có nội dung)'}</i>`}</div>
       <div class="row rv-btns">${it && it.examId ? `<a class="btn btn-sm" href="#/de-thi/sua/${encodeURIComponent(it.examId)}">Mở đề ${esc(it.tieuDe || '')}</a>` : (hang && !khongXem(it) ? `<button class="btn btn-sm" data-rvview="${esc(ma)}">Xem đầy đủ</button>` : '')}
         ${sheetLink(last && last.link, hang) ? `<a class="btn btn-sm" target="_blank" rel="noopener" data-rvsheet="${esc(ma)}" href="${esc(sheetLink(last.link, hang))}">Mở trong Sheet kho ↗</a>` : ''}</div></div>`;
     const renderList = (r) => {

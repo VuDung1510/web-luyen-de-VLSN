@@ -279,6 +279,87 @@
   const PRACTICE_KIEU = { TU_TAO: 'Tự tạo đề', CAU_SAI: 'Luyện câu đã sai', NHANH: 'Đề nhanh', KHAC_PHUC: 'Đề khắc phục' };
   const PARTS = { 1: 'PHẦN I. Trắc nghiệm nhiều phương án lựa chọn', 2: 'PHẦN II. Trắc nghiệm đúng sai', 3: 'PHẦN III. Trắc nghiệm trả lời ngắn' };
 
+  /* ---------- chuẩn hóa kí hiệu khi hiển thị (không sửa dữ liệu) ----------
+   * Câu lấy từ Word/PDF hay hỏng chỉ số và kí hiệu. Chỉ sửa chỗ CHẮC CHẮN: đoạn đọc PDF đảo thứ tự ("_m t Δ") thì để nguyên cho giáo viên sửa. */
+  // Phông Symbol cũ của Word: kí tự nằm ở vùng riêng U+F0xx, máy không có phông đó hiện ô trống (mất dấu >, ⇒, Φ…)
+  const SYMBOL = (() => {
+    const m = {};
+    const day = (tu, ds) => Array.from(ds).forEach((c, i) => { if (c !== '·') m[tu + i] = c; }); // "·" = bỏ qua, không đổi
+    day(0x20, ' !∀#∃%&∋()∗+,−./0123456789:;<=>?≅ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ[∴]⊥_·αβχδεφγηιϕκλμνοπθρστυϖωξψζ{|}∼');
+    day(0xA1, 'ϒ′≤⁄∞ƒ▪♦♥♠↔←↑→↓°±″≥×∝∂•÷≠≡≈…');
+    day(0xC4, '⊗⊕∅∩∪⊃⊇⊄⊂⊆∈∉∠∇');
+    day(0xD5, '∏√⋅·∧∨⇔⇐⇑⇒⇓·⟨');
+    m[0xE0] = '→'; m[0xE5] = '∑'; m[0xF1] = '⟩'; m[0xF2] = '∫'; // E0: mũi tên tự sửa của Word (phông Wingdings)
+    // ngoặc lớn ghép từ 3 mảnh: mảnh trên thành ngoặc thường, mảnh giữa và dưới bỏ
+    Object.assign(m, { 0xE6: '(', 0xE7: '', 0xE8: '', 0xE9: '[', 0xEA: '', 0xEB: '', 0xEC: '{', 0xED: '', 0xEE: '', 0xEF: '', 0xF6: ')', 0xF7: '', 0xF8: '', 0xF9: ']', 0xFA: '', 0xFB: '' });
+    return m;
+  })();
+  const suaPhongSymbol = (t) => t.replace(/[\uF020-\uF0FF]/g, (c) => { const x = SYMBOL[c.charCodeAt(0) - 0xF000]; return x == null ? c : x; });
+
+  const CO_DAU = '\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u01B0\\u1EA0-\\u1EF9'; // chữ Latin có dấu, không gồm ×, ÷ và chữ Hy Lạp
+  const VIET = new RegExp(`[${CO_DAU}]`);
+  const TEX_TACH = new RegExp(`\\\\(?:text\\w*|math(?:rm|bf|sf|it|tt)|mbox|operatorname\\*?|begin|end|label|tag|(?:text)?color)\\s*\\{(?:[^{}]|\\{[^{}]*\\})*\\}|\\\\(?:[A-Za-z]+|.)|[A-Za-z${CO_DAU}]+(?: +[A-Za-z${CO_DAU}]+)*`, 'g');
+  /** Công thức LaTeX (có hoặc không có dấu $) → bản KaTeX hiển thị đúng. Dùng chung cho rich() và bước kiểm khi nhập đề Word. */
+  function chuanToan(tex) {
+    let t = String(tex)
+      .replace(/(\d),\{(\d[\d.]*)\}(?=\s*\^)/g, '$1,$2') // 3,{34.10}^{5}: ngoặc thừa làm hở "3, 34"
+      .replace(/(\d),(?=\d)/g, '$1{,}') // dấu phẩy thập phân kiểu Việt Nam: 2,67 → 2{,}67
+      .replace(/(\\[,;:!])\s*(?=[\^_])/g, '$1{}') // 80\,^{\circ}: KaTeX báo lỗi, hiện nguyên mã chữ đỏ
+      .replace(/(^|[^\\])%/g, '$1\\%') // "%" không có "\\" thì LaTeX coi là chú thích, mất phần sau
+      .replace(/\\mspace\{(-?[\d.]+)mu\}/g, '\\mkern$1mu ').replace(/\\((?:R|r)ightarrow)(?=[A-Z\d])/g, '\\$1 ').replace(/\\\?/g, '?') // lệnh KaTeX không có hoặc dính chữ
+      .replace(/\\mathcal\{\s*([=+\-−]*)\s*([A-Z])\s*([=+\-−]*)\s*\}/g, (m, a, c, b) => `${a}\\mathcal{${c}}${b}`); // \mathcal{= E -}: dấu nằm trong ngoặc, lệch khoảng cách
+    // giữ nguyên \text{…}, \mathrm{…}, \begin{…} và mọi lệnh; phần còn lại: tên hàm và chữ tiếng Việt phải đứng
+    t = t.replace(TEX_TACH, (m, off, all) => {
+      if (m[0] === '\\') return /^\\text\{[^{}$]*·/.test(m) ? m.replace(/·/g, '}{\\cdot}\\text{') : m; // \text{J/(kg·K)}: KaTeX không có "·" trong \text
+      const sauMu = /[_^]\s*$/.test(all.slice(0, off));
+      if (!VIET.test(m)) return m.replace(/(^| )(sin|cos|tan|cot|ln|log|max|min)(?= |$)/g, sauMu ? '$1{\\$2}' : '$1\\$2 ');
+      // cụm có chữ tiếng Việt: giữ kí hiệu một chữ cái ở hai đầu ("F đến s") là kí hiệu
+      const [, dau, giua, cuoi] = /^((?:[A-Za-z] +)*)([\s\S]*?)((?: +[A-Za-z])*)$/.exec(m);
+      const chu = `\\text{${dau ? ' ' : ''}${giua}${cuoi ? ' ' : ''}}`;
+      return dau + (sauMu && !dau ? `{${chu}}` : chu) + cuoi;
+    });
+    return t;
+  }
+
+  /* Chỉ số viết thường ngoài công thức: "t1", "m_A", "10^-6", "kg/m3". Trả về chữ có dấu mốc \u0004…\u0005 (dưới), \u0006…\u0007 (trên);
+   * rich() đổi mốc thành <sub>/<sup> sau khi đã thoát HTML. toanCuc: cả đoạn (kể cả công thức) để tìm bằng chứng chữ đó có đánh số. */
+  const DUOI = (x) => `\u0004${x}\u0005`, TREN = (x) => `\u0006${x}\u0007`;
+  const SO_MU = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  function chiSoThuong(doan, toanCuc) {
+    if (!/[\d_^]/.test(doan)) return doan;
+    // không đụng link, ảnh
+    return doan.split(/(!\[[^\]]*\]\([^)]*\)|https?:\/\/\S+)/).map((t, i) => {
+      if (i % 2) return t;
+      t = t.replace(/(\d) ?\^(?:°|\{?[oO𝑜]\}?(?= ?C(?![\p{L}\d])))/gu, '$1°'); // 1^°C, 25^oC
+      // mũ gõ bằng "^": 10^-6, 10^−⁴, s^-1, x^2; bỏ qua "A^1/3", "lượng^60" và mũ là chữ (thường là đoạn đọc PDF hỏng)
+      t = t.replace(/((?:^|[^\p{L}\d])(?:\d*10|[\p{L}]{1,3})|\))\^(\{?)([-−–+]?)([\d⁰¹²³⁴⁵⁶⁷⁸⁹]{1,3})(\}?)(?![\d⁰¹²³⁴⁵⁶⁷⁸⁹/]|[.,]\d)/gu, (m, truoc, mo, dau, so, dong) =>
+        (!!mo !== !!dong ? m : truoc + TREN((/[-−–]/.test(dau) ? '−' : dau) + so.replace(/\D/g, (c) => SO_MU.indexOf(c)))));
+      // chỉ số gõ bằng "_": m_A, t_1, c_đồng, E_{lk}
+      t = t.replace(/(^|[^\p{L}\d_^\u0005\u0007])(\p{L})_(?:\{([^{}\n]{1,8})\}|(\p{Lu}|\d{1,2}|\p{Ll}{1,4}))(?![\p{L}\d_])/gu, (m, a, chu, x, y) => a + chu + DUOI(x || y));
+      // đơn vị diện tích, thể tích, gia tốc
+      t = t.replace(/(^|[^\p{L}\d])((?:kg|g|N|W|J|Wb|A|T)\/(?:m|cm|dm|mm)|(?:m|cm|km|rad)\/s|(?:cm|dm|mm|km))([23])(?![\p{L}\d]|[.,]\d)/gu, (m, a, dv, so) => a + dv + TREN(so));
+      // công thức hoá học quen thuộc
+      t = t.replace(/(^|[^\p{L}\d\-])(H2O|CO2|SO2|O2|H2|N2)(?![\p{L}\d\-]|[.,]\d)/gu, (m, a, ct) => a + ct.replace(/2/, DUOI('2')));
+      // t1, m2, V0, p1V1: chữ cái đi với 0 hoặc 1 chắc chắn là chỉ số; với 2–9 chỉ khi đoạn có đánh số 1 cho chính chữ ấy ("v2" đứng một mình có thể là v²)
+      return t.replace(/(^|[^\p{L}\d_^\\\u0005\u0007.,\-]|[^\d][.,\-])((?:\p{L}\d){1,3})(?![\p{L}\d]|[.,]\d|-\d)/gu, (m, a, cum, off) => {
+        const cap = cum.match(/\p{L}\d/gu);
+        const chac = cap.every((c) => c[1] === '0' || c[1] === '1' || cum.includes(c[0] + '1')
+          || (toanCuc(c[0]) && !(/[ms]/.test(c[0]) && /\d\s?$/.test(t.slice(0, off) + a))));
+        return chac ? a + cap.map((c) => c[0] + DUOI(c[1])).join('') : m;
+      });
+    }).join('');
+  }
+  /** Hàm hỏi: chữ cái này có được đánh số 1 ở đâu trong đoạn không ("t1", "t₁", "t_1", "t_{1}"). */
+  function coDanhSo(ca) {
+    const nho = {};
+    return (chu) => (chu in nho ? nho[chu] : (nho[chu] = new RegExp(`(?:^|[^\\p{L}\\\\])${chu}(?:1|₁|_1|_\\{1\\})(?!\\d)`, 'u').test(ca)));
+  }
+
+  // Ghi chú soạn đề "[CẦN GV KIỂM TRA] …" tới hết dòng: chỉ giáo viên thấy (admin.js bật App.giuGhiChu)
+  const GHI_CHU_GV = /[ \t]*\[\s*CẦN\s+GV\s+KIỂM\s+TRA\s*\][^\n]*/gi;
+  /** Đoạn đã bị cắt ngắn: bỏ công thức dở dang ở cuối để không hiện mã LaTeX. */
+  const catCongThuc = (t) => { const s = String(t == null ? '' : t); return (s.match(/\$/g) || []).length % 2 ? s.slice(0, s.lastIndexOf('$')).trimEnd() : s; };
+
   /**
    * Nội dung câu hỏi: giữ xuống dòng, cho phép **đậm**, *nghiêng*, ảnh ![](url); công thức $...$ do KaTeX hiển thị.
    * Khối bảng (định dạng kho câu hỏi): dòng "[BẢNG] Cột 1 | Cột 2" rồi các dòng "ô | ô" liền sau → <table>.
@@ -288,12 +369,16 @@
   function rich(text) {
     // tách công thức ra trước để không bị định dạng nhầm
     const keep = [];
-    const s = String(text == null ? '' : text).replace(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/g, (m) => { keep.push(m); return `\u0000${keep.length - 1}\u0000`; });
+    let goc = suaPhongSymbol(String(text == null ? '' : text));
+    if (!App.giuGhiChu) goc = goc.replace(GHI_CHU_GV, '');
+    const danhSo = coDanhSo(goc);
+    const s = goc.replace(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]/g, (m) => { keep.push(m); return `\u0000${keep.length - 1}\u0000`; });
     const inline = (t) => {
-      let h = esc(t);
+      let h = esc(chiSoThuong(t, danhSo));
       h = h.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, (m, alt, url) => `<img src="${url}" alt="${alt}" loading="lazy">`);
       h = h.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
       h = h.replace(/(^|[^*\\])\*([^*\n]+)\*/g, '$1<i>$2</i>');
+      h = h.replace(/\u0004([^\u0005]*)\u0005/g, '<sub>$1</sub>').replace(/\u0006([^\u0007]*)\u0007/g, '<sup>$1</sup>');
       return h.replace(/\n/g, '<br>');
     };
     const lines = s.split('\n').map((l) => l.replace(/\r$/, ''));
@@ -325,8 +410,18 @@
       out.push(table(cells[0], cells.slice(1), Math.max(1, ...cells.map((r) => r.length))));
     }
     flush();
-    // dấu phẩy thập phân kiểu Việt Nam trong công thức: 2,67 → 2{,}67 để KaTeX không chèn khoảng trắng
-    return out.join('').replace(/\u0000(\d+)\u0000/g, (m, i) => esc(keep[+i].replace(/(\d),(?=\d)/g, '$1{,}')));
+    return out.join('').replace(/\u0000(\d+)\u0000/g, (m, i) => esc(chuanToan(keep[+i])));
+  }
+
+  /** Trích đầu câu trong danh sách: có công thức, không hình, không bảng, tối đa n kí tự (công thức cuối bị cắt dở thì bỏ). Gọi math() sau khi đưa vào trang. */
+  function richGon(text, n) {
+    let t = String(text == null ? '' : text).replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    const bang = t.search(/\[BẢNG\]/i); // từ bảng trở đi thì bỏ (chữ đã dồn một dòng, không vẽ lại bảng được)
+    if (bang >= 0) t = t.slice(0, bang).trim();
+    const dai = bang >= 0 || (!!n && t.length > n);
+    if (n) t = t.slice(0, n);
+    const c = catCongThuc(t);
+    return rich(c) + (dai || c !== t ? ' …' : '');
   }
 
   /* ---------- bảng kẻ gạch (bảng đơn giản kiểu pandoc, đã hỏng khoảng trắng) ----------
@@ -430,6 +525,8 @@
         throwOnError: false,
         maxSize: 10, maxExpand: 200 // Pha 16 (G-16): chữ học sinh qua KaTeX, chặn \rule khổng lồ
       });
+      // KaTeX thiếu chữ tiếng Việt có dấu: cả cụm dùng một phông có chân để chữ không cao thấp lẫn lộn
+      el.querySelectorAll('.katex-html .text').forEach((x) => { if (VIET.test(x.textContent)) x.classList.add('viet'); });
     } catch (e) { /* bỏ qua lỗi công thức */ }
   }
 
@@ -549,7 +646,7 @@
     return '<div class="bars">' + groups.map((g) => {
       const cls = g.pct >= 80 ? 'hi' : g.pct < 50 ? 'lo' : '';
       return `<div class="bar-row"><div>${esc(g[labelKey || 'name'])} <span class="muted small">(${g.count} câu)</span></div>
-        <div class="bar" role="img" aria-label="${g.pct}%"><i class="${cls}" style="width:${Math.max(2, g.pct)}%"></i></div><b class="num">${g.pct}%</b></div>`;
+        <div class="bar" role="img" aria-label="${g.pct}%"><i class="${cls}" style="width:${g.pct > 0 ? Math.max(2, g.pct) : 0}%"></i></div><b class="num">${g.pct}%</b></div>`;
     }).join('') + '</div>';
   }
 
@@ -594,7 +691,8 @@
     } else {
       body += `<div>Trả lời: <b>${esc(it.answer || '(bỏ trống)')}</b> · Đáp án: <b>${esc(String(it.dapAn || '').split('|').join(' hoặc '))}</b></div>`;
     }
-    if (it.loiGiai) body += `<div class="solution"><b>Lời giải:</b> ${rich(it.loiGiai)}</div>`;
+    const lg = it.loiGiai ? rich(it.loiGiai).trim() : ''; // chỉ có ghi chú của giáo viên thì không hiện khung trống
+    if (lg) body += `<div class="solution"><b>Lời giải:</b> ${lg}</div>`;
     return `<div class="q" id="rv-${it.stt}" data-status="${itemStatus(it)}">${head}${body}</div>`;
   }
 
@@ -670,7 +768,7 @@
       const main = g.loai === 'DS' ? `${g.ideas}/${g.n * 4} ý đúng` : `${g.ok}/${g.n} câu đúng`;
       const cls = pct >= 80 ? 'hi' : pct < 50 ? 'lo' : '';
       return `<div class="part-card"><div class="muted small">${PART_NAME[k] || 'Phần ' + k}</div><b>${main}</b>
-        <div class="bar"><i class="${cls}" style="width:${Math.max(2, pct)}%"></i></div><div class="small muted">${fmtNum(g.score)}/${fmtNum(g.max)} điểm</div></div>`;
+        <div class="bar"><i class="${cls}" style="width:${pct > 0 ? Math.max(2, pct) : 0}%"></i></div><div class="small muted">${fmtNum(g.score)}/${fmtNum(g.max)} điểm</div></div>`;
     }).join('');
 
     // 2) Câu cần xem lại
@@ -907,14 +1005,14 @@
     fit(); label();
     if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(fit)).observe(bar);
     else window.addEventListener('resize', fit);
-    new MutationObserver(() => { fit(); label(); }).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { fit(); label(); }).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'], childList: true }); // childList: "Soát câu" đổi thành "Soát câu (14)" thì đo lại
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   }
   setupTopbar();
 
   const App = {
     CFG, store, api, has, leaveText, canTry, savePub, pubFresh, cached, cacheGet, cacheSet, cacheDel, cacheToken, clearCache, setCacheScope, newView, currentView, viewIs, skeletonHtml,
-    esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, math, mathReady, toast, modal, confirmBox, loadingHtml, withBusy, taiLaiBanMoi, docGio,
+    esc, fmtNum, fmtDateIso, fmtClock, sleep, rich, richGon, chuanToan, math, mathReady, toast, modal, confirmBox, loadingHtml, withBusy, taiLaiBanMoi, docGio,
     renderGoogleButton, resultHtml, nutLoiGiai, giuCho, feedbackHtml, barsHtml, questionReviewHtml, chart, cssVar, downloadCsv, scoreClass, gradeName,
     LEVELS, TYPES, PARTS, PRACTICE_KIEU, tokenKey: 'ld_token',
     setAuthErrorHandler(fn) { onAuthError = fn; }
