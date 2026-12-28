@@ -2,15 +2,15 @@
 
 Mục tiêu khớp: M3, M4, M5. Giám khảo chấm **web thật** (bản `main`, tài nguyên v=30 trở lên).
 
-1. Trang quản trị → Học sinh: thêm một học sinh thử ở lớp **12A1** (đề 28 câu đang giao riêng lớp này, lớp khác không thấy). Chấm xong thì khóa tài khoản này.
+1. Dùng tài khoản mẫu có sẵn **Học Sinh Mẫu**, lớp 12A1 (đề 28 câu đang giao riêng lớp này). Không phải tạo tài khoản mới.
 2. Trên máy có dự án Điều phối viên: app Claude → tab Code → phiên mới → chọn thư mục của dự án đó.
-3. Dán câu lệnh dưới đây, điền hai chỗ `[...]` ngay trong khung chat. **Không** ghi PIN vào repo hay file đề bài.
+3. Dán nguyên câu lệnh dưới đây. PIN trong đó là PIN mẫu đã công khai ở README; không thay bằng PIN của học sinh thật.
 4. Có phiếu chấm thì dán danh sách lỗi sang phiên của repo này để sửa. Giám khảo chỉ chấm, không sửa code.
 
 ```text
 Mở việc mới và cho giám khảo chấm web luyện đề Vật lý đang chạy thật. Thầy đã duyệt đề bài dưới đây: điền DE-BAI.md rồi gọi giám khảo luôn, không cần hỏi lại.
 
-TÀI KHOẢN THỬ (chỉ dùng trong phiên này, không ghi vào file nào): lớp 12A1, họ tên [HỌ TÊN], PIN [PIN].
+TÀI KHOẢN THỬ: lớp 12A1, chọn tên "Học Sinh Mẫu", PIN 0101. Đây là tài khoản mẫu, đã có 3 bài làm từ tháng 11, nên lần đầu vào sẽ thấy kết quả và câu sai cũ: không tính là lỗi. Không đổi PIN của tài khoản này.
 
 VIỆC
 - Tên: Chấm web luyện đề VLSN. Loại: tuong-tac.
@@ -30,7 +30,7 @@ CA THỬ THÊM: tải lại trang giữa bài xem bài làm còn không; mất m
 
 LỖI NỘI DUNG CÂU HỎI (đề thiếu chữ, công thức đảo chữ, sai đáp án) ghi thành danh sách riêng, kèm chữ đầu của câu, tách khỏi lỗi của web.
 
-KHÔNG LÀM: không sửa code, không vào trang quản trị, không ghi PIN vào file, không đổi dữ liệu của học sinh khác.
+KHÔNG LÀM: không sửa code, không vào trang quản trị, không đăng nhập tài khoản khác, không đổi dữ liệu của học sinh khác.
 
 KẾT QUẢ CẦN: điểm và đạt hay chưa; phiếu chấm; ảnh chụp từng lỗi; danh sách lỗi xếp theo thứ tự cần sửa trước, mỗi lỗi ghi màn hình, cách làm lại, thế nào là đã sửa xong. Viết danh sách này thành một khối để thầy dán sang phiên sửa web.
 ```
