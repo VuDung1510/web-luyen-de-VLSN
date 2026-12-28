@@ -53,7 +53,7 @@ Những chỗ này mất hoặc đảo chữ từ lúc đọc PDF, web không đ
 ## Kiểm thử
 - Bộ mới `tests/ki-hieu.test.js` (23 ca). So trước và sau trên 64.950 công thức khác nhau: 348 lỗi còn 0, không công thức nào hỏng thêm.
 - Giao diện: 52/52 bộ đạt. `pha15-kiem-thu.e2e.js` cần lịch sử git đầy đủ: bản sao rút gọn thì chạy `git fetch --unshallow origin main` trước, nếu không sẽ trượt.
-- Máy chủ: 51/52 bộ đạt, 1 lỗi đã biết (`pha5.test.js`). `pha11.test.js` ca TC-11.9 trượt 1 lần trong lượt chạy cuối rồi đạt 27/27 lần chạy lại: ca này rút câu ngẫu nhiên, máy chủ không đổi. Nên sửa cho hết ngẫu nhiên.
+- Máy chủ: lượt cuối 50/52 bộ đạt, 1 lỗi đã biết (`pha5.test.js`). `pha11.test.js` ca TC-11.9 trượt 1 lần trong lượt chạy cuối rồi đạt 27/27 lần chạy lại: ca này rút câu ngẫu nhiên, máy chủ không đổi. Nên sửa cho hết ngẫu nhiên.
 - Chưa chạy agent `khach-hang`, chưa thử trên điện thoại thật.
 
 ## Đưa cho giám khảo chấm
