@@ -18,7 +18,7 @@ Số câu đếm trên cả kho, tính cả câu chưa có đáp án.
 | Kí hiệu phông Symbol cũ hiện ô trống | "Q  0", "Từ thông  qua" | "Q > 0", "Từ thông Φ qua" | 178 |
 | Công thức KaTeX báo lỗi, hiện mã đỏ | mã LaTeX thô | hiện đúng; toàn kho còn 0 công thức lỗi | 348 công thức |
 | Khoảng hở sau dấu phẩy | 3, 34.10⁵ | 3,34.10⁵ | 1.546 |
-| max, min, tan nghiêng; chữ Việt trong công thức nghiêng và lệch cỡ | *max*, *tỏa* | max, tỏa (đứng, đều cỡ) | khoảng 800 |
+| max, min, tan nghiêng; chữ Việt trong công thức lệch cỡ | *max*, *tỏa* | max, tỏa (đứng, đều cỡ) | khoảng 800 |
 | Ghi chú nội bộ "[CẦN GV KIỂM TRA]…" | học sinh đọc được | chỉ giáo viên thấy | 32 |
 
 Giao diện:
@@ -46,14 +46,15 @@ Những chỗ này mất hoặc đảo chữ từ lúc đọc PDF, web không đ
 
 **Cả kho:** 441 câu còn dấu vết đảo chữ, 77 câu trong đó có đáp án nên có thể được đưa vào đề. Danh sách: `ra-soat-28-12-cau-hong-chu.csv`. Máy chỉ bắt được câu có dấu `_`, `^` lạc chỗ hoặc ngoặc lớn vỡ, nên số thật nhiều hơn. Câu có chữ "Chọn A/B/C/D" trong lời giải (13.883 câu): tất cả khớp cột đáp án.
 
-## Chờ thầy quyết
-1. Kí hiệu đại lượng trên web để nghiêng (như sách giáo khoa, đang dùng) hay đứng hết (như quy định ở dự án Điều phối viên).
-2. Phân số trong dòng chữ có cho to hơn không: chỉ số nằm trong phân số hiện chỉ cao khoảng 10 px trên điện thoại.
+## Thầy chốt kiểu chữ (28/12/2026), đã làm
+- **Mọi chữ để đứng**, kể cả kí hiệu đại lượng và chữ Hy Lạp. Riêng ℓ và kí hiệu suất điện động ℰ là chữ kiểu viết tay, vốn hơi nghiêng, giữ nguyên.
+- **Phân số trong dòng hiện to** như phân số viết riêng (chữ số cao gấp 1,4 lần trước). Phân số trong số mũ, chỉ số hoặc trong phân số khác giữ cỡ nhỏ. Hai dòng cùng có phân số cách nhau thêm một chút.
+- Sửa thêm một lỗi cũ thấy khi xem ảnh: mũi tên của `\vec{F}` bay lên góc màn hình (10 câu trong kho), nay nằm đúng trên chữ.
 
 ## Kiểm thử
-- Bộ mới `tests/ki-hieu.test.js` (23 ca). So trước và sau trên 64.950 công thức khác nhau: 348 lỗi còn 0, không công thức nào hỏng thêm.
+- Bộ mới `tests/ki-hieu.test.js` (25 ca). So trước và sau trên 64.950 công thức khác nhau: 348 lỗi còn 0, không công thức nào hỏng thêm.
 - Giao diện: 52/52 bộ đạt. `pha15-kiem-thu.e2e.js` cần lịch sử git đầy đủ: bản sao rút gọn thì chạy `git fetch --unshallow origin main` trước, nếu không sẽ trượt.
-- Máy chủ: lượt cuối 50/52 bộ đạt, 1 lỗi đã biết (`pha5.test.js`). `pha11.test.js` ca TC-11.9 trượt 1 lần trong lượt chạy cuối rồi đạt 27/27 lần chạy lại: ca này rút câu ngẫu nhiên, máy chủ không đổi. Nên sửa cho hết ngẫu nhiên.
+- Máy chủ: 51/52 bộ đạt, còn 1 lỗi đã biết (`pha5.test.js`). `pha11.test.js` ca TC-11.9 từng trượt 1 lần rồi đạt 27/27 lần chạy lại: ca này rút câu ngẫu nhiên, máy chủ không đổi. Nên sửa cho hết ngẫu nhiên.
 - Chưa chạy agent `khach-hang`, chưa thử trên điện thoại thật.
 
 ## Đưa cho giám khảo chấm

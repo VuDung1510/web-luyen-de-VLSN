@@ -210,7 +210,7 @@ t('TC-5.5 (tĩnh) chỉ một file logo; favicon trỏ cùng file; không còn s
     const s = read(f);
     assert(s.includes('<link rel="icon" type="image/png" href="assets/img/logo-vlsn.png">'), f + ': favicon');
     assert(!/style="background:var\(--accent\)"/.test(s), f + ': còn nền cam');
-    assert(s.includes('family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap'), f + ': link phông');
+    assert(s.includes('family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@700;800&family=Tinos&display=swap'), f + ': link phông');
   }
   assert(read('admin.html').includes('<title>Quản trị · Luyện đề</title>'));
   const m = CSS.match(/\.brand-logo\s*\{([^}]*)\}/)[1];

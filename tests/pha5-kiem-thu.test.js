@@ -299,7 +299,7 @@ const ON = ['.opt.right .key', '.opt.wrong .key', '.tf-btns button.right', '.tf-
 const onRes = ON.map((s) => { const r = ruleOf(s); return [s, /color\s*:\s*var\(--on-status\)/.test(r) && !/(^|[^-])color\s*:\s*#fff/.test(r)]; });
 check('Chữ trên nền đúng/sai dùng --on-status', onRes.every(([, ok]) => ok), onRes.map(([s, ok]) => `${s}: ${ok ? 'var(--on-status)' : 'CHƯA'}`).join('; '));
 const fontLinks = ['index.html', 'admin.html'].map((f) => [f, (SRC[f].match(/<link\b[^>]*fonts\.googleapis\.com\/css2[^>]*>/gi) || [])]);
-check('Phông: một link gộp Be Vietnam Pro + Montserrat 700;800', fontLinks.every(([, l]) => l.length === 1 && /family=Be\+Vietnam\+Pro:wght@400;500;600;700;800&(amp;)?family=Montserrat:wght@700;800&(amp;)?display=swap/.test(l[0])),
+check('Phông: một link gộp Be Vietnam Pro + Montserrat 700;800 + Tinos (chữ Hy Lạp đứng, 28/12/2026)', fontLinks.every(([, l]) => l.length === 1 && /family=Be\+Vietnam\+Pro:wght@400;500;600;700;800&(amp;)?family=Montserrat:wght@700;800&(amp;)?family=Tinos&(amp;)?display=swap/.test(l[0])),
   fontLinks.map(([f, l]) => `${f}: ${l.length} link`).join('; '));
 const fh = LIGHT['--font-head'] || '';
 const hRule = ruleOf('h1');
