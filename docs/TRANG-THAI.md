@@ -48,7 +48,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 
 ## Chờ thầy
 - Cho giám khảo của dự án Điều phối viên chấm web: câu lệnh ở `docs/bao-cao/ra-soat-28-12-de-bai-giam-khao.md`.
-- Rà soát 28/12: xem thử trên điện thoại một đề có phân số và hình minh họa; sửa các câu hỏng chữ (`docs/bao-cao/ra-soat-28-12.md`; đáp án câu `L12C1B03-P1-01967` Claude đã sửa).
+- Rà soát 28/12: xem thử trên điện thoại một đề có phân số và hình minh họa; sửa các câu hỏng chữ (`docs/bao-cao/ra-soat-28-12.md`; đáp án câu `L12C1B03-P1-01967` Claude đã sửa, cùng câu 6, 8, 19, 20, 22, 24 của đề đang mở; còn câu 7 và câu 16).
 - Xem thẻ công thức có Chú thích trong Sổ tay bằng tài khoản học sinh.
 - Thử cuốn lịch bằng tài khoản học sinh trên web thật (`docs/VIEC-GIAO-VIEN.md` mục đầu).
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.
