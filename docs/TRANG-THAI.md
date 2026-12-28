@@ -10,7 +10,7 @@ Cập nhật lần cuối: 28/12/2026 (rà soát chữ, kí hiệu, chỉ số)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Sửa 75 câu kho hỏng chữ đã có đáp án (M3, M4) | nhánh riêng của phiên đó | Phiên "Sửa câu kho hỏng chữ – mẫu 15 câu" | Làm mẫu 15 câu rồi chờ thầy duyệt, chưa ghi vào kho. 364 câu hỏng chữ chưa có đáp án thuộc dự án Kho đề |
+| Sửa 75 câu kho hỏng chữ đã có đáp án (M3, M4) | `claude/sua-cau-hong-chu-mau-15` | Phiên "Sửa câu kho hỏng chữ – mẫu 15 câu" | 28/12: thầy duyệt 3 câu chắc, đã ghi vào kho gốc và đọc lại đúng. 12 câu của mẫu chờ phiên Kho đề trên máy thầy đối chiếu PDF đề gốc, chưa ghi. Còn 60 câu chưa làm. 364 câu hỏng chữ chưa có đáp án thuộc dự án Kho đề |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
