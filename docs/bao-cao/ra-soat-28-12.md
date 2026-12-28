@@ -42,9 +42,9 @@ Những chỗ này mất hoặc đảo chữ từ lúc đọc PDF, web không đ
 - Xếp sai bài: `L12C1B01-P1-04462` (điện xoay chiều), `L12C1B01-P1-06939` (siêu âm).
 - Lời giải đảo chữ: `L12C2B11-P1-01965`, `L12C1B01-P1-01974`, `L12C1B06-P1-01977`, `L12C1B01-P1-02486`, `L12C1B03-P1-02488`, `L12C1B04-P1-02489`, `L12C1B05-P1-02492`, `L12C1B04-P1-04459`, `L12C1B05-P1-04464`, `L12C1B03-P1-08055`, `L12C1B04-P1-08057`.
 
-**Đề đang mở:** ☑ câu 6, 8, 19, 20, 22, 24 đã sửa ngày 28/12 ở đề, kho gốc và trang `LuyenTap` (nếu có), không đổi đáp án; câu 24 lấy lại dữ kiện từ đề gốc. Còn câu 7 và câu 16 thiếu chữ (chi tiết đã báo riêng cho thầy, không ghi ở đây vì repo công khai).
+**Đề đang mở:** ☑ câu 6, 7, 8, 16, 19, 20, 22, 24 đã sửa ngày 28/12 ở đề, kho gốc và trang `LuyenTap` (nếu có), không đổi đáp án; câu 24 lấy lại dữ kiện từ đề gốc. Còn câu 2 và câu 5 thiếu câu dẫn chung và hình đồ thị (hình có trong đề gốc) (chi tiết đã báo riêng cho thầy, không ghi ở đây vì repo công khai).
 
-**Cả kho:** 439 câu còn dấu vết đảo chữ, 77 câu trong đó có đáp án nên có thể được đưa vào đề. Danh sách: `ra-soat-28-12-cau-hong-chu.csv`. Máy chỉ bắt được câu có dấu `_`, `^` lạc chỗ hoặc ngoặc lớn vỡ, nên số thật nhiều hơn. Câu có chữ "Chọn A/B/C/D" trong lời giải (13.883 câu): tất cả khớp cột đáp án.
+**Cả kho:** 439 câu còn dấu vết đảo chữ, 75 câu trong đó có đáp án nên có thể được đưa vào đề. Danh sách: `ra-soat-28-12-cau-hong-chu.csv`. Máy chỉ bắt được câu có dấu `_`, `^` lạc chỗ hoặc ngoặc lớn vỡ, nên số thật nhiều hơn. Câu có chữ "Chọn A/B/C/D" trong lời giải (13.883 câu): tất cả khớp cột đáp án.
 
 ## Thầy chốt kiểu chữ (28/12/2026), đã làm
 - **Mọi chữ để đứng**, kể cả kí hiệu đại lượng và chữ Hy Lạp. Riêng ℓ và kí hiệu suất điện động ℰ là chữ kiểu viết tay, vốn hơi nghiêng, giữ nguyên.
