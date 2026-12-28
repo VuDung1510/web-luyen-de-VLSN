@@ -10,7 +10,7 @@ Cập nhật lần cuối: 28/12/2026 (rà soát chữ, kí hiệu, chỉ số)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Công thức để chữ đứng, phân số trong dòng to (M3, M5); chỉ giao diện, không dán Code.gs | `claude/gallant-lovelace-b67gn9` | phiên 28/12 | Xong, đã đẩy nhánh, chưa vào `main`, cần một PR mới; báo cáo `docs/bao-cao/ra-soat-28-12.md` |
+| Công thức để chữ đứng, phân số trong dòng to (M3, M5); chỉ giao diện, không dán Code.gs | `claude/gallant-lovelace-b67gn9` | phiên 28/12 | Xong, PR #25 đang mở, chờ thầy gộp; báo cáo `docs/bao-cao/ra-soat-28-12.md` |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -46,7 +46,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 25/12: 110): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 110 câu Lớp 12, đều là trắc nghiệm Phần I, 103 câu Chương I, 7 câu Chương II (chưa có Đúng/Sai, trả lời ngắn, Chương III, IV); `CongThuc` có 51 công thức Lớp 12 (thầy duyệt, Claude điền 25/12) kèm cột Chú thích; kỳ thi khai 11/06/2027 (thầy đổi từ 12/06 ngày 25/12; Bộ dự kiến thi 11–12/6/2027).
 
 ## Chờ thầy
-- Rà soát 28/12: gộp phần chữ đứng, phân số to; sửa các câu hỏng chữ (`docs/bao-cao/ra-soat-28-12.md`, gấp nhất là đáp án câu `L12C1B03-P1-01967`).
+- Rà soát 28/12: gộp PR #25 (chữ đứng, phân số to); sửa các câu hỏng chữ (`docs/bao-cao/ra-soat-28-12.md`, gấp nhất là đáp án câu `L12C1B03-P1-01967`).
 - Xem thẻ công thức có Chú thích trong Sổ tay bằng tài khoản học sinh.
 - Thử cuốn lịch bằng tài khoản học sinh trên web thật (`docs/VIEC-GIAO-VIEN.md` mục đầu).
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.
