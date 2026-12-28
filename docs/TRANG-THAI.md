@@ -10,7 +10,7 @@ Cập nhật lần cuối: 28/12/2026 (rà soát chữ, kí hiệu, chỉ số)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Sửa 75 câu kho hỏng chữ đã có đáp án (M3, M4) | `claude/sua-cau-hong-chu-mau-15` | Phiên "Sửa câu kho hỏng chữ – mẫu 15 câu" | 28/12: đã soạn bản sửa mẫu 15 câu (3 chắc, 12 cần thầy xem vì chưa mở được PDF đề gốc), gửi thầy trong phiên, **chờ thầy duyệt**, chưa ghi vào kho. File nén đề gốc quá lớn, phiên cloud không tải được: đã gửi thầy đoạn Apps Script giải nén 42 đề PDF ra một thư mục trên Drive, **chờ thầy chạy** rồi đối chiếu. Còn 60 câu. 364 câu hỏng chữ chưa có đáp án thuộc dự án Kho đề |
+| Sửa 75 câu kho hỏng chữ đã có đáp án (M3, M4) | `claude/sua-cau-hong-chu-mau-15` | Phiên "Sửa câu kho hỏng chữ – mẫu 15 câu" | 28/12: đã soạn bản sửa mẫu 15 câu. Thầy duyệt 3 câu chắc, phiên chính đã ghi vào kho gốc. 12 câu còn lại **chờ phiên Kho đề** (máy thầy, có sẵn PDF) chép lại từ đề gốc để so, chưa ghi. Còn 60 câu. 364 câu hỏng chữ chưa có đáp án thuộc dự án Kho đề |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
