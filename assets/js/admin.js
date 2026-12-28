@@ -4,6 +4,7 @@
   if (!App.nganHang && App.taiLaiBanMoi()) return; // trang cũ còn nhớ trong máy, thiếu admin-ngan-hang.js
   const { esc, fmtNum, rich, math, toast, modal, confirmBox, loadingHtml, withBusy, store, cached } = App;
   App.tokenKey = 'ld_admin_token';
+  App.giuGhiChu = true; // giáo viên vẫn thấy ghi chú [CẦN GV KIỂM TRA] trong câu; trang học sinh thì rich() bỏ đi
   // Mọi lần ghi thành công đều làm dữ liệu đệm của trang quản trị cũ đi → xóa để không hiện lại bản cũ
   const api = (action, body, opts) => App.api(action, body, opts).then((d) => {
     if (/^admin(Save|Delete|Import)/.test(action)) App.cacheDel('*');
@@ -177,7 +178,7 @@
       ${App.has('hoiDap') && d.hoiDap && (d.hoiDap.canXem || d.hoiDap.chuaGiang) ? `<div class="notice" id="hdLine" style="margin-bottom:16px">🙋 ${d.hoiDap.canXem} câu hỏi cần thầy xem, ${d.hoiDap.chuaGiang} câu chưa ai giảng quá 24 giờ. <a href="#/hoc-sinh/hoi-dap">Mở Hỏi đáp →</a></div>` : ''}
       ${tdOvHtml(d)}
       ${App.has('chuoi') ? `<div class="card" id="cnCard"><h2 style="margin:0">⚠️ Cần nhắc</h2><div id="cnBody">${loadingHtml()}</div></div>` : ''}
-      <div class="card-title"><h2 style="margin:0">Bài nộp mới nhất</h2><a href="#/ket-qua">Xem tất cả →</a></div>
+      <div class="card-title section-gap"><h2 style="margin:0">Bài nộp mới nhất</h2><a href="#/ket-qua">Xem tất cả →</a></div>
       ${resultsTable(d.recent, false)}`;
     if (App.has('chuoi')) cnLoad();
   }
@@ -744,7 +745,7 @@
   // công thức đổi từ Word: KaTeX không hiển thị được thì để mốc ⟦…⟧ (dấu phẩy thập phân như rich())
   const katexOk = (t) => {
     if (!window.katex) return true;
-    try { window.katex.renderToString(t.replace(/(\d),(?=\d)/g, '$1{,}'), { throwOnError: true }); return true; } catch (e) { return false; }
+    try { window.katex.renderToString(App.chuanToan(t), { throwOnError: true }); return true; } catch (e) { return false; }
   };
 
   function importDialog(onDone) {
@@ -1188,12 +1189,13 @@
     await modal(`<h2 style="margin-bottom:2px">Đề thi thử tuần ${de.so} — khối ${de.khoi}</h2>
       <div class="muted small">Tuần từ ${esc(de.tuan)} · ghép ${esc(de.taoLuc || '')} · ${de.cau.length} câu${thieu.length ? ' · ' + thieu.join(', ') + ' (kho chưa đủ)' : ''} · <b>${de.soBai} bài đã nộp</b>${de.boDuoc ? ' — thầy còn bỏ câu được' : ''}</div>
       <div style="max-height:58vh;overflow:auto;margin-top:8px"><table class="gm-tbl" id="nrDeTbl"><thead><tr><th>Câu</th><th>Chương · bài · nội dung</th><th>Mức</th>${de.boDuoc ? '<th></th>' : ''}</tr></thead><tbody>
-        ${de.cau.map((c) => `<tr><td class="nowrap">${P[c.phan]}.${c.stt}</td><td><b class="small">${esc(c.chuong)}${c.bai ? ' · ' + esc(c.bai) : ''}</b><div class="small muted">${esc(c.noiDung)}${c.con ? '' : ' <i>(câu đã rời luyện tập)</i>'}</div></td><td>${esc(c.mucDo)}</td>
+        ${de.cau.map((c) => `<tr><td class="nowrap">${P[c.phan]}.${c.stt}</td><td><b class="small">${esc(c.chuong)}${c.bai ? ' · ' + esc(c.bai) : ''}</b><div class="small muted">${App.richGon(c.noiDung)}${c.con ? '' : ' <i>(câu đã rời luyện tập)</i>'}</div></td><td>${esc(c.mucDo)}</td>
           ${de.boDuoc ? `<td><button class="btn btn-sm" data-nrbo="${esc(c.ma)}">Bỏ câu</button></td>` : ''}</tr>`).join('')}</tbody></table></div>
       <div class="muted small" style="margin-top:6px"><b>Rải chương:</b> ${Object.keys(dem).map((k) => esc(k) + ' ' + dem[k]).join(' · ')}. Bỏ câu: máy thay câu khác cùng phần, cùng chương nếu còn. Khi đã có em làm thì không bỏ được.${de.boCau ? ` Đã bỏ ${de.boCau} câu.` : ''}</div>
       <div class="modal-actions"><button class="btn" data-close="">Đóng</button></div>`, {
       wide: true,
       onOpen(m, close) {
+        math(m);
         m.onclick = async (e) => {
           const b = e.target.closest('[data-nrbo]');
           if (!b) return;

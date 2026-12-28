@@ -1816,7 +1816,7 @@
       else if (con > 0 && con <= 3) more = `Kỷ lục của em: ${xpInt(c.kyLuc)} ngày. Còn ${xpInt(con)} ngày nữa là phá kỷ lục.`;
       else if (c.kyLuc > so) more = `Kỷ lục của em: ${xpInt(c.kyLuc)} ngày.`;
     }
-    return `<div class="gm-st-line" id="stRes"><span class="f" aria-hidden="true">${f}</span><div>${b}${more ? `<div class="muted small">${more}</div>` : ''}${App.has('cuonLich') ? '<a class="gm-st-go" id="stLich" href="#/thanh-tich/lich">Dán nhãn lên lịch →</a>' : ''}</div></div>`;
+    return `<div class="gm-st-line" id="stRes"><span class="f" aria-hidden="true">${f}</span><div>${b}${more ? `<div class="muted small">${more}</div>` : ''}${App.has('cuonLich') ? ' <a class="gm-st-go" id="stLich" href="#/thanh-tich/lich">Dán nhãn lên lịch →</a>' : ''}</div></div>`;
   }
   /* ---------- Pha 23: cuốn lịch — docs/spec/pha-23-cuon-lich.md; mã ở assets/js/cuon-lich.js, chỉ tải khi mở trang ---------- */
   function lichOn(x) { return stOn(x) && App.has('cuonLich'); }
@@ -2544,7 +2544,7 @@
   const HD_TT_ICON = (x) => (x.an ? '🚩' : x.chuaHieu ? '🤔' : x.trangThai === 'HIEU' ? '❤️' : x.trangThai === 'DONG' ? '📁' : x.soGiang ? '💬' : '🙋');
   function hdItemHtml(x) {
     const ai = `${esc(x.tu.ten)}${x.tu.toi ? ' (em)' : ''}`;
-    const t = x.an ? `${ai}: (đang ẩn, chờ thầy xem)` : x.chan ? `${ai} hỏi một câu của đề đang mở` : `${ai}: "${esc(x.dau)}"`;
+    const t = x.an ? `${ai}: (đang ẩn, chờ thầy xem)` : x.chan ? `${ai} hỏi một câu của đề đang mở` : `${ai}: "${App.richGon(x.dau)}"`;
     const sub = [hdCauTxt(x.cau), x.soGiang ? `${xpInt(x.soGiang)} lời giảng${x.thayGiang ? ' (có thầy)' : ''}` : 'chưa ai giảng', x.chuaHieu ? `${x.tu.toi ? 'em' : esc(x.tu.ten)} vẫn chưa hiểu` : '', x.cuoi].filter(Boolean).join(' · ');
     const r = x.trangThai === 'HIEU' ? '<span class="gm-hd-tag hieu">Đã hiểu</span>' : x.trangThai === 'DONG' ? '<span class="gm-hd-tag">Đã đóng</span>'
       : x.chuaHieu ? '<span class="gm-hd-tag chua">Chưa hiểu</span>' : !x.soGiang && !x.tu.toi ? '<span class="btn btn-sm" aria-hidden="true">Giảng</span>' : '';

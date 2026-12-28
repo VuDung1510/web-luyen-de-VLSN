@@ -111,6 +111,7 @@ h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1.05rem; }
 .footer-slogan { font-size: .78rem; letter-spacing: .02em; }
 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+.grid > .card + .card { margin-top: 0; } /* hai thẻ cạnh nhau: ngang hàng, khoảng cách do gap */
 .card + .card, .card + #phZone, #phZone + .card, .card + #hdZone, #hdZone + .card, .card + #nhForm { margin-top: 16px; }
 .card-title { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; }
 .card-title h2, .card-title h3 { margin: 0; }
@@ -190,6 +191,12 @@ tr.me td { background: var(--primary-soft); font-weight: 600; }
 .q { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; scroll-margin-top: 70px; }
 .q-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
 .q-num { font-weight: 700; color: var(--primary); }
+.q-head .badge { white-space: normal; border-radius: 12px; } /* tên bài dài: xuống dòng trong nhãn, không đẩy trang tràn ngang trên điện thoại */
+.q-head > span:first-child { min-width: 0; }
+.q-head .review-tag { flex: none; align-self: flex-start; }
+sub, sup { font-size: .72em; line-height: 0; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.katex .text.viet, .katex .text.viet * { font-family: 'Times New Roman', Times, 'Noto Serif', serif; }
 .q-body { margin-bottom: 12px; overflow-wrap: anywhere; }
 .q-body img, .q-img { display: block; max-height: 360px; margin: 8px auto; border-radius: 8px; }
 .flag-btn { border: 0; background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: .85rem; padding: 4px 8px; border-radius: 8px; }
@@ -326,6 +333,7 @@ tr.me td { background: var(--primary-soft); font-weight: 600; }
 .key-pick button { min-width: 44px; height: 38px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--surface); font: inherit; font-weight: 700; cursor: pointer; color: var(--text); }
 .key-pick button.sel { background: var(--good); border-color: var(--good); color: var(--on-status); }
 .sticky-actions { position: sticky; bottom: 0; background: var(--bg); padding: 12px 0; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; z-index: 5; }
+.gb th.num:not(:last-child) { text-align: center; }
 .gb td.cell { text-align: center; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 640px) {
@@ -433,6 +441,7 @@ table.q-table th { background: var(--surface-2); font-weight: 700; }
 .bank-tree summary::before { content: '▸'; color: var(--muted); width: 14px; flex: none; line-height: 1.6; }
 .bank-tree details[open] > summary::before { content: '▾'; }
 .bank-tree .chk { align-items: flex-start; }
+.bank-tree .chk input { flex: none; margin-top: .3em; min-height: 0; }
 .bank-tree .bai { padding-left: 22px; }
 .bank-tools .so { width: 64px; display: inline-block; padding: 4px 6px; }
 .bank-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
@@ -935,7 +944,7 @@ a.stat { color: inherit; text-decoration: none; display: block; } a.stat:hover {
 .gm-hh.sm { width: 30px; height: 30px; font-size: .95rem; border-width: 2px; box-shadow: none; }
 .gm-hh.lg { width: 104px; height: 104px; font-size: 3.2rem; border-width: 5px; }
 .gm-hh.hoi.lg { font-size: 2.6rem; }
-.gm-hh .moi { position: absolute; top: -4px; right: -6px; font-size: .6rem; font-weight: 800; background: var(--bad); color: var(--on-status); border-radius: 999px; padding: 1px 5px; }
+.gm-hh .moi { position: absolute; top: -4px; right: -6px; font-size: .7rem; font-weight: 800; background: var(--bad); color: var(--on-status); border-radius: 999px; padding: 1px 5px; }
 .gm-hh .moi.ok { background: var(--primary); color: var(--primary-ink); }
 .gm-hh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px 8px; margin-top: 10px; }
 .gm-hh-it { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; font: inherit; font-size: .74rem; line-height: 1.25; color: var(--text);
