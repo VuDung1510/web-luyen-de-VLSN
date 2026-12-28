@@ -10,11 +10,7 @@ Cập nhật lần cuối: 28/12/2026 (rà soát chữ, kí hiệu, chỉ số)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-<<<<<<< HEAD
-| Sửa 75 câu kho hỏng chữ đã có đáp án (M3, M4) | `claude/sua-cau-hong-chu-mau-15` | Phiên "Sửa câu kho hỏng chữ – mẫu 15 câu" | 28/12: thầy duyệt 3 câu chắc, đã ghi vào kho gốc và đọc lại đúng. 12 câu của mẫu chờ phiên Kho đề trên máy thầy đối chiếu PDF đề gốc, chưa ghi. Còn 60 câu chưa làm. 364 câu hỏng chữ chưa có đáp án thuộc dự án Kho đề |
-=======
-| Sửa 75 câu kho hỏng chữ đã có đáp án (M3, M4) | `claude/sua-cau-hong-chu-mau-15` | Phiên "Sửa câu kho hỏng chữ – mẫu 15 câu" | 28/12: đã soạn bản sửa mẫu 15 câu. Thầy duyệt 3 câu chắc, phiên chính đã ghi vào kho gốc. 12 câu còn lại **chờ phiên Kho đề** (máy thầy, có sẵn PDF) chép lại từ đề gốc để so, chưa ghi. 60 câu còn lại: thầy duyệt 53 câu rõ, đã ghi vào kho gốc và đọc lại đúng cả 53; 7 câu **cần thầy xem**, chưa ghi. 364 câu hỏng chữ chưa có đáp án thuộc dự án Kho đề |
->>>>>>> origin/claude/sua-cau-hong-chu-mau-15
+| Sửa 75 câu kho hỏng chữ đã có đáp án (M3, M4) | `claude/sua-cau-hong-chu-mau-15` | Phiên "Sửa câu kho hỏng chữ – mẫu 15 câu" | 28/12: **đã ghi vào kho gốc 68 câu**, đọc lại đúng: 15 câu mẫu (12 câu đối chiếu PDF đề gốc nhờ phiên Kho đề, đáp án khớp; 5 câu có trong trang Luyện tập cũng đã sửa) và 53 câu rõ. Còn 7 câu: 5 câu thầy đã cho ghi, phiên đó đang chờ thầy bấm cho phép trên thẻ; `L12C1B05-P2-06319` (ý d sai chỉ vì làm tròn) và `L12C3B14-P1-03936` (thiếu hình) chờ thầy quyết. 364 câu hỏng chữ chưa có đáp án thuộc dự án Kho đề. Khi ghi nhiều câu vào Sheet: gộp vào một lệnh `update_spreadsheet` để thầy chỉ bấm cho phép một lần |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
