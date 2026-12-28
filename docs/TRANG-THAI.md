@@ -10,7 +10,7 @@ Cập nhật lần cuối: 28/12/2026 (rà soát chữ, kí hiệu, chỉ số)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| (không có việc đang làm) | | | |
+| Sửa 75 câu kho hỏng chữ đã có đáp án (M3, M4) | nhánh riêng của phiên đó | Phiên "Sửa câu kho hỏng chữ – mẫu 15 câu" | Làm mẫu 15 câu rồi chờ thầy duyệt, chưa ghi vào kho. 364 câu hỏng chữ chưa có đáp án thuộc dự án Kho đề |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
@@ -48,7 +48,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 
 ## Chờ thầy
 - Cho giám khảo của dự án Điều phối viên chấm web: câu lệnh ở `docs/bao-cao/ra-soat-28-12-de-bai-giam-khao.md`.
-- Rà soát 28/12: xem thử trên điện thoại một đề có phân số và hình minh họa; sửa các câu hỏng chữ (`docs/bao-cao/ra-soat-28-12.md`; đáp án câu `L12C1B03-P1-01967` Claude đã sửa, cùng 10 câu của đề đang mở (2, 5, 6, 7, 8, 16, 19, 20, 22, 24)).
+- Rà soát 28/12: xem thử trên điện thoại một đề có phân số và hình minh họa; sửa các câu hỏng chữ (`docs/bao-cao/ra-soat-28-12.md`; đáp án câu `L12C1B03-P1-01967` Claude đã sửa, cùng 10 câu của đề đang mở (2, 5, 6, 7, 8, 16, 19, 20, 22, 24), và vẽ lại hình câu 10).
 - Xem thẻ công thức có Chú thích trong Sổ tay bằng tài khoản học sinh.
 - Thử cuốn lịch bằng tài khoản học sinh trên web thật (`docs/VIEC-GIAO-VIEN.md` mục đầu).
 - Thầy cho biết 24/12: chưa có học sinh nào dùng web; Pha 21 nên xong trước khi lớp vào luyện tập.

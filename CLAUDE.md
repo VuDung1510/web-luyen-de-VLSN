@@ -22,3 +22,7 @@
    Người cộng tác làm trên nhánh riêng, gộp `main` qua pull request; chỉ giáo viên triển khai Apps Script (QUYET-DINH mục 8).
 8. **Mục tiêu dự án M1–M7** (QUYET-DINH, mục "Mục tiêu dự án"): luyện đề Vật lý là chính, game hóa là phụ. Mọi việc (đặc tả, tính năng, thay đổi) ghi rõ khớp mục tiêu nào; khớp 0 mục tiêu thì báo giáo viên trước khi làm.
 9. Sau bước Kiểm thử của mỗi pha, chạy agent `khach-hang` (`.claude/agents/khach-hang.md`): đóng vai học sinh dùng thử và chấm theo M1–M7, báo cáo ở `docs/bao-cao/pha-N-khach-hang.md`, đưa vào báo cáo pha cho giáo viên.
+10. **Chia phiên cho đỡ dài** (thầy yêu cầu 28/12/2026, làm giống dự án Kho đề): việc lớn hoặc việc khác hẳn việc đang làm thì mở phiên mới,
+    không làm nối trong phiên đã dài. Phiên chính: cập nhật `docs/TRANG-THAI.md` và đẩy lên trước, rồi viết bản giao việc đứng riêng được
+    (tình trạng, ràng buộc, các bước, thế nào là xong). Phiên mới: nhánh riêng; việc hàng loạt thì làm mẫu rồi dừng chờ thầy duyệt; xong báo lại phiên chính.
+    Id file Drive chỉ ghi trong bản giao việc, không ghi vào repo.
