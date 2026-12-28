@@ -11,6 +11,7 @@ function nap() {
   const ctx = { window, document: { addEventListener() {}, documentElement: {} }, localStorage: mem, sessionStorage: mem, setTimeout: () => 0, console };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'assets', 'js', 'common.js'), 'utf8'), ctx);
+  window.App.cuaSo = window;
   return window.App;
 }
 const App = nap(), { rich, chuanToan, richGon } = App;
@@ -43,9 +44,22 @@ t('chữ tiếng Việt trong công thức thành chữ đứng', () => {
 });
 t('dấu nằm trong \\mathcal', () => assert.strictEqual(chuanToan('U\\mathcal{= E -}Ir'), 'U=\\mathcal{E}-Ir'));
 t('phần trăm không nuốt phần sau', () => { assert.strictEqual(chuanToan('H=80% x'), 'H=80\\% x'); assert.strictEqual(chuanToan('80\\%'), '80\\%'); });
+t('phân số trong dòng to; trong số mũ, chỉ số, phân số khác thì giữ', () => {
+  assert.strictEqual(chuanToan('v = \\frac{s}{t} + \\sqrt{\\frac{k}{m}}'), 'v = \\dfrac{s}{t} + \\sqrt{\\dfrac{k}{m}}');
+  assert.strictEqual(chuanToan('e^{-\\frac{t}{T}} + \\frac{a}{b}'), 'e^{-\\frac{t}{T}} + \\dfrac{a}{b}');
+  assert.strictEqual(chuanToan('\\frac{\\frac{a}{b}}{c}\\frac{1}{2}'), '\\dfrac{\\frac{a}{b}}{c}\\dfrac{1}{2}');
+  assert.strictEqual(chuanToan('2^\\frac12 x_1\\frac12\\frac12'), '2^\\frac12 x_1\\dfrac12\\dfrac12');
+  assert.strictEqual(chuanToan('\\left\\{ \\frac{a}{b} \\right\\}'), '\\left\\{ \\dfrac{a}{b} \\right\\}');
+});
 if (katex) {
   t('KaTeX hiển thị được mọi ca trên', () => ['25\\,^{\\circ}\\text{C}', '7,{25.10}^{-3}', 'v_{max}', 'v_max', 'W_đ', 'Q_{tỏa ra}', '4200\\ \\text{J/(kg·K)}', 'U\\mathcal{= E -}Ir', 'x\\RightarrowT', 'H=80% x', '_{-1}^{\\mspace{6mu} 0}e']
     .forEach((x) => katex.renderToString(chuanToan(x), { throwOnError: true, strict: false })));
+  t('chữ đứng: chỉ số không bị kéo lệch vào chân chữ', () => {
+    Object.assign(App.cuaSo, { katex, renderMathInElement() {} });
+    App.math({ querySelectorAll: () => [] });
+    ['V_1', 'F_{2}', 'T_0', 'P_1', 'W_1'].forEach((x) => assert.ok(!/margin-left:-0\.(?!0[0-3])/.test(katex.renderToString(x, { output: 'html' })), x));
+    katex.renderToString('\\lambda_1 \\omega^2 \\varphi \\Phi', { throwOnError: true });
+  });
 } else console.log('  (không có gói katex, bỏ qua phần hiển thị)');
 
 console.log('Chỉ số viết thường:');

@@ -23,7 +23,7 @@ Tiêu chí riêng, chốt trước khi chấm:
 
 Ca thử thêm: tải lại trang giữa bài (bài làm còn không), mất mạng lúc nộp, bấm Nộp nhiều lần, màn 375 px và 1920 px.
 
-Kiểu chữ: [THẦY CHỌN MỘT: "Thầy đồng ý để kí hiệu đại lượng nghiêng như sách giáo khoa, không tính là lỗi" HOẶC "Mọi chữ đứng"].
+Kiểu chữ: mọi chữ để đứng, kể cả kí hiệu đại lượng; thấy chữ nghiêng thì tính là lỗi. Phân số trong dòng chữ phải to, dễ đọc.
 
 Không làm: không sửa code, không vào trang quản trị, không ghi PIN vào file nào.
 Kết quả cần: phiếu chấm, ảnh chụp từng lỗi, danh sách lỗi xếp theo thứ tự cần sửa trước, mỗi lỗi ghi rõ màn hình và cách làm lại.

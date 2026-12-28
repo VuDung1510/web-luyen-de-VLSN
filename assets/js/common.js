@@ -318,7 +318,21 @@
       const chu = `\\text{${dau ? ' ' : ''}${giua}${cuoi ? ' ' : ''}}`;
       return dau + (sauMu && !dau ? `{${chu}}` : chu) + cuoi;
     });
-    return t;
+    return phanSoTo(t);
+  }
+  /** Phân số nằm trong dòng chữ hiện to như phân số viết riêng (giáo viên chốt 28/12/2026). Phân số trong số mũ, chỉ số hoặc trong một phân số khác giữ cỡ nhỏ. */
+  function phanSoTo(t) {
+    if (!t.includes('\\frac')) return t;
+    const nho = []; // mỗi ngoặc đang mở: bên trong có phải chỗ chữ nhỏ không
+    let cho = 0; // số nhóm kế tiếp là số mũ, chỉ số, tử số hoặc mẫu số
+    return t.replace(/\\[A-Za-z]+|\\?[^\s]/g, (m) => {
+      if (m === '{') { nho.push(cho > 0 || !!nho[nho.length - 1]); if (cho) cho--; return m; }
+      if (m === '}') { nho.pop(); return m; }
+      if (m === '^' || m === '_') { cho = 1; return m; }
+      if (m === '\\frac') { const to = !cho && !nho[nho.length - 1]; cho = 2; return to ? '\\dfrac' : m; }
+      if (cho) cho--;
+      return m;
+    });
   }
 
   /* Chỉ số viết thường ngoài công thức: "t1", "m_A", "10^-6", "kg/m3". Trả về chữ có dấu mốc \u0004…\u0005 (dưới), \u0006…\u0007 (trên);
@@ -511,10 +525,23 @@
     ds.forEach((el) => { if (el.isConnected) math(el); });
   }
 
+  /* Mọi chữ trong công thức để đứng, kể cả kí hiệu đại lượng (giáo viên chốt 28/12/2026). CSS đổi phông .mathnormal sang KaTeX_Main;
+   * bảng dưới thay kích thước chữ nghiêng của KaTeX 0.16.9 bằng của chữ đứng, nếu không chỉ số bị kéo lệch vào chân chữ (V₁, F₂).
+   * "mã chữ hệ 36:sâu,cao,lệch nghiêng,lệch dấu,rộng" (phần nghìn em), lấy từ phông Main-Regular; chữ Hy Lạp thường lấy từ Math-Italic, bỏ độ nghiêng. */
+  const CHU_DUNG = 'w:0,0,0,0,250;1c:0,644,0,0,500;1d:0,644,0,0,500;1e:0,644,0,0,500;1f:0,644,0,0,500;1g:0,644,0,0,500;1h:0,644,0,0,500;1i:0,644,0,0,500;1j:0,644,0,0,500;1k:0,644,0,0,500;1l:0,644,0,0,500;1t:0,683,0,0,750;1u:0,683,0,0,708;1v:0,683,0,0,722;1w:0,683,0,0,764;1x:0,683,0,0,681;1y:0,683,0,0,653;1z:0,683,0,0,785;20:0,683,0,0,750;21:0,683,0,0,361;22:0,683,0,0,514;23:0,683,0,0,778;24:0,683,0,0,625;25:0,683,0,0,917;26:0,683,0,0,750;27:0,683,0,0,778;28:0,683,0,0,681;29:194,683,0,0,778;2a:0,683,0,0,736;2b:0,683,0,0,556;2c:0,683,0,0,722;2d:0,683,0,0,750;2e:0,683,14,0,750;2f:0,683,14,0,1028;2g:0,683,0,0,750;2h:0,683,25,0,750;2i:0,683,0,0,611;2p:0,431,0,0,500;2q:0,694,0,0,556;2r:0,431,0,0,444;2s:0,694,0,0,556;2t:0,431,0,0,444;2u:0,694,78,0,306;2v:194,431,14,0,500;2w:0,694,0,0,556;2x:0,668,0,0,278;2y:194,668,0,0,306;2z:0,694,0,0,528;30:0,694,0,0,278;31:0,431,0,0,833;32:0,431,0,0,556;33:0,431,0,0,500;34:194,431,0,0,556;35:194,431,0,0,528;36:0,431,0,0,392;37:0,431,0,0,394;38:0,615,0,0,389;39:0,431,0,0,556;3a:0,431,14,0,528;3b:0,431,14,0,722;3c:0,431,0,0,528;3d:194,431,14,0,528;3e:0,431,0,0,444;4g:0,0,0,0,250;pf:0,683,0,0,625;pg:0,683,0,0,833;pk:0,683,0,0,778;pn:0,683,0,0,694;pq:0,683,0,0,667;ps:0,683,0,0,750;pv:0,683,0,0,722;px:0,683,0,0,778;py:0,683,0,0,722;q0:0,683,0,0,778;q1:0,683,0,0,722;q9:0,431,0,0,640;qa:194,694,0,0,566;qb:194,431,0,0,518;qc:0,694,0,0,444;qd:0,431,0,0,466;qe:194,694,0,0,438;qf:194,431,0,0,497;qg:0,694,0,0,469;qh:0,431,0,0,354;qi:0,431,0,0,576;qj:0,694,0,0,583;qk:194,431,0,0,603;ql:0,431,0,0,494;qm:194,694,0,0,438;qn:0,431,0,0,485;qo:0,431,0,0,570;qp:194,431,0,0,517;qq:97,431,0,0,363;qr:0,431,0,0,571;qs:0,431,0,0,437;qt:0,431,0,0,540;qu:194,431,0,0,654;qv:194,431,0,0,626;qw:194,694,0,0,651;qx:0,431,0,0,622;r5:0,694,0,0,591;r9:194,694,0,0,596;ra:0,431,0,0,828;s1:194,431,0,0,517;s5:0,431,0,0,406;18hd:0,431,0,0,322;18on:194,431,0,0,384';
+  function chuDung() {
+    const k = window.katex;
+    if (!k || !k.__setFontMetrics || k.chuDung) return;
+    k.chuDung = true;
+    const bang = {};
+    CHU_DUNG.split(';').forEach((x) => { const [ma, so] = x.split(':'); bang[parseInt(ma, 36)] = so.split(',').map((n) => n / 1000); });
+    k.__setFontMetrics('Math-Italic', bang);
+  }
   function math(el) {
     if (!el) return;
     if (!window.renderMathInElement) { mathCho.add(el); return; }
     try {
+      chuDung();
       window.renderMathInElement(el, {
         delimiters: [
           { left: '$$', right: '$$', display: true },
@@ -525,6 +552,8 @@
         throwOnError: false,
         maxSize: 10, maxExpand: 200 // Pha 16 (G-16): chữ học sinh qua KaTeX, chặn \rule khổng lồ
       });
+      // KaTeX đặt tên lớp "overlay" cho mũi tên \\vec, trùng tên nền hộp thoại của web: mũi tên bay lên góc màn hình
+      el.querySelectorAll('.katex-html .overlay').forEach((x) => x.classList.replace('overlay', 'mui-ten'));
       // KaTeX thiếu chữ tiếng Việt có dấu: cả cụm dùng một phông có chân để chữ không cao thấp lẫn lộn
       el.querySelectorAll('.katex-html .text').forEach((x) => { if (VIET.test(x.textContent)) x.classList.add('viet'); });
     } catch (e) { /* bỏ qua lỗi công thức */ }
