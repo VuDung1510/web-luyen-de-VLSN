@@ -10,7 +10,7 @@ Cập nhật lần cuối: 28/12/2026 (rà soát chữ, kí hiệu, chỉ số)
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
 |---|---|---|---|
-| Sửa 75 câu kho hỏng chữ đã có đáp án (M3, M4) | `claude/sua-cau-hong-chu-mau-15` | Phiên "Sửa câu kho hỏng chữ – mẫu 15 câu" | 28/12: **đã ghi vào kho gốc 70 câu**, đọc lại đúng: 15 câu mẫu (12 câu đối chiếu PDF đề gốc nhờ phiên Kho đề, đáp án khớp; 5 câu có trong trang Luyện tập cũng đã sửa), 53 câu rõ, `L12C1B05-P2-06319` (thầy chọn sửa số: ý d từ 1,23 kg thành 0,12 kg để sai rõ ràng, đáp án vẫn Sai) và `L12C3B14-P1-03936` (đã gắn hình cắt từ PDF đề gốc). Còn 5 câu thầy đã cho ghi, phiên đó đang chờ thầy bấm cho phép trên thẻ. 364 câu hỏng chữ chưa có đáp án thuộc dự án Kho đề. Khi ghi nhiều câu vào Sheet: gộp vào một lệnh `update_spreadsheet` để thầy chỉ bấm cho phép một lần |
+| Sửa 75 câu kho hỏng chữ đã có đáp án (M3, M4) | `claude/sua-cau-hong-chu-mau-15` | Phiên "Sửa câu kho hỏng chữ – mẫu 15 câu" | 29/12: **xong, đã ghi vào kho gốc đủ 75 câu**, đọc lại đúng: 15 câu mẫu (12 câu đối chiếu PDF đề gốc nhờ phiên Kho đề, đáp án khớp; 5 câu có trong trang Luyện tập cũng đã sửa), 53 câu rõ, `L12C1B05-P2-06319` (thầy chọn sửa số: ý d từ 1,23 kg thành 0,12 kg để sai rõ ràng, đáp án vẫn Sai) và `L12C3B14-P1-03936` (đã gắn hình cắt từ PDF đề gốc), và 5 câu 01463, 06909, 06944, 07966, 08074 thầy cho ghi theo bản đề xuất (chưa đối chiếu PDF đề gốc). 364 câu hỏng chữ chưa có đáp án thuộc dự án Kho đề. Khi ghi nhiều câu vào Sheet: gộp vào một lệnh `update_spreadsheet` để thầy chỉ bấm cho phép một lần |
 
 Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc khác khi nhánh đang có phiên giữ → mở nhánh mới từ `main`.
 
