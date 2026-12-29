@@ -5,7 +5,14 @@
 > lịch sử để trong git log, `docs/tien-do/index.html` (LOG) và Google Doc.
 > Không ghi mật khẩu, PIN, dữ liệu học sinh.
 
-Cập nhật lần cuối: 28/12/2026 (rà soát chữ, kí hiệu, chỉ số)
+Cập nhật lần cuối: 29/12/2026 (đóng phiên cũ, quy tắc chia phiên)
+
+## Chia phiên (áp dụng từ 29/12/2026)
+- **Mỗi phiên một việc**, đặt tên theo việc (vd "Sửa câu kho hỏng chữ"), ghi một dòng ở bảng "Đang làm" khi có sửa repo hoặc dữ liệu.
+- Xong việc hoặc đổi sang việc khác → ghi sổ này, đóng (lưu trữ) phiên, việc mới mở phiên mới. Không dùng lại phiên cũ.
+- Chuyển phiên giữa chừng dùng skill `/quan-ly-phien` (khối bàn giao ngắn).
+- Model: Opus cho thiết kế, sáng tạo, duyệt cuối; Sonnet cho việc hàng loạt và kỹ thuật.
+- Việc của Kho đề (nhập kho, giải bù đáp án, hình) làm ở phiên Kho đề, không làm trong phiên web.
 
 ## Đang làm
 | Việc | Nhánh | Phiên / người giữ | Bước hiện tại |
@@ -47,6 +54,7 @@ Quy tắc: **một nhánh chỉ một phiên đẩy lên**. Muốn làm việc k
 - Đọc Sheet thật 23/12 (số câu Luyện tập đọc lại 25/12: 110): Luyện tập, Thành tích và mọi phần game hóa Pha 10–19 **đang bật** (CO); kho luyện tập có 110 câu Lớp 12, đều là trắc nghiệm Phần I, 103 câu Chương I, 7 câu Chương II (chưa có Đúng/Sai, trả lời ngắn, Chương III, IV); `CongThuc` có 51 công thức Lớp 12 (thầy duyệt, Claude điền 25/12) kèm cột Chú thích; kỳ thi khai 11/06/2027 (thầy đổi từ 12/06 ngày 25/12; Bộ dự kiến thi 11–12/6/2027).
 
 ## Chờ thầy
+- GitHub: tạo ruleset "Bao ve main" cho nhánh `main` (nếu chưa làm; Settings → Rules → Rulesets).
 - Cho giám khảo của dự án Điều phối viên chấm web: câu lệnh ở `docs/bao-cao/ra-soat-28-12-de-bai-giam-khao.md`.
 - Rà soát 28/12: xem thử trên điện thoại một đề có phân số và hình minh họa; sửa các câu hỏng chữ (`docs/bao-cao/ra-soat-28-12.md`; đáp án câu `L12C1B03-P1-01967` Claude đã sửa, cùng 10 câu của đề đang mở (2, 5, 6, 7, 8, 16, 19, 20, 22, 24), và vẽ lại hình câu 10).
 - Xem thẻ công thức có Chú thích trong Sổ tay bằng tài khoản học sinh.
